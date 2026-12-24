@@ -28,7 +28,6 @@ Run `python -m http.server 8000` in this folder and open `http://localhost:8000`
 2. Look at what changed, on a phone-sized and a desktop-sized window.
 3. Update `plan.md`, and `README.md` if visitors would notice the difference.
 4. Commit to `main`. The website follows a few minutes later.
-5. The owner also has a private preview on claude.ai, called "Solar System Simulation". Update it from these files. It takes at most 512 files and 256 MB, so leave out `finest/`, `build/`, `pictures/`, `offline.js`, `offline.json` and the `.md` files.
 
 ## Easy to get wrong
 
