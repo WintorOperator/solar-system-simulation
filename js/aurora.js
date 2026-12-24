@@ -25,7 +25,7 @@ export class Aurora {
 
   attach(b, blend) {
     const u = b.uniforms, g = new THREE.SphereGeometry(1.0560, 96, 48); g.rotateX(Math.PI / 2);
-    this.uniforms = { reach: u.reach, slice: u.slice, eye: u.eye, sun: u.sun, squash: u.squash, fluff: u.fluff, north: { value: new THREE.Vector3() }, south: { value: new THREE.Vector3() }, night: { value: new THREE.Vector3() }, band: { value: new THREE.Vector2() }, strength: { value: 0 }, storm: { value: 0 }, clock: { value: 0 } };
+    this.uniforms = { reach: u.reach, slice: u.slice, eye: u.eye, sun: u.sun, squash: u.squash, fluff: u.fluff, north: { value: new THREE.Vector3() }, south: { value: new THREE.Vector3() }, night: { value: new THREE.Vector3() }, band: { value: new THREE.Vector2() }, open: { value: 1 }, power: { value: 0 }, arcs: { value: 2 }, storm: { value: 0 }, clock: { value: 0 } };
     this.mesh = new THREE.Mesh(g, material(aurora, this.uniforms, { ...blend, side: THREE.BackSide })); this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; b.globe.group.add(this.mesh);
   }
 
@@ -47,6 +47,7 @@ export class Aurora {
 
   update(t, dt, rate, sun, ex) {
     const u = this.uniforms, { north, south, night, near, far, kp } = this.now ?? this.#ovals(t, sun); u.north.value.set(...north); u.south.value.set(...south); u.night.value.set(...night); u.band.value.set(near, far);
-    u.strength.value = (.012 + .92 * (kp / 9) ** 2.4) / ex; u.storm.value = Math.min(1, Math.max(0, (kp - 4.5) / 4)); this.clock += dt * Math.min(4, Math.abs(rate) * 86400) * .02; u.clock.value = this.clock % 1000;          // there is some light round the poles every night, but on quiet ones hardly any
+    // thousands of rayleighs, straight through the lights: about 2 on a quiet night, 20 in a lively one, over 100 in a great storm (classes I to IV of the scale used by observers)
+    u.open.value = 1 / ex; u.power.value = 10 ** (.08 + .235 * kp); u.arcs.value = 1.6 + .3 * kp; u.storm.value = Math.min(1, Math.max(0, (kp - 4.5) / 4)); this.clock += dt * Math.min(4, Math.abs(rate) * 86400) * .02; u.clock.value = this.clock % 1000;
   }
 }

@@ -305,9 +305,11 @@ export class Stage {
     if (this.finest !== undefined) return; this.finest = null; let list = {}; try { const r = await fetch('finest/index.json'); if (r.ok) list = await r.json(); } catch { /* not here */ }
     this.finest = Object.keys(list).length > 0; for (const [n, best] of Object.entries(list)) if (this.index[n]) this.index[n].best = best; if (this.finest && this.how.finest) this.restyle(this.how); this.onfinest?.();
   }
+  /** Will this world's ground be raised on this level? Known before any of it has loaded. */
+  raised(b) { const look = b.under && b.info.under || b.info, f = look.layers?.find(l => l.slot === 'slopes')?.folder; return !!(this.how.land && this.index[f]?.h); }
   /** Draw everything another way from now on. */
   restyle(how) {
-    this.how = how; if (how.finest) this.#findFinest(); for (const b of new Set([...Object.values(this.bodies), ...this.wardrobe.values(), ...Object.values(this.bodies).map(q => q.own).filter(Boolean)])) for (const k of Object.values(b.kept ?? {})) { k.globe.redo(this.#finish(b, k.built, k.defines)); if (k.shell) { k.shell.material.defines = { STEPS: how.shell }; k.shell.material.needsUpdate = true; } b.folder = null; }
+    this.how = how; if (how.finest) this.finding ??= this.#findFinest(); for (const b of new Set([...Object.values(this.bodies), ...this.wardrobe.values(), ...Object.values(this.bodies).map(q => q.own).filter(Boolean)])) for (const k of Object.values(b.kept ?? {})) { k.globe.redo(this.#finish(b, k.built, k.defines)); if (k.shell) { k.shell.material.defines = { STEPS: how.shell }; k.shell.material.needsUpdate = true; } b.folder = null; }
     if (!how.land) { for (const l of Object.values(this.lands)) l.dispose(); this.lands = {}; } this.restless = true;
   }
 

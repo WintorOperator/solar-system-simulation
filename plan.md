@@ -195,7 +195,7 @@ Civil clocks follow Earth's uneven spin. The gap (delta T) comes from Stephenson
 
 ### The camera
 
-- Closest approach depends on how sharp the maps are, about 100 km above the Moon on Best.
+- Closest approach depends on how sharp the maps are, about 100 km above the Moon on Best. It goes by the maps a world will get, not by what has loaded: links to close-ups once opened too far away because of that.
 - It may lean up to 80 degrees close to the ground, less from farther out, and not at all from beyond about 12 radii.
 - One wheel click changes the distance by a factor of 1.75. Touchpads and pinches are followed directly.
 - Zooming in: a world within 28 px of the pointer, or 34 px of the middle of two fingers, takes over. Zooming out: a planet gives way to the Sun at 1.3 times its distance from the Sun, a moon to its planet at 2.6 times the size of its orbit.
@@ -235,6 +235,9 @@ Civil clocks follow Earth's uneven spin. The gap (delta T) comes from Stephenson
 - Close up the gas boils in cells about 1,000 km wide, their real size, about 35 times faster than in reality, with arches over large groups.
 - Clouds of gas leave at their recorded speed, are dragged towards the speed of the solar wind, and reach Earth at the recorded hour, where they set off auroras.
 - Auroras: two ovals round the magnetic poles (IGRF), sized by the Kp index. Faint on most nights, bright and wide only in magnetic storms.
+  - Brightness follows the classes observers use, from about 2 thousand rayleighs on a quiet night to more than 100 in a great storm. It is shown the way eyes used to the dark see it: 1 thousand looks like the Milky Way, and each tenfold step looks about four times as bright.
+  - Eyes see no colour in faint light, so quiet nights are almost grey. Green comes with livelier nights, red and purple edges only with great storms. Photos look brighter and greener.
+  - The curtains are drawn, because nobody records their shapes. They are thin folded sheets, added up exactly along each line of sight, so that they stay sharp with few steps.
 
 ### Automatic graphics
 
@@ -399,7 +402,7 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 - A swipe must never invert. In the wide view the far half of the plate of orbits moves the other way, so sideways drags there have to follow the half that was grabbed. Up and down stay the same everywhere.
 - Clouds that never move look wrong. Better none than made-up ones.
 - A telescope that floats in black space is not immersive. It has to stand somewhere, under a sky.
-- Auroras every single night look wrong, even if a faint ring is really there. Keep quiet nights faint.
+- Auroras every single night look wrong, even if a faint ring is really there. Keep quiet nights faint, and as eyes see them, not cameras.
 - Pausing must not change the zoom of the timeline.
 
 ### Data

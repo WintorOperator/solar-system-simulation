@@ -51,7 +51,7 @@ export class View {
 
   /** Closest the camera may come: where the real photographs run out of detail. */
   closest(name) {
-    const b = this.body(name); if (b.type !== 'world') return b.R * (b.type === 'star' ? b.guest ? 1.2 : .045 : { planet: .8, hole: .35, craft: b.visitor ? 1.25 : .55 }[b.type]); const i = this.stage.index[(b.under && b.info.under ? b.info.under : b.info).layers[0].folder], texel = 2 * Math.PI * b.R / (2048 << Math.max(i.c, i.best && this.stage.how.finest ? i.best.c ?? 0 : 0)), land = this.stage.how.land && b.globe?.land;
+    const b = this.body(name); if (b.type !== 'world') return b.R * (b.type === 'star' ? b.guest ? 1.2 : .045 : { planet: .8, hole: .35, craft: b.visitor ? 1.25 : .55 }[b.type]); const i = this.stage.index[(b.under && b.info.under ? b.info.under : b.info).layers[0].folder], texel = 2 * Math.PI * b.R / (2048 << Math.max(i.c, i.best && this.stage.how.finest ? i.best.c ?? 0 : 0)), land = this.stage.raised(b);
     return clamp(texel * this.f / 3.4, b.R * (land && i.best?.c && this.stage.how.finest ? .055 : land ? .11 : .14), b.R * 1.6);
   }
   get farthest() { return Math.max((this.stage.squeezed ? 70 : this.stage.options.oort ? 3.2e5 : 400) * AU, ...Object.keys(this.stage.guests).map(n => 3 * this.framing(n))); }
