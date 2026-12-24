@@ -29,7 +29,7 @@ export function writeLink({ t, wide, options, view, under, swaps = [] }) {
 
 /** What a link asks for, or null if it is not one of ours. */
 export function readLink(hash) {
-  const words = hash.replace(/^#/, '').toLowerCase().split('-'), sky = words[0] === 'sky' && words.shift(), whole = words[0] === 'system', name = whole ? 'sun' : words[0]; if (!Object.hasOwn(WORLDS, name) && !((FLEET.has(name) || VISITORS.has(name)) && !sky)) return null;
+  const words = hash.replace(/^#/, '').toLowerCase().split('-'), sky = words[0] === 'sky' && words.shift(), whole = words[0] === 'system', name = whole ? 'sun' : words[0]; if (!Object.hasOwn(WORLDS, name) && !(FLEET.has(name) && !sky) && !VISITORS.has(name)) return null;
   const has = k => words.includes(k), num = (re, k = 1) => { for (const w of words) { const m = re.exec(w); if (m) return (m[2] !== undefined && /^(s|w|xm|ym|um|r)$/.test(m[1]) ? -1 : 1) * +(m[2] ?? m[1]) * k; } };
   const link = { world: name, wide: whole, sky: !!sky, options: { squeezed: !has('realdistances'), enlarged: !has('realsizes'), ...(has('swarms') ? { swarms: true } : {}), film: has('film') }, under: has('under'), swaps: [] }, d = /^t(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)$/.exec(words.find(w => /^t\d{14}$/.test(w)) ?? '');
   for (const w of words) for (const place in WORLDS) { const key = w.startsWith(place + 'as') && w.slice(place.length + 2); if (key && key !== place && guestOf(key)) link.swaps.push([place, key]); }
