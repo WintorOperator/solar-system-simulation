@@ -45,9 +45,10 @@ export class Aurora {
     return false;
   }
 
-  update(t, dt, rate, sun, ex) {
+  update(t, dt, still, sun, ex) {
     const u = this.uniforms, { north, south, night, near, far, kp } = this.now ?? this.#ovals(t, sun); u.north.value.set(...north); u.south.value.set(...south); u.night.value.set(...night); u.band.value.set(near, far);
     // thousands of rayleighs, straight through the lights: about 2 on a quiet night, 20 in a lively one, over 100 in a great storm (classes I to IV of the scale used by observers)
-    u.open.value = 1 / ex; u.power.value = 10 ** (.08 + .235 * kp); u.arcs.value = 1.6 + .3 * kp; u.storm.value = Math.min(1, Math.max(0, (kp - 4.5) / 4)); this.clock += dt * Math.min(4, Math.abs(rate) * 86400) * .02; u.clock.value = this.clock % 1000;
+    u.open.value = 1 / ex; u.power.value = 10 ** (.08 + .235 * kp); u.arcs.value = 1.6 + .3 * kp; u.storm.value = Math.min(1, Math.max(0, (kp - 4.5) / 4)); if (!still) this.clock += dt * (.55 + .13 * kp);            // seconds; livelier in storms. The curtains always sway, also while time is paused, a few times faster than real ones
+     u.clock.value = this.clock % 1000;
   }
 }
