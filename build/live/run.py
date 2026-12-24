@@ -27,4 +27,4 @@ for f in os.listdir(OUT):
 new['trouble'] = bad; R.save(OUT + '/index.json', new)
 with open(OUT + '/README.md', 'w', encoding='utf-8') as f: f.write('Fresh data for the solar system page, collected every three hours by `.github/workflows/live.yml`. This branch is rewritten each time and keeps no history.\n\nClouds: NOAA GMGSI. Northern lights: GFZ Potsdam (CC BY 4.0) and NOAA SWPC. Sunspots and flares: NOAA SWPC and the Heliophysics Event Knowledgebase. Clouds of gas: NASA DONKI. Earthquakes: US Geological Survey. Storm tracks: NOAA IBTrACS. Satellites: CelesTrak.\n')
 print('done in', round(time.time() - t0), 's; trouble:', bad or 'none')
-if len(bad) > 6 or not new['clouds']: sys.exit(1)
+sys.stdout.flush(); os._exit(1 if len(bad) > 6 or not new['clouds'] else 0)                                # some library keeps threads alive that would hold up the end
