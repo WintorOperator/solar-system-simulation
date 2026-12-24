@@ -138,7 +138,7 @@ Plain JavaScript modules, no build step, so the files in the folder are the page
 
 ### Without internet
 
-The page keeps its own files on the device, so that it opens without a connection. This works on its own address only (or on `localhost`). Inside claude.ai it switches itself off, and the switch and the paragraph about it disappear.
+The page keeps its own files on the device, so that it opens without a connection. This works on its own address, or on `localhost`. Inside another page's frame it switches itself off, and the switch and the paragraph about it disappear.
 
 - After the first visit, 26 MB are kept: the code, all records and the smallest map of every world. From then on every map that was seen is kept too.
 - The switch "Keep everything on this device" under View fetches the rest: 267 MB, or 457 MB on Best, with a running count. It carries on after a break and stops when the device is full. Switching it off frees the room.
@@ -312,8 +312,6 @@ Checked against NASA's own software (SPICE) on 24 dates from 1550 to 2650, again
 ## Where it lives, and the limits there
 
 - **Repository:** everything, including `build/` and `finest/`. GitHub allows 100 MB per file, and a GitHub Pages website may be up to 1 GB. The project is about 440 MB. Keep it under 1 GB in total, and save big files only once, when they are final, because every version stays in the history.
-- **Preview on claude.ai:** at most 512 files and 256 MB. `finest/`, `build/`, `pictures/`, `offline.js`, `offline.json` and the `.md` files stay out. Best then uses the same ground as High and says so.
-- **On claude.ai** a page may load libraries only from known addresses such as jsDelivr, can't use service workers, downloads or alerts, and gets sound only after a tap.
 - **GitHub Pages** serves a project from a folder below the address, so every path in the page is relative.
 
 ## Stages
