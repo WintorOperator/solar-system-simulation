@@ -103,7 +103,16 @@ export class View {
   #place([e, u, n]) { const cl = Math.cos(this.lat), sl = Math.sin(this.lat), co = Math.cos(this.lon), so = Math.sin(this.lon), m = cl * n - sl * u; return [m * co - so * e, m * so + co * e, cl * u + sl * n]; }
   #carry(g, x, y) {
     const [e, u, n] = this.#under(x, y).p, turn = Math.atan2(n, u), s = Math.acos(clamp(g[2] / (Math.hypot(u, n) || 1), -1, 1)), off = v => Math.atan2(Math.sin(v - this.lat), Math.cos(v - this.lat)), a = off(turn + s), b = off(turn - s);
-    this.lat = clamp(this.lat + (Math.abs(a) < Math.abs(b) ? a : b), -89.4 * RAD, 89.4 * RAD); this.lon = Math.atan2(g[1], g[0]) - Math.atan2(e, n * Math.cos(this.lat) - u * Math.sin(this.lat));
+    const there = Math.abs(g[2]) < .998 * Math.hypot(u, n) ? smooth(.2, .5, n) : 0;                              // near the edge of the globe this would take a wild swing, so there the spot may slip a little
+    this.lat = clamp(this.lat + there * (Math.abs(a) < Math.abs(b) ? a : b), -89.4 * RAD, 89.4 * RAD); this.lon = Math.atan2(g[1], g[0]) - Math.atan2(e, n * Math.cos(this.lat) - u * Math.sin(this.lat));
+  }
+  /** The globe follows the finger. A sideways drag only turns it round its axis, and an upright one only tips it, so the view never climbs or sinks by itself. Close to the ground, where that makes hardly any difference, the spot that was grabbed is also kept exactly under the finger. */
+  #follow(dx, dy, x, y) {
+    const from = this.#under(x - dx, y - dy).p, side = this.#under(x, y - dy).p, to = this.#under(x, y).p, cH = Math.cos(this.heading), sH = Math.sin(this.heading), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), round = Math.max(.06, Math.cos(this.lat));
+    const across = p => Math.atan2(p[0] * cH - p[1] * sH, p[2]), upward = p => Math.atan2(p[0] * sH + p[1] * cH, p[2]), right = wrap(across(side) - across(from)), up = wrap(upward(side) - upward(to)); let lat = this.lat + up * cH + right * sH, turn = (up * sH - right * cH) / round;
+    if (Math.abs(sH) < .03 && cH > 0 && right) { const p = this.#place(from), q = this.#place(side), l = Math.abs(wrap(Math.atan2(p[1], p[0]) - Math.atan2(q[1], q[0]))); turn = -Math.sign(right) * Math.min(l, 2.2 * Math.abs(right) / round); }          // places nearer a pole need more of a turn to keep up
+    let lon = this.lon + turn; const near = smooth(900, 2600, this.#big); if (near > 0) { this.held ??= this.#place(from); this.#carry(this.held, x, y); const most = .35 * near * Math.hypot(right, up); lat += clamp(this.lat - lat, -most, most); lon += clamp(wrap(this.lon - lon), -most / round, most / round); } else this.held = null;
+    this.lat = clamp(lat, -89.4 * RAD, 89.4 * RAD); this.lon = lon;
   }
 
   /** A finger or the mouse takes hold here. On a globe it holds that spot of ground. In the wide view it holds the flat plate of orbits: its far half moves the other way when the plate turns, so there a sideways drag turns it the other way round. Up and down always mean the same. */
@@ -118,7 +127,7 @@ export class View {
   /** Move by dx, dy; x, y: where the pointer is now. */
   drag(dx, dy, x, y) {
     this.drift = 0; this.moved = 1; if (this.sky) { const k = 1 / this.f / this.zoom; this.sky.aim[0] += dx * k; this.sky.aim[1] += dy * k; return; }
-    if (x !== undefined && !this.flight && this.#big > 150) { this.held ??= this.#place(this.#under(x - dx, y - dy).p); this.#carry(this.held, x, y); }
+    if (x !== undefined && !this.flight && this.#big > 150) this.#follow(dx, dy, x, y);
     else { const k = Math.min(1 / this.#big, .0052), c = Math.cos(this.heading), s = Math.sin(this.heading); this.lat = clamp(this.lat + (dx * s + dy * c) * k, -89.4 * RAD, 89.4 * RAD); this.lon += (dy * s - dx * c) * (this.rate ? this.side * this.rate : k / Math.max(.06, Math.cos(this.lat))); }
     this.past.push([performance.now(), this.lon, this.lat]); if (this.past.length > 9) this.past.shift();
   }

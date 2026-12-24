@@ -9,7 +9,7 @@ An accurate, educational 3D solar system that runs in a web browser. Plain JavaS
 - **Accuracy comes first.** Positions, dates, names, sizes and events come from published records, never from memory. Note the source. Where something is estimated, rebuilt, drawn or only planned, the page says so.
 - **One wording for everyone:** plain words that suit a child and an expert alike. British spelling.
 - **The design is settled.** It is described under "How it looks" in `plan.md`. Don't restyle it.
-- **Live data** is collected by a job on GitHub (see "Live data" in `plan.md`). A cloud forecast waits until the owner has decided.
+- **Live data** is collected by a job on GitHub (see "Live data" in `plan.md`). The owner wants to think through a proper plan for live weather first (24 December 2026). Until then, keep what is there working and add nothing to it.
 - **Nothing personal** in any file or commit message. The project is meant to be public.
 - **Size:** under 1 GB altogether and under 100 MB per file, the limits of GitHub Pages and GitHub. Save big files only when they are final, because every version stays in the history.
 - **GitHub is the only host.** Ask the owner before adding an outside service, and before anything that can't be undone.
