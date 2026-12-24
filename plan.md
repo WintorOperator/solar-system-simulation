@@ -126,11 +126,12 @@ Plain JavaScript modules, no build step, so the files in the folder are the page
 | Where | What |
 |---|---|
 | `index.html`, `style.css` | The page, the About text and the design |
-| `js/` | 33 modules: `time` `ephemeris` `events` `timeline` (when and where), `stage` `worlds` `globe` `land` `air` `shaders` `render` `graphics` (drawing), `view` `labels` `panels` `link` `main` (handling), `weather` `storms` `nature` `aurora` `satellites` (Earth), `sunlife` `elsewhere` (Sun and other worlds), `flights` `missions` `models` `edges` (spacecraft and the far edge), `keep` (use without internet), `swaps` `hole` `portraits` (stand-ins), `sound` |
+| `js/` | 34 modules: `time` `ephemeris` `events` `timeline` (when and where), `stage` `worlds` `globe` `land` `air` `shaders` `render` `graphics` (drawing), `view` `labels` `panels` `link` `main` (handling), `weather` `storms` `nature` `aurora` `satellites` (Earth), `sunlife` `elsewhere` (Sun and other worlds), `flights` `missions` `models` `edges` (spacecraft and the far edge), `keep` (use without internet), `live` (fresh data), `swaps` `hole` `portraits` (stand-ins), `sound` |
 | `data/` | Orbits, spins, names, stars, spacecraft paths, events and records, 15 MB |
 | `maps/` | Pictures of the worlds and the cloud films, 231 MB |
 | `finest/` | The biggest maps, for Best only, 183 MB. The page works without them |
 | `audio/` | Three pieces of music and their credits, 11 MB |
+| `.github/workflows/live.yml` | The job that collects live data every three hours |
 | `offline.js`, `offline.json` | Opening without internet: the service worker, and the list of all files |
 | `manifest.json`, `icon-192.png`, `icon-512.png` | What a phone needs to put the page among its apps |
 | `CLAUDE.md`, `README.md`, `pictures/` | Rules for working on the project, and the introduction on GitHub with its pictures |
@@ -193,6 +194,17 @@ Civil clocks follow Earth's uneven spin. The gap (delta T) comes from Stephenson
 - Each picture also stores how the clouds drift until the next one, measured by comparing the two. Between pictures the clouds are carried along that drift, so they move instead of fading.
 - The films are VP9 in WebM files, 1536 × 960 dots: clouds on top, and below them drift east, drift north and height. The page decodes them with the browser's `VideoDecoder`.
 - The film is too coarse for the eye of a hurricane. Recorded storms are sharpened with a real hurricane's picture of the same strength, sized to fit.
+
+### Live data
+
+The page opens at the present moment, so it needs what has happened since it was made.
+
+- **The job.** `.github/workflows/live.yml` runs `build/live/run.py` on GitHub every three hours, at 47 minutes past, because NOAA's picture of the full hour is out about 40 minutes later. It is free for a public repository. The results go to the branch `live`, which always holds a single commit, so the repository does not grow. If nothing changes in the repository for 60 days, GitHub pauses the timetable, and "Enable workflow" on the Actions page starts it again.
+- **Clouds** (`build/live/clouds.py`): NOAA's GMGSI pictures become one film a day with a picture every three hours, made exactly like the stored year. What clear sky looks like through the year is kept in `build/live/clear`. After the newest picture the clouds are carried on for three hours the way they were drifting. The last picture then stays for up to nine hours if no other follows. After that the sky is clear.
+- **Records** (`build/live/records.py`): the Kp index, sunspots, flares, clouds of gas with NASA's predicted arrival, earthquakes from magnitude 5, tracks of tropical storms and the paths of satellites. They have the same form as the stored records, and replace them from a certain day on (1 December 2026 for the Sun, 23 December for quakes, 1 November for storms). Satellite paths are kept every few days, so past dates stay right as well.
+- **In the page** (`js/live.js`): it reads `index.json` first, which names the newest files. Their names change with what is in them. Every ten minutes it looks again, and it asks the US Geological Survey for the newest earthquakes and NOAA for the magnetic index directly.
+- **What the page says:** the Earth's card tells which satellite picture is on show and whether the strength of the northern lights is measured or predicted.
+- With a fresh path the space station was within half a kilometre of NASA's place for it on 24 December 2026.
 
 ### Natural events on Earth
 
@@ -330,7 +342,7 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 ### Later
 
 - **Read the facts aloud** (text to speech) for any world or object. A browser's own voice may be missing inside phone apps, so recorded narration is the fallback.
-- **Live data, live and forecast weather, and projections.** The owner wants to look into this later and to be reminded. It should not be built before then. One way: the GitHub version fetches the newest satellite pictures by itself every few hours.
+- **A cloud forecast** for up to five days, from the European weather centre or NOAA. Offered to the owner on 24 December 2026, not decided yet. It has to be marked as a forecast.
 - Ideas that came up but were never decided: a slow fly-in at the first visit, and guided tours such as Apollo 11, Voyager 2, the comet that struck Jupiter, or the 2024 eclipse.
 
 ## Decisions and why
@@ -341,7 +353,8 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 | Three.js in a web page | Runs on phones and computers without installing anything |
 | Clouds only where satellites saw them | Clouds that aren't real were misleading. "Always" stays available for looks |
 | Famous satellites on, swarms off | Thousands of dots would hide everything else |
-| Historic weather now, live and forecast weather later | Records can be saved with the page. Live data adds complexity and is to be discussed first |
+| Live data through a job in the repository | It is free, needs no other service, and visitors load small finished files instead of every source |
+| A branch with a single commit for live data | New pictures every three hours would fill the history of the main branch within a few years |
 | Music by Kevin MacLeod | Free to use with a credit, and it fits |
 | Raised ground and heavy light only on High and Best | Phones stay smooth, and a good computer still gets a stunning picture |
 | The finest maps in their own folder | They don't fit in the preview, and the page can do without them |
@@ -379,6 +392,12 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 - A trail drawn in space slides off its launch pad as the Earth turns. For the first hours, carry it round with the ground.
 - Keep drawing only while something moves, to save battery. Anything that arrives late, such as a map tile, has to wake the page.
 
+### Live data
+
+- A cloud programme that has finished may still hang on GitHub, because a library keeps its threads alive. End it by force.
+- GitHub's file server remembers a missing file for five minutes, too. A new branch seems empty at first.
+- Two scripts with the same name in different folders (`storms.py`) hide each other. Load them by their path.
+
 ### Testing
 
 - Use it as a person would: taps, drags, pinches, wheel, keys, dates, events and links, at 360, 412 and 1280 px wide, on every graphics setting.
@@ -389,4 +408,4 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 
 ## What needs a yes first
 
-The owner approved `CLAUDE.md`, `README.md`, the public repository and GitHub Pages on 24 December 2026. Still to be asked: live weather, forecasts and future projections, any outside service, and removing anything that can't be brought back. No personal details go into any file, because a public repository can be read by anyone.
+The owner approved `CLAUDE.md`, `README.md`, the public repository and GitHub Pages on 24 December 2026. Live data was agreed the same day. Still to be asked: the cloud forecast, any outside service, and removing anything that can't be brought back. No personal details go into any file, because a public repository can be read by anyone.
