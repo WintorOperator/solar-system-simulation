@@ -362,7 +362,7 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 ### Later
 
 - **Read the facts aloud** (text to speech) for any world or object. A browser's own voice may be missing inside phone apps, so recorded narration is the fallback.
-- **A cloud forecast** for up to five days, from the European weather centre or NOAA. Offered to the owner on 24 December 2026, not decided yet. It has to be marked as a forecast.
+- **Live weather, the proper plan.** The owner wants time to think it through (24 December 2026). A first version of live data is online. Open questions: whether it stays as it is, and whether a cloud forecast for up to five days joins it, from the European weather centre or NOAA. A forecast has to be marked as one.
 - **Measured shapes** for Ceres, Vesta, Eros, Bennu, Ryugu and comet 67P. The archive that holds them refuses automatic downloads.
 - Ideas that came up but were never decided: a slow fly-in at the first visit, and guided tours such as Apollo 11, Voyager 2, the comet that struck Jupiter, or the 2024 eclipse.
 
@@ -407,6 +407,8 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 - A picture that has been handed to the graphics chip and closed reports a width of 0. Remember the width yourself.
 - In GLSL, `cast` and `out` are reserved words, `smoothstep` needs its edges in rising order, and a uniform must have the same type in the vertex and the fragment part.
 - Each of two fingers reports its own move. Wait for both before deciding whether they lean or pinch the view.
+- Changing the size of the drawing wipes the screen. Done after a picture, it shows as a black flash, and it happened whenever the page changed its sharpness to keep movement smooth. `picture.resize` therefore only notes the new size, and `picture.fit` applies it right before the next picture.
+- Keeping the grabbed spot exactly under the pointer throws the view about near the edge of the globe and near the poles. So a sideways drag only turns the globe and an upright one only tips it.
 - Mouse wheels with clicks send equal big steps, and touchpads send streams of small ones. Tell them apart.
 - Long lines are fine, but a comment before code on the same line swallows the code.
 - Flying to a launch takes the camera a few seconds. Hold the clock until it is there, or the rocket has gone.
@@ -429,4 +431,4 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 
 ## What needs a yes first
 
-The owner approved `CLAUDE.md`, `README.md`, the public repository and GitHub Pages on 24 December 2026. Live data was agreed the same day. Still to be asked: the cloud forecast, any outside service, and removing anything that can't be brought back. No personal details go into any file, because a public repository can be read by anyone.
+The owner approved `CLAUDE.md`, `README.md`, the public repository and GitHub Pages on 24 December 2026. A first version of live data went online the same day, before the owner had settled on a plan for it. Still to be asked: anything more to do with live weather, any outside service, and removing anything that can't be brought back. No personal details go into any file, because a public repository can be read by anyone.

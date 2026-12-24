@@ -1144,7 +1144,7 @@ void main() {
 // ---------------------------------------------------------------- lens and film
 export const shrink = { vertex: QUAD, fragment: `
 in vec2 vUv; out vec4 result; uniform sampler2D from; uniform vec2 texel; uniform float cap;
-vec3 at(float x, float y) { return clamp(texture(from, vUv + vec2(x, y) * texel).rgb, 0., cap); }
+vec3 at(float x, float y) { vec3 c = texture(from, vUv + vec2(x, y) * texel).rgb; return mix(vec3(0.), min(c, cap), greaterThan(c, vec3(0.))); }          // a dot that is not a number would spread, and turn a large part of the picture black
 void main() {
   result = vec4((at(0., 0.) * 4. + (at(-1., -1.) + at(1., -1.) + at(-1., 1.) + at(1., 1.)) * 2. + at(-2., 0.) + at(2., 0.) + at(0., -2.) + at(0., 2.)) / 16., 1.);
 }` };
@@ -1161,7 +1161,7 @@ ${PI}
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 void main() {
   vec3 c = mix(texture(scene, vUv).rgb, texture(bloom, vUv).rgb, bloomMix) * exposure;
-  c = max(c, 0.); float l = lum(c); c *= pow(max(l, 1e-5) / .42, .16);          // a touch more contrast, as pictures on black need
+  c = mix(vec3(0.), c, greaterThan(c, vec3(0.))); float l = lum(c); c *= pow(max(l, 1e-5) / .42, .16);          // a touch more contrast, as pictures on black need
   float peak = max(c.r, max(c.g, c.b)), start = .72;                            // keep colours true, roll the brightest off gently
   if (peak > start) { float d = 1. - start, now = 1. - d * d / (peak + d - start); c *= now / peak; c = mix(vec3(now), c, 1. / (.12 * (peak - now) + 1.)); }
   c = mix(12.92 * c, 1.055 * pow(max(c, 1e-6), vec3(1. / 2.4)) - .055, step(.0031308, c));
