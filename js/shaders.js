@@ -781,26 +781,37 @@ void main() { vP = position; gl_Position = place(position); }
 `,
   fragment: `
 in vec3 vP; out vec4 result;
-uniform vec3 eye, sun, north, south, night; uniform float squash, strength, storm, clock; uniform vec2 band; uniform sampler2D fluff;
+uniform vec3 eye, sun, north, south, night; uniform float squash, open, power, storm, clock, arcs; uniform vec2 band; uniform sampler2D fluff;
 ${PI}
-const float TOP = 1.055, KM = 6378.137;
+const float TOP = 1.055, KM = 6378.137, THIN = .085;   // THIN: how thick a curtain is, as a share of the gap to the next
+float noise(vec2 p, float lod) { return textureLod(fluff, p, lod).g - .5; }
+// Curtains hang wherever this number is whole. It grows from the pole side of the ring to the other, and folds as it goes round.
+float folds(float w, float turn) { return (w - band.x) / (band.y - band.x) * arcs + noise(vec2(turn * 2., w * 1.7 + clock * .03), 4.8) * 5.2 + noise(vec2(turn * 9., w * 1.6 - clock * .05), 3.) * .75 + noise(vec2(turn * 41., clock * .11), 2.) * .16; }
+float passed(float g) { float n = floor(g + .5); return n + .5 * tanh((g - n) / THIN) / tanh(.5 / THIN); }      // how much curtain lies before this point: thin ones are never missed, however long the steps
 void main() {
   vec3 toBall = vec3(1., 1., 1. / squash), o = eye * toBall, d = normalize(vP * toBall - o), s = normalize(sun * toBall); float b = dot(o, d); vec3 side = o - d * b; float c = dot(side, side), high = TOP * TOP - c; if (high <= 0.) discard;
   float a = max(0., -b - sqrt(high)), e = -b + sqrt(high); if (c < 1. && b < 0.) e = -b - sqrt(1. - c);
   vec3 p0 = normalize(o + d * a), p1 = normalize(o + d * e), mid = normalize(p0 + p1); vec3 pole = dot(mid, north) > 0. ? north : south;
-  if (acos(clamp(dot(mid, pole), -1., 1.)) > band.y + .03 + acos(clamp(dot(p0, p1), -1., 1.)) * .5 || min(dot(p0, s), dot(p1, s)) > .1) discard;
-  vec3 e1 = normalize(night - pole * dot(night, pole)), e2 = cross(pole, e1), L = vec3(0.); int N = e - a > .11 ? 46 : 24; float step1 = (e - a) / float(N), t = a + step1 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
-  for (int i = 0; i < N; i++, t += step1) {
-    vec3 p = o + d * t; float r = length(p), h = (r - 1.) * KM; if (h < 90.) continue; p /= r;
-    float w = acos(clamp(dot(p, pole), -1., 1.)), x = (w - band.x) / (band.y - band.x); if (x < -.3 || x > 1.2) continue;
+  if (acos(clamp(dot(mid, pole), -1., 1.)) > band.y + .06 + acos(clamp(dot(p0, p1), -1., 1.)) * .5 || min(dot(p0, s), dot(p1, s)) > .1) discard;
+  vec3 e1 = normalize(night - pole * dot(night, pole)), e2 = cross(pole, e1); float G = 0., R = 0., V = 0., was = 0.; int N = c > 1. && e - a > .11 ? 40 : e - a > .11 ? 30 : 22; float shift = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))), t = a; bool fresh = true;
+  for (int i = 0; i <= N; i++) {                    // from among the lights, steps start short and grow; from outside they are all the same
+    float u = clamp((float(i) + shift) / float(N), 0., 1.), t1 = a + (e - a) * (a > 0. ? u : u * u), step1 = t1 - t; t = t1; vec3 q = o + d * t1; float rq = length(q); if (rq < 1.0125) { fresh = true; continue; } q /= rq;
+    float w = acos(clamp(dot(q, pole), -1., 1.)), x = (w - band.x) / (band.y - band.x); if (x < -.35 || x > 1.3) { fresh = true; continue; }
+    float turn = atan(dot(q, e2), dot(q, e1)) / (2. * PI), g = folds(w, turn), from = was, jump = g - from; bool first = fresh; was = g; fresh = false; if (first) continue;
+    // light from the curtains crossed on this stretch comes from the very spot where they were crossed
+    float sheet, at = .5, which = floor(max(g, from) + .5); if (abs(jump) < .004) { float z = g - floor(g + .5), k = 1. / cosh(z / THIN); sheet = .5 / THIN * k * k; } else { sheet = (passed(g) - passed(from)) / jump; at = clamp((which - from) / jump, 0., 1.); }
+    vec3 p = o + d * (t1 - step1 * (1. - at)); float r = length(p), h = (r - 1.) * KM; if (h < 90.) continue; p /= r;
     float dark = 1. - smoothstep(-.12, .06, dot(p, s)); if (dark <= 0.) continue;
-    float round1 = atan(dot(p, e2), dot(p, e1)) / (2. * PI), curl = (textureLod(fluff, vec2(round1 * 9., w * 3. + clock * .1), 3.5).g - .5) * .035, n = textureLod(fluff, vec2(round1 * 2., (w + curl) * 2.6 + clock * .05), 4.6).g, m = textureLod(fluff, vec2(round1 * 3. + .3, (w - curl) * 4. - clock * .08), 4.2).g;
-    float lines = pow(1. - min(abs(n - .5) * 9., 1.), 3.) + .8 * pow(1. - min(abs(m - .5) * 10., 1.), 3.), rays = .25 + 1.5 * textureLod(fluff, vec2(round1 * 40. + clock * .3, w * 2.), 1.5).g, midnight = .55 + .45 * cos(round1 * 2. * PI);
-    float spread = smoothstep(-.3, .15, x) * (1. - smoothstep(.45, 1.2, x)), glow = spread * (.13 + .95 * lines * rays) * dark * midnight;
-    float green = smoothstep(92., 112., h) * exp(-max(h - 112., 0.) / 42.), red = smoothstep(140., 240., h) * exp(-max(h - 240., 0.) / 55.) * (.07 + .26 * storm), low = smoothstep(88., 95., h) * exp(-max(h - 95., 0.) / 9.) * storm * .5;
-    L += (green * vec3(.10, 1., .38) + red * vec3(1., .07, .16) + low * vec3(.62, .22, 1.)) * glow;
+    float spread = smoothstep(-.3, .12, x) * (1. - smoothstep(.55, 1.25, x)), midnight = .55 + .45 * cos(turn * 2. * PI), lively = 0., rays = .6; if (spread < .01) continue;
+    if (sheet > .01) { lively = smoothstep(-.10, .24, noise(vec2(turn * 3. + which * .377, which * .219 + clock * .04), 4.4)); if (lively > .02) rays = .35 + 1.3 * smoothstep(-.22, .3, noise(vec2(turn * 67. + clock * .25, w * 3.), clamp(log2(step1 * KM / 9.), 1., 4.))); }
+    float glow = spread * dark * midnight * (.02 + .42 * sheet * (.05 + .95 * lively * lively) * rays) * step1 * KM / 52.;
+    G += glow * smoothstep(95., 107., h) * exp(-max(h - 107., 0.) / (30. + 22. * rays)); R += glow * smoothstep(150., 230., h) * exp(-max(h - 230., 0.) / 60.) * (.03 + .30 * storm * storm); V += glow * smoothstep(90., 96., h) * exp(-max(h - 96., 0.) / 7.) * storm;
   }
-  result = vec4(L * step1 * KM / 100. * strength * .62, 0.);
+  // brightness in thousands of rayleighs, weighed the way eyes used to the dark weigh colours: green counts most
+  vec3 K = vec3(R, G, V) * power; float Y = K.y + .16 * K.x + .25 * K.z; if (Y < .004) discard;
+  vec3 hue = (K.y * vec3(.12, 1.18, .42) + K.x * vec3(.80, .06, .13) + K.z * vec3(.55, .13, .85)) / Y; hue /= max(lum(hue), .001); hue = mix(hue, vec3(1.), .12); hue *= min(1., 2.6 / max(hue.r, max(hue.g, hue.b)));
+  float seen = .017 * (pow(1. + Y, .6) - 1.), colour = smoothstep(.45, 2.1, log(1. + Y + .3 * K.x) / 2.302585);        // the Milky Way is about 1. Below 3 or so eyes see no colour
+  result = vec4(mix(vec3(.93, 1.01, .98), hue, colour) * seen * open, 0.);
 }` };
 
 // ---------------------------------------------------------------- rings

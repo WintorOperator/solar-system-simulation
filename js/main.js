@@ -190,6 +190,7 @@ async function start(saved = {}) {
     if (link.sky) { const [la, lo] = link.place ?? [], at = link.place ? { name: await nameAt(la, lo).catch(() => 'Earth'), lat: la, lon: lo } : await town().then(p => bestPlace([placeOf(link.world)], clock.t, p, false)).catch(() => ({ name: 'Greenwich', lat: 51.48, lon: 0 })); await fromEarth(link.world, { at, fov: link.fov ?? null, scope: link.az === undefined, az: link.az ?? null, alt: link.alt ?? null, slip: link.slip }); if (link.az !== undefined && link.fov) view.sky.fov = link.fov; }
     else {
       if (!glide) { view.flight = null; Object.assign(view, view.welcome(link.world)); wide = link.wide; refresh(); layout(); }                    // the buttons for this world take up room, so put them there before measuring how much is left
+      await stage.finding;                              // the finest maps let the camera come closer, so wait to hear whether they are there
       const to = { ...view.welcome(link.world), ...link.view }; if (link.world === 'sun' && !link.wide && !link.view.range) to.range = view.framing('sun'); if (link.half > view.half) to.range *= link.half / view.half; to.range = Math.max(view.closest(link.world), Math.min(view.farthest, to.range)); wide = link.wide; view.leaveSky(); if (glide) view.fly(to); else { view.flight = null; Object.assign(view, to); } view.drift = 0; }
     refresh(); wake(60);
   };
