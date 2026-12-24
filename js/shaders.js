@@ -85,6 +85,12 @@ out vec2 vUv;
 void main() { vUv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }
 `;
 
+/** Fills the picture. vS: where to look, as sideways and upward tangents. */
+const milkyVertex = `
+out vec2 vS; uniform vec2 lens, shift;
+void main() { vS = (position.xy - shift) * lens; gl_Position = vec4(position.xy, 0., 1.); }
+`;
+
 /** Table 1: how much sunlight survives down to each height, for each angle of the Sun. */
 export const airSunTable = { vertex: QUAD, fragment: `
 in vec2 vUv; out vec4 result;
@@ -508,6 +514,67 @@ void main() {
   float a = max(0., -b - sqrt(out2)), e = -b + sqrt(out2); if (e <= a) discard;
   vec3 T, L = airAlong(o, d, a, e, s, false, STEPS, T);
   result = vec4(L * airGlow, 1. - lum(T));
+}` };
+
+// ---------------------------------------------------------------- the sky from the ground
+// Directions here are east, north and straight up. The whole dome is worked out into a small picture, finest near the
+// horizon, and looked up from there. The same sums give blue days, orange evenings, moonlit nights and the dark of an eclipse.
+const DOME = `
+const float DIP = .6;                              // the picture starts this far below the horizon, in degrees
+vec2 domeUv(vec3 d) { float al = asin(clamp(d.z, -1., 1.)) * 180. / PI; return vec2(atan(d.x, d.y) / (2. * PI), sqrt(clamp((al + DIP) / (90. + DIP), 0., 1.)) * 127. / 128. + .5 / 128.); }
+`;
+export const skyDome = { vertex: QUAD, fragment: `
+in vec2 vUv; out vec4 result;
+uniform vec3 toSun, toMoon, moonAt; uniform float moonShine, moonSize, sunSize, veiled, tall, gain, late;       // moonAt: from the middle of the Earth, in Earth radii. veiled: 1 while the Moon hides part of the Sun
+${PI}${DOME}${AIR}
+${SHADE.slice(SHADE.indexOf('float covered'), SHADE.indexOf('float sunlight'))}
+void main() {
+  float az = (vUv.x) * 2. * PI, k = clamp((vUv.y * 128. - .5) / 127., 0., 1.), al = max(k * k * (90. + DIP) - DIP, 0.) * PI / 180.; vec3 d = vec3(sin(az) * cos(al), cos(az) * cos(al), sin(al)), o = vec3(0., 0., 1. + tall);
+  float b = dot(o, d), top = 1. + airLimit.x, end = -b + sqrt(b * b - dot(o, o) + top * top), mu = dot(d, toSun), mm = dot(d, toMoon);
+  float gasSun = .0596831 * (1. + mu * mu), hazeSun = forward(mu, airLimit.y), gasMoon = .0596831 * (1. + mm * mm), hazeMoon = forward(mm, airLimit.y), t = 0.; vec3 T = vec3(1.), L = vec3(0.);
+  for (int i = 1; i <= 48; i++) {
+    float x = float(i) / 48., next = end * x * x, dt = next - t; vec3 p = o + d * (t + .5 * dt); t = next; float r = length(p), h = max(0., r - 1.), up = dot(p, toSun) / r, lit = 1.;
+    if (veiled > 0.) { vec3 m = moonAt - p; float far = length(m); lit = 1. - covered(sunSize, moonSize / far, length(m / far - toSun)); }
+    vec3 gas, haze, lost; airAt(h, gas, haze, lost); vec3 all = gas + haze, S = sunAt(h, up) * lit * (gas * gasSun + haze * hazeSun) + manyAt(h, up) * max(lit, 6e-4) * all;
+    if (moonShine > 0.) { float um = dot(p, toMoon) / r; S += moonShine * (sunAt(h, um) * (gas * gasMoon + haze * hazeMoon) + manyAt(h, um) * all); }
+    vec3 through = exp(-lost * dt); L += T * (S - S * through) / max(lost, vec3(1e-6)); T *= through;
+  }
+  // deep twilight is light scattered so many times that the sums above miss it: this much comes from measurements
+  L += late * vec3(.42, .94, 2.9) * (1. + 2.2 * exp(-al * 4.) * pow(.5 + .5 * dot(normalize(d.xy + 1e-6), normalize(toSun.xy + 1e-6)), 2.));
+  float c = cos(al) / 1.0141;                      // on the darkest night the air itself still glows a little, from a layer 90 km up
+  result = vec4(min((L * PI + vec3(.66, .84, 1.16) * 5e-9 / sqrt(1. - c * c) * T) * gain, 6e4), 1.);          // as bright as eyes will see it: the numbers in the picture cannot get as small as a night sky
+}` };
+/** The line where the land ends: low hills, the same every time you come back to a place. Heights in radians. */
+const HILLS = `
+uniform float seed, dot1;                          // dot1: the angle one dot of the picture covers
+float rough(vec2 p) { vec2 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); vec4 h = fract(sin(vec4(dot(i, vec2(127.1, 311.7)), dot(i + vec2(1., 0.), vec2(127.1, 311.7)), dot(i + vec2(0., 1.), vec2(127.1, 311.7)), dot(i + vec2(1., 1.), vec2(127.1, 311.7))) + seed) * 43758.5453); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
+float hills(float az, float base, float tallest, float wide, float shift) {
+  vec2 q = vec2(sin(az), cos(az)) * wide + shift; float h = 0., a = .5, w = 1. / wide;
+  for (int i = 0; i < 12; i++) { if (w < dot1 * 1.5) break; h += a * rough(q); q = q * 2.03 + 7.7; a *= i < 3 ? .46 : .36; w *= .5; }
+  return base + tallest * h * h;
+}
+vec2 ridges(float az, float al) { return al > .064 ? vec2(-1.) : al < -.0032 ? vec2(1.) : vec2(hills(az, .0010, .062, 2.3, 3.), hills(az, -.0030, .034, 5.1, 11.)); }      // the farther row and the nearer one; only worked out where they can be
+`;
+export const skyVeil = { vertex: milkyVertex, fragment: `
+in vec2 vS; out vec4 result;
+uniform mat3 turn; uniform float tall;
+${PI}${AIR}${HILLS}
+void main() {
+  vec3 d = normalize(turn * vec3(vS, -1.)); float al = asin(clamp(d.z, -1., 1.)), az = atan(d.x, d.y), edge; vec2 h = ridges(az, al); edge = max(h.x, h.y);
+  result = vec4(texture(airSun, sunUv(tall, max(d.z, 0.))).rgb * clamp((al - edge) / dot1 + .5, 0., 1.), 1.);
+}` };
+export const skyGlow = { vertex: milkyVertex, fragment: `
+in vec2 vS; out vec4 result;
+uniform mat3 turn; uniform sampler2D dome; uniform float dark; uniform vec3 daylight;         // daylight: what falls on level ground, as eyes see it
+${PI}${DOME}${HILLS}
+void main() {
+  vec3 d = normalize(turn * vec3(vS, -1.)); float al = asin(clamp(d.z, -1., 1.)), az = atan(d.x, d.y); vec2 h = ridges(az, al); float near = h.y, sky = clamp((al - max(h.x, h.y)) / dot1 + .5, 0., 1.);
+  vec3 air = textureLod(dome, domeUv(d), 0.).rgb, low = textureLod(dome, domeUv(vec3(d.xy / max(length(d.xy), 1e-4), .012)), 0.).rgb, L = air * sky;
+  if (sky < 1.) {                                  // drawn, not measured: two rows of hills and a plain, paler the farther off they are
+    float plain = smoothstep(0., -.16, al), n = al > -1.4 ? rough(vec2(az * 26., al * 90.)) * .5 + rough(vec2(az * 90., al * 330.)) * .5 : .5; vec3 back = vec3(.075, .088, .062) * daylight, front = vec3(.082, .088, .052) * daylight * (.88 + .24 * n * (1. - plain)) * mix(1., .55, plain);
+    float isNear = clamp((near - al) / dot1 + .5, 0., 1.); L += mix(mix(back, low, .34), mix(front, low, .07 * (1. - plain)), isNear) * (1. - sky);
+  }
+  result = vec4(L * dark, 0.);
 }` };
 
 // ---------------------------------------------------------------- raised ground
@@ -987,10 +1054,7 @@ void main() {
 
 // ---------------------------------------------------------------- sky
 export const milkyWay = {
-  vertex: `
-out vec2 vS; uniform vec2 lens, shift;
-void main() { vS = (position.xy - shift) * lens; gl_Position = vec4(position.xy, 0., 1.); }
-`,
+  vertex: milkyVertex,
   fragment: `
 in vec2 vS; out vec4 result;
 uniform sampler2D sky; uniform mat3 turn; uniform float level;     // camera axes to the sky's own (equatorial) axes

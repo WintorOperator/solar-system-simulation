@@ -74,7 +74,9 @@ export class Card {
 }
 
 // ---------------------------------------------------------------- dialogs
-export function dialogs({ go, showEvent, clock, options, setOption, sound, graphics, finest, swaps, fleet, wild, keep }) {
+/** Places to look up from that show how different the sky is around the world. */
+const SUGGESTED = ['London', 'New York', 'Los Angeles', 'São Paulo', 'Cape Town', 'Nairobi', 'Cairo', 'Delhi', 'Tokyo', 'Singapore', 'Sydney', 'Auckland', 'Honolulu', 'Reykjavík', 'Mount Everest', 'South Pole'];
+export function dialogs({ go, showEvent, clock, options, setOption, sound, graphics, finest, swaps, fleet, wild, stand, keep }) {
   const sheet = (id, title, build) => { const d = $(id), body = el('div'), x = cross(); x.addEventListener('click', () => d.close()); d.replaceChildren(el('div', { class: 'bar' }, el('h2', { id: `${id}-h`, text: title }), x), body); d.addEventListener('click', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right || e.clientY > r.bottom) d.close(); } }); return { d, body, open() { build(body); if (!d.open) d.showModal(); } }; };
 
   const dates = sheet('dates', 'Go to a date', body => {
@@ -162,6 +164,17 @@ export function dialogs({ go, showEvent, clock, options, setOption, sound, graph
     body.replaceChildren(...(list ? [...some('Comets', ['comet']), ...some('From other stars', ['star']), ...some('Asteroids, and one dwarf planet', ['asteroid', 'dwarf']), el('p', { class: 'fine', text: 'Paths come from NASA’s Jet Propulsion Laboratory. Sizes are measured where that was possible, and the hills and craters on them are drawn. So is the length of a comet’s tail. Which way it points is worked out.' })] : [el('p', { class: 'fine', text: 'The comets have not loaded yet. Try again in a moment.' })]));
   });
 
+  const spots = sheet('stand', 'Where do you stand?', body => {
+    const find = el('input', { type: 'search', placeholder: 'City or famous sight', 'aria-label': 'Find a place', autocomplete: 'off' }), list = el('ul', { class: 'cast spots' }), now = stand.now(), plain = s => s.normalize('NFD').replace(/[^A-Za-z ]/g, '').toLowerCase();
+    const row = (p, words) => el('li', {}, el('button', { type: 'button', 'aria-pressed': String(now?.name === p.name && now?.lat === p.lat), onclick: () => { spots.d.close(); stand.go({ name: p.name, lat: p.lat, lon: p.lon }); } }, el('span', {}, el('b', { text: p.name }), el('small', { text: words ?? p.about }))));
+    const fill = async () => {
+      let all, home; try { [all, home] = await Promise.all([stand.list(), stand.town()]); } catch { list.replaceChildren(el('li', { class: 'fine', text: 'The list of places did not load. Check your connection and try again.' })); return; } const q = plain(find.value).trim();
+      if (!q) { list.replaceChildren(row(home, 'The main city of your time zone'), ...SUGGESTED.map(n => all.find(p => p.name === n)).filter(p => p && p.name !== home.name).map(p => row(p))); return; }
+      const hits = all.map(p => [plain(p.name), p]).filter(([n]) => n.startsWith(q) || n.includes(' ' + q)).sort((a, b) => b[0].startsWith(q) - a[0].startsWith(q) || a[1].rank - b[1].rank).slice(0, 40).map(([, p]) => row(p)); list.replaceChildren(...(hits.length ? hits : [el('li', { class: 'fine', text: 'No place of that name in the list. Try a bigger city close by.' })]));
+    };
+    find.addEventListener('input', fill); body.replaceChildren(el('div', { class: 'fields one' }, find), list, el('p', { class: 'fine', text: 'The sky is worked out for the place you choose. Your own location is never asked for or sent. The hills on the horizon are drawn, not those of the real place.' })); fill();
+  });
+
   const about = sheet('about', 'About this simulation', body => { body.innerHTML = $('about-text').innerHTML; if (!keep) body.querySelector('.own').remove(); });
-  return { dates, events, settings, layers, link, swap, about, fleet: crew, wild: stray };
+  return { dates, events, settings, layers, link, swap, about, fleet: crew, wild: stray, stand: spots };
 }

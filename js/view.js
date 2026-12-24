@@ -2,8 +2,9 @@
 // the ground you take hold of stays under the pointer, zooming goes towards the pointer, and nothing leans or turns
 // unless you ask. Zooming in on another world makes it the one the camera circles; zooming far out gives the Sun back.
 // Between worlds it glides by pulling back, sweeping across and closing in (van Wijk & Nuij 2003, "Smooth and efficient
-// zooming and panning"). A second mode looks out from Earth through a telescope.
+// zooming and panning"). A second mode stands on the ground somewhere on Earth and looks up, with bare eyes or through a telescope.
 import { AU, PARENT } from './ephemeris.js';
+import { stand, lift } from './horizon.js';
 
 const RAD = Math.PI / 180, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], len = a => Math.hypot(a[0], a[1], a[2]);
@@ -126,7 +127,7 @@ export class View {
   loosen() { this.held = null; this.side = 1; this.rate = this.focus === 'sun' && this.#big < 150 ? .004 : 0; this.spin = null; this.rise = 0; }
   /** Move by dx, dy; x, y: where the pointer is now. */
   drag(dx, dy, x, y) {
-    this.drift = 0; this.moved = 1; if (this.sky) { const k = 1 / this.f / this.zoom; this.sky.aim[0] += dx * k; this.sky.aim[1] += dy * k; return; }
+    this.drift = 0; this.moved = 1; if (this.sky) { this.#glance(dx, dy); return; }
     if (x !== undefined && !this.flight && this.#big > 150) this.#follow(dx, dy, x, y);
     else { const k = Math.min(1 / this.#big, .0052), c = Math.cos(this.heading), s = Math.sin(this.heading); this.lat = clamp(this.lat + (dx * s + dy * c) * k, -89.4 * RAD, 89.4 * RAD); this.lon += (dy * s - dx * c) * (this.rate ? this.side * this.rate : k / Math.max(.06, Math.cos(this.lat))); }
     this.past.push([performance.now(), this.lon, this.lat]); if (this.past.length > 9) this.past.shift();
@@ -138,7 +139,7 @@ export class View {
 
   /** Zoom by a factor (below 1: closer), eased in over a few frames. at: a pixel whose spot of ground should stay where it is; without it the middle stays. now: at once, for fingers. */
   zoomBy(k, at = null, now = false) {
-    this.drift = 0; this.moved = 1; if (this.sky) { this.sky.goal = clamp((this.sky.goal ?? this.sky.fov ?? 1) * k, .004, 70); if (now) this.sky.fov = this.sky.goal; return; }
+    this.drift = 0; this.moved = 1; if (this.sky) { const s = this.sky; if (!s.fov) return; s.move = null; s.goal = clamp((s.goal ?? s.fov) * k, .004, this.widest * 1.2); return; }
     const range = clamp((now || !this.goal ? this.range : this.goal.range) * k, this.closest(this.focus), this.farthest); if (now || this.flight) { this.goal = null; if (this.flight) this.range = range; else this.#closeIn(range, at); } else this.goal = { range, at };
   }
   #closeIn(range, at) {
@@ -146,7 +147,7 @@ export class View {
     if (this.rise && k > 1 && Math.abs(this.lat) < this.rise) this.lat += (this.rise * (this.lat < 0 ? -1 : 1) - this.lat) * (1 - k ** -.9); if (k > 1) this.#letGo();
   }
   /** As close, or as far out, as it goes? */
-  get limits() { if (this.sky) return [this.sky.fov <= .0041, this.sky.fov >= 69]; const r = this.goal?.range ?? this.range; return [r <= this.closest(this.focus) * 1.002, this.focus === 'sun' && r >= this.farthest * .998]; }
+  get limits() { if (this.sky) return [this.sky.fov <= .0041, this.sky.fov >= this.widest * 1.19]; const r = this.goal?.range ?? this.range; return [r <= this.closest(this.focus) * 1.002, this.focus === 'sun' && r >= this.farthest * .998]; }
   /** Two fingers: the ground between them stays between them while the picture grows, turns and moves along. */
   pinch(from, to, k, turn) {
     if (this.sky) { this.zoomBy(k, null, true); this.drag(to.x - from.x, to.y - from.y); return; } const u = this.#big > 40 && !this.flight ? this.#under(from.x, from.y) : null, g = u?.on ? this.#place(u.p) : null; this.zoomBy(k, null, true); if (turn) this.twist(turn); if (g) this.#carry(g, to.x, to.y);
@@ -155,7 +156,7 @@ export class View {
   twist(a) { this.heading -= a; this.straighten = 0; this.moved = 1; }
   lean(a) { this.tilt = clamp(clamp(this.tilt, 0, this.steepest()) + a, 0, this.steepest()); this.straighten = 0; this.moved = 1; }
   /** Upright again: north up, straight down. */
-  level() { this.straighten = 1; this.moved = 1; if (this.sky) this.sky.aim = [0, 0]; }
+  level() { if (this.sky) { this.lookAgain(); return; } this.straighten = 1; this.moved = 1; }
 
   // ---- which world the camera circles
   /** Make another world the one the camera circles, from where the camera is now; the picture then swings round to it. False if the scene would jump. */
@@ -217,10 +218,25 @@ export class View {
     const back = unit(add(add(base.back, base.right, a), base.up, b)), rt = unit(cross(up, back)); this.away = w; return { C: add(mul(dir, w), gap, left), back, right: rt, up: cross(back, rt), n: dir, h: up };
   }
 
-  // ---- looking out from Earth
-  lookFromEarth(target, { place = null, fov } = {}) { const b = this.body(target); this.flight = this.goal = this.swing = null; this.drift = 0; this.sky = { target, place, aim: [0, 0], fov: fov ?? null, back: this.sky?.back ?? this.state() }; this.moved = 1; if (!fov) this.sky.fit = 3.2 * (b.outer > 1 ? 1.9 : 1); }
+  // ---- looking up from the ground
+  /** How much sky bare eyes take in, in degrees across the shorter side of the free space, without stretching the far sides of a wide screen too much. */
+  get widest() { const r = Math.min(...this.room) / 2; return 2 * Math.atan(r / Math.max(r / Math.tan(32 * RAD), this.width / 2 / Math.tan(50 * RAD))) / RAD; }
+  /** Stand at a place and look at something. place: { name, lat, lon }. fov: how much sky the telescope takes in, in degrees. scope: use it straight away. az, alt: look that way with bare eyes instead. slip: how far beside the target the telescope points. */
+  lookFromEarth(target, { place, fov = null, scope = false, az = null, alt = null, slip = null } = {}) {
+    const was = this.sky, b = this.body(target), here = was && was.lat === place.lat && was.lon === place.lon; this.flight = this.goal = this.swing = null; this.drift = 0; this.moved = 1;
+    this.sky = { target, place, lat: place.lat, lon: place.lon, narrow: fov, fit: 3.2 * (b.outer > 1 ? 1.9 : 1), naked: !scope, az, alt, slip, off: [0, 0, 0], follow: az === null, fov: here ? was.fov : null, goal: null, gaze: here ? was.gaze : null, move: null, back: was?.back ?? this.state() }; if (here && was.gaze) this.#turn();
+  }
   leaveSky() { if (!this.sky) return; const s = this.sky.back; this.sky = null; this.#adopt(s); this.moved = 1; }
-  get zoom() { return this.sky ? Math.min(this.room[0], this.room[1]) / 2 / Math.tan(this.sky.fov / 2 * RAD) / this.f : 1; }
+  /** How far beside its target the telescope points, sideways and upwards. */
+  get slip() { const s = this.sky; return s?.right ? [dot(s.off, s.right), dot(s.off, cross(mul(s.gaze, -1), s.right))] : [0, 0]; }
+  /** Pick up the telescope, or put it down again. */
+  telescope(on) { const s = this.sky; if (!s || s.naked === !on) return; s.naked = !on; s.goal = null; if (on) s.off = [0, 0, 0]; else { s.az = s.alt = null; s.follow = true; } this.#turn(); }
+  /** Look at the target again from wherever it now is: after a jump in time, or when the view was turned away. */
+  lookAgain() { const s = this.sky; if (!s) return; s.off = [0, 0, 0]; s.az = s.alt = null; s.follow = true; s.goal = null; if (s.gaze) this.#turn(); }
+  #turn() { const s = this.sky; s.move = { from: s.gaze.slice(), w0: s.fov, t: 0, path: null }; this.moved = 1; }
+  get zoom() { return this.sky?.fov ? Math.min(...this.room) / 2 / Math.tan(this.sky.fov / 2 * RAD) / this.f : 1; }
+  /** Is the eyepiece in front of the eye? 0 to 1. */
+  get scoped() { const s = this.sky; return s?.fov && !(s.naked && !s.move) ? smooth(.44, .2, s.fov / this.widest) : 0; }
 
   /** Beside a spacecraft, the camera keeps the planet it is passing (or the Sun) on the same side, unless that would make the sky spin. */
   #ride(dt) {
@@ -228,20 +244,36 @@ export class View {
     if (d && Math.abs(v[2]) < .85 * len(v) && Math.abs(d) < dt * 1.6) { this.lon += d; this.moved = 1; if (this.held) { const [x, y, z] = this.held, c = Math.cos(d), s = Math.sin(d); this.held = [c * x - s * y, s * x + c * y, z]; } }
   }
 
-  #skyPose() {
-    const s = this.sky, e = this.body('earth'), t = this.body(s.target); let C = [0, 0, 0], up = [e.M[6], e.M[7], e.M[8]];
-    if (s.place) { const [la, lo] = s.place.map(v => v * RAD), n = out(e.M, [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)]); C = mul(n, e.mean); up = n; }
-    const v = [t.at[0] - e.at[0] - C[0], t.at[1] - e.at[1] - C[1], t.at[2] - e.at[2] - C[2]], d = len(v); if (!s.fov) s.fov = clamp(2 * Math.asin(Math.min(1, t.R / d)) / RAD * s.fit, .004, 60); s.high = s.place ? Math.asin(dot(v, up) / d) / RAD : null; s.away = d;
-    let back = mul(v, -1 / d), right = unit(cross(up, back)), u = cross(back, right); back = unit(add(add(back, right, s.aim[0]), u, -s.aim[1])); right = unit(cross(up, back)); u = cross(back, right); return { C, back, right, up: u };
+  #skyPose(dt) {
+    const s = this.sky, e = this.body('earth'), t = this.body(s.target), { C, up, east, north } = stand(e.M, s.lat, s.lon), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)); for (let i = 0; i < 3; i++) C[i] += up[i] * .0017;
+    const v = [0, 1, 2].map(i => t.at[i] - e.at[i] - C[i]), away = len(v), h0 = Math.asin(clamp(dot(v, up) / away, -1, 1)), h = h0 + lift(h0), az = Math.atan2(dot(v, east), dot(v, north)), way = (az, h) => add(mul(add(mul(north, Math.cos(az)), east, Math.sin(az)), Math.cos(h)), up, Math.sin(h)), d = way(az, h);
+    const { widest } = this, px = Math.min(...this.room) / 2 / Math.tan(widest / 2 * RAD), [H, V] = this.room.map(l => 2 * Math.atan(l / 2 / px)), tele = Math.min(widest, s.narrow ?? clamp(2 * Math.asin(Math.min(1, t.R / away)) / RAD * s.fit, .004, 60)), up2 = h > -.01;
+    if (s.az === null) { s.az = az; s.alt = h > .62 * V ? h - .27 * V : .3 * V; } else if (s.naked && s.follow && !s.move && up2) {                    // the land stays put and things cross the sky, but what you are watching is not lost from sight
+      const a = wrap(az - s.az), side = .34 * H / Math.max(.2, Math.cos(h)), b = h - s.alt; if (Math.abs(a) > side) s.az += a - Math.sign(a) * side; if (b > .36 * V) s.alt += b - .36 * V; else if (b < -.3 * V && s.alt > .3 * V) s.alt = Math.max(.3 * V, s.alt + b + .3 * V);
+    }
+    if (s.slip) { const w = unit(cross(up, mul(d, -1))), u = cross(d, mul(w, -1)); s.off = add(mul(w, s.slip[0]), u, s.slip[1]); s.slip = null; }
+    s.fov ??= s.naked ? widest : tele; let g = s.naked ? way(s.az, s.alt) : unit(add(d, s.off));
+    if (s.move) {
+      const m = s.move, end = s.naked ? widest : tele, far = Math.acos(clamp(dot(m.from, g), -1, 1)); m.path ??= glide(m.w0 * RAD, end * RAD, far); m.t += dt; const time = clamp(.5 + m.path.length * .3, .7, 3), k = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : clamp(m.t / time, 0, 1), ease = k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2;
+      if (k >= 1) { s.move = null; s.fov = end; } else { const [left, w] = m.path.at(m.path.length * ease); g = unit(swing(g, m.from, left)); s.fov = w / RAD; } this.moved = 1;
+    } else if (s.goal) {
+      const left = Math.log(s.goal / s.fov), done = Math.abs(left) < .0015, was = s.fov; s.fov = done ? s.goal : was * Math.exp(left * (1 - Math.exp(-dt * 10))); if (done) s.goal = null; this.moved = 1;
+      if (s.fov < was && up2 && s.follow) g = unit(add(d, add(g, d, -1), (s.fov / was) ** 1.35));                    // zooming in draws the eye to what it is looking at
+      if (s.naked && s.fov < .3 * widest && (s.follow ? up2 : dot(g, up) > .02)) s.naked = false; else if (!s.naked && s.fov > .46 * widest) { s.naked = true; s.follow = true; }
+      if (s.naked) { s.alt = clamp(Math.asin(clamp(dot(g, up), -1, 1)), -.35, 1.553); s.az = Math.atan2(dot(g, east), dot(g, north)); } else s.off = add(g, d, -1);
+    }
+    s.gaze = g; Object.assign(s, { up, east, north, high: h / RAD, towards: (az / RAD + 360) % 360, away, near: Math.tan(32 * RAD) / Math.tan(s.fov / 2 * RAD), scope: this.scoped, looking: Math.atan2(dot(g, east), dot(g, north)) });
+    const back = mul(g, -1), side = cross(up, back), l = len(side), right = l > 1e-3 ? mul(side, 1 / l) : s.right ?? east; s.right = right; return { C, back, right, up: cross(back, right) };
   }
+  /** Turn the eyes, or push the telescope, by some pixels. */
+  #glance(dx, dy) { const s = this.sky, k = 1 / this.f / this.zoom; if (!s.right) return; s.follow = false; s.move = null; if (s.naked) { s.az -= dx * k / Math.max(.15, Math.cos(s.alt)); s.alt = clamp(s.alt + dy * k, -.35, 1.553); } else s.off = add(add(s.off, s.right, -dx * k), cross(mul(s.gaze, -1), s.right), dy * k); }
 
   /** Advance one frame and return the camera for the stage. */
   update(dt) {
     const [t, r, b, l] = this.inset, goal = [(l - r) / 2, (t - b) / 2]; for (let i = 0; i < 2; i++) { const g = goal[i] - this.shift[i]; this.shift[i] += Math.abs(g) < .3 ? g : g * Math.min(1, dt * 9); if (Math.abs(g) >= .3) this.moved = 1; }
     if (this.goal && !this.flight && !this.sky) { const { range, at } = this.goal, left = Math.log(range / this.range), done = Math.abs(left) < .0015; if (done) this.goal = null; this.#closeIn(done ? range : this.range * Math.exp(left * (1 - Math.exp(-dt * 10))), at); this.moved = 1; }
-    if (this.sky?.goal && this.sky.fov) { const left = Math.log(this.sky.goal / this.sky.fov), done = Math.abs(left) < .0015; this.sky.fov = done ? this.sky.goal : this.sky.fov * Math.exp(left * (1 - Math.exp(-dt * 10))); if (done) this.sky.goal = null; this.moved = 1; }
     const frame = { focus: this.focus, f: this.f, width: this.width, height: this.height, shift: this.shift, sky: null, skip: null };
-    if (this.sky) { const p = this.#skyPose(); Object.assign(frame, p, { focus: 'earth', skip: 'earth', sky: this.sky, f: this.f * this.zoom }); this.wide = 0; this.C = p.C; return frame; }
+    if (this.sky) { const p = this.#skyPose(dt); Object.assign(frame, p, { focus: 'earth', skip: 'earth', sky: this.sky, f: this.f * this.zoom }); this.wide = 0; this.C = p.C; return frame; }
     if (!this.flight) {
       if (this.spin) { const [a, b] = this.spin, k = Math.exp(-dt * 2.7); this.lon += a * dt; this.lat = clamp(this.lat + b * dt, -89.4 * RAD, 89.4 * RAD); this.spin = Math.hypot(a, b) * Math.max(this.#big, 100) > 5 ? [a * k, b * k] : null; this.moved = 1; }
       if (this.drift) { this.lon += this.drift * dt; this.moved = 1; }

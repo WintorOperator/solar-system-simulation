@@ -1,5 +1,5 @@
 // Start-up, the frame loop, touch and mouse, and the glue between the picture and the buttons.
-import { loadClock, FIRST_YEAR, LAST_YEAR } from './time.js';
+import { loadClock, civilJD, FIRST_YEAR, LAST_YEAR } from './time.js';
 import { loadBasics, loadCentury, ready, position, orientation, radii, toLatLon, PLANETS, MOONS_OF, PARENT, AU } from './ephemeris.js';
 import { WORLDS } from './worlds.js';
 import { Clock, Ruler, clockWords } from './timeline.js';
@@ -10,6 +10,7 @@ import { writeLink, readLink } from './link.js';
 import { guestOf, meanRadius, widthWords, the, start as capital } from './swaps.js';
 import { portrait, portraitOf, emblem, wanderer } from './portraits.js';
 import { FLEET, VISITORS } from './flights.js';
+import { homeTown, places, nameAt, inSky, crossing, nextGood, bestPlace, eclipsePlace, timeOfDay, wind } from './horizon.js';
 import { uOf, tOf } from './storms.js';
 import { Graphics, SAID } from './graphics.js';
 
@@ -76,13 +77,13 @@ async function start(saved = {}) {
 
   // ---- going places
   const awayFromSun = (w, base = w) => { const p = position(w, clock.t), s = position('sun', clock.t); return view.facing(base, [p[0] - s[0], p[1] - s[1], p[2] - s[2]]); }, fromSun = () => awayFromSun('earth', 'sun');                                                     // the side that faces Earth, where the spots were recorded
-  const visit = (name, extra = {}, how) => { closeSpot(); unchase(); sound.play('arrive', { gain: .7 }); labels.mark = extra.mark ?? null; view.fly({ focus: name === 'system' ? 'sun' : name, ...(name === 'sun' ? { range: view.framing('sun'), lon: view.clearSide('sun', fromSun()), lat: .1 } : {}), ...extra }, how); wide = name === 'system'; if (!$('card').hidden) { if (wide || picked && !roomy()) card.close(); else facts(view.focus); } refresh(); wake(); };
+  const visit = (name, extra = {}, how) => { asking++; closeSpot(); unchase(); sound.play('arrive', { gain: .7 }); labels.mark = extra.mark ?? null; view.fly({ focus: name === 'system' ? 'sun' : name, ...(name === 'sun' ? { range: view.framing('sun'), lon: view.clearSide('sun', fromSun()), lat: .1 } : {}), ...extra }, how); wide = name === 'system'; if (!$('card').hidden) { if (wide || picked && !roomy()) card.close(); else facts(view.focus); } refresh(); wake(); };
   /** Room for panels beside the picture? On a phone they cover it. */
   const roomy = () => innerWidth >= 720 && innerHeight > 520;
   /** The facts about something. Away from where the camera is they come as a preview, with a button to go there. */
   let picked = null; const facts = name => { const b = stage.chosen(name), sky = !!view.sky, here = sky ? view.sky.target : view.focus; picked = name !== here || name === 'sun' && wide && !sky ? name : null; labels.picked = picked; card.offer = picked ? { text: sky ? 'Turn to it' : 'Fly there', go: () => travel(name) } : null; if (!roomy()) panels.layers.show(false); if (b.type === 'craft') card.board(b, stage, (q, t) => stage.missions.sure(q, t), showEvent); else card.open(name, b.guest); wake(); };
   /** Go to what was selected: fly there, or turn to it while looking from Earth. */
-  const travel = name => { if (view.sky) { fromEarth(name); if (!$('card').hidden) { if (roomy()) facts(name); else card.close(); } } else visit(name); };
+  const travel = name => { if (view.sky) { fromEarth(name, { at: view.sky.place, scope: !view.sky.naked }); if (!$('card').hidden) { if (roomy()) facts(name); else card.close(); } } else visit(name); };
   /** Go to a spacecraft: now if it is flying, or else at the best moment of its journey. */
   const aboard = async id => {
     const b = stage.missions.of[id]; if (b.sat) { if (!b.flight.flying(clock.t)) goTime(null); if (Math.abs(clock.speed) > 2) { clock.jump(clock.t, 2, true); ruler.fit(); } }          // a satellite is as it is now, and it takes only an hour and a half to go round
@@ -93,8 +94,35 @@ async function start(saved = {}) {
   const adrift = b => { if (b.visitor) { visit('system'); note(`The path of ${b.info.name} is not known for this date.`, 9000); return; } const t = clock.t, over = t > b.flight.from, end = over ? flightsOf(b.name).findLast(e => e.t <= t + .01 && (e.what === 'landing' || e.what === 'end')) : null, w = over ? b.flight.spells.at(-1).body : 'earth'; visit(end?.world ?? w, end?.place && end.world ? { frame: 'ground', lat: clampLat(end.place[0]) * RAD, lon: end.place[1] * RAD, range: view.body(end.world).R * (end.world === 'earth' ? .5 : .9), mark: { world: end.world, place: end.place, text: b.info.name } } : {}); note(end ? `${end.title}. ${end.detail}.` : over ? b.c.end ?? `${b.info.name}’s path ends here.` : `${b.info.name} had not lifted off yet.`, 9000); };
   const unchase = () => { chase = null; stage.marked = null; if (stage.missions) stage.missions.marked = null; };
   let wide = true, standing = '', steady = null, eclipse = null, chase = null, waiting = false;                 // wide: looking at the whole system rather than at the Sun
-  const fromEarth = (name, extra) => { closeSpot(); labels.mark = null; view.lookFromEarth(name, extra); refresh(); wake(); };
-  const goTime = t => { sound.play('jump', { gain: .7 }); if (t === null) clock.goNow(); else clock.jump(t); wake(); refresh(); };
+  // standing on Earth: at the place the visitor chose, or in the main city of their time zone
+  let post = null, asking = 0; const town = async () => { if (!post) { try { post = JSON.parse(localStorage.getItem('solar-place')); } catch { /* nothing kept */ } if (typeof post?.lat !== 'number') post = await homeTown(); } return post; }, settleAt = p => { post = p; try { localStorage.setItem('solar-place', JSON.stringify(p)); } catch { /* not allowed here */ } };
+  /** Look at something from the ground. at: from this place instead. fov: how much sky the telescope takes in. scope: look through the telescope at once; show: after a moment, once the sky around it has been seen. */
+  const fromEarth = async (name, { at = null, show = false, quiet = false, ...how } = {}) => {
+    const turn = ++asking; closeSpot(); labels.mark = null; if (!quiet) note(null); let place; try { place = at ?? await town(); } catch (e) { console.warn(e); note('The list of places did not load. Check your connection and try again.'); return; } if (turn !== asking) return;
+    const first = !view.sky; if (first) sound.play('arrive', { gain: .6 }); unchase(); wide = false; settle(); view.lookFromEarth(name, { ...how, place }); stripFor = null; refresh(); wake(60); if (show) setTimeout(() => { if (turn === asking && view.sky?.naked && mood() !== 'below') { view.telescope(true); refresh(); wake(); } }, calm ? 900 : 2600); else if (!quiet) setTimeout(() => { if (turn === asking && view.sky && $('note').hidden) explain(); }, 250);
+  };
+  /** Go to an event in the sky, at a place from which it can be seen. list: everything that must be up; dark: whether the sky must be dark. */
+  const watch = async (e, name, { list = [name], dark = false, ...how } = {}) => {
+    const turn = ++asking; let here, at; try { here = await town(); at = await bestPlace(list, e.t, here, dark); } catch (x) { console.warn(x); note('The list of places did not load. Check your connection and try again.'); return; } if (turn !== asking) return;
+    fromEarth(name, { at, show: true, quiet: true, ...how }); note(`${e.title}. ${e.detail}.${at === here ? '' : ` Seen from ${at.name}, because it is out of sight in ${here.name}.`}`, 10000);
+  };
+  /** Can it be seen right now? below: under the horizon; low: so near it that the hills may hide it; daylight: hidden by the blue sky; faint: too faint for bare eyes. */
+  const mood = () => {
+    const s = view.sky, g = stage.ground?.now; if (!s || s.high === undefined || !g) return ''; const b = stage.bodies[s.target]; if (s.high < -.25) return 'below'; if (s.high < 2) return 'low'; if (s.target === 'sun' || s.target === 'moon' || b.type === 'star') return 'fine'; const mag = b.visitor ? 3 : stage.magnitude(b); return mag > g.eyes + .4 ? g.sunHigh > -9 ? 'daylight' : 'faint' : 'fine';
+  };
+  /** Where something is at any time: by name, or for a comet by its path. */
+  const placeOf = name => { const b = stage.bodies[name]; if (b.type !== 'craft') return name; return t => { const s = b.flight.spell(t), p = position(s.body, t), q = b.flight.state(t); return [p[0] + q[0], p[1] + q[1], p[2] + q[2]]; }; };
+  /** Say why something cannot be seen from here. */
+  const explain = () => {
+    const s = view.sky, how = mood(), name = the(stage.chosen(s.target).info.name), it = capital(name), at = s.place.name; if (how === 'below') { const t = crossing(placeOf(s.target), clock.t, s, true); note(`${it} is below the horizon in ${at}. ${t ? `It rises at ${clockWords(t).hour}.` : 'It does not rise there today.'}`, 9000); }
+    else if (how === 'low') note(`${it} is very low in ${at}, so the hills may hide it.`, 8000); else if (how === 'daylight') note(`It is day in ${at}, so the blue sky hides ${name}.`, 8000); else if (how === 'faint') note(`${it} is too faint for bare eyes. The telescope shows it.`, 8000);
+  };
+  /** Move time on to when it can be seen well from here. */
+  const waitForIt = () => {
+    const s = view.sky, t = nextGood(placeOf(s.target), clock.t, s); if (!t) { note(`${capital(the(stage.chosen(s.target).info.name))} cannot be seen well from ${s.place.name} in the next 500 days.`, 8000); return; }
+    sound.play('jump', { gain: .7 }); clock.jump(t, 1, clock.playing); settle(); ruler.fit(); view.lookAgain(); const q = inSky(placeOf(s.target), t, s.lat, s.lon), w = clockWords(t); note(`${w.day}, ${w.hour}: ${the(stage.chosen(s.target).info.name)} is ${Math.round(q.high)}° up in the ${wind(q.az)}.`, 9000); refresh(); wake(60);
+  };
+  const goTime = t => { sound.play('jump', { gain: .7 }); if (t === null) clock.goNow(); else clock.jump(t); if (view.sky && ready(clock.t)) { settle(); view.lookAgain(); } wake(); refresh(); };
   const home = () => { unchase(); visit('system'); };
   /** After a jump in time: put the worlds in their new places at once, so that a flight aims for the sunlit side as it is then. */
   const settle = () => { if (ready(clock.t)) stage.locate(clock.t, clock.rate, 0, view.wide); };
@@ -106,12 +134,12 @@ async function start(saved = {}) {
     if (swapped().length) dress([]);                   // events happened to the real worlds
     const r = e.row, set = (t, speed, play = true) => { clock.jump(t, speed, play); settle(); ruler.fit(); sound.play(e.kind === 'solar' || e.kind === 'lunar' ? 'eclipse' : 'jump', { gain: .8 }); };
     if (e.kind === 'solar') { set(e.t - 50 / 1440, 3); const [lat, lon] = e.place; visit('earth', { frame: 'ground', lat: clampLat(lat) * RAD, lon: lon * RAD, range: view.body('earth').R * 1.9, mark: { world: 'earth', place: e.place, text: 'Greatest eclipse' } }); note(`${e.title}. ${e.detail}.`, 9000); eclipse = e; }
-    else if (e.kind === 'lunar') { set(e.t - 110 / 1440, 3); fromEarth('moon'); note(`${e.title}. ${e.detail}.`, 9000); }
-    else if (e.kind === 'transit') { set(e.t - r[3] / 48, 3); fromEarth('sun'); note(`${e.title}. ${e.detail}.`, 9000); }
-    else if (e.kind === 'pair') { set(e.t, 1, false); fromEarth(r[2] === 'jupiter' ? 'jupiter' : r[3], { fov: Math.max(.35, r[4] / 60 * 3.2) }); note(`${e.title}. ${e.detail}.`, 9000); }
-    else if (e.kind === 'gathering') { set(e.t, 1, false); fromEarth('jupiter', { fov: Math.min(68, r[2] * 2.1) }); note(`${e.title}. ${e.detail}.`, 9000); }
-    else if (e.kind === 'rings') { set(e.t, 1, false); fromEarth('saturn'); note(`${e.title}. ${e.detail}.`, 9000); }
-    else if (e.kind === 'phase') { set(e.t, 1, false); fromEarth('moon'); note(`${e.title}. ${e.detail}.`, 7000); }
+    else if (e.kind === 'lunar') { set(e.t - 110 / 1440, 3); watch(e, 'moon'); }
+    else if (e.kind === 'transit') { set(e.t - r[3] / 48, 3); watch(e, 'sun'); }
+    else if (e.kind === 'pair') { set(e.t, 1, false); watch(e, r[2] === 'jupiter' ? 'jupiter' : r[3], { list: [r[2], r[3]], dark: true, fov: Math.max(.35, r[4] / 60 * 3.2) }); }
+    else if (e.kind === 'gathering') { set(e.t, 1, false); watch(e, 'jupiter', { list: ['mercury', 'venus', 'mars', 'jupiter', 'saturn'], dark: true, fov: Math.min(68, r[2] * 2.1) }); }
+    else if (e.kind === 'rings') { set(e.t, 1, false); watch(e, 'saturn', { dark: true }); }
+    else if (e.kind === 'phase') { set(e.t, 1, false); watch(e, 'moon'); }
     else if (e.kind === 'storm') { const i = r[2], tr = stage.storms.track(i); set(Math.max(e.t - 2, tOf(tr.u0 + .1)), 5); const s = stage.storms.state(i, uOf(clock.t)); visit('earth', { frame: 'ground', lat: s.lat * RAD, lon: s.lon * RAD, range: 4600, heading: 0, tilt: 0 }); chase = i; note(`${e.title}. ${e.detail}.`, 9000); }
     else if (e.kind === 'flare') { set(e.t - 14 / 1440, 2); const b = stage.sunlife.flares.find(f => tOf(f[0]) === e.t); visit('sun', b && b[2] !== null ? { ...stage.sunlife.lookAt(b), heading: 0, tilt: 0 } : {}); note(`${e.title}. ${e.detail}.`, 10000); }
     else if (e.kind === 'solarstorm') { set(e.t - (e.loose ? 0 : .35), e.loose ? 3 : 4); visit('earth', { frame: 'space', lon: awayFromSun('earth') + .9, lat: 58 * RAD, range: view.body('earth').R * 4.6 }); note(`${e.title}. ${e.detail}.`, 10000); }
@@ -159,7 +187,7 @@ async function start(saved = {}) {
   const follow = async (link, glide = true) => {
     if (FLEET.has(link.world) || VISITORS.has(link.world)) { await crewed(link.world); if (!stage.missions?.of[link.world]?.flight.flying(link.t ?? clock.t)) { link.world = 'sun'; link.wide = true; link.view = {}; } }
     if (link.swaps.length || swapped().length) await dress(link.swaps); if (link.t !== undefined) { clock.jump(link.t, 1, true); settle(); } Object.assign(options, link.options); apply(); if (WORLDS[link.world]?.under) stage.setUnder(link.world, link.under); closeSpot(); labels.mark = null; note(null);
-    if (link.sky) { wide = false; view.lookFromEarth(link.world, { place: link.place ?? null, fov: link.fov }); view.sky.aim = link.aim; }
+    if (link.sky) { const [la, lo] = link.place ?? [], at = link.place ? { name: await nameAt(la, lo).catch(() => 'Earth'), lat: la, lon: lo } : await town().then(p => bestPlace([placeOf(link.world)], clock.t, p, false)).catch(() => ({ name: 'Greenwich', lat: 51.48, lon: 0 })); await fromEarth(link.world, { at, fov: link.fov ?? null, scope: link.az === undefined, az: link.az ?? null, alt: link.alt ?? null, slip: link.slip }); if (link.az !== undefined && link.fov) view.sky.fov = link.fov; }
     else {
       if (!glide) { view.flight = null; Object.assign(view, view.welcome(link.world)); wide = link.wide; refresh(); layout(); }                    // the buttons for this world take up room, so put them there before measuring how much is left
       const to = { ...view.welcome(link.world), ...link.view }; if (link.world === 'sun' && !link.wide && !link.view.range) to.range = view.framing('sun'); if (link.half > view.half) to.range *= link.half / view.half; to.range = Math.max(view.closest(link.world), Math.min(view.farthest, to.range)); wide = link.wide; view.leaveSky(); if (glide) view.fly(to); else { view.flight = null; Object.assign(view, to); } view.drift = 0; }
@@ -182,7 +210,7 @@ async function start(saved = {}) {
   const swapIn = async (place, key) => {
     const g = key ? guestOf(key) : null, fromHere = view.sky?.target === place, whole = view.focus === 'sun' && wide && !view.sky;
     if (g?.type === 'hole' && !stage.hole) { note('Fetching the black hole…', 0); try { await stage.addHole(); note(null); } catch (e) { console.warn(e); note('The black hole did not load. Check your connection and try again.'); return; } }
-    const here = place === view.focus && !view.sky; stage.swap(place, g, !calm); stripFor = null; settle(); if (fromHere && inSight(place)) fromEarth(place); else if (whole && !g) visit('system', {}, { anew: here }); else visit(place, {}, { anew: here }); note(g ? tale(place, g) : null, 9000); words();
+    const here = place === view.focus && !view.sky; stage.swap(place, g, !calm); stripFor = null; settle(); if (fromHere && inSight(place)) fromEarth(place, { at: view.sky.place, scope: !view.sky.naked }); else if (whole && !g) visit('system', {}, { anew: here }); else visit(place, {}, { anew: here }); note(g ? tale(place, g) : null, 9000); words();
   };
   /** What to say when a stand-in arrives. */
   const tale = (place, g) => {
@@ -195,7 +223,7 @@ async function start(saved = {}) {
   stage.ontuck = g => note(`${capital(the(g.info.name))} is hidden while you are inside it.`, 6000);
 
   // ---- buttons
-  const panels = dialogs({ go: goTime, showEvent, clock, options, setOption, sound, graphics, finest: () => stage.finest, swaps: { now: swapped, put: swapIn, picture: g => portraitOf(g, index) }, fleet: { go: aboard, list: roster }, wild: { go: aboard, list: strays }, keep: keeps ? () => keeper : null }); for (const b of document.querySelectorAll('[data-open]')) b.addEventListener('click', () => panels[b.dataset.open].open());
+  const panels = dialogs({ go: goTime, showEvent, clock, options, setOption, sound, graphics, finest: () => stage.finest, swaps: { now: swapped, put: swapIn, picture: g => portraitOf(g, index) }, fleet: { go: aboard, list: roster }, wild: { go: aboard, list: strays }, stand: { list: places, town: homeTown, now: () => view.sky?.place, go: p => { settleAt(p); fromEarth(view.sky.target, { at: p, scope: !view.sky.naked }); } }, keep: keeps ? () => keeper : null }); for (const b of document.querySelectorAll('[data-open]')) b.addEventListener('click', () => panels[b.dataset.open].open());
   $('layered').onclick = () => panels.layers.show(); panels.layers.onchange = on => { $('layered').setAttribute('aria-expanded', String(on)); if (on && !roomy() && !$('card').hidden) card.close(); layout(); wake(); };
   const hush = () => { const off = sound.silent, b = $('mute'); b.setAttribute('aria-pressed', String(off)); b.setAttribute('aria-label', off ? 'Sound is off. Turn it on' : 'Mute'); b.title = off ? 'Turn the sound on (M)' : 'Mute (M)'; }, mute = () => { if (!sound.silent) sound.setMuted(true); else if (sound.music || sound.effects) sound.setMuted(false); else { sound.setMusic(true); sound.setEffects(true); } }; sound.onswitch = hush; hush(); $('mute').onclick = mute;
   /** A link to exactly this view: through the phone's own menu for sharing, or copied. */
@@ -203,7 +231,7 @@ async function start(saved = {}) {
     const link = share(); if (navigator.share && matchMedia('(pointer: coarse)').matches) try { await navigator.share({ title: document.title, url: link }); return; } catch (e) { if (e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(link); note('Link copied. It opens this date, place and angle.'); } catch { panels.link.text = link; panels.link.open(); }
   };
-  $('slower').onclick = () => { clock.slower(); ruler.fit(); refresh(); wake(); }; $('faster').onclick = () => { clock.faster(); ruler.fit(); refresh(); wake(); }; $('toggle').onclick = () => { clock.playing = !clock.playing; refresh(); wake(); }; $('now').onclick = () => { clock.goNow(); refresh(); wake(); }; $('compass').onclick = () => { view.level(); wake(); }; $('leave').onclick = home;
+  $('slower').onclick = () => { clock.slower(); ruler.fit(); refresh(); wake(); }; $('faster').onclick = () => { clock.faster(); ruler.fit(); refresh(); wake(); }; $('toggle').onclick = () => { clock.playing = !clock.playing; refresh(); wake(); }; $('now').onclick = () => { clock.goNow(); if (view.sky && ready(clock.t)) { settle(); view.lookAgain(); } refresh(); wake(); }; $('compass').onclick = () => { view.level(); wake(); }; $('leave').onclick = home;
   let spanWords = 0; const zoomTime = level => { ruler.level = level; $('speed').textContent = `${ruler.words} across`; clearTimeout(spanWords); spanWords = setTimeout(() => { spanWords = 0; refresh(); }, 1400); wake(); };
   for (const [id, step, hold] of [['closer', () => zoom(.5), dt => view.zoomBy(Math.exp(-2.3 * dt))], ['further', () => zoom(2), dt => view.zoomBy(Math.exp(2.3 * dt))], ['finer', () => zoomTime(ruler.level + .04), dt => zoomTime(ruler.level + .2 * dt)], ['wider', () => zoomTime(ruler.level - .04), dt => zoomTime(ruler.level - .2 * dt)]]) {           // a click zooms one step, holding it down keeps going
     const b = $(id); let timer = 0, long = false; const stop = () => { clearTimeout(timer); if (steady === hold) steady = null; }; b.addEventListener('pointerdown', e => { b.setPointerCapture(e.pointerId); long = false; clearTimeout(timer); timer = setTimeout(() => { long = true; steady = hold; wake(); }, 260); });
@@ -218,25 +246,35 @@ async function start(saved = {}) {
   let stripFor = null; const strip = () => { const home = view.sky ? view.sky.target : view.focus, sailing = stage.bodies[home].type === 'craft', sys = stage.bodies[home].system, key = MOONS_OF[sys] ? sys : ''; if (key !== stripFor) { stripFor = key; chips.replaceChildren(chip('system', 'All'), fly(), stray(), chip('sun', 'Sun'), ...PLANETS.flatMap(p => [chip(p, WORLDS[p].name), ...(p === key ? MOONS_OF[p].map(m => chip(m, WORLDS[m].name, true)) : [])])); } const on = home === 'sun' && wide && !view.sky ? 'system' : sailing ? stage.bodies[home].visitor ? 'wild' : 'fleet' : home; for (const b of chips.children) { const is = b.dataset.world === on; if (is !== (b.getAttribute('aria-current') === 'true')) { b.setAttribute('aria-current', String(is)); if (is) { const r = b.offsetLeft - chips.clientWidth / 2 + b.offsetWidth / 2; chips.scrollTo({ left: r }); } } } };
 
   // ---- words around the picture
-  let acts = ''; function refresh() {
+  let acts = '', seeing = ''; function refresh() {
     const home = view.sky ? view.sky.target : view.focus, whole = home === 'sun' && wide && !view.sky, b = stage.chosen(home), g = b.guest, w = b.info, many = swapped(); $('name').textContent = whole ? 'Solar system' : w.name; $('leave').hidden = whole; labels.whole = whole; strip();
     $('toggle').classList.toggle('on', clock.playing); $('toggle').setAttribute('aria-label', clock.playing ? 'Pause' : 'Play'); if (!spanWords) $('speed').textContent = clock.playing ? clock.words : 'Paused'; $('now').hidden = clock.live; $('slower').disabled = clock.speed <= -10; $('faster').disabled = clock.speed >= 10;
-    const dark = eclipse && Math.abs(clock.t - eclipse.t) < .14 && !view.sky && home === 'earth' && !many.length, close = whole || view.sky ? null : near(home), visible = inSight(home), key = [home, whole, !!view.sky, b.under, !$('card').hidden && !picked, dark, many.join(), close, visible, options.film].join(); if (key !== acts) {
-      acts = key; const pills = []; if (!whole) pills.push(el('button', { type: 'button', text: 'Facts', 'aria-pressed': String(!$('card').hidden && !picked), onclick: () => { if ($('card').hidden || picked) facts(home); else card.close(); } }));
-      if (view.sky) pills.push(el('button', { type: 'button', text: 'Leave Earth', onclick: () => { view.leaveSky(); visit(home); } })); else if (!whole && visible) pills.push(el('button', { type: 'button', text: 'See from Earth', onclick: () => fromEarth(home, b.visitor ? { fov: Math.max(3, Math.min(62, stage.missions.breadth(b) * 2.7)) } : undefined) }));
-      if (dark) pills.push(el('button', { type: 'button', text: 'See it from the ground', onclick: () => fromEarth('sun', { place: eclipse.place }) }));
+    const dark = eclipse && Math.abs(clock.t - eclipse.t) < .14 && !view.sky && home === 'earth' && !many.length, close = whole || view.sky ? null : near(home), visible = inSight(home), sky = view.sky, how = seeing = mood(), key = [home, whole, sky && [sky.naked, sky.place.name, how].join(), b.under, !$('card').hidden && !picked, dark, many.join(), close, visible, options.film].join(); if (key !== acts) {
+      acts = key; const pills = [];
+      if (sky) {
+        if (how && (how !== 'below' || !sky.naked)) pills.push(el('button', { type: 'button', class: 'lens', text: sky.naked ? 'Telescope' : 'Naked eye', onclick: () => { asking++; note(null); view.telescope(sky.naked); if (view.sky.target === 'sun' && !view.sky.naked && stage.ground?.now.clear > .003) note('Shown through a dark filter made for the Sun. Never look at the real Sun through a telescope without one.', 9000); refresh(); wake(60); } }));
+        if (how === 'below' || how === 'low' || how === 'daylight') pills.push(el('button', { type: 'button', text: how === 'daylight' ? 'Jump to nightfall' : 'Jump to when it is up', onclick: waitForIt })); pills.push(el('button', { type: 'button', text: `From ${sky.place.name}`, onclick: () => panels.stand.open() }));
+      }
+      if (!whole) pills.push(el('button', { type: 'button', text: 'Facts', 'aria-pressed': String(!$('card').hidden && !picked), onclick: () => { if ($('card').hidden || picked) facts(home); else card.close(); } }));
+      if (sky) pills.splice(-1, 0, el('button', { type: 'button', text: 'Leave Earth', onclick: () => { view.leaveSky(); visit(home); } })); else if (!whole && visible) pills.push(el('button', { type: 'button', text: 'See from Earth', onclick: () => fromEarth(home, b.visitor ? { fov: Math.max(3, Math.min(62, stage.missions.breadth(b) * 2.7)) } : {}) }));
+      if (dark) pills.push(el('button', { type: 'button', text: 'See it from the ground', onclick: async () => fromEarth('sun', { at: await eclipsePlace(eclipse.t, eclipse.place) }) }));
       if (w.under && !view.sky && !whole) pills.push(el('button', { type: 'button', 'aria-pressed': String(!!b.under), text: w.under.off, onclick: () => { stage.setUnder(home, !b.under); if (b.under) note(w.under.note, 8000); refresh(); wake(60); } }));
       if (g?.key === 'gargantua' && !whole) pills.push(el('button', { type: 'button', 'aria-pressed': String(options.film), text: 'As in the film', onclick: () => { setOption('film', !options.film); note(options.film ? 'As in the film: it spins more slowly, and its light is even all round.' : 'As it would really look: gas coming towards you is brighter and bluer, and gas going away is dimmer and redder.', 8000); refresh(); } }));
       if (close !== null) pills.push(el('button', { type: 'button', text: close ? 'Compare sizes' : 'Go closer', onclick: () => { if (near(home)) visit(home); else visit(home, { range: view.framing(home, .66, true) - b.R }); } }));
-      if (b.type === 'craft') pills.push(el('button', { type: 'button', text: 'See its path', onclick: () => path(home) })); else pills.push(el('button', { type: 'button', text: 'Swap', onclick: () => panels.swap.open(home) }));
+      if (b.type === 'craft') pills.push(el('button', { type: 'button', text: 'See its path', onclick: () => path(home) })); else if (!sky || how === 'fine' || how === 'faint') pills.push(el('button', { type: 'button', text: 'Swap', onclick: () => panels.swap.open(home) }));
       if (whole ? many.length : g) pills.push(el('button', { type: 'button', text: whole ? 'Put everything back' : `Put ${the(nameOf(home))} back`, onclick: () => { if (!whole) { swapIn(home, null); return; } const had = !!stage.guests.sun; note(null); dress([]); visit('system', {}, { anew: had }); } }));
       $('acts').replaceChildren(...pills); mind();
     }
   }
+  /** Where it stands in the sky, and how much the telescope magnifies. */
+  const skyWords = () => {
+    const s = view.sky; if (s.high === undefined) return `Seen from ${s.place.name}`; const how = mood(), dir = wind(s.towards); if (how === 'below') return `Below the horizon in ${s.place.name}, towards the ${dir}`;
+    return `${s.high > 85 ? 'Almost straight up' : `${how === 'low' ? 'Very low' : `${Math.round(s.high)}° up`} in the ${dir}`}${how === 'daylight' ? ', hidden by daylight' : ''}${s.naked || view.scoped < .5 ? Math.abs(((s.lon / 15 + new Date().getTimezoneOffset() / 60 + 36) % 24) - 12) < 2.6 ? '' : `. It is ${timeOfDay(civilJD(clock.t), s.lon, stage.ground?.now.sunHigh ?? 0)} there` : `, magnified ${s.near < 10 ? s.near.toFixed(1) : (Math.round(s.near / (s.near < 300 ? 1 : 10)) * (s.near < 300 ? 1 : 10)).toLocaleString('en-AU')} times`}`;
+  };
   let lastWords = ''; const words = () => {
     const c = clockWords(clock.t), slow = Math.abs(clock.rate) * 86400 <= 60, home = view.sky ? view.sky.target : view.focus, whole = home === 'sun' && wide && !view.sky, b = stage.chosen(home), g = b.guest, many = swapped(), squeezed = stage.squeezed;
     $('day').textContent = c.day; $('hour').textContent = slow ? c.hour.replace(/^(\d\d:\d\d)/, `$1:${c.seconds}`) : c.hour;
-    let line = whole ? (many.length === 1 ? `${guestOf(many[0][1]).name} in ${the(nameOf(many[0][0]))}’s place. ` : many.length ? `${many.length} worlds swapped. ` : '') + (squeezed || options.enlarged ? `${[squeezed && 'Distances squeezed', options.enlarged && (squeezed ? 'sizes enlarged' : 'Sizes enlarged')].filter(Boolean).join(', ')}` : 'Real distances and sizes') : view.sky ? `As seen from ${view.sky.place ? view.sky.place.map((v, i) => `${Math.abs(v).toFixed(0)}° ${i ? v < 0 ? 'W' : 'E' : v < 0 ? 'S' : 'N'}`).join(' ') : 'Earth'}, ${view.sky.fov < 1 ? `${(view.sky.fov * 60).toFixed(view.sky.fov < .1 ? 1 : 0)} arcminutes` : `${view.sky.fov.toFixed(view.sky.fov < 10 ? 1 : 0)}°`} across` : g ? `In ${the(nameOf(home))}’s place, ${g.type === 'hole' ? 'with a shadow ' : ''}${widthWords(b.mean / b.own.mean)}` : b.type === 'craft' ? whereCraft(b, stage) : whereabouts(home, clock.t, n => stage.guests[n]); if (!view.sky && b.paused && !whole) line += '. Daily spin held still at this speed'; if (line !== lastWords) { $('where').textContent = glue(line); lastWords = line; }
+    let line = whole ? (many.length === 1 ? `${guestOf(many[0][1]).name} in ${the(nameOf(many[0][0]))}’s place. ` : many.length ? `${many.length} worlds swapped. ` : '') + (squeezed || options.enlarged ? `${[squeezed && 'Distances squeezed', options.enlarged && (squeezed ? 'sizes enlarged' : 'Sizes enlarged')].filter(Boolean).join(', ')}` : 'Real distances and sizes') : view.sky ? skyWords() : g ? `In ${the(nameOf(home))}’s place, ${g.type === 'hole' ? 'with a shadow ' : ''}${widthWords(b.mean / b.own.mean)}` : b.type === 'craft' ? whereCraft(b, stage) : whereabouts(home, clock.t, n => stage.guests[n]); if (!view.sky && b.paused && !whole) line += '. Daily spin held still at this speed'; if (line !== lastWords) { $('where').textContent = glue(line); lastWords = line; }
   };
 
   /** Where a rocket is above the ground: latitude, longitude and height. Nothing once it is on its way. */
@@ -354,10 +392,12 @@ async function start(saved = {}) {
   // ---- the loop
   let last = performance.now(), frames = 0, since = last, fetching = false, lastDraw = 0, lastWordsAt = 0;
   /** A ring round whatever is selected. */
-  const ring = $('ring'), encircle = () => {
-    const b = picked && stage.bodies[picked], on = !!b && b.z > 0 && b.seen > .2 && !b.hid && b.px < .4 * Math.min(innerWidth, innerHeight); ring.hidden = !on; if (!on) { if (b?.type === 'craft' && !b.here) card.close(); return; }
+  let ringed = null; const ring = $('ring'), encircle = () => {
+    const s = view.sky, b = picked ? stage.bodies[picked] : s?.naked && !s.move && s.high > -.2 && s.target !== 'sun' && s.target !== 'moon' ? stage.bodies[s.target] : null, on = !!b && b.z > 0 && b.seen > .2 && !b.hid && b.px < .4 * Math.min(innerWidth, innerHeight); if (ringed !== (on ? b : null)) { if (ringed) ringed.ringed = false; ringed = on ? b : null; if (ringed) ringed.ringed = true; } ring.hidden = !on; if (!on) { if (b?.type === 'craft' && !b.here) card.close(); return; }
     const r = Math.max(13, b.px * (b.outer > 1 ? b.outer : 1) + 7); ring.style.width = ring.style.height = `${(2 * r).toFixed(1)}px`; ring.style.transform = `translate(${(b.x - r).toFixed(1)}px, ${(b.y - r).toFixed(1)}px)`;
   };
+  /** The round edge of what a telescope shows. */
+  const glass = $('eyepiece'); let shut = 0; const eyepiece = cam => { const k = view.scoped; if (!k && !shut) return; shut = k; glass.hidden = !k; if (!k) return; const r = Math.min(...view.room) / 2 * (1.55 - .57 * k); glass.style.opacity = k.toFixed(3); for (const [n, v] of [['x', cam.width / 2 + cam.shift[0]], ['y', cam.height / 2 + cam.shift[1]], ['r', r]]) glass.style.setProperty(`--${n}`, `${v.toFixed(1)}px`); };
   function frame(ms) {
     requestAnimationFrame(frame); const cap = graphics.how.rate ? 1000 / graphics.how.rate : 0; if (cap && ms - last < cap - 4) return; const real = Math.max(0, (ms - last) / 1000), dt = Math.min(.1, real); last = ms; const before = clock.t;
     if (waiting && !view.flight) waiting = false; if (!waiting) clock.step(Math.min(.5, real)); if (!ready(clock.t)) { const to = clock.t; clock.t = before; if (!fetching) { fetching = true; clock.held = true; note('Loading that century…', 0); loadCentury(to).then(() => { clock.t = to; note(null); }, () => note('That century did not load. Check your connection and try again.')).finally(() => { fetching = false; clock.held = false; wake(); }); } if (!ready(before)) return; }
@@ -368,10 +408,10 @@ async function start(saved = {}) {
     if (keys.size) { let x = 0, y = 0; for (const k of keys) { x += ARROWS[k][0]; y += ARROWS[k][1]; } if (leaning) { view.twist(-x * dt * 1.2); view.lean(y * dt * .9); } else { unchase(); view.drag(x * dt * 520, y * dt * 520); } wake(2); }
     picture.fit(); stage.keepClouds = typeof chase === 'number'; stage.locate(clock.t, clock.rate, dt, view.wide); { const f = stage.bodies[view.focus]; if (f.type === 'craft' && !f.here && !view.sky) adrift(f); } const cam = view.update(dt), moving = view.moved || view.flight; if (view.moved) wake(8); view.moved = 0;
     if (!view.flight && !view.sky) { const line = stage.guests.sun ? Math.max(.36 * AU, Math.sqrt(view.framing('sun') * view.welcome('sun').range)) : .36 * AU, far = view.focus === 'sun' && view.range > (wide ? .83 : 1.17) * line, now = `${view.focus}/${far}/${near(view.focus)}`; if (now !== standing) { standing = now; wide = far; if (!$('card').hidden && (!picked || picked === view.focus)) { if (!wide) { if (picked || card.name !== view.focus) facts(view.focus); } else if (!picked) card.close(); } refresh(); } }     // zooming can hand the camera from one world to another
-    const aim = view.sky ? stage.exposeFor(view.sky.target) : stage.exposeFor(view.focus) ** (1 - view.wide); exposure += (aim - exposure) * Math.min(1, dt * 5); if (Math.abs(aim - exposure) > .004) wake(3); stage.exposure = exposure;
+    const aim = view.sky ? 1 : stage.exposeFor(view.focus) ** (1 - view.wide); exposure += (aim - exposure) * Math.min(1, dt * 5); if (Math.abs(aim - exposure) > .004) wake(3); stage.exposure = exposure;
     still = graphics.how.still && dirty <= 0 && !moving && !running && !(clock.rate && stage.aurora?.mesh?.visible) ? still + 1 : 0; stage.nudge = still ? nudgeOf(still) : null; const n = still;
-    stage.arrange(cam); stage.dress(ms); if (stage.restless || stage.gassy) wake(2); tiles.tick(small ? 1.2e6 : 2.6e6); if (tiles.busy || stage.nature?.now.some(e => e.kind !== 'eruption' && e.kind !== 'notable') && stage.nature.mesh?.visible) wake(2); picture.draw(stage.scene, n); labels.update(ms, cam, view.inset, moving || running); $('labels').hidden = false; encircle();
-    ruler.draw(); if (ms - lastWordsAt > 120) { lastWordsAt = ms; words(); card.update(clock.t); $('compass').firstElementChild.style.rotate = view.sky ? '' : `${-view.heading}rad`; if (!steady) { const [near, away] = view.limits; for (const [id, end] of [['closer', near], ['further', away], ['finer', ruler.level > .999], ['wider', ruler.level < .001]]) $(id).disabled = end; } const live = clock.live; if ($('now').hidden !== live) refresh(); }
+    stage.arrange(cam); stage.dress(ms); if (stage.restless || stage.gassy) wake(2); tiles.tick(small ? 1.2e6 : 2.6e6); if (tiles.busy || stage.nature?.now.some(e => e.kind !== 'eruption' && e.kind !== 'notable') && stage.nature.mesh?.visible) wake(2); picture.draw(stage.scene, n); labels.update(ms, cam, view.inset, moving || running); $('labels').hidden = false; encircle(); eyepiece(cam);
+    ruler.draw(); if (ms - lastWordsAt > 120) { lastWordsAt = ms; words(); card.update(clock.t); $('compass').firstElementChild.style.rotate = `${-(view.sky ? view.sky.looking ?? 0 : view.heading)}rad`; if (view.sky && mood() !== seeing) refresh(); if (!steady) { const [near, away] = view.limits; for (const [id, end] of [['closer', near], ['further', away], ['finer', ruler.level > .999], ['wider', ruler.level < .001]]) $(id).disabled = end; } const live = clock.live; if ($('now').hidden !== live) refresh(); }
     // keep the picture smooth: fewer pixels when frames run long, more when there is time to spare
     frames++; if (ms - since > 1400) { const mean = (ms - since) / frames; if (frames > 12 && !picture.steady) { const then = picture.pace(mean, cap ? cap * 1.4 : 30, cap ? cap * 1.1 : 18.5, tiles.busy); if (then) layout(); else if (then === null && !tiles.busy && graphics.ease()) note(`The graphics have eased off to ${SAID[graphics.level][0]}, to keep movement smooth.`); } frames = 0; since = ms; }
   }
