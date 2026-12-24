@@ -23,7 +23,7 @@ It runs on phones and computers, with nothing to install.
 - **Compare sizes.** Put a black hole, a giant star or another planet in any world's place.
 - **Look up.** See the sky from a place on Earth, with real stars and eclipses as they looked from there.
 - **Share a view.** A link brings others to the same moment and the same spot.
-- **Use it without internet.** It opens offline after your first visit. A switch under View keeps everything on your device.
+- **Use it without internet.** It opens offline after your first visit. A switch under Graphics & sound keeps everything on your device.
 
 ## How accurate it is
 

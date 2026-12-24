@@ -168,7 +168,7 @@ function shuffled(last = -1) {
 }
 
 export class Sound {
-  #base; #music = true; #effects = true;
+  #base; #music = true; #effects = true; #muted = false;
   #ctx = null; #noise; #limiter; #effectBus;
   #audio = null; #fade; #duck; #order = shuffled(); #track = 0; #ending = false; #failures = 0; #pauseTimer = 0; #skipTimer = 0;
   #last = {}; #playing = []; #duckUntil = 0;
@@ -180,6 +180,7 @@ export class Sound {
       const saved = JSON.parse(localStorage.getItem(KEY));
       this.#music = saved?.music !== false;
       this.#effects = saved?.effects !== false;
+      this.#muted = saved?.muted === true;
     } catch { /* storage blocked or damaged: keep the defaults */ }
   }
 
@@ -187,9 +188,23 @@ export class Sound {
   /** Name of the piece whose turn it is. */
   get title() { return TRACKS[this.#order[this.#track]][1]; }
   get effects() { return this.#effects; }
+  get muted() { return this.#muted; }
+  /** Nothing to be heard: muted, or both kinds of sound switched off. */
+  get silent() { return this.#muted || (!this.#music && !this.#effects); }
+
+  /** All sound off at once, or back on as it was. */
+  setMuted(on) {
+    if (this.#muted === !!on) return;
+    this.#muted = !!on;
+    this.#changed();
+    if (on) this.#stopMusic(0.25);
+    else this.#startMusic(0.8);
+    if (this.#ctx) this.#ramp(this.#effectBus.gain, this.#effects && !on ? EFFECT_LEVEL : 0, 0.15);
+  }
 
   setMusic(on) {
     this.#music = !!on;
+    if (on) this.setMuted(false);
     this.#changed();
     if (on) this.#startMusic();
     else this.#stopMusic();
@@ -206,6 +221,7 @@ export class Sound {
 
   setEffects(on) {
     this.#effects = !!on;
+    if (on) this.setMuted(false);
     this.#changed();
     // Muting the bus also cuts off effects that are already playing.
     if (this.#ctx) this.#ramp(this.#effectBus.gain, on ? EFFECT_LEVEL : 0, 0.2);
@@ -222,7 +238,7 @@ export class Sound {
 
   play(name, { gain = 1, pan = 0 } = {}) {
     const ctx = this.#ctx;
-    if (!ctx || !this.#effects || document.hidden) return;
+    if (!ctx || !this.#effects || this.#muted || document.hidden) return;
     try {
       const now = ctx.currentTime;
       this.#playing = this.#playing.filter((end) => end > now);
@@ -237,9 +253,10 @@ export class Sound {
 
   #changed() {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ music: this.#music, effects: this.#effects }));
+      localStorage.setItem(KEY, JSON.stringify({ music: this.#music, effects: this.#effects, muted: this.#muted }));
     } catch { /* not remembered */ }
     this.onchange?.();
+    this.onswitch?.();
   }
 
   #setUp() {
@@ -247,7 +264,7 @@ export class Sound {
     this.#noise = makeNoise(ctx);
     this.#limiter = makeLimiter(ctx);
     this.#effectBus = ctx.createGain();
-    this.#effectBus.gain.value = this.#effects ? EFFECT_LEVEL : 0;
+    this.#effectBus.gain.value = this.#effects && !this.#muted ? EFFECT_LEVEL : 0;
     this.#effectBus.connect(this.#limiter);
     this.#ctx = ctx;
     document.addEventListener('visibilitychange', () => this.#visibility());
@@ -319,8 +336,8 @@ export class Sound {
     this.#startMusic();
   }
 
-  #startMusic() {
-    if (!this.#ctx || !this.#music || document.hidden) return;
+  #startMusic(fade = FADE) {
+    if (!this.#ctx || !this.#music || this.#muted || document.hidden) return;
     try {
       if (!this.#audio) this.#setUpMusic();
       clearTimeout(this.#pauseTimer);
@@ -330,19 +347,19 @@ export class Sound {
       // Already playing at full volume (unlock() runs on many taps): leave it alone.
       if (!audio.paused && (this.#ending || this.#fade.gain.value > 0.99)) return;
       audio.play().then(() => {
-        if (!this.#music) return audio.pause();
+        if (!this.#music || this.#muted) return audio.pause();
         this.#ending = false;
-        this.#ramp(this.#fade.gain, 1, FADE);
+        this.#ramp(this.#fade.gain, 1, fade);
       }).catch(() => { /* blocked for now: the next tap tries again */ });
     } catch { /* music unavailable */ }
   }
 
-  #stopMusic() {
+  #stopMusic(fade = 1.5) {
     if (!this.#audio) return;
     this.#ending = false;
-    this.#ramp(this.#fade.gain, 0, 1.5);
+    this.#ramp(this.#fade.gain, 0, fade);
     clearTimeout(this.#pauseTimer);
-    this.#pauseTimer = setTimeout(() => this.#audio.pause(), 1600);
+    this.#pauseTimer = setTimeout(() => this.#audio.pause(), fade * 1000 + 100);
   }
 
   #visibility() {

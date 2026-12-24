@@ -24,7 +24,7 @@ async function start(saved = {}) {
 
   const canvas = $('sky'), picture = new Picture(canvas), small = Math.min(innerWidth, innerHeight) < 600 || navigator.maxTouchPoints > 1;
   const tiles = new Tiles(picture.renderer, 'maps/', index, { anisotropy: picture.anisotropy, budget: small ? 230e6 : 520e6 }), stage = new Stage(picture, tiles, { index, rings, stars, shapes, redspot }); 
-  // how finely to draw: chosen under View, or by timing this device
+  // how finely to draw: chosen under Graphics and sound, or by timing this device
   const finely = how => { picture.roof = 1; picture.tired = undefined; picture.dots = how.dots; picture.least = how.least; picture.samples = how.samples; picture.quality = 1; tiles.budget = how.finest ? 1.1e9 : small ? 230e6 : 520e6; stage.sharpness = small && !how.finest ? .72 : 1; };
   const graphics = new Graphics(how => { finely(how); stage.restyle(how); layout(); wake(60); keeper?.more(); }, matchMedia('(pointer: coarse)').matches, () => picture.strength()); finely(graphics.how); stage.how = graphics.how;
   stage.thrifty = small;    // phone pixels are too fine to need every last one, and phones have less memory
@@ -58,7 +58,7 @@ async function start(saved = {}) {
   // Fresh clouds and records, collected since the page was stored.
   let live = null; arrive().catch(e => console.warn('Extras:', e.message)).then(() => late('Live data', async () => { const { Live } = await import('./live.js'); live = new Live(stage, () => { labels.at = 0; card.key = null; wake(26); ruler.draw(true); }); card.fresh = t => ({ clouds: live.clouds(t), lights: live.lights(t) }); globalThis.solar.live = live; live.start(); })).then(() => keeps && setTimeout(async () => { try { const { Keeper } = await import('./keep.js'); keeper = new Keeper(() => graphics.how.finest); globalThis.solar.keeper = keeper; await keeper.start(); } catch (e) { keeper = null; console.warn('Keeping files:', e.message); } }, 2500));
 
-  // ---- sound: silent until the first tap, as browsers require, and off for good if switched off under View
+  // ---- sound: silent until the first tap, as browsers require, and off for good if muted at the top or switched off under Graphics and sound
   const sound = new Sound(); for (const kind of ['pointerup', 'touchend', 'keydown', 'click']) addEventListener(kind, () => sound.unlock(), { capture: true, passive: true });
   addEventListener('click', e => { if (e.target.closest?.('button, .switch')) sound.play('tap', { gain: .7 }); });
 
@@ -77,8 +77,13 @@ async function start(saved = {}) {
 
   // ---- going places
   const awayFromSun = (w, base = w) => { const p = position(w, clock.t), s = position('sun', clock.t); return view.facing(base, [p[0] - s[0], p[1] - s[1], p[2] - s[2]]); }, fromSun = () => awayFromSun('earth', 'sun');                                                     // the side that faces Earth, where the spots were recorded
-  const visit = (name, extra = {}, how) => { closeSpot(); unchase(); sound.play('arrive', { gain: .7 }); labels.mark = extra.mark ?? null; if (!$('card').hidden) facts(name === 'system' ? 'sun' : name); view.fly({ focus: name === 'system' ? 'sun' : name, ...(name === 'sun' ? { range: view.framing('sun'), lon: view.clearSide('sun', fromSun()), lat: .1 } : {}), ...extra }, how); wide = name === 'system'; refresh(); wake(); };
-  const facts = name => { const b = stage.chosen(name); if (b.type === 'craft') card.board(b, stage, (q, t) => stage.missions.sure(q, t), showEvent); else card.open(name, b.guest); };
+  const visit = (name, extra = {}, how) => { closeSpot(); unchase(); sound.play('arrive', { gain: .7 }); labels.mark = extra.mark ?? null; view.fly({ focus: name === 'system' ? 'sun' : name, ...(name === 'sun' ? { range: view.framing('sun'), lon: view.clearSide('sun', fromSun()), lat: .1 } : {}), ...extra }, how); wide = name === 'system'; if (!$('card').hidden) { if (wide || picked && !roomy()) card.close(); else facts(view.focus); } refresh(); wake(); };
+  /** Room for panels beside the picture? On a phone they cover it. */
+  const roomy = () => innerWidth >= 720 && innerHeight > 520;
+  /** The facts about something. Away from where the camera is they come as a preview, with a button to go there. */
+  let picked = null; const facts = name => { const b = stage.chosen(name), sky = !!view.sky, here = sky ? view.sky.target : view.focus; picked = name !== here || name === 'sun' && wide && !sky ? name : null; labels.picked = picked; card.offer = picked ? { text: sky ? 'Turn to it' : 'Fly there', go: () => travel(name) } : null; if (!roomy()) panels.layers.show(false); if (b.type === 'craft') card.board(b, stage, (q, t) => stage.missions.sure(q, t), showEvent); else card.open(name, b.guest); wake(); };
+  /** Go to what was selected: fly there, or turn to it while looking from Earth. */
+  const travel = name => { if (view.sky) { fromEarth(name); if (!$('card').hidden) { if (roomy()) facts(name); else card.close(); } } else visit(name); };
   /** Go to a spacecraft: now if it is flying, or else at the best moment of its journey. */
   const aboard = async id => {
     const b = stage.missions.of[id]; if (b.sat) { if (!b.flight.flying(clock.t)) goTime(null); if (Math.abs(clock.speed) > 2) { clock.jump(clock.t, 2, true); ruler.fit(); } }          // a satellite is as it is now, and it takes only an hour and a half to go round
@@ -191,7 +196,14 @@ async function start(saved = {}) {
   stage.ontuck = g => note(`${capital(the(g.info.name))} is hidden while you are inside it.`, 6000);
 
   // ---- buttons
-  const panels = dialogs({ go: goTime, showEvent, clock, options, setOption, sound, graphics, finest: () => stage.finest, share: homeLink() ? share : null, swaps: { now: swapped, put: swapIn, picture: g => portraitOf(g, index) }, fleet: { go: aboard, list: roster }, wild: { go: aboard, list: strays }, keep: keeps ? () => keeper : null, newest: () => live?.newest ?? '' }); for (const b of document.querySelectorAll('[data-open]')) b.addEventListener('click', () => panels[b.dataset.open].open());
+  const panels = dialogs({ go: goTime, showEvent, clock, options, setOption, sound, graphics, finest: () => stage.finest, swaps: { now: swapped, put: swapIn, picture: g => portraitOf(g, index) }, fleet: { go: aboard, list: roster }, wild: { go: aboard, list: strays }, keep: keeps ? () => keeper : null, newest: () => live?.newest ?? '' }); for (const b of document.querySelectorAll('[data-open]')) b.addEventListener('click', () => panels[b.dataset.open].open());
+  $('layered').onclick = () => panels.layers.show(); panels.layers.onchange = on => { $('layered').setAttribute('aria-expanded', String(on)); if (on && !roomy() && !$('card').hidden) card.close(); layout(); wake(); };
+  const hush = () => { const off = sound.silent, b = $('mute'); b.setAttribute('aria-pressed', String(off)); b.setAttribute('aria-label', off ? 'Sound is off. Turn it on' : 'Mute'); b.title = off ? 'Turn the sound on (M)' : 'Mute (M)'; }, mute = () => { if (!sound.silent) sound.setMuted(true); else if (sound.music || sound.effects) sound.setMuted(false); else { sound.setMusic(true); sound.setEffects(true); } }; sound.onswitch = hush; hush(); $('mute').onclick = mute;
+  /** A link to exactly this view: through the phone's own menu for sharing, or copied. */
+  $('share').hidden = !homeLink(); $('share').onclick = async () => {
+    const link = share(); if (navigator.share && matchMedia('(pointer: coarse)').matches) try { await navigator.share({ title: document.title, url: link }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(link); note('Link copied. It opens this date, place and angle.'); } catch { panels.link.text = link; panels.link.open(); }
+  };
   $('slower').onclick = () => { clock.slower(); ruler.fit(); refresh(); wake(); }; $('faster').onclick = () => { clock.faster(); ruler.fit(); refresh(); wake(); }; $('toggle').onclick = () => { clock.playing = !clock.playing; refresh(); wake(); }; $('now').onclick = () => { clock.goNow(); refresh(); wake(); }; $('compass').onclick = () => { view.level(); wake(); }; $('leave').onclick = home;
   let spanWords = 0; const zoomTime = level => { ruler.level = level; $('speed').textContent = `${ruler.words} across`; clearTimeout(spanWords); spanWords = setTimeout(() => { spanWords = 0; refresh(); }, 1400); wake(); };
   for (const [id, step, hold] of [['closer', () => zoom(.5), dt => view.zoomBy(Math.exp(-2.3 * dt))], ['further', () => zoom(2), dt => view.zoomBy(Math.exp(2.3 * dt))], ['finer', () => zoomTime(ruler.level + .04), dt => zoomTime(ruler.level + .2 * dt)], ['wider', () => zoomTime(ruler.level - .04), dt => zoomTime(ruler.level - .2 * dt)]]) {           // a click zooms one step, holding it down keeps going
@@ -200,7 +212,7 @@ async function start(saved = {}) {
   }
   clock.onend = () => { note(`JPL’s DE440 runs from ${FIRST_YEAR} to ${LAST_YEAR}, so this is as far as the timeline goes.`, 7000); refresh(); };
   const ruler = new Ruler($('ruler'), clock, { onscrub: () => { wake(); refresh(); }, onpick: showEvent, onspan: () => { $('span').value = Math.round(ruler.level * 1000); $('span').setAttribute('aria-valuetext', `${ruler.words} across`); wake(); } });
-  $('span').addEventListener('input', e => zoomTime(e.target.value / 1000)); card.onchange = () => { layout(); refresh(); };
+  $('span').addEventListener('input', e => zoomTime(e.target.value / 1000)); card.onchange = on => { if (!on) { picked = null; labels.picked = null; } layout(); refresh(); wake(); };
 
   const chips = $('worlds'), thumbs = new Map(); const chip = (name, label, little) => { const g = stage.guests[name]?.guest, id = g ? `${name}=${g.key}` : name, c = thumbs.get(id) ?? thumbs.set(id, g ? portraitOf(g, index) : portrait(name, index)).get(id), b = el('button', { type: 'button', class: (little ? 'small' : '') + (g ? ' guest' : ''), 'aria-label': g ? `${g.name}, in ${the(nameOf(name))}’s place` : null, onclick: () => visit(name) }, c, g ? g.name : label); b.dataset.world = name; return b; };
   const fly = () => { const b = el('button', { type: 'button', onclick: () => { man(); panels.fleet.open(); } }, emblem(), 'Spacecraft'); b.dataset.world = 'fleet'; return b; }, stray = () => { const b = el('button', { type: 'button', onclick: () => { roam(); panels.wild.open(); } }, wanderer(), 'Comets'); b.dataset.world = 'wild'; return b; };
@@ -210,8 +222,8 @@ async function start(saved = {}) {
   let acts = ''; function refresh() {
     const home = view.sky ? view.sky.target : view.focus, whole = home === 'sun' && wide && !view.sky, b = stage.chosen(home), g = b.guest, w = b.info, many = swapped(); $('name').textContent = whole ? 'Solar system' : w.name; $('leave').hidden = whole; labels.whole = whole; strip();
     $('toggle').classList.toggle('on', clock.playing); $('toggle').setAttribute('aria-label', clock.playing ? 'Pause' : 'Play'); if (!spanWords) $('speed').textContent = clock.playing ? clock.words : 'Paused'; $('now').hidden = clock.live; $('slower').disabled = clock.speed <= -10; $('faster').disabled = clock.speed >= 10;
-    const dark = eclipse && Math.abs(clock.t - eclipse.t) < .14 && !view.sky && home === 'earth' && !many.length, close = whole || view.sky ? null : near(home), visible = inSight(home), key = [home, whole, !!view.sky, b.under, !$('card').hidden, dark, many.join(), close, visible, options.film].join(); if (key !== acts) {
-      acts = key; const pills = []; if (!whole) pills.push(el('button', { type: 'button', text: 'Facts', 'aria-pressed': String(!$('card').hidden), onclick: () => { if ($('card').hidden) facts(home); else card.close(); } }));
+    const dark = eclipse && Math.abs(clock.t - eclipse.t) < .14 && !view.sky && home === 'earth' && !many.length, close = whole || view.sky ? null : near(home), visible = inSight(home), key = [home, whole, !!view.sky, b.under, !$('card').hidden && !picked, dark, many.join(), close, visible, options.film].join(); if (key !== acts) {
+      acts = key; const pills = []; if (!whole) pills.push(el('button', { type: 'button', text: 'Facts', 'aria-pressed': String(!$('card').hidden && !picked), onclick: () => { if ($('card').hidden || picked) facts(home); else card.close(); } }));
       if (view.sky) pills.push(el('button', { type: 'button', text: 'Leave Earth', onclick: () => { view.leaveSky(); visit(home); } })); else if (!whole && visible) pills.push(el('button', { type: 'button', text: 'See from Earth', onclick: () => fromEarth(home, b.visitor ? { fov: Math.max(3, Math.min(62, stage.missions.breadth(b) * 2.7)) } : undefined) }));
       if (dark) pills.push(el('button', { type: 'button', text: 'See it from the ground', onclick: () => fromEarth('sun', { place: eclipse.place }) }));
       if (w.under && !view.sky && !whole) pills.push(el('button', { type: 'button', 'aria-pressed': String(!!b.under), text: w.under.off, onclick: () => { stage.setUnder(home, !b.under); if (b.under) note(w.under.note, 8000); refresh(); wake(60); } }));
@@ -265,7 +277,8 @@ async function start(saved = {}) {
   const fingers = new Map(), keys = new Set(), ARROWS = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }; let moved = 0, gesture = null, lastTap = { at: -1e9 }, lastRight = 0, leaning = false, handed = null, later = 0;
   const pair = () => { const [a, b] = [...fingers.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y), a: Math.atan2(b.y - a.y, b.x - a.x) }; };
   /** The world under a point of the screen, by its name or its disc. */
-  const worldAt = (x, y, reach = 22, names = true) => { const c = names && labels.hit(x, y); if (c?.world) return c.world; let best = null, near = 1e9; for (const b of stage.order) { if (b.seen < .4 || b.z <= 0 || b.name === stage.cam?.skip) continue; const d = Math.hypot(b.x - x, b.y - y) - b.px * (b.type === 'hole' ? b.outer : 1), rank = d >= 0 ? d : b.type === 'hole' || b.holds ? 5 : b.dist * 1e-12; if (d < reach && rank < near) { near = rank; best = b.name; } } if (!view.sky && stage.missions?.on) for (const b of stage.missions.here) { if (b.seen < .4 || b.hid || b.z <= 0) continue; const d = Math.hypot(b.x - x, b.y - y) - b.px, rank = Math.max(d, 0) + .5; if (d < reach && rank < near && (d < 12 || !best)) { near = rank; best = b.name; } } return best; };        // a giant is the backdrop for the worlds in front of it or inside it
+  const worldAt = (x, y, reach = 22, names = true) => { const all = view.sky || !stage.missions ? stage.order : [...stage.order, ...stage.missions.here]; let small = null, off = 1e9; for (const b of all) { if (b.seen < .4 || b.z <= 0 || b.hid || b.px > 40 || b.name === stage.cam?.skip) continue; const d = Math.hypot(b.x - x, b.y - y); if (d <= Math.max(b.px, 4) + 1 && d < off) { off = d; small = b.name; } } if (small) return small;                    // right on a small disc: that one, whatever name is close by
+    const c = names && labels.hit(x, y); if (c?.world) return c.world; let best = null, near = 1e9; for (const b of stage.order) { if (b.seen < .4 || b.z <= 0 || b.name === stage.cam?.skip) continue; const d = Math.hypot(b.x - x, b.y - y) - b.px * (b.type === 'hole' ? b.outer : 1), rank = d >= 0 ? d : b.type === 'hole' || b.holds ? 5 : b.dist * 1e-12; if (d < reach && rank < near) { near = rank; best = b.name; } } if (!view.sky && stage.missions?.on) for (const b of stage.missions.here) { if (b.seen < .4 || b.hid || b.z <= 0) continue; const d = Math.hypot(b.x - x, b.y - y) - b.px, rank = Math.max(d, 0) + .5; if (d < reach && rank < near && (d < 12 || !best)) { near = rank; best = b.name; } } return best; };        // a giant is the backdrop for the worlds in front of it or inside it
   /** Zoom, towards the pointer if there is one. Zooming in on another world makes that the one the camera circles. */
   const zoom = (k, at = null) => {
     if (handed && at) { if (Math.hypot(at.x - handed.x, at.y - handed.y) < 14) at = null; else handed = null; }                      // it has just been handed over: stay with that world until the pointer moves
@@ -273,7 +286,7 @@ async function start(saved = {}) {
   };
   /** Pointing at another world while zooming in? Then the camera goes on to circle that one. */
   const handOver = (x, y, reach) => { const f = stage.bodies[view.focus], w = worldAt(x, y, reach, Math.hypot(f.x - x, f.y - y) > f.px); if (!w || w === view.focus) return false; unchase(); labels.mark = null; if (!view.takeOver(w)) visit(w); return true; };
-  const twoTaps = e => e.timeStamp - lastTap.at < 330 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 36;
+  const soon = e => e.pointerType === 'mouse' ? 480 : 330, twoTaps = e => e.timeStamp - lastTap.at < soon(e) && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 36;
   canvas.addEventListener('pointerdown', e => {
     canvas.setPointerCapture(e.pointerId); fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (fingers.size === 1) { moved = 0; gesture = e.pointerType === 'touch' && twoTaps(e) ? { mode: 'slide' } : null; view.grab(e.clientX, e.clientY); canvas.classList.add('held'); }
     if (fingers.size === 2) { gesture = pair(); for (const f of fingers.values()) { f.x0 = f.x; f.y0 = f.y; } moved = 99; } closeSpot(); wake();
@@ -315,18 +328,23 @@ async function start(saved = {}) {
   let pinched = 1; for (const kind of ['gesturestart', 'gesturechange']) canvas.addEventListener(kind, e => { e.preventDefault(); if (fingers.size) return; if (kind === 'gesturechange' && e.scale > 0) zoom(pinched / e.scale, { x: e.clientX, y: e.clientY }); pinched = e.scale; });           // pinching on a touchpad in Safari
   addEventListener('keydown', e => {
     const k = e.key, on = e.target.closest?.bind(e.target) ?? (() => null); if (e.ctrlKey || e.metaKey || e.altKey || on('dialog, input, select, #ruler') || document.querySelector('dialog[open]')) return;
-    if (ARROWS[k]) { if (!keys.size) view.loosen(); keys.add(k); leaning = e.shiftKey; } else if (k === '+' || k === '=' || k === 'PageUp') zoom(.62); else if (k === '-' || k === '_' || k === 'PageDown') zoom(1.6); else if (/^[nru]$/i.test(k)) view.level(); else if (k === 'Escape') { if (!$('card').hidden) card.close(); else home(); } else if (k === ' ' && !on('button')) $('toggle').click(); else return; e.preventDefault(); wake();
+    if (ARROWS[k]) { if (!keys.size) view.loosen(); keys.add(k); leaning = e.shiftKey; } else if (k === '+' || k === '=' || k === 'PageUp') zoom(.62); else if (k === '-' || k === '_' || k === 'PageDown') zoom(1.6); else if (/^[nru]$/i.test(k)) view.level(); else if (/^m$/i.test(k) && !e.repeat) mute(); else if (k === 'Escape') { if (panels.layers.shown) panels.layers.show(false); else if (!$('card').hidden) card.close(); else home(); } else if (k === ' ' && !on('button')) $('toggle').click(); else return; e.preventDefault(); wake();
   });
   addEventListener('keyup', e => { if (keys.delete(e.key) && !keys.size && !leaning) view.fling(); if (e.key === 'Shift') leaning = false; }); addEventListener('blur', () => { keys.clear(); steady = null; });
-  function tap(e) {
-    const x = e.clientX, y = e.clientY, twice = twoTaps(e), c = labels.hit(x, y); lastTap = { at: twice ? -1e9 : e.timeStamp, x, y };
-    if (c?.place) { openSpot(c); return; } const name = worldAt(x, y); if (name && (name !== view.focus || (name === 'sun' && wide)) && !view.sky) { visit(name); return; } if (name && view.sky && name !== view.sky.target) { fromEarth(name); return; } if (twice && !view.flight) zoom(.4, { x, y });
+  /** A tap selects what is under it and shows its facts, or the story of a place. Two taps go there; on the ground of the world the camera circles they zoom in. */
+  let reading = 0; canvas.addEventListener('pointerdown', () => clearTimeout(reading)); function tap(e) {
+    const x = e.clientX, y = e.clientY, twice = twoTaps(e), { name: before } = lastTap, c = labels.hit(x, y); lastTap = { at: twice ? -1e9 : e.timeStamp, x, y, name: null }; if (twice && before) { travel(before); return; }
+    if (c?.place && !twice) { openSpot(c); return; } const name = worldAt(x, y), here = view.sky ? view.sky.target : view.focus; if (name && !c?.place && (name !== here || (name === 'sun' && wide && !view.sky))) { if (!twice) lastTap.name = name; sound.play('tap', { gain: .5 }); facts(name); return; }
+    if (twice) { if (!view.flight && !view.sky) zoom(.4, { x, y }); return; } if (picked) { card.close(); return; }
+    if (name && $('card').hidden && !view.flight && stage.bodies[name].px < .42 * Math.min(innerWidth, innerHeight)) reading = setTimeout(() => facts(name), soon(e) + 10);                    // wait whether a second tap follows
   }
 
   // ---- layout
+  /** Does the card describe something elsewhere that it doesn't cover? Then the picture can stay where it is. */
+  const apart = () => { const b = picked && stage.bodies[picked]; if (!b) return false; const q = $('card').getBoundingClientRect(); return !(b.x > q.left - 24 && b.x < q.right + 24 && b.y > q.top - 24 && b.y < q.bottom + 24); };
   function layout() {
-    const W = innerWidth, H = innerHeight, dock = $('dock').offsetHeight, head = $('head').offsetHeight, wideScreen = W >= 720, open = !$('card').hidden, c = open ? $('card').getBoundingClientRect() : null; document.documentElement.style.setProperty('--dock', `${dock}px`);
-    view.resize(W, H, wideScreen ? [Math.min(head, 90), 0, dock - 12, open ? c.width + 20 : 0] : [head, 0, open ? Math.max(dock, c.height) - 10 : dock - 14, 0]); picture.resize(W, H, devicePixelRatio || 1); ruler.resize(); wake(4); mind();
+    const W = innerWidth, H = innerHeight, dock = $('dock').offsetHeight, head = $('head').offsetHeight, wideScreen = W >= 720, open = !$('card').hidden && !apart(), c = open ? $('card').getBoundingClientRect() : null, side = $('layers').classList.contains('out') ? 0 : $('layers').offsetWidth + (roomy() ? 20 : 0), root = document.documentElement.style; root.setProperty('--dock', `${dock}px`); root.setProperty('--head', `${head}px`); root.setProperty('--side', `${roomy() ? side : 0}px`);
+    view.resize(W, H, wideScreen ? [Math.min(head, 90), side, dock - 12, open ? c.width + 20 : 0] : [head, side, open ? Math.max(dock, c.height) - 10 : dock - 14, 0]); picture.resize(W, H, devicePixelRatio || 1); ruler.resize(); wake(4); mind();
   }
   /** Names on the picture keep out from under the title and the buttons. */
   function mind() {
@@ -336,6 +354,11 @@ async function start(saved = {}) {
 
   // ---- the loop
   let last = performance.now(), frames = 0, since = last, fetching = false, lastDraw = 0, lastWordsAt = 0;
+  /** A ring round whatever is selected. */
+  const ring = $('ring'), encircle = () => {
+    const b = picked && stage.bodies[picked], on = !!b && b.z > 0 && b.seen > .2 && !b.hid && b.px < .4 * Math.min(innerWidth, innerHeight); ring.hidden = !on; if (!on) { if (b?.type === 'craft' && !b.here) card.close(); return; }
+    const r = Math.max(13, b.px * (b.outer > 1 ? b.outer : 1) + 7); ring.style.width = ring.style.height = `${(2 * r).toFixed(1)}px`; ring.style.transform = `translate(${(b.x - r).toFixed(1)}px, ${(b.y - r).toFixed(1)}px)`;
+  };
   function frame(ms) {
     requestAnimationFrame(frame); const cap = graphics.how.rate ? 1000 / graphics.how.rate : 0; if (cap && ms - last < cap - 4) return; const real = Math.max(0, (ms - last) / 1000), dt = Math.min(.1, real); last = ms; const before = clock.t;
     if (waiting && !view.flight) waiting = false; if (!waiting) clock.step(Math.min(.5, real)); if (!ready(clock.t)) { const to = clock.t; clock.t = before; if (!fetching) { fetching = true; clock.held = true; note('Loading that century…', 0); loadCentury(to).then(() => { clock.t = to; note(null); }, () => note('That century did not load. Check your connection and try again.')).finally(() => { fetching = false; clock.held = false; wake(); }); } if (!ready(before)) return; }
@@ -345,10 +368,10 @@ async function start(saved = {}) {
     if (steady) { steady(dt); wake(2); }
     if (keys.size) { let x = 0, y = 0; for (const k of keys) { x += ARROWS[k][0]; y += ARROWS[k][1]; } if (leaning) { view.twist(-x * dt * 1.2); view.lean(y * dt * .9); } else { unchase(); view.drag(x * dt * 520, y * dt * 520); } wake(2); }
     picture.fit(); stage.keepClouds = typeof chase === 'number'; stage.locate(clock.t, clock.rate, dt, view.wide); { const f = stage.bodies[view.focus]; if (f.type === 'craft' && !f.here && !view.sky) adrift(f); } const cam = view.update(dt), moving = view.moved || view.flight; if (view.moved) wake(8); view.moved = 0;
-    if (!view.flight && !view.sky) { const line = stage.guests.sun ? Math.max(.36 * AU, Math.sqrt(view.framing('sun') * view.welcome('sun').range)) : .36 * AU, far = view.focus === 'sun' && view.range > (wide ? .83 : 1.17) * line, now = `${view.focus}/${far}/${near(view.focus)}`; if (now !== standing) { standing = now; wide = far; if (!$('card').hidden && card.name !== view.focus) facts(view.focus); refresh(); } }     // zooming can hand the camera from one world to another
+    if (!view.flight && !view.sky) { const line = stage.guests.sun ? Math.max(.36 * AU, Math.sqrt(view.framing('sun') * view.welcome('sun').range)) : .36 * AU, far = view.focus === 'sun' && view.range > (wide ? .83 : 1.17) * line, now = `${view.focus}/${far}/${near(view.focus)}`; if (now !== standing) { standing = now; wide = far; if (!$('card').hidden && (!picked || picked === view.focus)) { if (!wide) { if (picked || card.name !== view.focus) facts(view.focus); } else if (!picked) card.close(); } refresh(); } }     // zooming can hand the camera from one world to another
     const aim = view.sky ? stage.exposeFor(view.sky.target) : stage.exposeFor(view.focus) ** (1 - view.wide); exposure += (aim - exposure) * Math.min(1, dt * 5); if (Math.abs(aim - exposure) > .004) wake(3); stage.exposure = exposure;
     still = graphics.how.still && dirty <= 0 && !moving && !running && !(clock.rate && stage.aurora?.mesh?.visible) ? still + 1 : 0; stage.nudge = still ? nudgeOf(still) : null; const n = still;
-    stage.arrange(cam); stage.dress(ms); if (stage.restless || stage.gassy) wake(2); tiles.tick(small ? 1.2e6 : 2.6e6); if (tiles.busy || stage.nature?.now.some(e => e.kind !== 'eruption' && e.kind !== 'notable') && stage.nature.mesh?.visible) wake(2); picture.draw(stage.scene, n); labels.update(ms, cam, view.inset, moving || running); $('labels').hidden = false;
+    stage.arrange(cam); stage.dress(ms); if (stage.restless || stage.gassy) wake(2); tiles.tick(small ? 1.2e6 : 2.6e6); if (tiles.busy || stage.nature?.now.some(e => e.kind !== 'eruption' && e.kind !== 'notable') && stage.nature.mesh?.visible) wake(2); picture.draw(stage.scene, n); labels.update(ms, cam, view.inset, moving || running); $('labels').hidden = false; encircle();
     ruler.draw(); if (ms - lastWordsAt > 120) { lastWordsAt = ms; words(); card.update(clock.t); $('compass').firstElementChild.style.rotate = view.sky ? '' : `${-view.heading}rad`; if (!steady) { const [near, away] = view.limits; for (const [id, end] of [['closer', near], ['further', away], ['finer', ruler.level > .999], ['wider', ruler.level < .001]]) $(id).disabled = end; } const live = clock.live; if ($('now').hidden !== live) refresh(); }
     // keep the picture smooth: fewer pixels when frames run long, more when there is time to spare
     frames++; if (ms - since > 1400) { const mean = (ms - since) / frames; if (frames > 12 && !picture.steady) { const then = picture.pace(mean, cap ? cap * 1.4 : 30, cap ? cap * 1.1 : 18.5, tiles.busy); if (then) layout(); else if (then === null && !tiles.busy && graphics.ease()) note(`The graphics have eased off to ${SAID[graphics.level][0]}, to keep movement smooth.`); } frames = 0; since = ms; }
