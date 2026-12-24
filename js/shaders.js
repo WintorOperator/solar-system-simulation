@@ -385,7 +385,8 @@ void main() {
   // the year's snow and plants come from monthly maps; fine detail from the sharper July one
   if (seasons > 0.) {
     vec3 base = texture(july, vGeo).rgb, now = mix(texture(monthA, vGeo).rgb, texture(monthB, vGeo).rgb, monthMix);
-    colour = max(now + (colour - base) * clamp(now / max(base, .01), .4, 1.6), 0.);
+    float white = smoothstep(.22, .42, min(colour.r, min(colour.g, colour.b)));                   // snow on a peak too small for those maps stays as white as it is
+    colour = mix(max(now + (colour - base) * clamp(now / max(base, .01), .4, 1.6), 0.), colour, white);
   }
 #endif
   vec3 albedo = colour * gain * tint, glow, light;
