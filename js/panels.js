@@ -26,10 +26,11 @@ export function whereCraft(b, stage) { const q = stage.missions.beside(b), w = q
 export function whereabouts(name, t, taken = () => false) { const from = name === 'sun' ? 'earth' : PARENT[name] ?? 'sun', w = the(WORLDS[from].name); return `${distance(gap(name, from, t))} from ${taken(from) ? `${w}’s place` : w}`; }
 
 export class Card {
-  constructor(root) { this.root = root; this.name = this.guest = this.craft = null; }
+  /** offer: a button for going there, while the card describes something the camera is not at: { text, go }. */
+  constructor(root) { this.root = root; this.name = this.guest = this.craft = this.offer = null; }
   #fill(w, lines, ...rest) {
     const close = cross(); close.addEventListener('click', () => this.close());
-    this.root.replaceChildren(el('div', { class: 'bar' }, el('div', {}, el('h2', { text: w.name }), el('p', { class: 'kind', text: w.kind })), close), el('p', { class: 'about', text: w.about }), el('dl', {}, ...lines.map(([k, v]) => el('div', {}, el('dt', { text: k }), typeof v === 'string' ? el('dd', { text: glue(v) }) : v))), ...rest); this.root.hidden = false; this.root.scrollTop = 0; this.key = null; this.onchange?.(true);
+    this.root.replaceChildren(el('div', { class: 'bar' }, el('div', {}, el('h2', { text: w.name }), el('p', { class: 'kind', text: w.kind })), close), el('p', { class: 'about', text: w.about }), ...[this.offer ? el('button', { type: 'button', class: 'main', text: this.offer.text, onclick: this.offer.go }) : null, el('dl', {}, ...lines.map(([k, v]) => el('div', {}, el('dt', { text: k }), typeof v === 'string' ? el('dd', { text: glue(v) }) : v))), ...rest].filter(x => x)); this.root.classList.toggle('peek', !!this.offer); this.root.hidden = false; this.root.scrollTop = 0; this.key = null; this.onchange?.(true);
   }
   /** The card of a stand-in: its own facts, and how big it is beside the world it replaces. */
   #guest(name, g) {
@@ -74,7 +75,7 @@ export class Card {
 }
 
 // ---------------------------------------------------------------- dialogs
-export function dialogs({ go, showEvent, clock, options, setOption, sound, graphics, finest, share, swaps, fleet, wild, keep, newest = () => '' }) {
+export function dialogs({ go, showEvent, clock, options, setOption, sound, graphics, finest, swaps, fleet, wild, keep, newest = () => '' }) {
   const sheet = (id, title, build) => { const d = $(id), body = el('div'), x = cross(); x.addEventListener('click', () => d.close()); d.replaceChildren(el('div', { class: 'bar' }, el('h2', { id: `${id}-h`, text: title }), x), body); d.addEventListener('click', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right || e.clientY > r.bottom) d.close(); } }); return { d, body, open() { build(body); if (!d.open) d.showModal(); } }; };
 
   const dates = sheet('dates', 'Go to a date', body => {
@@ -101,13 +102,6 @@ export function dialogs({ go, showEvent, clock, options, setOption, sound, graph
   const pick = (key, values) => { const box = el('div', { class: 'pick', role: 'group' }); const draw = () => box.replaceChildren(...values.map(([v, label]) => el('button', { type: 'button', 'aria-pressed': String(options[key] === v), text: label, onclick: () => { setOption(key, v); draw(); } }))); draw(); return box; };
   const toggle = (label, small, on, set) => el('label', { class: 'row' }, el('span', {}, label, small ? el('small', { text: small }) : null), el('input', { type: 'checkbox', class: 'switch', role: 'switch', checked: on, onchange: e => set(e.target.checked) }));
   const flip = (key, label, small) => toggle(label, small, options[key], v => setOption(key, v));
-  const copy = () => {
-    const button = el('button', { type: 'button', class: 'pill', text: 'Copy link' }), row = el('div', { class: 'row' }, el('span', {}, 'Link to this view', el('small', { text: 'Opens this date, place and angle.' })), button);
-    button.addEventListener('click', async () => {
-      const link = share(); try { await navigator.clipboard.writeText(link); button.textContent = 'Copied'; }
-      catch { const box = el('input', { type: 'text', readonly: true, value: link, 'aria-label': 'Link to this view' }); row.classList.add('tall'); button.replaceWith(box); box.focus(); box.select(); row.querySelector('small').textContent = 'Press and hold the link to copy it.'; }
-    }); return row;
-  };
   const offline = () => { const k = keep?.(); if (!k) return []; const row = toggle('Keep everything on this device', k.words, k.all, v => k.want(v)), small = row.querySelector('small'); small.setAttribute('role', 'status'); k.onchange = () => { small.textContent = k.words; }; return [row]; };
   const tune = () => { const name = el('small', { role: 'status' }), row = el('div', { class: 'row' }, el('span', {}, 'Now playing', name), el('button', { type: 'button', class: 'pill', text: 'Next piece', onclick: () => sound.skip() })), show = () => { name.textContent = sound.title; }; show(); sound.onchange = show; row.hidden = !sound.music; return row; };
   const finely = () => {
@@ -118,11 +112,32 @@ export function dialogs({ go, showEvent, clock, options, setOption, sound, graph
     }, pick1 = () => { show(); if (at() !== graphics.choice) requestAnimationFrame(() => setTimeout(() => { graphics.choose(at()); show(); setTimeout(show, 2500); })); };          // first the words, then the work
     dial.value = LEVELS.indexOf(graphics.choice); dial.addEventListener('input', show); dial.addEventListener('change', pick1); show(); return el('div', { class: 'row tall finely' }, el('span', {}, 'Graphics', said), el('div', { class: 'stops' }, dial, el('div', {}, ...names)));
   };
-  const view = sheet('options', 'View', (body, piece = tune()) => body.replaceChildren(...(share ? [copy()] : []), finely(),
-    toggle('Music', 'Three quiet pieces by Kevin MacLeod, in random order.', sound.music, v => { sound.setMusic(v); piece.hidden = !v; }), piece, toggle('Sound effects', 'For eclipses, storms, quakes and buttons. Space itself is silent.', sound.effects, v => sound.setEffects(v)), ...offline(),
-    el('div', { class: 'row' }, el('span', {}, 'Distances', el('small', { text: 'Squeezed pulls the outer planets in so everything fits.' })), pick('squeezed', [[true, 'Squeezed'], [false, 'Real']])),
-    el('div', { class: 'row' }, el('span', {}, 'Sizes', el('small', { text: 'Enlarged keeps far-off worlds visible. At real size most are specks.' })), pick('enlarged', [[true, 'Enlarged'], [false, 'Real']])),
-    flip('orbits', 'Orbit trails', 'Brightest where a world has just been.'), flip('labels', 'World names'), flip('places', 'Place names', 'They appear as you get close. Tap one for its story.'), flip('stars', 'Star names'), flip('moons', 'Moons'), el('div', { class: 'row' }, el('span', {}, 'Earth’s clouds', el('small', { text: 'Real shows satellite pictures, on dates that have them. Always fills the other dates with typical clouds.' + newest() })), pick('clouds', [[false, 'Off'], ['real', 'Real'], ['always', 'Always']])), flip('stay', 'Clouds close up', 'Without this they clear away on the way down, to show the ground.'), flip('storms', 'Storm tracks', 'Every recorded hurricane, typhoon and cyclone since 1842.'), flip('nature', 'Natural events', 'Quakes, eruptions, comet impacts and dust storms, where and when they happened.'), flip('auroras', 'Northern and southern lights', 'As strong as magnetic records say, back to 1932.'), flip('craft', 'Satellites', 'Space stations, telescopes and other famous satellites, from Sputnik on.'), flip('swarms', 'Satellite swarms', 'About 12,500 more: Starlink, OneWeb, navigation and the ring above the equator.'), flip('probes', 'Spacecraft and launches', 'Forty great journeys, from Mariner 2 to Artemis II, and rockets as they lift off.'), flip('visitors', 'Comets and asteroids', 'Comets while they have a tail, asteroids when they pass close by, and Ceres and Vesta.'), flip('edge', 'Edge of the Sun’s bubble', 'Where the wind from the Sun gives way to the gas between the stars.'), flip('oort', 'Oort cloud', 'A swarm of icy bodies far beyond the planets. Nobody has seen it yet: it is worked out from comets.'), flip('sunstorms', 'Solar storms', 'Sunspots since 1874, flares, and the clouds they throw into space.'), flip('lamps', 'City lights'), flip('fill', 'Light up the night side', 'A soft lamp for exploring. The real night side is black.')));
+  const settings = sheet('settings', 'Graphics and sound', body => {
+    const piece = tune(), music = toggle('Music', 'Three quiet pieces by Kevin MacLeod, in random order.', sound.music, v => sound.setMusic(v)), effects = toggle('Sound effects', 'For eclipses, storms, quakes and buttons. Space itself is silent.', sound.effects, v => sound.setEffects(v)), mute = toggle('Mute everything', 'The same as the loudspeaker at the top right.', sound.muted, v => sound.setMuted(v)), named = sound.onchange;
+    sound.onchange = () => { named(); music.querySelector('input').checked = sound.music; effects.querySelector('input').checked = sound.effects; mute.querySelector('input').checked = sound.muted; piece.hidden = !sound.music; }; const away = offline();
+    body.replaceChildren(finely(), el('h3', { text: 'Sound' }), mute, music, piece, effects, ...(away.length ? [el('h3', { text: 'Without internet' }), ...away] : []));
+  });
+
+  // the layers slide in from the side and stay while you look around, so that every change can be seen at once
+  const side = $('layers'), stack = (label, small, box) => el('div', { class: 'row stack' }, el('span', {}, label, el('small', { text: small })), box);
+  const layers = {
+    onchange: null, get shown() { return !side.classList.contains('out'); },
+    show(on = !this.shown) {
+      if (on === this.shown) return; if (on) {
+        const x = cross(); x.addEventListener('click', () => this.show(false)); const part = (title, ...rows) => [el('h3', { text: title }), ...rows];
+        side.replaceChildren(el('div', { class: 'bar' }, el('h2', { id: 'layers-h', text: 'Layers' }), x), el('div', {},
+          ...part('Distances and sizes', stack('Distances', 'Squeezed pulls the outer planets in, so that everything fits.', pick('squeezed', [[true, 'Squeezed'], [false, 'Real']])), stack('Sizes', 'Enlarged keeps far-off worlds visible. At real size most are specks.', pick('enlarged', [[true, 'Enlarged'], [false, 'Real']]))),
+          ...part('Names and lines', flip('labels', 'World names'), flip('places', 'Place names', 'They appear as you get close.'), flip('stars', 'Star names'), flip('orbits', 'Orbit trails', 'Brightest where a world has just been.')),
+          ...part('Earth', stack('Clouds', 'Real shows satellite pictures, on dates that have them. Always fills the other dates with typical clouds.' + newest(), pick('clouds', [[false, 'Off'], ['real', 'Real'], ['always', 'Always']])), flip('stay', 'Clouds close up', 'Otherwise they clear away on the way down.'), flip('lamps', 'City lights'), flip('auroras', 'Northern and southern lights'), flip('storms', 'Storm tracks', 'Hurricanes, typhoons and cyclones since 1842.'), flip('craft', 'Satellites', 'Space stations, telescopes and other famous ones, from Sputnik on.'), flip('swarms', 'Satellite swarms', 'About 12,500 more, such as Starlink.')),
+          ...part('Space', flip('moons', 'Moons'), flip('probes', 'Spacecraft and launches'), flip('visitors', 'Comets and asteroids'), flip('sunstorms', 'Solar storms', 'Sunspots, flares, and the clouds they throw into space.'), flip('nature', 'Natural events', 'Quakes, eruptions, comet impacts and dust storms, on Earth and other worlds.'), flip('edge', 'Edge of the Sun’s bubble', 'Where the wind from the Sun ends.'), flip('oort', 'Oort cloud', 'Icy bodies far beyond the planets. Nobody has seen it yet.'), flip('fill', 'Light up night sides', 'A soft lamp for exploring. Real nights are black.'))));
+        side.scrollTop = 0;
+      }
+      side.classList.toggle('out', !on); side.inert = !on; this.onchange?.(on);
+    },
+  }; side.inert = true;
+
+  /** For browsers that don't let a page copy: the link, ready to be copied by hand. */
+  const link = sheet('link', 'Link to this view', body => { const box = el('input', { type: 'text', readonly: true, value: link.text ?? '', 'aria-label': 'Link to this view' }); body.replaceChildren(el('div', { class: 'fields one' }, el('label', {}, 'Press and hold, or right-click, to copy it.', box))); requestAnimationFrame(() => { box.focus(); box.select(); }); });
 
   // which place to fill, and which shelf of stand-ins is open
   let place = 'sun', shelf = 'holes';
@@ -149,5 +164,5 @@ export function dialogs({ go, showEvent, clock, options, setOption, sound, graph
   });
 
   const about = sheet('about', 'About this simulation', body => { body.innerHTML = $('about-text').innerHTML; if (!keep) body.querySelector('.own').remove(); });
-  return { dates, events, options: view, swap, about, fleet: crew, wild: stray };
+  return { dates, events, settings, layers, link, swap, about, fleet: crew, wild: stray };
 }

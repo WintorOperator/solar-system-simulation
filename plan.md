@@ -49,15 +49,23 @@ It is for families, curious people and anyone learning about space.
 
 ### Getting around, like Google Earth
 
-- The ground you take hold of stays under your finger or the mouse. It never turns the other way.
+- The ground follows your finger or the mouse. A sideways drag only turns the globe, and dragging up or down only tips it. It never turns the other way.
 - Zooming goes towards the pointer, or to the spot between two fingers. One click of a mouse wheel is a clear step.
 - The camera never leans by itself. Slide two fingers up or down together, or hold Shift and drag, to lean it.
 - The compass is always there, and puts north back at the top.
 - Buttons for zooming in and out. A small × beside the name of the world goes back to the whole solar system.
 - Zooming in with the pointer on another world makes that the one the camera circles. Zooming far out hands a moon back to its planet, and a planet back to the Sun.
-- Tap a world to fly to it. Flights pull back, sweep across and close in.
+- One click or tap selects a world, a spacecraft or a comet: a ring marks it and its facts come up, but the camera stays where it is. Two clicks, or the button Fly there, go to it. On the ground of the world in the middle, two clicks zoom in. The pictures along the bottom and the lists go straight there.
+- Flights pull back, sweep across and close in.
 - Eclipses can be watched from Earth through a telescope.
-- Links that reopen an exact date, place and angle.
+- Links that reopen an exact date, place and angle, from the share button: through the phone's own menu, or copied.
+
+### Panels
+
+- **Layers** slides in from the side and stays while you look around, so every change shows at once: distances and sizes, names and lines, everything about the Earth, and everything in space.
+- **Graphics & sound** holds the graphics slider, music, sound effects and the switch for use without internet.
+- **The loudspeaker** at the top right turns all sound off and on, and so does the M key.
+- On a phone the facts and the layers take turns. On a computer they can be open side by side.
 
 ### Earth
 
@@ -98,7 +106,7 @@ It is for families, curious people and anyone learning about space.
 
 ### Graphics settings
 
-Dates, places, sizes and names are the same on all of them. A slider under View chooses one, and the choice is remembered on that device.
+Dates, places, sizes and names are the same on all of them. A slider under Graphics & sound chooses one, and the choice is remembered on that device.
 
 | Setting | What it draws |
 |---|---|
@@ -120,7 +128,7 @@ The owner compared five designs and chose the first one, called "Today's look". 
 - Colours: words `#f3f0ea`, small text `#aeaaa1`, faint text `#7d7a73`, lines `rgba(255,255,255,.13)`, see-through panels `rgba(15,15,17,.74)`, solid panels `#161618`, accent `#ff7d61`.
 - Letters: Newsreader (bookish) for names and dates, Hanken Grotesk for everything else. Both are free on Google Fonts.
 - On a phone, panels slide up from the bottom. From 720 px wide they are a 370 px card at the side.
-- Top left: the name of the world, the ×, one line saying where it is, and the buttons Facts and Swap. Top right: Events, View and About. Right edge: compass, plus and minus. Bottom: a strip of round portraits of the worlds, the timeline, the date, play, faster, slower, the speed and the zoom slider.
+- Top left: the name of the world, the ×, one line saying where it is, and the buttons Facts and Swap. Top right: Events, Layers, Graphics & sound, About, and a loudspeaker that turns all sound off and on. On a phone these are a row of their own above the name. Right edge: compass, plus and minus, and a button for sharing the view. Bottom: a strip of round portraits of the worlds, the timeline, the date, play, faster, slower, the speed and the zoom slider.
 - Nothing smaller than 13 px, buttons at least 44 px, no sideways scrolling from 360 px up, and calmer movement for people who ask their device for that.
 - Avoid: purple gradients, neon, emoji as icons, capitals spread wide apart.
 
@@ -149,7 +157,7 @@ Plain JavaScript modules, no build step, so the files in the folder are the page
 The page keeps its own files on the device, so that it opens without a connection. This works on its own address, or on `localhost`. Inside another page's frame it switches itself off, and the switch and the paragraph about it disappear.
 
 - After the first visit, 26 MB are kept: the code, all records and the smallest map of every world. From then on every map that was seen is kept too.
-- The switch "Keep everything on this device" under View fetches the rest: 267 MB, or 457 MB on Best, with a running count. It carries on after a break and stops when the device is full. Switching it off frees the room.
+- The switch "Keep everything on this device" under Graphics & sound fetches the rest: 267 MB, or 457 MB on Best, with a running count. It carries on after a break and stops when the device is full. Switching it off frees the room.
 - `offline.json` lists every file with its size and a fingerprint of what is in it. **Run `python build/offline/list.py` after every change to the page**, or visitors keep the old version for use without internet.
 - Files are kept under name and fingerprint, and checked against it when they arrive. A new version is fetched completely before the page switches to it, so old and new never mix.
 - `offline.js` hands the files out. Code and records come from the internet when there is one, so a new version shows at once. Maps, films and music come from the device when they are there. Music is asked for in parts, and has to be answered in parts.
@@ -385,6 +393,8 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 
 ### What the owner noticed
 
+- A click that flies off at once is too much. Select first, travel on a second click.
+- One panel for everything is too much, too. Sound has to be one click away, layers beside the picture, and graphics on their own.
 - Zooming that is too gentle feels broken. So does a camera that leans by itself while zooming in.
 - A swipe must never invert. In the wide view the far half of the plate of orbits moves the other way, so sideways drags there have to follow the half that was grabbed. Up and down stay the same everywhere.
 - Clouds that never move look wrong. Better none than made-up ones.

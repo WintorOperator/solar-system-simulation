@@ -27,23 +27,28 @@
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js", "satellite.js": "https://cdn.jsdelivr.net/npm/satellite.js@6.0.2/dist/satellite.es.js" } }</script>
 </head>
 <body>
-<canvas id="sky" tabindex="0" aria-label="3D view. Drag to look around, pinch or scroll to zoom, tap a world to fly to it."></canvas>
+<canvas id="sky" tabindex="0" aria-label="3D view. Drag to look around, pinch or scroll to zoom. Tap a world to read about it, and tap it twice to fly there."></canvas>
 <div id="labels" aria-hidden="true"></div>
+<div id="ring" aria-hidden="true" hidden></div>
 
 <header id="head">
   <div class="title"><h1 id="name">Solar system</h1><button type="button" id="leave" aria-label="Back to the whole solar system" title="Back to the whole solar system" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
   <nav aria-label="Panels">
     <button type="button" data-open="events">Events</button>
-    <button type="button" data-open="options">View</button>
+    <button type="button" id="layered" aria-expanded="false" aria-controls="layers">Layers</button>
+    <button type="button" data-open="settings">Graphics &amp; sound</button>
     <button type="button" data-open="about">About</button>
+    <button type="button" id="mute" aria-pressed="false" aria-label="Mute" title="Mute (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="horn" d="M3.500 9.300v5.400h3.700l4.800 4.200V5.100L7.200 9.300z"/><path class="on" d="M15.300 9.200a4 4 0 0 1 0 5.600M17.900 6.600a7.600 7.600 0 0 1 0 10.800"/><path class="off" d="M15.800 9.500l5 5M20.800 9.500l-5 5"/></svg></button>
   </nav>
   <p id="where">Loading…</p>
   <div id="acts" class="acts"></div>
 </header>
+<aside id="layers" class="out" aria-labelledby="layers-h"></aside>
 
 <div id="tools" role="group" aria-label="Camera">
   <button type="button" id="compass" class="round" aria-label="Turn the view upright" title="Turn the view upright"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 15.5 12h-7z" class="n"/><path d="M12 21 8.500 12h7z" class="s"/></svg></button>
   <div class="zoom"><button type="button" id="closer" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="further" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>
+  <button type="button" id="share" class="round" aria-label="Share this view" title="Share this view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.300 10.900l7.400-4.300M8.300 13.100l7.400 4.300"/><circle cx="18" cy="5.300" r="2.700"/><circle cx="6" cy="12" r="2.700"/><circle cx="18" cy="18.700" r="2.700"/></svg></button>
 </div>
 <div id="note" role="status" hidden></div>
 <div id="spot" class="pop" hidden></div>
@@ -66,7 +71,8 @@
 
 <dialog id="dates" aria-labelledby="dates-h"></dialog>
 <dialog id="events" aria-labelledby="events-h"></dialog>
-<dialog id="options" aria-labelledby="options-h"></dialog>
+<dialog id="settings" aria-labelledby="settings-h"></dialog>
+<dialog id="link" aria-labelledby="link-h"></dialog>
 <dialog id="swap" aria-labelledby="swap-h"></dialog>
 <dialog id="fleet" aria-labelledby="fleet-h"></dialog>
 <dialog id="wild" aria-labelledby="wild-h"></dialog>
@@ -81,21 +87,23 @@
     <li><b>Turn.</b> Drag, and the ground stays under your finger or the mouse.</li>
     <li><b>Zoom.</b> Use the mouse wheel, two fingers, or + and −. Zooming in on another world takes you to it. Zooming far out takes you back to the Sun.</li>
     <li><b>Lean and look around.</b> Slide two fingers up or down together, or drag with Shift held down. The compass puts north back at the top.</li>
-    <li><b>Travel.</b> Tap a world to fly to it. The × beside its name takes you back to the whole solar system.</li>
+    <li><b>Select and travel.</b> Tap a world, a spacecraft or a comet to read about it from where you are. Tap it twice, or choose Fly there, to go to it. The pictures along the bottom take you straight there. The × beside a world’s name takes you back to the whole solar system.</li>
     <li><b>Spacecraft.</b> Tap Spacecraft for forty journeys, from Mariner 2 to Artemis II. Fly beside one, or choose See its path to see everywhere it has been. The International Space Station, Hubble and Tiangong can be visited too. Launches, landings and flybys are under Events, in the group Spaceflight.</li>
     <li><b>Comets and asteroids.</b> Tap Comets for Halley’s comet, visitors from other stars, asteroids that will pass close by, and Ceres and Vesta. Each takes you to the days when it is worth seeing.</li>
+    <li><b>Layers.</b> Switch names, trails, clouds, satellites, spacecraft and more on and off, and choose between squeezed and real distances and sizes.</li>
+    <li><b>Share.</b> The button under + and − gives you a link to exactly what you see. The loudspeaker at the top turns all sound off and on.</li>
     <li><b>Swap.</b> Put a black hole, a giant star or another planet in a world’s place, to see how big it is. A circle marks the size of the world that was there.</li>
     <li><b>Time.</b> Drag the timeline. The slider below it zooms from centuries down to minutes.</li>
-    <li><b>Keys.</b> Arrows move, + and − zoom, N puts north at the top, the space bar pauses, and Esc goes back.</li>
+    <li><b>Keys.</b> Arrows move, + and − zoom, N puts north at the top, the space bar pauses, M turns the sound off and on, and Esc goes back.</li>
   </ul>
 
   <div class="own">
     <h3>Without internet</h3>
-    <p>After your first visit this page also opens without internet, with the places you have been to. To take everything along, switch on Keep everything on this device under View. On a phone, Add to Home Screen in the browser’s menu puts it among your apps.</p>
+    <p>After your first visit this page also opens without internet, with the places you have been to. To take everything along, switch on Keep everything on this device under Graphics &amp; sound. On a phone, Add to Home Screen in the browser’s menu puts it among your apps.</p>
   </div>
 
   <h3>Graphics</h3>
-  <p>The Graphics slider under View sets how finely everything is drawn. Dates, places, sizes and names are the same on every setting.</p>
+  <p>The slider under Graphics &amp; sound sets how finely everything is drawn. Dates, places, sizes and names are the same on every setting.</p>
   <ul>
     <li><b>Automatic</b> times your graphics chip once and picks the setting that suits it. If movement gets jerky, it steps down.</li>
     <li><b>Low</b> saves battery, with a softer picture, smaller maps and flat clouds.</li>
@@ -127,9 +135,9 @@
 
   <h3>What isn’t quite real</h3>
   <ul>
-    <li><b>Distances and sizes.</b> At first, distances are squeezed and worlds are enlarged, so you can see everything at once. You can switch both to real under View.</li>
+    <li><b>Distances and sizes.</b> At first, distances are squeezed and worlds are enlarged, so you can see everything at once. You can switch both to real under Layers.</li>
     <li><b>Brightness.</b> Each world is shown the way a camera set for it would see it. Sunlight at Pluto is really more than a thousand times weaker than at Earth. Eclipsed Moons, moonlit nights and night sides in the wide view are brightened so you can see them.</li>
-    <li><b>Earth’s clouds.</b> Since 23 December 2025 they are satellite pictures, at first six hours apart and since 23 December 2026 three. So are 36 famous stretches of weather since 1988, such as Hurricane Katrina. Dates without pictures have no clouds, unless you choose Always under View, which borrows the clouds of the same day in that year. The film is too coarse to show the eye of a hurricane, so recorded storms are sharpened with one real hurricane’s picture, sized to fit. None of the clouds are a forecast: after the newest picture they are only carried on for a few hours. Clouds clear as you come closer, so you can see the ground, unless you turn on Clouds close up under View. On the Best setting, how high they stand comes from how cold they were, and only the fluff on them is made up.</li>
+    <li><b>Earth’s clouds.</b> Since 23 December 2025 they are satellite pictures, at first six hours apart and since 23 December 2026 three. So are 36 famous stretches of weather since 1988, such as Hurricane Katrina. Dates without pictures have no clouds, unless you choose Always under Layers, which borrows the clouds of the same day in that year. The film is too coarse to show the eye of a hurricane, so recorded storms are sharpened with one real hurricane’s picture, sized to fit. None of the clouds are a forecast: after the newest picture they are only carried on for a few hours. Clouds clear as you come closer, so you can see the ground, unless you turn on Clouds close up under Layers. On the Best setting, how high they stand comes from how cold they were, and only the fluff on them is made up.</li>
     <li><b>Mountains and craters.</b> Their heights were measured by spacecraft and are never exaggerated. Pluto’s great ice plain is smoothed, because the measurements there were mostly noise. Under the thick clouds of Venus daylight comes from all sides, so nothing casts a shadow.</li>
     <li><b>Storm tracks, quakes, eruptions and meteors</b> are at their recorded places and times. The oldest records are patchy. Of the earthquakes before 23 December 2026 only the greatest and the deadliest are here, and since then all from magnitude 5. Tsunami waves are worked out from the depth of the sea.</li>
     <li><b>Northern and southern lights.</b> Their size and strength follow magnetic records since 1932. There is a faint ring of light round each magnetic pole on most nights, and it only grows bright and wide in a magnetic storm. Before 1932 it is typical, except on famous nights. The curtains are drawn.</li>

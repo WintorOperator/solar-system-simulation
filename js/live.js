@@ -42,11 +42,11 @@ export class Live {
   // ---- words for the Earth's card
   clouds(t) {
     const { weather, options } = this.stage, mode = options.clouds, s = weather?.source(t), at = u => { const d = describe(tOf(u)), now = describe(t); return d.date === now.date ? d.time : `${d.time} on ${d.day} ${d.short.split(' ')[1]}`; };
-    return !mode ? 'Switched off under View' : !weather ? 'This browser can’t play the cloud film' : s?.how === 'seen' ? `As satellites saw them at ${at(s.u)}` : s ? `Carried on from the satellite picture of ${at(s.u)}` : mode === 'always' ? 'Typical for the season. There are no satellite pictures for this date' : 'No satellite pictures for this date';
+    return !mode ? 'Switched off under Layers' : !weather ? 'This browser can’t play the cloud film' : s?.how === 'seen' ? `As satellites saw them at ${at(s.u)}` : s ? `Carried on from the satellite picture of ${at(s.u)}` : mode === 'always' ? 'Typical for the season. There are no satellite pictures for this date' : 'No satellite pictures for this date';
   }
   lights(t) { const a = this.stage.aurora; if (!a) return '…'; const kp = a.at(t), what = `${MOOD[Math.min(9, Math.round(kp))]} (Kp ${kp.toFixed(1)} of 9)`, said = what[0].toUpperCase() + what.slice(1); return a.known === true ? said : a.known === 'soon' ? `${said}, NOAA’s forecast` : 'Not measured on this date, so drawn as on a typical night'; }
   /** The newest list of the satellite networks, or null if there is none to be had. */
   async swarms() { return this.names.swarms ? read(HERE + this.names.swarms).catch(() => null) : null; }
-  /** For the switch under View. */
+  /** For the switch under Layers. */
   get newest() { const f = this.stage.weather?.live; if (!f) return ''; const h = (Date.now() / 864e5 - 10957.5 - (f.from + (f.seen - 1) / f.per)) * 24; return h < 36 ? ` The newest is ${h < 1.5 ? 'about an hour' : `${Math.round(h)} hours`} old.` : ''; }
 }

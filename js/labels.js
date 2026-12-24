@@ -50,7 +50,7 @@ export class Labels {
     for (const { b, R, text, i } of this.#compared(cam)) { const r = () => this.#ringOf(b, R), small = r() < 2.5, words = small ? `${text} is smaller than this dot` : text; add({ id: `size-${i}-${small}`, text: words, cls: 'world', dx: 8, where: () => { const k = Math.max(2.5, r()) * Math.SQRT1_2 * (i ? -1 : 1); return [b.x + k, b.y - k]; } }, widthOf(words, 'world'), 15, false); }
     // worlds: the bigger family members first
     if (show.worlds || cam.sky) {
-      const list = stage.order.filter(b => b.seen > .5 && b.z > 0 && b.px < (b.name === cam.focus ? 24 : 120) && b.name !== cam.skip && !(cam.sky && b.px > 26)); list.sort((p, q) => (q.name === cam.focus) - (p.name === cam.focus) || (!!p.parent - !!q.parent) || q.info.icon - p.info.icon);
+      const list = stage.order.filter(b => b.seen > .5 && b.z > 0 && b.px < (b.name === cam.focus ? 24 : 120) && b.name !== cam.skip && !(cam.sky && b.px > 26)); list.sort((p, q) => (q.name === this.picked) - (p.name === this.picked) || (q.name === cam.focus) - (p.name === cam.focus) || (!!p.parent - !!q.parent) || q.info.icon - p.info.icon);
       for (const w of list) {
         if (drawn.some(o => o !== w && o !== w.within && o.dist < w.dist && Math.hypot(o.x - w.x, o.y - w.y) < o.px * .98)) continue; const text = titleOf(w), k = widthOf(text, 'world');
         add({ id: `w-${w.name}-${w.guest?.key ?? ''}`, text, cls: w.parent && !w.guest ? 'moon' : 'world', world: w.name, dx: beside(w), where: () => [w.x, w.y], follow: w }, k, 15, false);
@@ -109,7 +109,7 @@ export class Labels {
   }
 
   #fleet(missions, cam, add, most) {
-    let n = 0; const list = missions.here.filter(b => b.seen > .5 && !b.hid && b.z > 0 && (!missions.marked || b.name === missions.marked || b.name === cam.focus) && b.px < (b.name === cam.focus ? 24 : 90)).sort((a, b) => (b.name === cam.focus) - (a.name === cam.focus) || (b.name === missions.marked) - (a.name === missions.marked) || b.c.rank - a.c.rank);
+    let n = 0; const list = missions.here.filter(b => b.seen > .5 && !b.hid && b.z > 0 && (!missions.marked || b.name === missions.marked || b.name === cam.focus) && b.px < (b.name === cam.focus ? 24 : 90)).sort((a, b) => (b.name === this.picked) - (a.name === this.picked) || (b.name === cam.focus) - (a.name === cam.focus) || (b.name === missions.marked) - (a.name === missions.marked) || b.c.rank - a.c.rank);
     for (const b of list) { if (n >= most) break; if (add({ id: 'm-' + b.name, text: b.info.name, cls: 'craft', world: b.name, dx: beside(b), where: () => b.hid || b.z <= 0 ? null : [b.x, b.y], follow: b }, widthOf(b.info.name, 'city'), 15, false)) n++; }
     for (const q of missions.rising) if (q.seen > .3 && !q.hid) add({ id: 'up-' + q.r.t, text: q.r.mission, cls: 'event', dx: 10, where: () => q.hid || q.z <= 0 ? null : [q.x, q.y] }, widthOf(q.r.mission, 'city'), 15, false);
   }

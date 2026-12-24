@@ -42,7 +42,7 @@ export class View {
   /** Focal length in CSS pixels. */
   get f() { const h = this.height, w = this.width; return h / 2 / Math.tan((w < h ? 23.5 : 20) * RAD); }
   /** Free space for the picture between the bars: [width, height]. */
-  get room() { const [t, r, b, l] = this.inset; return [this.width - l - r, this.height - t - b]; }
+  get room() { const [t, r, b, l] = this.inset; return [Math.max(this.width - l - r, .55 * this.width), this.height - t - b]; }
   /** Half the free space, seen from the camera: how wide this screen's view is. */
   get half() { return Math.min(...this.room) / 2 / this.f; }
   /** The world in this place, or whatever stands in for it. */
