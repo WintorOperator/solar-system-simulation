@@ -786,7 +786,7 @@ ${PI}
 const float TOP = 1.055, KM = 6378.137, THIN = .085;   // THIN: how thick a curtain is, as a share of the gap to the next
 float noise(vec2 p, float lod) { return textureLod(fluff, p, lod).g - .5; }
 // Curtains hang wherever this number is whole. It grows from the pole side of the ring to the other, and folds as it goes round.
-float folds(float w, float turn) { return (w - band.x) / (band.y - band.x) * arcs + noise(vec2(turn * 2., w * 1.7 + clock * .03), 4.8) * 5.2 + noise(vec2(turn * 9., w * 1.6 - clock * .05), 3.) * .75 + noise(vec2(turn * 41., clock * .11), 2.) * .16; }
+float folds(float w, float turn) { return (w - band.x) / (band.y - band.x) * arcs + noise(vec2(turn * 2. + clock * .001, w * 1.7 + clock * .004), 4.8) * 5.2 + noise(vec2(turn * 9. + clock * .008, w * 1.6 - clock * .011), 3.) * .75 + noise(vec2(turn * 41. - clock * .03, clock * .022), 2.) * .16; }
 float passed(float g) { float n = floor(g + .5); return n + .5 * tanh((g - n) / THIN) / tanh(.5 / THIN); }      // how much curtain lies before this point: thin ones are never missed, however long the steps
 void main() {
   vec3 toBall = vec3(1., 1., 1. / squash), o = eye * toBall, d = normalize(vP * toBall - o), s = normalize(sun * toBall); float b = dot(o, d); vec3 side = o - d * b; float c = dot(side, side), high = TOP * TOP - c; if (high <= 0.) discard;
@@ -803,7 +803,7 @@ void main() {
     vec3 p = o + d * (t1 - step1 * (1. - at)); float r = length(p), h = (r - 1.) * KM; if (h < 90.) continue; p /= r;
     float dark = 1. - smoothstep(-.12, .06, dot(p, s)); if (dark <= 0.) continue;
     float spread = smoothstep(-.3, .12, x) * (1. - smoothstep(.55, 1.25, x)), midnight = .55 + .45 * cos(turn * 2. * PI), lively = 0., rays = .6; if (spread < .01) continue;
-    if (sheet > .01) { lively = smoothstep(-.10, .24, noise(vec2(turn * 3. + which * .377, which * .219 + clock * .04), 4.4)); if (lively > .02) rays = .35 + 1.3 * smoothstep(-.22, .3, noise(vec2(turn * 67. + clock * .25, w * 3.), clamp(log2(step1 * KM / 9.), 1., 4.))); }
+    if (sheet > .01) { lively = smoothstep(-.10, .24, noise(vec2(turn * 3. + which * .377 - clock * .005, which * .219 + clock * .014), 4.4)); if (lively > .02) rays = mix(.6, .35 + 1.3 * smoothstep(-.22, .3, noise(vec2(turn * 67. + clock * .05, w * 3.), clamp(log2(step1 * KM / 9.), 1., 4.)) * .72 + .72 * noise(vec2(turn * 53. - clock * .038, w * 3. + clock * .02), clamp(log2(step1 * KM / 9.), 1., 4.))), smoothstep(.02, .3, lively)); }
     float glow = spread * dark * midnight * (.02 + .42 * sheet * (.05 + .95 * lively * lively) * rays) * step1 * KM / 52.;
     G += glow * smoothstep(95., 107., h) * exp(-max(h - 107., 0.) / (30. + 22. * rays)); R += glow * smoothstep(150., 230., h) * exp(-max(h - 230., 0.) / 60.) * (.03 + .30 * storm * storm); V += glow * smoothstep(90., 96., h) * exp(-max(h - 96., 0.) / 7.) * storm;
   }

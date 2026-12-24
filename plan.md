@@ -238,6 +238,7 @@ Civil clocks follow Earth's uneven spin. The gap (delta T) comes from Stephenson
   - Brightness follows the classes observers use, from about 2 thousand rayleighs on a quiet night to more than 100 in a great storm. It is shown the way eyes used to the dark see it: 1 thousand looks like the Milky Way, and each tenfold step looks about four times as bright.
   - Eyes see no colour in faint light, so quiet nights are almost grey. Green comes with livelier nights, red and purple edges only with great storms. Photos look brighter and greener.
   - The curtains are drawn, because nobody records their shapes. They are thin folded sheets, added up exactly along each line of sight, so that they stay sharp with few steps.
+  - They sway, ripple and shimmer all the time, livelier in storms, also while time is paused. They move a few times faster than real ones, so that it shows. For people who ask their device for calm movement they hold still.
 
 ### Automatic graphics
 
