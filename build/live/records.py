@@ -110,6 +110,12 @@ def quakes(old):
     for k in [k for k in rows if k >= a]: del rows[k]                                                              # magnitudes and places are improved for weeks
     for x in csv.DictReader(io.StringIO(text)): t = u(D.datetime.fromisoformat(x['time'].rstrip('Z')), 5); rows[t] = [t, 'quake', 0, round(float(x['latitude']), 3), round(float(x['longitude']), 3), round(float(x['mag']), 1), round(float(x['depth'] or 10)), None, x['place'][:1].upper() + x['place'][1:], 0]
     return [rows[k] for k in sorted(rows)]
+def passes(old):
+    """small asteroids that come closer than the Moon, from a few days ago to two months ahead: [time, name, distance km, smallest and largest likely size m]"""
+    q = json.loads(web(f'https://ssd-api.jpl.nasa.gov/cad.api?date-min={max(START, NOW() - D.timedelta(days=60)):%Y-%m-%d}&date-max={NOW() + D.timedelta(days=60):%Y-%m-%d}&dist-max=1LD&sort=date')); F = q.get('fields', []); a = u(max(START, NOW() - D.timedelta(days=60))); rows = [r for r in old if r[0] < a]
+    for r in q.get('data') or []:
+        x = dict(zip(F, r)); wide = [1329000 / math.sqrt(p) * 10 ** (-float(x['h']) / 5) for p in (.25, .05)] if x.get('h') else [None, None]; rows.append([u(D.datetime.strptime(x['cd'], '%Y-%b-%d %H:%M')), x['des'], round(float(x['dist']) * 149597870.7), *[None if w is None else round(w) for w in wide]])
+    return rows
 def storms():
     import importlib.util as I
     q = I.spec_from_file_location('tracks', os.path.join(ME, '..', 'earth', 'storms.py')); S = I.module_from_spec(q); q.loader.exec_module(S); os.makedirs(S.ROOT + '/dl/ibtracs', exist_ok=True)
@@ -119,6 +125,8 @@ def earth(out, daily):
     old = saved(out + '/earth.json', {}); new = dict(old); bad = []
     try: new['quakes'] = {'from': u(START), 'rows': quakes(old.get('quakes', {}).get('rows', []))}
     except Exception as e: bad.append(f'quakes: {type(e).__name__} {str(e)[:90]}')
+    try: new['passes'] = passes(old.get('passes', []))
+    except Exception as e: bad.append(f'passes: {type(e).__name__} {str(e)[:90]}')
     if daily or 'storms' not in old:
         try: new['storms'] = storms()
         except Exception as e: bad.append(f'storms: {type(e).__name__} {str(e)[:90]}')

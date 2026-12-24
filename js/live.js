@@ -2,7 +2,7 @@
 // records, and leaves them on the branch "live". This part fetches them and hands them to the parts of the page that keep those records. The newest
 // earthquakes and the magnetic index are also read straight from their makers. Without internet, what was fetched last stays in use.
 import { describe } from './time.js';
-import { addQuakes, addSunStorms } from './events.js';
+import { addQuakes, addSunStorms, addPasses } from './events.js';
 import { tOf } from './storms.js';
 
 const HERE = 'https://raw.githubusercontent.com/WintorOperator/solar-system-simulation/live/', QUAKES = 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson', KP = 'https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json', EVERY = 10 * 60e3;
@@ -30,7 +30,7 @@ export class Live {
   #share() {
     const { aurora, sunlife, storms, craft, nature } = this.stage, { sun, earth, satellites } = this.data;
     if (sun || this.kp) { const { kp, soon } = this.#magnetic(sun); aurora?.renew({ kp, soon }); if (sun && sunlife) { sunlife.renew({ ...sun, kp, soon }); addSunStorms(sunlife.news(day(Date.now()))); } }
-    if (earth?.storms) storms?.renew(earth.storms); if (satellites) craft?.renew(satellites.sets);
+    if (earth?.passes) addPasses(earth.passes, new Set(['99942', '153814', '2024 YR4', '101955'])); if (earth?.storms) storms?.renew(earth.storms); if (satellites) craft?.renew(satellites.sets);
     if (nature) { const from = earth?.quakes?.from ?? 9852.5, old = earth?.quakes?.rows ?? []; addQuakes([...old, ...this.quakes.filter(q => q[0] >= from && !old.some(o => Math.abs(o[0] - q[0]) < 1e-3 && Math.abs(o[3] - q[3]) < 1.5))]); }
   }
   /** The measured index from Potsdam, then what NOAA has measured since, then NOAA's prediction. */

@@ -3,13 +3,13 @@ import { loadClock, FIRST_YEAR, LAST_YEAR } from './time.js';
 import { loadBasics, loadCentury, ready, position, orientation, radii, toLatLon, PLANETS, MOONS_OF, PARENT, AU } from './ephemeris.js';
 import { WORLDS } from './worlds.js';
 import { Clock, Ruler, clockWords } from './timeline.js';
-import { loadEvents, loadNature, loadWorlds, loadFlights, flightsOf, addStorms, join, NATURAL } from './events.js';
+import { loadEvents, loadNature, loadWorlds, loadFlights, loadVisitors, flightsOf, addStorms, join, NATURAL } from './events.js';
 import { $, el, glue, Card, dialogs, whereabouts, whereCraft } from './panels.js';
 import { Sound } from './sound.js';
 import { writeLink, readLink } from './link.js';
 import { guestOf, meanRadius, widthWords, the, start as capital } from './swaps.js';
-import { portrait, portraitOf, emblem } from './portraits.js';
-import { FLEET } from './flights.js';
+import { portrait, portraitOf, emblem, wanderer } from './portraits.js';
+import { FLEET, VISITORS } from './flights.js';
 import { uOf, tOf } from './storms.js';
 import { Graphics, SAID } from './graphics.js';
 
@@ -39,12 +39,13 @@ async function start(saved = {}) {
   let manning = null; const man = () => manning ??= late('Satellites', async () => {
     const [{ Satellites }, record, sgp4] = await Promise.all([import('./satellites.js'), json('data/satellites.json'), import('satellite.js')]); stage.craft = new Satellites(record, sgp4); if (options.swarms) swarm(); await board(); stage.missions?.adopt(stage.craft); if (ready(clock.t)) stage.locate(clock.t, clock.rate, 0, view.wide);
   });
-  /** Wait for the part of the page that this spacecraft comes with. */
-  const crewed = id => FLEET.has(id) && (['iss', 'hubble', 'tiangong'].includes(id) ? man() : board());
+  let roaming = null; const roam = () => roaming ??= late('Comets and asteroids', async () => { const [kit, record] = await Promise.all([import('./visitors.js'), json('data/visitors.json'), board()]); stage.missions.enlist(record, kit); await loadVisitors().catch(e => console.warn('Comets:', e.message)); if (ready(clock.t)) stage.locate(clock.t, clock.rate, 0, view.wide); });
+  /** Wait for the part of the page that this spacecraft, comet or asteroid comes with. */
+  const crewed = id => VISITORS.has(id) ? roam() : FLEET.has(id) && (['iss', 'hubble', 'tiangong'].includes(id) ? man() : board());
   const arrive = async () => {
     const { Weather, makeFluff } = await import('./weather.js'); stage.fluff = makeFluff(picture.renderer);
     await late('Moving clouds', async () => { if (!await Weather.able()) return; stage.weather = new Weather(picture.renderer, 'maps/', await json('data/clouds.json')); stage.weather.onchange = () => wake(26); });
-    await board();
+    await board(); await roam();
     await late('Auroras', async () => { const [{ Aurora }, kp] = await Promise.all([import('./aurora.js'), json('data/kp.json')]); stage.aurora = new Aurora(kp); });
     await late('Solar storms', async () => { const [{ SunLife }, record] = await Promise.all([import('./sunlife.js'), json('data/sunstorms.json')]); stage.sunlife = new SunLife(record); stage.aurora?.remember(record.storms); stage.sunlife.onstart = () => { if (view.focus === 'sun' && !view.sky) sound.play('storm', { gain: .7 }); }; stage.onlife = () => { labels.at = 0; wake(26); }; join(stage.sunlife.events()); ruler.draw(true); });
     await late('Storms', async () => { const [{ Storms }, record] = await Promise.all([import('./storms.js'), json('data/storms.json')]); stage.storms = new Storms(record); addStorms(stage.storms); ruler.draw(true); });
@@ -62,8 +63,8 @@ async function start(saved = {}) {
   addEventListener('click', e => { if (e.target.closest?.('button, .switch')) sound.play('tap', { gain: .7 }); });
 
   // ---- what is on screen
-  const options = { squeezed: true, enlarged: true, orbits: true, labels: true, places: true, stars: false, moons: true, clouds: 'real', stay: false, storms: true, nature: true, auroras: true, sunstorms: true, craft: true, swarms: false, probes: true, edge: true, oort: false, lamps: true, fill: false, film: false, ...(saved.options ?? {}) };
-  const apply = () => { for (const k of ['squeezed', 'enlarged', 'orbits', 'moons', 'clouds', 'storms', 'nature', 'auroras', 'sunstorms', 'craft', 'swarms', 'probes', 'edge', 'oort', 'lamps', 'fill', 'film', 'stay']) stage.options[k] = options[k]; labels.show = { worlds: options.labels, places: options.places, stars: options.stars }; labels.at = 0; if (options.swarms) swarm(); wake(40); };
+  const options = { squeezed: true, enlarged: true, orbits: true, labels: true, places: true, stars: false, moons: true, clouds: 'real', stay: false, storms: true, nature: true, auroras: true, sunstorms: true, craft: true, swarms: false, probes: true, visitors: true, edge: true, oort: false, lamps: true, fill: false, film: false, ...(saved.options ?? {}) };
+  const apply = () => { for (const k of ['squeezed', 'enlarged', 'orbits', 'moons', 'clouds', 'storms', 'nature', 'auroras', 'sunstorms', 'craft', 'swarms', 'probes', 'visitors', 'edge', 'oort', 'lamps', 'fill', 'film', 'stay']) stage.options[k] = options[k]; labels.show = { worlds: options.labels, places: options.places, stars: options.stars }; labels.at = 0; if (options.swarms) swarm(); wake(40); };
   const swarm = () => { if (stage.craft && !stage.craft.elements) (live?.swarms() ?? Promise.resolve(null)).then(d => d ?? json('data/swarms.json')).then(d => { stage.craft.setSwarms(d); wake(8); }).catch(e => { options.swarms = false; apply(); note('The satellite swarms did not load. Check your connection and try again.'); console.warn(e); }); };
   const setOption = (k, v) => {
     options[k] = v; apply(); if (k === 'oort' && !stage.guests.sun) { if (v) visit('system', { range: Math.min(view.farthest, stage.reach(1e5 * AU) * 1.15 / Math.sin(Math.atan(view.half))) }); else if (view.focus === 'sun' && view.range > view.farthest) visit('system'); }                    // it is far bigger than all the rest: step back to it
@@ -81,11 +82,11 @@ async function start(saved = {}) {
   /** Go to a spacecraft: now if it is flying, or else at the best moment of its journey. */
   const aboard = async id => {
     const b = stage.missions.of[id]; if (b.sat) { if (!b.flight.flying(clock.t)) goTime(null); if (Math.abs(clock.speed) > 2) { clock.jump(clock.t, 2, true); ruler.fit(); } }          // a satellite is as it is now, and it takes only an hour and a half to go round
-    if (b.flight.flying(clock.t)) { if (swapped().length) dress([]); stage.locate(clock.t, clock.rate, 0, view.wide); visit(id); return; }
+    if (b.flight.flying(clock.t) && (!b.visitor || stage.missions.awake(b))) { if (swapped().length) dress([]); stage.locate(clock.t, clock.rate, 0, view.wide); visit(id); return; }
     const best = b.c.best, near = flightsOf(id).filter(e => Math.abs(e.t - best) < 2).sort((p, q) => Math.abs(p.t - best) - Math.abs(q.t - best))[0]; if (near) showEvent(near); else showEvent({ t: best, kind: 'flight', what: 'milestone', craft: id, title: b.info.name, detail: b.info.about.replace(/\.$/, '') });
   };
   /** Its journey has not begun yet, or it is over: the camera goes back to the world that was near it. */
-  const adrift = b => { const t = clock.t, over = t > b.flight.from, end = over ? flightsOf(b.name).findLast(e => e.t <= t + .01 && (e.what === 'landing' || e.what === 'end')) : null, w = over ? b.flight.spells.at(-1).body : 'earth'; visit(end?.world ?? w, end?.place && end.world ? { frame: 'ground', lat: clampLat(end.place[0]) * RAD, lon: end.place[1] * RAD, range: view.body(end.world).R * (end.world === 'earth' ? .5 : .9), mark: { world: end.world, place: end.place, text: b.info.name } } : {}); note(end ? `${end.title}. ${end.detail}.` : over ? b.c.end ?? `${b.info.name}’s path ends here.` : `${b.info.name} had not lifted off yet.`, 9000); };
+  const adrift = b => { if (b.visitor) { visit('system'); note(`The path of ${b.info.name} is not known for this date.`, 9000); return; } const t = clock.t, over = t > b.flight.from, end = over ? flightsOf(b.name).findLast(e => e.t <= t + .01 && (e.what === 'landing' || e.what === 'end')) : null, w = over ? b.flight.spells.at(-1).body : 'earth'; visit(end?.world ?? w, end?.place && end.world ? { frame: 'ground', lat: clampLat(end.place[0]) * RAD, lon: end.place[1] * RAD, range: view.body(end.world).R * (end.world === 'earth' ? .5 : .9), mark: { world: end.world, place: end.place, text: b.info.name } } : {}); note(end ? `${end.title}. ${end.detail}.` : over ? b.c.end ?? `${b.info.name}’s path ends here.` : `${b.info.name} had not lifted off yet.`, 9000); };
   const unchase = () => { chase = null; stage.marked = null; if (stage.missions) stage.missions.marked = null; };
   let wide = true, standing = '', steady = null, eclipse = null, chase = null, waiting = false;                 // wide: looking at the whole system rather than at the Sun
   const fromEarth = (name, extra) => { closeSpot(); labels.mark = null; view.lookFromEarth(name, extra); refresh(); wake(); };
@@ -132,7 +133,7 @@ async function start(saved = {}) {
     }
     if (b?.flight.flying(e.t) || b && e.what !== 'launch' && Math.abs(e.t - b.flight.at.at(-1)) < .2) {
       const f = b.flight, t = Math.min(e.t, f.at.at(-1) - 1e-4), s = f.spell(t), S = f.state(t, new Float64Array(6), s), slow = Math.hypot(S[0], S[1], S[2]) / Math.hypot(S[3], S[4], S[5]), back = /Earthrise|Pale Blue Dot/.test(e.title), rise = back && s.body !== 'sun', pass = s.body === 'sun' ? 86400 : slow, last = e.what === 'end', lead = rise ? 240 : Math.min(last ? Math.min(pass, 1500) : e.what === 'milestone' && s.body === 'sun' ? 0 : pass * 1.6, (t - f.from) * 86400 * .5), pace = [60, 600, 3600, 21600, 86400].reduce((p, q, i) => Math.abs(Math.log(q / (lead / 6 || 3600))) < Math.abs(Math.log(p[0] / (lead / 6 || 3600))) ? [q, i + 2] : p, [1, 1])[1];
-      set(e.loose ? t : t - lead / 86400, e.loose ? 1 : pace, !e.loose); if (back) { stage.locate(clock.t, clock.rate, 0, 0); visit(e.craft, { ...view.upright(e.craft, m.look(e.craft, true)), fixed: true }); } else visit(e.craft); says(); return;                    // looking back to Earth, the camera keeps facing that way
+      set(e.loose ? t : t - lead / 86400, e.loose ? b.visitor ? 5 : 1 : pace, b.visitor || !e.loose); if (back) { stage.locate(clock.t, clock.rate, 0, 0); visit(e.craft, { ...view.upright(e.craft, m.look(e.craft, true)), fixed: true }); } else visit(e.craft); says(); return;                    // looking back to Earth, the camera keeps facing that way
     }
     set(e.t - (e.loose || !w ? 0 : 20 / 86400), 1, !e.loose); visit(w ?? (e.what === 'crew' || e.what === 'launch' ? 'earth' : 'system')); says();
   };
@@ -152,7 +153,7 @@ async function start(saved = {}) {
   let own = location.hash; const homeLink = () => window.top === window ? location.href.split('#')[0] : document.querySelector('link[rel=canonical]')?.href;      // inside claude.ai the page cannot see its own address
   const share = () => { const at = homeLink(); if (!at) return null; const home = view.sky ? view.sky.target : view.focus; own = '#' + writeLink({ t: clock.t, wide, options, view, under: stage.chosen(home).under, swaps: swapped() }); location.hash = own; return at + own; };
   const follow = async (link, glide = true) => {
-    if (FLEET.has(link.world)) { await crewed(link.world); if (!stage.missions?.of[link.world]?.flight.flying(link.t ?? clock.t)) { link.world = 'sun'; link.wide = true; link.view = {}; } }
+    if (FLEET.has(link.world) || VISITORS.has(link.world)) { await crewed(link.world); if (!stage.missions?.of[link.world]?.flight.flying(link.t ?? clock.t)) { link.world = 'sun'; link.wide = true; link.view = {}; } }
     if (link.swaps.length || swapped().length) await dress(link.swaps); if (link.t !== undefined) { clock.jump(link.t, 1, true); settle(); } Object.assign(options, link.options); apply(); if (WORLDS[link.world]?.under) stage.setUnder(link.world, link.under); closeSpot(); labels.mark = null; note(null);
     if (link.sky) { wide = false; view.lookFromEarth(link.world, { place: link.place ?? null, fov: link.fov }); view.sky.aim = link.aim; }
     else {
@@ -173,7 +174,7 @@ async function start(saved = {}) {
   /** Is a world inside one of the giants? */
   const covers = (g, place, n) => n !== place && gapBetween(place, n) < g.radii[0] * (g.type === 'hole' ? .81 : 1), buried = n => Object.entries(stage.guests).some(([place, b]) => covers(b.guest, place, n));
   /** Can Earth see it? Not with something else in Earth's place, or from inside a giant. */
-  const inSight = n => n !== 'earth' && stage.bodies[n].type !== 'craft' && !stage.guests.earth && !buried('earth');
+  const inSight = n => n !== 'earth' && (stage.bodies[n].type !== 'craft' || stage.bodies[n].visitor && stage.missions.breadth(stage.bodies[n]) > 0) && !stage.guests.earth && !buried('earth');
   const swapIn = async (place, key) => {
     const g = key ? guestOf(key) : null, fromHere = view.sky?.target === place, whole = view.focus === 'sun' && wide && !view.sky;
     if (g?.type === 'hole' && !stage.hole) { note('Fetching the black hole…', 0); try { await stage.addHole(); note(null); } catch (e) { console.warn(e); note('The black hole did not load. Check your connection and try again.'); return; } }
@@ -190,7 +191,7 @@ async function start(saved = {}) {
   stage.ontuck = g => note(`${capital(the(g.info.name))} is hidden while you are inside it.`, 6000);
 
   // ---- buttons
-  const panels = dialogs({ go: goTime, showEvent, clock, options, setOption, sound, graphics, finest: () => stage.finest, share: homeLink() ? share : null, swaps: { now: swapped, put: swapIn, picture: g => portraitOf(g, index) }, fleet: { go: aboard, list: roster }, keep: keeps ? () => keeper : null, newest: () => live?.newest ?? '' }); for (const b of document.querySelectorAll('[data-open]')) b.addEventListener('click', () => panels[b.dataset.open].open());
+  const panels = dialogs({ go: goTime, showEvent, clock, options, setOption, sound, graphics, finest: () => stage.finest, share: homeLink() ? share : null, swaps: { now: swapped, put: swapIn, picture: g => portraitOf(g, index) }, fleet: { go: aboard, list: roster }, wild: { go: aboard, list: strays }, keep: keeps ? () => keeper : null, newest: () => live?.newest ?? '' }); for (const b of document.querySelectorAll('[data-open]')) b.addEventListener('click', () => panels[b.dataset.open].open());
   $('slower').onclick = () => { clock.slower(); ruler.fit(); refresh(); wake(); }; $('faster').onclick = () => { clock.faster(); ruler.fit(); refresh(); wake(); }; $('toggle').onclick = () => { clock.playing = !clock.playing; refresh(); wake(); }; $('now').onclick = () => { clock.goNow(); refresh(); wake(); }; $('compass').onclick = () => { view.level(); wake(); }; $('leave').onclick = home;
   let spanWords = 0; const zoomTime = level => { ruler.level = level; $('speed').textContent = `${ruler.words} across`; clearTimeout(spanWords); spanWords = setTimeout(() => { spanWords = 0; refresh(); }, 1400); wake(); };
   for (const [id, step, hold] of [['closer', () => zoom(.5), dt => view.zoomBy(Math.exp(-2.3 * dt))], ['further', () => zoom(2), dt => view.zoomBy(Math.exp(2.3 * dt))], ['finer', () => zoomTime(ruler.level + .04), dt => zoomTime(ruler.level + .2 * dt)], ['wider', () => zoomTime(ruler.level - .04), dt => zoomTime(ruler.level - .2 * dt)]]) {           // a click zooms one step, holding it down keeps going
@@ -202,8 +203,8 @@ async function start(saved = {}) {
   $('span').addEventListener('input', e => zoomTime(e.target.value / 1000)); card.onchange = () => { layout(); refresh(); };
 
   const chips = $('worlds'), thumbs = new Map(); const chip = (name, label, little) => { const g = stage.guests[name]?.guest, id = g ? `${name}=${g.key}` : name, c = thumbs.get(id) ?? thumbs.set(id, g ? portraitOf(g, index) : portrait(name, index)).get(id), b = el('button', { type: 'button', class: (little ? 'small' : '') + (g ? ' guest' : ''), 'aria-label': g ? `${g.name}, in ${the(nameOf(name))}’s place` : null, onclick: () => visit(name) }, c, g ? g.name : label); b.dataset.world = name; return b; };
-  const fly = () => { const b = el('button', { type: 'button', onclick: () => { man(); panels.fleet.open(); } }, emblem(), 'Spacecraft'); b.dataset.world = 'fleet'; return b; };
-  let stripFor = null; const strip = () => { const home = view.sky ? view.sky.target : view.focus, sailing = stage.bodies[home].type === 'craft', sys = stage.bodies[home].system, key = MOONS_OF[sys] ? sys : ''; if (key !== stripFor) { stripFor = key; chips.replaceChildren(chip('system', 'All'), fly(), chip('sun', 'Sun'), ...PLANETS.flatMap(p => [chip(p, WORLDS[p].name), ...(p === key ? MOONS_OF[p].map(m => chip(m, WORLDS[m].name, true)) : [])])); } const on = home === 'sun' && wide && !view.sky ? 'system' : sailing ? 'fleet' : home; for (const b of chips.children) { const is = b.dataset.world === on; if (is !== (b.getAttribute('aria-current') === 'true')) { b.setAttribute('aria-current', String(is)); if (is) { const r = b.offsetLeft - chips.clientWidth / 2 + b.offsetWidth / 2; chips.scrollTo({ left: r }); } } } };
+  const fly = () => { const b = el('button', { type: 'button', onclick: () => { man(); panels.fleet.open(); } }, emblem(), 'Spacecraft'); b.dataset.world = 'fleet'; return b; }, stray = () => { const b = el('button', { type: 'button', onclick: () => { roam(); panels.wild.open(); } }, wanderer(), 'Comets'); b.dataset.world = 'wild'; return b; };
+  let stripFor = null; const strip = () => { const home = view.sky ? view.sky.target : view.focus, sailing = stage.bodies[home].type === 'craft', sys = stage.bodies[home].system, key = MOONS_OF[sys] ? sys : ''; if (key !== stripFor) { stripFor = key; chips.replaceChildren(chip('system', 'All'), fly(), stray(), chip('sun', 'Sun'), ...PLANETS.flatMap(p => [chip(p, WORLDS[p].name), ...(p === key ? MOONS_OF[p].map(m => chip(m, WORLDS[m].name, true)) : [])])); } const on = home === 'sun' && wide && !view.sky ? 'system' : sailing ? stage.bodies[home].visitor ? 'wild' : 'fleet' : home; for (const b of chips.children) { const is = b.dataset.world === on; if (is !== (b.getAttribute('aria-current') === 'true')) { b.setAttribute('aria-current', String(is)); if (is) { const r = b.offsetLeft - chips.clientWidth / 2 + b.offsetWidth / 2; chips.scrollTo({ left: r }); } } } };
 
   // ---- words around the picture
   let acts = ''; function refresh() {
@@ -211,7 +212,7 @@ async function start(saved = {}) {
     $('toggle').classList.toggle('on', clock.playing); $('toggle').setAttribute('aria-label', clock.playing ? 'Pause' : 'Play'); if (!spanWords) $('speed').textContent = clock.playing ? clock.words : 'Paused'; $('now').hidden = clock.live; $('slower').disabled = clock.speed <= -10; $('faster').disabled = clock.speed >= 10;
     const dark = eclipse && Math.abs(clock.t - eclipse.t) < .14 && !view.sky && home === 'earth' && !many.length, close = whole || view.sky ? null : near(home), visible = inSight(home), key = [home, whole, !!view.sky, b.under, !$('card').hidden, dark, many.join(), close, visible, options.film].join(); if (key !== acts) {
       acts = key; const pills = []; if (!whole) pills.push(el('button', { type: 'button', text: 'Facts', 'aria-pressed': String(!$('card').hidden), onclick: () => { if ($('card').hidden) facts(home); else card.close(); } }));
-      if (view.sky) pills.push(el('button', { type: 'button', text: 'Leave Earth', onclick: () => { view.leaveSky(); visit(home); } })); else if (!whole && visible) pills.push(el('button', { type: 'button', text: 'See from Earth', onclick: () => fromEarth(home) }));
+      if (view.sky) pills.push(el('button', { type: 'button', text: 'Leave Earth', onclick: () => { view.leaveSky(); visit(home); } })); else if (!whole && visible) pills.push(el('button', { type: 'button', text: 'See from Earth', onclick: () => fromEarth(home, b.visitor ? { fov: Math.max(3, Math.min(62, stage.missions.breadth(b) * 2.7)) } : undefined) }));
       if (dark) pills.push(el('button', { type: 'button', text: 'See it from the ground', onclick: () => fromEarth('sun', { place: eclipse.place }) }));
       if (w.under && !view.sky && !whole) pills.push(el('button', { type: 'button', 'aria-pressed': String(!!b.under), text: w.under.off, onclick: () => { stage.setUnder(home, !b.under); if (b.under) note(w.under.note, 8000); refresh(); wake(60); } }));
       if (g?.key === 'gargantua' && !whole) pills.push(el('button', { type: 'button', 'aria-pressed': String(options.film), text: 'As in the film', onclick: () => { setOption('film', !options.film); note(options.film ? 'As in the film: it spins more slowly, and its light is even all round.' : 'As it would really look: gas coming towards you is brighter and bluer, and gas going away is dimmer and redder.', 8000); refresh(); } }));
@@ -241,7 +242,13 @@ async function start(saved = {}) {
   /** All spacecraft for the list: those in flight first, the best known first. */
   function roster() {
     const m = stage.missions; if (!m) return null; const y = t => clockWords(t).day.match(/\d{4}$/)[0], from = b => whereCraft(b, stage);
-    return m.fleet.map(b => { const now = b.flight.flying(clock.t), a = y(b.c.launch), z = b.flight.to === Infinity || b.c.planned ? null : y(b.flight.to); return { id: b.name, name: b.info.name, hue: b.info.colour, now, rank: b.c.rank, at: b.c.launch, words: now ? `${b.info.kind}. ${from(b)}` : `${b.info.kind}. ${z === a ? a : z ? `${a} to ${z}` : `Lifts off in ${a}`}` }; }).sort((p, q) => q.now - p.now || (p.now ? q.rank - p.rank || p.at - q.at : p.at - q.at));
+    return m.fleet.filter(b => !b.visitor).map(b => { const now = b.flight.flying(clock.t), a = y(b.c.launch), z = b.flight.to === Infinity || b.c.planned ? null : y(b.flight.to); return { id: b.name, name: b.info.name, hue: b.info.colour, now, rank: b.c.rank, at: b.c.launch, words: now ? `${b.info.kind}. ${from(b)}` : `${b.info.kind}. ${z === a ? a : z ? `${a} to ${z}` : `Lifts off in ${a}`}` }; }).sort((p, q) => q.now - p.now || (p.now ? q.rank - p.rank || p.at - q.at : p.at - q.at));
+  }
+
+  /** Comets and asteroids: what each one is doing on this date, or when it is worth seeing. */
+  function strays() {
+    const m = stage.missions; if (!m?.wild) return null; const when = t => { const c = clockWords(t); return c.day; };
+    return m.fleet.filter(b => b.visitor).map(b => { const here = b.flight.flying(clock.t), now = here && m.awake(b), next = flightsOf(b.name).find(e => e.t > clock.t), best = flightsOf(b.name).reduce((p, e) => Math.abs(e.t - b.c.best) < Math.abs((p?.t ?? 1e9) - b.c.best) ? e : p, null)?.t ?? b.c.best; return { id: b.name, name: b.info.name, hue: b.info.colour, sort: b.c.sort, now, rank: b.c.rank, words: `${now ? whereCraft(b, stage) : `Takes you to ${when(best)}`}${next && b.c.sort !== 'dwarf' ? `. Next: ${when(next.t)}` : ''}` }; }).sort((p, q) => q.now - p.now || q.rank - p.rank);
   }
 
   /** Fly along with a satellite, a little above it. */

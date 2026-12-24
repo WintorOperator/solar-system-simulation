@@ -50,7 +50,7 @@ export class View {
 
   /** Closest the camera may come: where the real photographs run out of detail. */
   closest(name) {
-    const b = this.body(name); if (b.type !== 'world') return b.R * (b.type === 'star' ? b.guest ? 1.2 : .045 : { planet: .8, hole: .35, craft: .55 }[b.type]); const i = this.stage.index[(b.under && b.info.under ? b.info.under : b.info).layers[0].folder], texel = 2 * Math.PI * b.R / (2048 << Math.max(i.c, i.best && this.stage.how.finest ? i.best.c ?? 0 : 0)), land = this.stage.how.land && b.globe?.land;
+    const b = this.body(name); if (b.type !== 'world') return b.R * (b.type === 'star' ? b.guest ? 1.2 : .045 : { planet: .8, hole: .35, craft: b.visitor ? 1.25 : .55 }[b.type]); const i = this.stage.index[(b.under && b.info.under ? b.info.under : b.info).layers[0].folder], texel = 2 * Math.PI * b.R / (2048 << Math.max(i.c, i.best && this.stage.how.finest ? i.best.c ?? 0 : 0)), land = this.stage.how.land && b.globe?.land;
     return clamp(texel * this.f / 3.4, b.R * (land && i.best?.c && this.stage.how.finest ? .055 : land ? .11 : .14), b.R * 1.6);
   }
   get farthest() { return Math.max((this.stage.squeezed ? 70 : this.stage.options.oort ? 3.2e5 : 400) * AU, ...Object.keys(this.stage.guests).map(n => 3 * this.framing(n))); }
@@ -183,7 +183,7 @@ export class View {
   welcome(name) {
     const b = this.body(name), F = still(b), s = into(F, b.sun), lon = Math.atan2(s[1], s[0]);
     if (name === 'sun') { const [w, h] = this.room, tall = clamp((h / w - .7) / .9, 0, 1), rim = (this.stage.squeezed ? 3.42 : 34) * AU, lat = (26 + 33 * tall) * RAD; return { focus: 'sun', frame: 'space', lon: -70 * RAD, lat, range: Math.max(rim * this.f / (w / 2), rim * Math.sin(lat) * this.f / (h / 2) * 1.02, b.guest ? 1.6 * this.framing(name) : 0) * 1.02, heading: 0, tilt: 0 }; }
-    if (b.type === 'craft') return { focus: name, frame: 'space', ...this.stage.missions.look(name), range: this.framing(name) - b.R, heading: 0, tilt: 0 };
+    if (b.type === 'craft') return { focus: name, frame: 'space', range: this.framing(name) - b.R, ...this.stage.missions.look(name), heading: 0, tilt: 0 };
     if (b.type === 'hole') return { focus: name, frame: 'space', lon: this.clearSide(name, lon), lat: 5.5 * RAD, range: this.framing(name) - b.R, heading: 0, tilt: 0 };          // just above its disc, as in the film
     if (b.outer > 1) { const a = lon + 32 * RAD, la = b.as === 'uranus' ? clamp(Math.asin(s[2]) - 24 * RAD, -70 * RAD, 70 * RAD) : (s[2] < 0 ? -19 : 19) * RAD, n = out(F, [Math.cos(la) * Math.cos(a), Math.cos(la) * Math.sin(a), Math.sin(la)]); return { focus: name, frame: 'space', lon: a, lat: la, range: this.framing(name) - b.R, heading: headingOf(F, n, [0, 0, 1]), tilt: 0 }; }          // rings are shown as they really tip against the planets' plane
     return { focus: name, frame: 'space', lon: lon + 38 * RAD, lat: 10 * RAD, range: this.framing(name) - b.R, heading: 0, tilt: 0 };

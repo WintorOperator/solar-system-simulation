@@ -84,6 +84,13 @@ It is for families, curious people and anyone learning about space.
 - At a launch the camera follows the rocket up from its pad. At a landing it looks at the place where the craft came down. Time waits until the camera has arrived.
 - The edge of the Sun's bubble, about 120 times as far as the Earth, which both Voyagers have crossed. The Oort cloud as a faint swarm of dots, off by default.
 
+### Comets and asteroids
+
+- 21 of them fly on JPL's paths: ten comets such as Halley's (every visit since 1607), three visitors from other stars, six asteroids whose paths come close to Earth's, and the two largest bodies between Mars and Jupiter, Ceres and Vesta.
+- Near the Sun a comet grows two tails. Dust is curved and white, gas is straight and blue.
+- The button Comets opens the list. Each one goes to the days when it is worth seeing, or stays at the present if it has a tail right now. "See from Earth" shows a comet with its tail among the stars.
+- Small asteroids that pass closer than the Moon join the list of events as they are found, up to two months ahead.
+
 ### Swaps
 
 - Any world can be replaced by another world, a star, a far-off planet or a black hole, to compare sizes. A circle shows the size of what was there. Orbits and sunlight stay as they were.
@@ -126,7 +133,7 @@ Plain JavaScript modules, no build step, so the files in the folder are the page
 | Where | What |
 |---|---|
 | `index.html`, `style.css` | The page, the About text and the design |
-| `js/` | 34 modules: `time` `ephemeris` `events` `timeline` (when and where), `stage` `worlds` `globe` `land` `air` `shaders` `render` `graphics` (drawing), `view` `labels` `panels` `link` `main` (handling), `weather` `storms` `nature` `aurora` `satellites` (Earth), `sunlife` `elsewhere` (Sun and other worlds), `flights` `missions` `models` `edges` (spacecraft and the far edge), `keep` (use without internet), `live` (fresh data), `swaps` `hole` `portraits` (stand-ins), `sound` |
+| `js/` | 35 modules: `time` `ephemeris` `events` `timeline` (when and where), `stage` `worlds` `globe` `land` `air` `shaders` `render` `graphics` (drawing), `view` `labels` `panels` `link` `main` (handling), `weather` `storms` `nature` `aurora` `satellites` (Earth), `sunlife` `elsewhere` (Sun and other worlds), `flights` `missions` `models` `edges` `visitors` (spacecraft, comets and the far edge), `keep` (use without internet), `live` (fresh data), `swaps` `hole` `portraits` (stand-ins), `sound` |
 | `data/` | Orbits, spins, names, stars, spacecraft paths, events and records, 15 MB |
 | `maps/` | Pictures of the worlds and the cloud films, 231 MB |
 | `finest/` | The biggest maps, for Best only, 183 MB. The page works without them |
@@ -248,6 +255,14 @@ Famous ones use SGP4 from orbits measured on 23 December 2026. Far from that day
 - **While distances are squeezed,** a craft near a planet keeps its true distance from it, and is squeezed like everything else farther out.
 - **The bubble** is a shell at 120.5 AU. Its shape is known only where the Voyagers went through it, so it is drawn round. The Oort cloud's dots are scattered at random between 2,000 and 100,000 AU, because nobody has seen one.
 
+### Comets and asteroids
+
+- **Paths:** `build/visitors/make.py` asks JPL Horizons and shortens the paths like those of the spacecraft: 1,629 points in all. Horizons goes back to December 1599. Halley has an orbit of its own for each return, joined where it is farthest from the Sun. Apophis, 2001 WN5 and 2024 YR4 pass so close that the Earth's pull is followed.
+- **Words, sizes and events** are in `build/visitors/words.py`, `pack.py` writes the two data files. Sizes, discoveries and close passes come from JPL's Small-Body Database.
+- **In the page** they are craft like the others (`missions.js`), and `js/visitors.js` gives them a body and a tail. Bodies are made from the measured size and proportions, with drawn hills and craters. Ceres, Vesta, Eros, Bennu, Ryugu and comet 67P turn as measured (IAU).
+- **Tails:** the length grows as the comet nears the Sun, starting from a typical length for each comet. The gas tail points straight away from the Sun, swept back a little by the comet's own speed against the solar wind (400 km/s). The dust tail falls behind on its way round, as grains do that sunlight pushes with half the strength of the Sun's pull.
+- To rebuild them: set `WORK`, then run `make.py` and `pack.py` in `build/visitors`.
+
 ### Links
 
 Everything sits after the `#`. For example, `#earth-t20270802100700-n2650-e3310-d5200-g` is 2 August 2027, 10:07 UTC, 5,200 km above 26.5° N 33.1° E. The full list of letters is at the top of `js/link.js`.
@@ -339,10 +354,13 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 7. **Papers.** Done. This file, `CLAUDE.md` with the rules for working on the project, and `README.md` for visitors on GitHub.
 8. **Website.** A public repository, and GitHub Pages serving its `main` branch from the top folder. Pages is switched on by hand under Settings, Pages: "Deploy from a branch", `main`, `/ (root)`, Save. Every push to `main` then brings the website up to date. No accounts at other hosts are wanted.
 
+9. **Live data, comets and asteroids.** Done.
+
 ### Later
 
 - **Read the facts aloud** (text to speech) for any world or object. A browser's own voice may be missing inside phone apps, so recorded narration is the fallback.
 - **A cloud forecast** for up to five days, from the European weather centre or NOAA. Offered to the owner on 24 December 2026, not decided yet. It has to be marked as a forecast.
+- **Measured shapes** for Ceres, Vesta, Eros, Bennu, Ryugu and comet 67P. The archive that holds them refuses automatic downloads.
 - Ideas that came up but were never decided: a slow fly-in at the first visit, and guided tours such as Apollo 11, Voyager 2, the comet that struck Jupiter, or the 2024 eclipse.
 
 ## Decisions and why

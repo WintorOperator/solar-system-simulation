@@ -506,7 +506,7 @@ export class Stage {
 
   #dressTrails(dpr, ex) {
     const { cam, bodies, options } = this, s = this.trailShared, on = options.orbits && !cam.sky; s.screen.value.set(cam.width * dpr, cam.height * dpr); s.width.value = 1.35 * dpr; s.nearest.value = Math.max(Math.min(1, bodies[cam.focus].dist * .02), bodies[cam.focus].dist * 1e-4);
-    const big = this.drawn.filter(b => b.px > 2 && b.type !== 'craft').sort((p, q) => q.px - p.px).slice(0, 8); s.hiders.value = big.length; big.forEach((b, i) => { const d = b.dist; s.hiderGhost.value[i] = b.holds && b.type !== 'hole' ? .5 : 0; s.hider.value[i].set(dot(b.off, cam.right) / d, dot(b.off, cam.up) / d, dot(b.off, cam.back) / d, Math.min(1, b.R * b.E / d)); s.hiderFar.value[i] = d; });
+    const big = this.drawn.filter(b => b.px > 2 && (b.type !== 'craft' || b.visitor && b.px > 12)).sort((p, q) => q.px - p.px).slice(0, 8); s.hiders.value = big.length; big.forEach((b, i) => { const d = b.dist; s.hiderGhost.value[i] = b.holds && b.type !== 'hole' ? .5 : 0; s.hider.value[i].set(dot(b.off, cam.right) / d, dot(b.off, cam.up) / d, dot(b.off, cam.back) / d, Math.min(1, b.R * b.E * (b.visitor ? .84 : 1) / d)); s.hiderFar.value[i] = d; });
     let budget = 420; const sun = bodies.sun, focusSystem = bodies[cam.focus].system, pit = this.pitted && this.hole?.disc.visible && sun.type === 'hole'; if (pit && on) this.#ways(this.flat, ex, dpr);
     for (const n in this.trails) {
       const tr = this.trails[n], b = bodies[n]; let level = 0;

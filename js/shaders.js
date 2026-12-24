@@ -1085,9 +1085,11 @@ vec3 gloss(vec3 n, vec3 v, vec3 l, vec3 tint, float rough) {
   return (tint + (1. - tint) * pow(1. - max(dot(v, h), 0.), 5.)) * min(a2 / (d * d) * .25 / ((nl * (1. - k) + k) * (nv * (1. - k) + k)) * nl, 24.);
 }
 void main() {
-  vec3 v = normalize(vV), flatN = normalize(vN), n = dot(flatN, v) < 0. ? -flatN : flatN, base = vP.rgb; float foil = step(.2, vP.w) * (1. - step(.5, vP.w)), cell = step(.5, vP.w) * (1. - step(.8, vP.w)), metal = step(.8, vP.w), dotSize = length(fwidth(vX));
+  vec3 v = normalize(vV), flatN = normalize(vN), n = dot(flatN, v) < 0. ? -flatN : flatN, base = vP.rgb; float soil = step(.05, vP.w) * (1. - step(.2, vP.w)), foil = step(.2, vP.w) * (1. - step(.5, vP.w)), cell = step(.5, vP.w) * (1. - step(.8, vP.w)), metal = step(.8, vP.w), dotSize = length(fwidth(vX));
   if (foil > 0.) { vec3 q = vX * 7., e = vec3(.35, 0., 0.); float big = 1. - smoothstep(.012, .06, dotSize), small = 1. - smoothstep(.004, .02, dotSize); vec3 g = (vec3(bumps(q + e.xyy), bumps(q + e.yxy), bumps(q + e.yyx)) - bumps(q)) * 1.5 * big; q = vX * 23. + 5.; g += (vec3(bumps(q + e.xyy), bumps(q + e.yxy), bumps(q + e.yyx)) - bumps(q)) * 1.1 * small; n = normalize(n + g - n * dot(g, n)); }
-  float rough = mix(mix(mix(.8, mix(.5, .36, 1. - smoothstep(.012, .06, dotSize)), foil), .16, cell), .24, metal), shine = foil * .7 + metal * .94; vec3 tint = mix(vec3(.04), base, shine), body = base * (1. - shine);
+  // the ground of an asteroid: grain at every scale that can be seen from here
+  if (soil > 0.) { vec3 q = vX / size, g = vec3(0.), e = vec3(.35, 0., 0.); float s = 7., much = .55, dust = 0.; for (int i = 0; i < 7; i++) { float see = 1. - smoothstep(.12, .5, dotSize / size * s); if (see <= 0.) break; vec3 p = q * s + float(i) * 3.7; float b = bumps(p); g += (vec3(bumps(p + e.xyy), bumps(p + e.yxy), bumps(p + e.yyx)) - b) * much * see; dust += (b - .5) * see * .10; s *= 2.6; much *= .86; } n = normalize(n - (g - n * dot(g, n)) * 1.25); base *= 1. + dust; }
+  float rough = mix(mix(mix(.8 + .2 * soil, mix(.5, .36, 1. - smoothstep(.012, .06, dotSize)), foil), .16, cell), .24, metal), shine = foil * .7 + metal * .94; vec3 tint = mix(vec3(.04), base, shine), body = base * (1. - shine);
   float direct = max(dot(n, sun), 0.); float open = light * (direct > 0. ? reached(dot(flatN, v) < 0. ? -flatN : flatN) : 0.) * smoothstep(-.02, .1, dot(dot(flatN, v) < 0. ? -flatN : flatN, sun));
   vec3 colour = (body * direct + gloss(n, v, sun, tint, rough)) * open;
   // light from the planet beside it, and its picture in the shiny parts
