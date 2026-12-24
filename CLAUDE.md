@@ -1,0 +1,38 @@
+# Solar System Simulation
+
+An accurate, educational 3D solar system that runs in a web browser. Plain JavaScript modules and Three.js, no build step: the files in this folder are the page.
+
+`plan.md` is the full description: what was asked for, how it should look, where every number comes from, how each part works, and what went wrong before. Read the section you need before changing that part, and correct it when a change makes it wrong.
+
+## Rules
+
+- **Accuracy comes first.** Positions, dates, names, sizes and events come from published records, never from memory. Note the source. Where something is estimated, rebuilt, drawn or only planned, the page says so.
+- **One wording for everyone:** plain words that suit a child and an expert alike. British spelling.
+- **The design is settled.** It is described under "How it looks" in `plan.md`. Don't restyle it.
+- **Live weather, forecasts and future projections** wait until the owner has decided how they should work.
+- **Nothing personal** in any file or commit message. The project is meant to be public.
+- **Size:** under 1 GB altogether and under 100 MB per file, the limits of GitHub Pages and GitHub. Save big files only when they are final, because every version stays in the history.
+- **GitHub is the only host.** Ask the owner before adding an outside service, and before anything that can't be undone.
+- Finish each big step with a short message: what is done, what is next, and how long that should take.
+
+## Try it
+
+Run `python -m http.server 8000` in this folder and open `http://localhost:8000`. The page needs a server; opening `index.html` as a file does not work.
+
+- Use it like a visitor at 360, 412 and 1280 pixels wide: tap, drag, pinch, wheel, dates, events, links, and every graphics setting. "Testing" in `plan.md` says how to draw it on a computer without a graphics card.
+- `node --check` finds no mistakes in these files under their own names. Check a copy whose name ends in `.mjs`.
+
+## After every change
+
+1. Run `python build/offline/list.py`. It writes `offline.json`. Without it, visitors keep the old version for use without internet.
+2. Look at what changed, on a phone-sized and a desktop-sized window.
+3. Update `plan.md`, and `README.md` if visitors would notice the difference.
+4. Commit to `main`. The website follows a few minutes later.
+5. The owner also has a private preview on claude.ai, called "Solar System Simulation". Update it from these files. It takes at most 512 files and 256 MB, so leave out `finest/`, `build/`, `pictures/`, `offline.js`, `offline.json` and the `.md` files.
+
+## Easy to get wrong
+
+- Time inside the page, `t`, is days of TDB since noon on 1 January 2000. Weather and Earth events count days of universal time from the same moment. `uOf` and `tOf` in `js/storms.js` convert.
+- White paper facing the Sun is exactly 1 on every world, and the exposure comes at the very end. Anything that glows by itself has to be divided by the exposure.
+- In event lists, `minutes` is the time from launch to orbit. A minus sign means a short hop.
+- Lines are long on purpose. A comment placed before code on the same line switches that code off.

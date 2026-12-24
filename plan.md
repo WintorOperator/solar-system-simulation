@@ -1,0 +1,394 @@
+# Solar System Simulation: the plan
+
+This file holds everything needed to build the project again from nothing: what was asked for, what was decided, where every number comes from, how each part works, and what went wrong on the way. It can be given to Claude as it is.
+
+State of the project on 24 December 2026: everything that draws the solar system is finished, up to and including launches and missions, and the page opens without internet. What is left is the website (see "Stages").
+
+## How to use this file
+
+1. Start a new session with Claude in an empty folder or repository, and attach this file.
+2. Say: "Build this project by following plan.md. Do one stage at a time. After each stage show me a page I can open, and a short list of what is done and what is next, with an estimate of when it will be ready."
+3. Claude needs internet access to the addresses under "Where the data comes from", Python 3, Node, ffmpeg, a browser that can draw WebGL for tests, and about 40 GB of free disk for downloads. The downloads are never saved in the repository.
+
+If only the page needs changing, skip the downloads. `data/`, `maps/` and `finest/` already hold the finished results, and `build/` holds the scripts that made them.
+
+## The idea
+
+An accurate, educational and beautiful 3D solar system that runs in a web browser, on a phone or a computer. A timeline drives everything. It opens at the present moment, and every world is where it really is, turned the right way and lit from the right side.
+
+It is for families, curious people and anyone learning about space.
+
+### Rules that come before everything else
+
+- **Accuracy is paramount.** Positions, dates, names, sizes and events come from published records, never from memory or guesswork.
+- **Say what isn't real.** Anything drawn, borrowed, estimated or made up is named in the About panel, in plain words.
+- **Nothing invented on the ground.** Mountains and craters are never exaggerated, and no detail is added that wasn't measured. The one exception is the fine fluff on close-up clouds.
+- **One wording for everyone.** No switch between a children's and a technical version. The text sits in between: short sentences, everyday words, real numbers.
+- **It should look stunning** as well as be right.
+
+## What it does
+
+### Time
+
+- Opens on the current date and time, and follows the real clock until someone changes it.
+- Any date from 1550 to 2650, by dragging the timeline or typing a date.
+- Play, pause, and ten speeds forwards and backwards: real time, 1 and 10 minutes, 1 and 6 hours, 1 day, 1 week, 1 month, 1 year and 5 years per second.
+- A zoom slider for the timeline, from centuries down to minutes, with a minus and a plus button at its ends. Going faster may zoom the timeline out. Pausing never changes it.
+- "Back to now" appears as soon as the page has left the present.
+- Events can be browsed by kind and jumped to: eclipses, transits, close pairs, gatherings of planets, Saturn's rings edge-on, seasons, Moon phases, storms, quakes, eruptions, solar storms, spaceflight and events on other worlds.
+
+### Worlds
+
+- The Sun, eight planets, Pluto and 21 moons: 31 worlds. The moons are the Moon, Phobos, Deimos, Io, Europa, Ganymede, Callisto, Mimas, Enceladus, Tethys, Dione, Rhea, Titan, Iapetus, Miranda, Ariel, Umbriel, Titania, Oberon, Triton and Charon.
+- Real photographic maps on every one, with materials that react to light as the real surfaces do (PBR).
+- Saturn's rings from measured brightness profiles, with shadows both ways. Rings of Uranus and Neptune.
+- Orbit trails, brightest where a world has just been. 25,791 real stars that move over the centuries, and the Milky Way.
+- Names of about 11,000 places, which appear as you come closer, the most important first. Tap one to read its story.
+- A card of facts for every world.
+- Distances can be squeezed or real, and sizes enlarged or real. It opens squeezed and enlarged, so the whole system fits the screen.
+
+### Getting around, like Google Earth
+
+- The ground you take hold of stays under your finger or the mouse. It never turns the other way.
+- Zooming goes towards the pointer, or to the spot between two fingers. One click of a mouse wheel is a clear step.
+- The camera never leans by itself. Slide two fingers up or down together, or hold Shift and drag, to lean it.
+- The compass is always there, and puts north back at the top.
+- Buttons for zooming in and out. A small × beside the name of the world goes back to the whole solar system.
+- Zooming in with the pointer on another world makes that the one the camera circles. Zooming far out hands a moon back to its planet, and a planet back to the Sun.
+- Tap a world to fly to it. Flights pull back, sweep across and close in.
+- Eclipses can be watched from Earth through a telescope.
+- Links that reopen an exact date, place and angle.
+
+### Earth
+
+- Moving clouds from real satellite pictures, for one full year and 36 famous stretches of weather since 1988. Dates without pictures have no clouds, unless "Always" is chosen.
+- Clouds clear on the way down so the ground can be seen. A switch, "Clouds close up", keeps them.
+- Every recorded tropical storm since 1842 (13,350 of them), with its track. Any storm can be followed.
+- Quakes, tsunamis that cross the sea at their real speed, eruptions, meteors that exploded in the air, and meteor showers.
+- Snow and plants that follow the month, city lights that fade in from 1880, and the Sun glinting off the sea.
+- Northern and southern lights that follow the magnetic record since 1932.
+- 54 famous satellites, on by default, which can be followed. Big swarms such as Starlink are off by default.
+- Names in tiers: continents, oceans and countries first, then cities, rivers and sights.
+
+### Other worlds
+
+- Dust storms on Mars as spacecraft measured them. Comet scars and yearly changes on Jupiter. Great white storms on Saturn. Volcanoes on Io, jets on Enceladus, dark spots on Neptune, and moonquakes.
+- The Sun with its recorded spots since 1874, flares, clouds of gas thrown into space, and gas that boils when seen close up.
+
+### Spacecraft and launches
+
+- Forty spacecraft fly their real paths: Mariner 2, Pioneer 10 and 11, Voyager 1 and 2, Galileo, Ulysses, Mars Pathfinder, Cassini, Huygens, Spirit, Opportunity, Rosetta, MESSENGER, New Horizons, Dawn, Juno, Curiosity, Hayabusa2, OSIRIS-REx, Parker Solar Probe, BepiColombo, Solar Orbiter, Perseverance, Lucy, James Webb, Artemis I and II, JUICE, Psyche, Europa Clipper, and Apollo 8 and 10 to 17.
+- Each has a model at its true size, a card (where it is now, how fast it goes, what it did) and a list of the moments of its journey, to jump to. "See its path" steps back and marks everywhere it has been.
+- The International Space Station, Hubble and Tiangong can be visited close up too. The camera goes round the Earth with them, with the ground always below.
+- 193 moments of spaceflight on the timeline, from Sputnik 1 on: launches, flybys, landings, people in space, and ends. Each comes from checked sources.
+- At a launch the camera follows the rocket up from its pad. At a landing it looks at the place where the craft came down. Time waits until the camera has arrived.
+- The edge of the Sun's bubble, about 120 times as far as the Earth, which both Voyagers have crossed. The Oort cloud as a faint swarm of dots, off by default.
+
+### Swaps
+
+- Any world can be replaced by another world, a star, a far-off planet or a black hole, to compare sizes. A circle shows the size of what was there. Orbits and sunlight stay as they were.
+- Black holes, including Gargantua from the film Interstellar, are drawn with the equations its makers published.
+
+### Graphics settings
+
+Dates, places, sizes and names are the same on all of them. A slider under View chooses one, and the choice is remembered on that device.
+
+| Setting | What it draws |
+|---|---|
+| Automatic (default) | Times the graphics chip once and picks the setting that suits it. Steps down if movement gets jerky |
+| Low | One picture dot per layout dot, at most 30 pictures a second, smaller maps, flat clouds. Saves battery |
+| Medium | Full sharpness, sunlight scattered in the air, clouds that shade the ground |
+| High | Raised ground on Mercury, Venus, Earth, the Moon, Mars, Pluto and Charon, with cast shadows. Planets light the night side of their moons, and Saturn's rings light Saturn |
+| Best | The finest ground, light thrown back by sunlit slopes, soft shadow edges, clouds with real thickness, sunbeams through haze, and a picture that keeps sharpening while nothing moves |
+
+### Sound
+
+- Three quiet pieces by Kevin MacLeod in random order, never the same one twice in a row, and a separate switch for sound effects (eclipses, storms, quakes, eruptions, impacts, launches, flights and buttons). Nothing plays until the first tap.
+
+## How it looks
+
+The owner compared five designs and chose the first one, called "Today's look". The others (clear glass, smoked glass, tinted glass and bare sky) were turned down.
+
+- Black space, warm white words, soft grey for small text, and coral as the only bright colour. Panels are nearly solid black.
+- Colours: words `#f3f0ea`, small text `#aeaaa1`, faint text `#7d7a73`, lines `rgba(255,255,255,.13)`, see-through panels `rgba(15,15,17,.74)`, solid panels `#161618`, accent `#ff7d61`.
+- Letters: Newsreader (bookish) for names and dates, Hanken Grotesk for everything else. Both are free on Google Fonts.
+- On a phone, panels slide up from the bottom. From 720 px wide they are a 370 px card at the side.
+- Top left: the name of the world, the ×, one line saying where it is, and the buttons Facts and Swap. Top right: Events, View and About. Right edge: compass, plus and minus. Bottom: a strip of round portraits of the worlds, the timeline, the date, play, faster, slower, the speed and the zoom slider.
+- Nothing smaller than 13 px, buttons at least 44 px, no sideways scrolling from 360 px up, and calmer movement for people who ask their device for that.
+- Avoid: purple gradients, neon, emoji as icons, capitals spread wide apart.
+
+## How it is built
+
+Plain JavaScript modules, no build step, so the files in the folder are the page. Three.js 0.187.0 and satellite.js 6.0.2 come from jsDelivr through an import map.
+
+### Files
+
+| Where | What |
+|---|---|
+| `index.html`, `style.css` | The page, the About text and the design |
+| `js/` | 33 modules: `time` `ephemeris` `events` `timeline` (when and where), `stage` `worlds` `globe` `land` `air` `shaders` `render` `graphics` (drawing), `view` `labels` `panels` `link` `main` (handling), `weather` `storms` `nature` `aurora` `satellites` (Earth), `sunlife` `elsewhere` (Sun and other worlds), `flights` `missions` `models` `edges` (spacecraft and the far edge), `keep` (use without internet), `swaps` `hole` `portraits` (stand-ins), `sound` |
+| `data/` | Orbits, spins, names, stars, spacecraft paths, events and records, 15 MB |
+| `maps/` | Pictures of the worlds and the cloud films, 231 MB |
+| `finest/` | The biggest maps, for Best only, 183 MB. The page works without them |
+| `audio/` | Three pieces of music and their credits, 11 MB |
+| `offline.js`, `offline.json` | Opening without internet: the service worker, and the list of all files |
+| `manifest.json`, `icon-192.png`, `icon-512.png` | What a phone needs to put the page among its apps |
+| `CLAUDE.md`, `README.md`, `pictures/` | Rules for working on the project, and the introduction on GitHub with its pictures |
+| `build/` | Python and Node scripts that made `data/`, `maps/` and `finest/`. Not needed to run the page |
+
+### Without internet
+
+The page keeps its own files on the device, so that it opens without a connection. This works on its own address only (or on `localhost`). Inside claude.ai it switches itself off, and the switch and the paragraph about it disappear.
+
+- After the first visit, 26 MB are kept: the code, all records and the smallest map of every world. From then on every map that was seen is kept too.
+- The switch "Keep everything on this device" under View fetches the rest: 267 MB, or 457 MB on Best, with a running count. It carries on after a break and stops when the device is full. Switching it off frees the room.
+- `offline.json` lists every file with its size and a fingerprint of what is in it. **Run `python build/offline/list.py` after every change to the page**, or visitors keep the old version for use without internet.
+- Files are kept under name and fingerprint, and checked against it when they arrive. A new version is fetched completely before the page switches to it, so old and new never mix.
+- `offline.js` hands the files out. Code and records come from the internet when there is one, so a new version shows at once. Maps, films and music come from the device when they are there. Music is asked for in parts, and has to be answered in parts.
+- `js/keep.js` does the fetching, four files at a time.
+
+### Units and frames
+
+- Time inside the page is `t`, days of TDB since noon on 1 January 2000 (J2000). Weather and Earth events count days of universal time from the same moment.
+- Places are in kilometres in the J2000 ecliptic frame: planets from the solar system's centre of mass, moons from their planet's centre.
+- Brightness: a sheet of white paper facing the Sun is exactly 1 on every world. Each world has its own exposure, as if a camera were set for it, applied at the very end. Things that glow by themselves are divided by that exposure.
+- Each world is drawn in its own slice of depth, from the farthest to the nearest, so that metres and billions of kilometres fit in one picture.
+
+### Time
+
+Civil clocks follow Earth's uneven spin. The gap (delta T) comes from Stephenson, Morrison and Hohenkerk 2020 before 1973, from the IERS after that, and from the same authors' long-term curve for the future. Leap seconds are listed one by one. Dates before 15 October 1582 use the Julian calendar.
+
+### Where everything is
+
+- **Sun, planets, Moon, Pluto:** JPL's DE440, refitted as shorter Chebyshev polynomials with whole-number coefficients, within 0.1 km for the Moon and 0.5 to 3 km for the rest. Inner worlds come in one file per century, loaded when needed. Outer planets fit in one file.
+- **Other moons:** their JPL orbits are broken into natural frequencies (Laskar's method): a steady turning plus 40 to 160 small regular wobbles. Outside JPL's own span the page says "estimate".
+- **Spin and tilt:** the IAU 2015 formulas, from NASA's `pck00011.tpc`. Moons that always face their planet get a small correction so that they still do in 1550 and 2650. Earth also gets IAU 2006 precession, the main nutation terms and its measured day length.
+- **Eclipses and meetings** are found ahead of time with the page's own astronomy code, so they happen exactly where the page draws them. Shadows allow for the time light takes to travel. Earth's shadow is 1% larger because of its air (Danjon's rule).
+- **Squeezed distances:** shown distance = AU × ln(1 + r / 0.3 AU) / ln(1 + 1 / 0.3). Earth stays at 1 AU. Squeezing and enlarging fade away as the camera comes close, and light and shadows are always worked out from the true places.
+
+### Drawing the worlds
+
+- **Globes** are cut into patches. Near the camera a patch splits into four, and fetches finer map tiles. Maps are 2048, 4096, 8192 and 16,384 dots round, and 32,768 in `finest/`. Tiles are 1024 dots plus a border of 8 copied from the neighbours, saved as WebP, several to a file to keep the number of files low.
+- **Colours** are matched to measured spectra, so that each world has its true average colour and brightness.
+- **Light on the ground:** McEwen's lunar-Lambert law for airless worlds, Minnaert's law for the giant planets, and a rough-mirror model (GGX) for the sea.
+- **Air** follows Hillaire 2020, with three small tables per world (sunlight left at each height, light scattered many times, daylight from the whole sky). Earth, Mars, Venus, Titan and Pluto have it. It gives blue days, orange sunsets and a glowing edge.
+- **Eclipses and ring shadows** are worked out exactly: for each spot, how much of the Sun's disc is covered.
+- **Raised ground** (High and Best): relief maps say how steep the ground is, and a small measured map (1024 × 512) says how high it is. The graphics chip combines both into heights, once for the world and again, finer, for each patch in view. The same heights decide where sunlight reaches, how much sky each spot sees, and how much light the slopes around it throw back. Shadows have soft edges that match the Sun's real width in that sky.
+- **Clouds close up** (Best): the line of sight is followed down through the cloud, and from each step another towards the Sun. Tops stand as high as their temperature says.
+- **Sharpening at rest** (Best): up to 64 pictures, each shifted by part of a dot, are averaged.
+- **Finishing:** lens glow from six ever smaller copies of the picture mixed in at 5%, a touch more contrast, and highlights rolled off so that colours stay true.
+
+### The camera
+
+- Closest approach depends on how sharp the maps are, about 100 km above the Moon on Best.
+- It may lean up to 80 degrees close to the ground, less from farther out, and not at all from beyond about 12 radii.
+- One wheel click changes the distance by a factor of 1.75. Touchpads and pinches are followed directly.
+- Zooming in: a world within 28 px of the pointer, or 34 px of the middle of two fingers, takes over. Zooming out: a planet gives way to the Sun at 1.3 times its distance from the Sun, a moon to its planet at 2.6 times the size of its orbit.
+- Flights use the smooth path of van Wijk and Nuij 2003.
+
+### Earth's weather
+
+- One year of NOAA's worldwide infrared pictures (GMGSI, 23 December 2025 to 22 December 2026), one every six hours, and 36 famous stretches from GridSat-B1.
+- Clear sky is worked out for each place, hour and season from the 41 days around it. What is colder than that is cloud, and the colder, the higher.
+- Each picture also stores how the clouds drift until the next one, measured by comparing the two. Between pictures the clouds are carried along that drift, so they move instead of fading.
+- The films are VP9 in WebM files, 1536 × 960 dots: clouds on top, and below them drift east, drift north and height. The page decodes them with the browser's `VideoDecoder`.
+- The film is too coarse for the eye of a hurricane. Recorded storms are sharpened with a real hurricane's picture of the same strength, sized to fit.
+
+### Natural events on Earth
+
+- 996 quakes: magnitude 7.5 and up, and weaker ones that were very deadly or famous.
+- 681 eruptions: strength 4 and up on the volcanic scale (VEI), strength 3 since 1900, and famous ones.
+- 148 tsunamis: waves of at least 10 m, or at least 500 deaths. The time each wave needed to reach every coast is worked out from the depth of the sea, at a speed of √(gravity × depth).
+- 126 meteors that exploded in the air, 10 yearly meteor showers and 69 other events, such as floods, droughts, great fires, cold spells, volcanic smoke and weather records.
+- Dates in old records are often known only to the day, month or year. The page keeps track of that and says so.
+
+### The Sun and solar storms
+
+- Sunspot groups are placed from daily records. The arrangement of spots inside a group is drawn. The page also holds 1,385 flares (since 1976), 1,036 clouds of gas and 39 famous storms. Outside the records, the same part of another 11-year cycle is borrowed.
+- Close up the gas boils in cells about 1,000 km wide, their real size, about 35 times faster than in reality, with arches over large groups.
+- Clouds of gas leave at their recorded speed, are dragged towards the speed of the solar wind, and reach Earth at the recorded hour, where they set off auroras.
+- Auroras: two ovals round the magnetic poles (IGRF), sized by the Kp index. Faint on most nights, bright and wide only in magnetic storms.
+
+### Automatic graphics
+
+The page gives the graphics chip a fixed piece of work, half a billion looks at a picture, and times it. Over 260 ms means Low. Over 60 ms (45 on a phone or tablet) means Medium. Over 9 ms, or any phone or tablet, means High. Anything faster means Best. If movement is still jerky after lowering the number of dots, it goes down one setting.
+
+### Black holes
+
+- From "Gravitational lensing by spinning black holes in astrophysics, and in the movie Interstellar" (James, von Tunzelmann, Franklin and Thorne, 2015, arXiv 1502.03808): the camera's frame, the constants of each light ray, the edge of the shadow, and the shifts of colour and brightness.
+- Rays are followed on the graphics chip and kept in a table: for every direction, where the ray ends up or where it meets the disc. The table is refreshed as the camera moves.
+- Gargantua: 100 million Suns, spin 0.999, a disc from 9.26 to 18.70 GM/c², 4,500 K. "As in the film" uses a spin of 0.6 and leaves out the colour and brightness shifts, as the film did.
+- Other black holes: Cygnus X-1 (21.2 Suns), Sagittarius A* (4.30 million) and M87* (6.5 billion).
+- Stars: Betelgeuse, VY Canis Majoris, Rigel, Arcturus, Sirius A and B, Proxima, TRAPPIST-1 and a neutron star (PSR J0030+0451). Planets: WASP-17 b, KELT-9 b, HD 189733 b, Luhman 16 B, K2-18 b, Kepler-22 b, TRAPPIST-1 e and 55 Cancri e. The source of each size is at the top of `js/swaps.js`.
+
+### Satellites
+
+Famous ones use SGP4 from orbits measured on 23 December 2026. Far from that day, only the slow drift caused by Earth's bulge is kept, and the page says that the place along the orbit is an estimate. The swarms are worked out on the graphics chip.
+
+### Spacecraft
+
+- **Paths.** `build/flights` asks JPL Horizons for each craft's place and speed and keeps only as many points as needed: 10,978 in all. Between two points the craft falls freely round the body that rules there (the Sun, a planet or our Moon), and a small smooth correction brings it exactly to the next point. That keeps to JPL's path within 15 km close to a planet, within 0.2% of the height farther out, and never more than 3,000 km off between the planets.
+- **To rebuild them:** set `WORK` to a folder for downloads, then run in `build/flights`: `spans.py`, `make.py` with the names of the craft, `apollo.py 8 10 11 12 13 14 15 16 17`, `sizes.mjs`, `pack.py`, and `events.py ../../data/events/flights.json`. `check.mjs` compares the flybys with published distances. The words on the cards are in `words.py`, and the moments with their sources in `moments.json`.
+- **Apollo.** Horizons has no paths for the crewed ships. They are worked out from the tables in NASA's "Apollo by the Numbers" (SP-4029): the state after the burn for the Moon, the heights and times at the Moon, the landing places and the return into the air. Between those the ship falls freely under the pull of the Earth, the Moon and the Sun. The page says so on their cards.
+- **Climbs to space** are drawn, not measured: they start at the real pad and time, head the right way, and join the known path. Launches without a recorded path go up into an orbit with the right tilt.
+- **After the end of a path** a craft like Voyager coasts on under the Sun's pull alone, and the page calls its place an estimate. Stretches still to come (Europa Clipper, JUICE, Lucy, Psyche and others) are JPL's plans, and are marked as planned.
+- **Which way they point:** dish to the Earth, shield or panels to the Sun, or nose along the way, whichever suits the craft. They cast shadows on themselves and catch light from the planet beside them.
+- **While distances are squeezed,** a craft near a planet keeps its true distance from it, and is squeezed like everything else farther out.
+- **The bubble** is a shell at 120.5 AU. Its shape is known only where the Voyagers went through it, so it is drawn round. The Oort cloud's dots are scattered at random between 2,000 and 100,000 AU, because nobody has seen one.
+
+### Links
+
+Everything sits after the `#`. For example, `#earth-t20270802100700-n2650-e3310-d5200-g` is 2 August 2027, 10:07 UTC, 5,200 km above 26.5° N 33.1° E. The full list of letters is at the top of `js/link.js`.
+
+## Where the data comes from
+
+Everything here is free to use. Credits that a licence asks for are in the About panel.
+
+| What | Source |
+|---|---|
+| Planets, Sun, Moon | JPL DE440: `naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de440.bsp` |
+| Moons | JPL, same site, `spk/satellites/`: `mar099`, `jup365` (and `jup365_2200_2600`), `sat441xl` parts 1 and 2, `ura184` part 3, `nep097`, `plu060` |
+| Spin, sizes, masses | `pck00011.tpc` and `gm_de440.tpc`, same site, `pck/` |
+| Clock drift | Tables packaged with the Python library Skyfield |
+| Eclipse checks | NASA's catalogues by Espenak and Meeus: `eclipse.gsfc.nasa.gov/5MCSE/5MKSEcatalog.txt` and `5MCLE/5MKLEcatalog.txt` |
+| The Moon | Colour: LRO, `svs.gsfc.nasa.gov/4720`. Heights: SLDEM2015 (`pds-geosciences.wustl.edu`), and LOLA near the poles |
+| Mercury, Venus, Mars, Io, Europa, Ganymede, Callisto, Titan, Triton, Pluto, Charon, Phobos | US Geological Survey global mosaics and height maps (`planetarymaps.usgs.gov/mosaic`, also at `asc-pds-services.s3.us-west-2.amazonaws.com/mosaic`): MESSENGER, Magellan, Viking, MOLA, Voyager, Galileo, Cassini, New Horizons, Mars Express |
+| Saturn's icy moons | Paul Schenk's Cassini maps, NASA photojournal PIA18434 to PIA18439 |
+| Uranus' moons, Deimos | NASA 3D Resources on GitHub |
+| Jupiter, Uranus, Neptune | Hubble's yearly maps, OPAL programme: `archive.stsci.edu/hlsps/opal` |
+| Saturn, clouds of Venus, still clouds of Earth | Solar System Scope, CC BY 4.0 |
+| Earth's ground, seasons, night lights | NASA Blue Marble and Black Marble (`assets.science.nasa.gov`) |
+| Earth's heights and sea depths | NOAA ETOPO 2022: `www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022` |
+| Coasts, countries, cities | Natural Earth |
+| Place names elsewhere | IAU Gazetteer of Planetary Nomenclature: `planetarynames.wr.usgs.gov` |
+| Stars | HYG 4.1 by David Nash, CC BY-SA 4.0 |
+| Milky Way | NASA Deep Star Maps 2020: `svs.gsfc.nasa.gov/4851` |
+| Colours | Karkoschka 1998 (NASA PDS), and Madden and Kaltenegger 2018, CC BY 4.0 (Zenodo 3930987) |
+| Saturn's ring brightness | Björn Jónsson: `bjj.mmedia.is/data/s_rings` |
+| Cloud pictures | NOAA on Amazon's open data: `noaa-gmgsi-pds`, `noaa-cdr-gridsat-b1-pds`, `noaa-goes16` |
+| Tropical storms | IBTrACS v04r01, `www.ncei.noaa.gov` |
+| Quakes | US Geological Survey, `earthquake.usgs.gov/fdsnws/event/1/` |
+| Historic quakes, tsunamis, eruptions | NOAA NCEI `www.ngdc.noaa.gov/hazel`, and the Smithsonian Global Volcanism Program |
+| Meteors in the air | NASA/JPL fireball list, `ssd-api.jpl.nasa.gov/fireball.api` |
+| Meteor showers | International Meteor Organization calendars |
+| Sunspots | Royal Greenwich Observatory, US Air Force and NOAA, gathered at `solarcyclescience.com`, and SILSO, Brussels |
+| Solar flares | NOAA GOES X-ray lists. Classes before 1995 are rescaled to today's scale |
+| Clouds of gas from the Sun | CDAW catalogue. Arrivals at Earth by Richardson and Cane |
+| Kp index | GFZ Potsdam, CC BY 4.0: `kp.gfz.de` |
+| Satellites | CelesTrak |
+| Spacecraft paths | JPL Horizons, `ssd.jpl.nasa.gov/api/horizons_file.api`, asked in December 2026 |
+| Apollo flights | NASA SP-4029, "Apollo by the Numbers" by Richard Orloff |
+| Launches, flybys and landings | NASA and its archives, Jonathan McDowell's launch catalogue (`planet4589.org`) and Wikipedia. Each source is in `build/flights/moments.json` |
+| Spacecraft shapes | Built in code from published sizes and pictures. No finished models are used |
+| Edge of the Sun's bubble | Where Voyager 1 and 2 crossed it (2012 and 2018), and IBEX |
+| Mars dust | Montabone's daily maps from Mars Global Surveyor, and OpenMARS (Holmes and others), CC BY 4.0 |
+| Moonquakes | Nakamura's Apollo catalogue, NASA PDS |
+| Far-off planets | NASA Exoplanet Archive |
+| Stories of events | Partly Wikipedia, CC BY-SA 4.0 |
+| Music | Kevin MacLeod, `incompetech.com`, CC BY 4.0: "Lightless Dawn", "Dreams Become Real" and "Frozen Star" |
+
+Known gaps: some deaths and magnitudes in old records are uncertain, and the page leaves out what isn't recorded. Two very small solar eclipses of NASA's list (1639 and 1935) are missing. Parts of the moons of Uranus, and of Triton, Pluto, Charon and Deimos, have never been photographed well enough, so they are plain.
+
+## How accurate it is
+
+Checked against NASA's own software (SPICE) on 24 dates from 1550 to 2650, against NASA's eclipse catalogues, and against JPL Horizons. A rebuilt version should do at least as well.
+
+| What | Largest error found |
+|---|---|
+| Sun, planets, Moon | 2 km |
+| Pluto | 5 km |
+| Most big moons | under 400 km |
+| Mimas and Iapetus | about 1,000 km and 3,000 km |
+| Direction of the poles and turn of the Sun, planets, Moon, Triton and Pluto | under 0.001° |
+| Solar eclipses | 2,609 of 2,611 found, within 6 seconds |
+| Lunar eclipses | all 2,650 found, within 19 seconds |
+| Space station and Hubble on 22 December 2026 | 2 km and 0.1 km |
+| Flybys against published distances | Voyager 2 at Neptune and New Horizons at Pluto within 20 km, most others within 500 km |
+| Parker Solar Probe's closest pass, 24 December 2024 | 6.17 million km from the Sun's surface at 190.8 km/s (NASA: 6.1 million km and 192 km/s) |
+| Apollo flights against JPL's paths of their upper stages | 1 to 5 km after the burn for the Moon |
+| Raised ground against the measured heights | typically 45 to 90 m |
+| Black holes against rays followed exactly | sky within about 0.05°, and the edge of the shadow right in 134 to 139 of 140 directions |
+
+## Where it lives, and the limits there
+
+- **Repository:** everything, including `build/` and `finest/`. GitHub allows 100 MB per file, and a GitHub Pages website may be up to 1 GB. The project is about 440 MB. Keep it under 1 GB in total, and save big files only once, when they are final, because every version stays in the history.
+- **Preview on claude.ai:** at most 512 files and 256 MB. `finest/`, `build/`, `pictures/`, `offline.js`, `offline.json` and the `.md` files stay out. Best then uses the same ground as High and says so.
+- **On claude.ai** a page may load libraries only from known addresses such as jsDelivr, can't use service workers, downloads or alerts, and gets sound only after a tap.
+- **GitHub Pages** serves a project from a folder below the address, so every path in the page is relative.
+
+## Stages
+
+Each stage ends with a page that works, a test on phone and desktop sizes, a save to GitHub, an updated preview, and a short message with what is done, what is next and when it should be ready.
+
+1. **The solar system.** Done. Orbits, spins, maps, light, rings, eclipses, stars, timeline, controls, names, facts, links, sound.
+2. **Weather and events.** Done. Clouds, storms, quakes, eruptions, tsunamis, meteors, auroras, solar storms, satellites, and weather on other worlds.
+3. **Swaps.** Done. Stand-ins for any world, and black holes.
+4. **Graphics settings.** Done. Five settings, raised ground, close-up clouds, boiling Sun.
+5. **Launches and missions.** Done. Forty spacecraft, 193 moments of spaceflight, the stations close up, the edge of the Sun's bubble and the Oort cloud.
+6. **Use without internet.** Done, and ready for the website.
+7. **Papers.** Done. This file, `CLAUDE.md` with the rules for working on the project, and `README.md` for visitors on GitHub.
+8. **Website.** Next. A new public repository, then GitHub Pages. The owner has said yes to both. No accounts at other hosts are wanted.
+
+### Later
+
+- **Read the facts aloud** (text to speech) for any world or object. A browser's own voice may be missing inside phone apps, so recorded narration is the fallback.
+- **Live data, live and forecast weather, and projections.** The owner wants to look into this later and to be reminded. It should not be built before then. One way: the GitHub version fetches the newest satellite pictures by itself every few hours.
+- Ideas that came up but were never decided: a slow fly-in at the first visit, and guided tours such as Apollo 11, Voyager 2, the comet that struck Jupiter, or the 2024 eclipse.
+
+## Decisions and why
+
+| Decision | Why |
+|---|---|
+| DE440 for the planets | The most accurate orbits there are for these centuries, and accuracy comes first |
+| Three.js in a web page | Runs on phones and computers without installing anything |
+| Clouds only where satellites saw them | Clouds that aren't real were misleading. "Always" stays available for looks |
+| Famous satellites on, swarms off | Thousands of dots would hide everything else |
+| Historic weather now, live and forecast weather later | Records can be saved with the page. Live data adds complexity and is to be discussed first |
+| Music by Kevin MacLeod | Free to use with a credit, and it fits |
+| Raised ground and heavy light only on High and Best | Phones stay smooth, and a good computer still gets a stunning picture |
+| The finest maps in their own folder | They don't fit in the preview, and the page can do without them |
+| GitHub Pages for the website | The owner wants one account for everything, and no Cloudflare or Netlify |
+
+## Lessons from the first build
+
+### What the owner noticed
+
+- Zooming that is too gentle feels broken. So does a camera that leans by itself while zooming in.
+- A swipe must never invert. In the wide view the far half of the plate of orbits moves the other way, so sideways drags there have to follow the half that was grabbed. Up and down stay the same everywhere.
+- Clouds that never move look wrong. Better none than made-up ones.
+- Auroras every single night look wrong, even if a faint ring is really there. Keep quiet nights faint.
+- Pausing must not change the zoom of the timeline.
+
+### Data
+
+- Every map has its own starting longitude and direction. Check each against known landmarks, and check heights against colours. Charon's heights were half a turn off at first.
+- Relief maps hold the lean of the ground, which points down the slope.
+- Pluto's great ice plain is flat, but its height map shows 100 to 200 m of noise there. Smooth the plain and keep the ice mountains.
+- Under Venus' clouds light comes from all sides, so nothing casts a shadow.
+- A coarse cloud film has no eye in its hurricanes. Say so.
+- NASA's printed Apollo tables hold two misprints. Apollo 8's entry at 179.89° W is really 177.6° E, and the latitude where Apollo 13 left the Earth is −8.86°, not −3.86°. The paths only meet the Moon with the right numbers.
+- Records on the cards get broken. In October 2026 Perseverance overtook Opportunity as the vehicle that has driven farthest on another world. Check such lines against the agencies' news before each release.
+- Horizons numbers that took some finding: the upper stages of Apollo 8, 10, 11 and 12 are −399080, −399100, −399110 and −399120. The rest are in `build/flights/spans.py`.
+
+### Code
+
+- A picture that has been handed to the graphics chip and closed reports a width of 0. Remember the width yourself.
+- In GLSL, `cast` and `out` are reserved words, `smoothstep` needs its edges in rising order, and a uniform must have the same type in the vertex and the fragment part.
+- Each of two fingers reports its own move. Wait for both before deciding whether they lean or pinch the view.
+- Mouse wheels with clicks send equal big steps, and touchpads send streams of small ones. Tell them apart.
+- Long lines are fine, but a comment before code on the same line swallows the code.
+- Flying to a launch takes the camera a few seconds. Hold the clock until it is there, or the rocket has gone.
+- A trail drawn in space slides off its launch pad as the Earth turns. For the first hours, carry it round with the ground.
+- Keep drawing only while something moves, to save battery. Anything that arrives late, such as a map tile, has to wake the page.
+
+### Testing
+
+- Use it as a person would: taps, drags, pinches, wheel, keys, dates, events and links, at 360, 412 and 1280 px wide, on every graphics setting.
+- Look at pictures of every world, near and far, by day and by night, and on dates with famous events (28 August 2005 for Katrina, 24 October 2014 for sunspots, 2 August 2027 for a total eclipse).
+- Compare numbers with JPL's own after every change to the astronomy.
+- For use without internet: visit once, stop the server, open again. Then keep everything and stop the server halfway, change a file and its line in the list, and switch it off again.
+- A computer without a graphics card can still draw the page, slowly, with Chromium's options `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`. Speed can only be judged on real phones and computers, and the sounds only by ear.
+
+## What needs a yes first
+
+The owner approved `CLAUDE.md`, `README.md`, the public repository and GitHub Pages on 24 December 2026. Still to be asked: live weather, forecasts and future projections, any outside service, and removing anything that can't be brought back. No personal details go into any file, because a public repository can be read by anyone.

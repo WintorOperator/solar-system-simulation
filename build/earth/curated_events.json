@@ -1,0 +1,1420 @@
+{
+"sources": [
+"Earthquakes: USGS ANSS Comprehensive Earthquake Catalog, https://earthquake.usgs.gov/fdsnws/event/1/",
+"Earthquakes, tsunamis and volcanic deaths: NOAA NCEI/WDS Global Historical Hazard Database, https://www.ngdc.noaa.gov/hazel/",
+"Eruptions: Smithsonian Institution Global Volcanism Program, Volcanoes of the World, https://volcano.si.edu/",
+"Fireballs: NASA/JPL CNEOS Fireball Data API, https://ssd-api.jpl.nasa.gov/fireball.api",
+"Weather records: WMO World Weather and Climate Extremes Archive (table of 31 July 2025), https://wmo.int/",
+"Meteor showers: International Meteor Organization, Meteor Shower Calendar 2027, https://www.imo.net/",
+"Ozone hole area: NASA Ozone Watch, https://ozonewatch.gsfc.nasa.gov/",
+"Other landmarks: Wikipedia articles (CC BY-SA), used as a last resort, https://en.wikipedia.org/"
+],
+"quake_overrides": [
+{
+"date": "1755-11-01",
+"lat": 36,
+"lon": -11,
+"place": "Off the coast of Lisbon, Portugal",
+"km": 600
+},
+{
+"date": "1906-04-18",
+"lat": 37.7,
+"lon": -122.5,
+"place": "San Francisco, California",
+"deaths": 3000
+},
+{
+"date": "1960-05-22",
+"lat": -38.1,
+"lon": -73.4,
+"place": "Off the coast of Valdivia, Chile",
+"km": 150,
+"minmag": 9
+},
+{
+"date": "1761-03-31",
+"lat": 34.5,
+"lon": -13,
+"place": "Atlantic Ocean, off Portugal",
+"km": 100
+},
+{
+"date": "1964-03-28",
+"lat": 61,
+"lon": -147.6,
+"place": "Prince William Sound, Alaska"
+},
+{
+"date": "1976-07-27",
+"lat": 39.6,
+"lon": 118,
+"place": "Tangshan, China"
+},
+{
+"date": "2004-12-26",
+"lat": 3.3,
+"lon": 95.9,
+"place": "Off the west coast of Sumatra, Indonesia"
+},
+{
+"date": "2011-03-11",
+"lat": 38.3,
+"lon": 142.4,
+"place": "Off the north-east coast of Honshu, Japan",
+"km": 80
+},
+{
+"date": "1868-08-16",
+"lat": 0.31,
+"lon": -78.18,
+"place": "Ibarra, Ecuador",
+"km": 100
+}
+],
+"volcano_names": {
+"Eyjafjallajokull": "Eyjafjallajökull",
+"Kilauea": "Kīlauea",
+"Grimsvotn": "Grímsvötn",
+"Pelee": "Mount Pelée",
+"St. Helens": "Mount St Helens",
+"Ruiz, Nevado del": "Nevado del Ruiz",
+"Chichon, El": "El Chichón",
+"Soufriere St. Vincent": "La Soufrière, St Vincent",
+"Santa Maria": "Santa María",
+"Fuego": "Volcán de Fuego",
+"Michoacan-Guanajuato": "Michoacán-Guanajuato",
+"Vestmannaeyjar": "Vestmannaeyjar",
+"Bardarbunga": "Bárðarbunga",
+"Popocatepetl": "Popocatépetl",
+"Soufriere Hills": "Soufrière Hills",
+"Oraefajokull": "Öræfajökull",
+"Katla": "Katla",
+"Unzendake": "Unzen",
+"Ontakesan": "Ontake",
+"Asamayama": "Asama",
+"Asosan": "Aso",
+"Bandaisan": "Bandai",
+"Fujisan": "Fuji",
+"Aira": "Sakurajima (Aira)",
+"Kirishimayama": "Kirishima",
+"Tokachidake": "Tokachi",
+"Chachadake [Tiatia]": "Tiatia",
+"Kusatsu-Shiranesan": "Kusatsu-Shirane",
+"Chaiten": "Chaitén",
+"Irazu": "Irazú",
+"Cosiguina": "Cosigüina",
+"Barcena": "Bárcena",
+"Dona Juana": "Doña Juana",
+"Puyehue-Cordon Caulle": "Puyehue-Cordón Caulle",
+"Rincon de la Vieja": "Rincón de la Vieja",
+"Hunga Tonga-Hunga Ha'apai": "Hunga Tonga-Hunga Ha’apai"
+},
+"country_names": {
+"Undersea Features": "At sea",
+"Democratic Republic of the Congo": "DR Congo",
+"Japan - administered by Russia": "Russia",
+"Union of the Comoros": "Comoros",
+"DR Congo": "DR Congo"
+},
+"eruption_famous": [
+{
+"number": "243040",
+"start": "2021-12-20",
+"u": "2022-01-15 04:15",
+"p": 0
+},
+{
+"number": "273083",
+"start": "1991-04-02",
+"u": "1991-06-15 05:42",
+"p": 0
+},
+{
+"number": "321050",
+"start": "1980-03-27",
+"u": "1980-05-18 15:32",
+"p": 0
+},
+{
+"number": "262000",
+"start": "1883-05-20",
+"u": "1883-08-27 03:02",
+"p": 0
+},
+{
+"number": "264040",
+"start": "1812-07-02",
+"u": "1815-04-10 11:00",
+"p": 0
+},
+{
+"number": "241040",
+"start": "2019-12-09",
+"name": "Whakaari/White Island",
+"deaths": 22
+},
+{
+"number": "371032",
+"start": "2021-03-19",
+"name": "Fagradalsfjall",
+"lat": 63.905,
+"lon": -22.27
+},
+{
+"number": "371032",
+"start": "2022-08-03",
+"name": "Fagradalsfjall",
+"lat": 63.905,
+"lon": -22.27
+},
+{
+"number": "371032",
+"start": "2023-07-10",
+"name": "Fagradalsfjall",
+"lat": 63.905,
+"lon": -22.27
+},
+{
+"number": "371020",
+"start": "2023-12-18",
+"name": "Sundhnúkur (Reykjanes)",
+"lat": 63.874,
+"lon": -22.397
+},
+{
+"number": "371020",
+"start": "2025-04-01",
+"name": "Sundhnúkur (Reykjanes)",
+"lat": 63.874,
+"lon": -22.397
+},
+{
+"number": "371020",
+"start": "2025-07-16",
+"name": "Sundhnúkur (Reykjanes)",
+"lat": 63.874,
+"lon": -22.397
+},
+{
+"number": "223030",
+"start": "1977-01-10",
+"name": "Nyiragongo"
+},
+{
+"number": "223030",
+"start": "2002-01-17",
+"name": "Nyiragongo"
+},
+{
+"number": "351020",
+"start": "1985-09-11",
+"u": "1985-11-13",
+"p": 1
+},
+{
+"number": "360120",
+"start": "1902-04-23",
+"u": "1902-05-08",
+"p": 1
+},
+{
+"number": "372010",
+"start": "1963-11-08",
+"name": "Surtsey",
+"lat": 63.303,
+"lon": -20.605
+},
+{
+"number": "341060",
+"start": "1943-02-20",
+"name": "Parícutin",
+"lat": 19.493,
+"lon": -102.251
+},
+{
+"number": "373010",
+"start": "1783-05-00",
+"name": "Laki (Grímsvötn)",
+"u": "1783-06-08",
+"p": 1,
+"lat": 64.065,
+"lon": -18.226
+}
+],
+"eruption_manual": [
+{
+"name": "Kīlauea",
+"country": "United States",
+"u": "2018-05-03",
+"p": 1,
+"lat": 19.463,
+"lon": -154.899,
+"vei": 3,
+"end": "2018-09-04",
+"deaths": null
+},
+{
+"name": "Vesuvius",
+"country": "Italy",
+"u": "1944-03-18",
+"p": 1,
+"lat": 40.821,
+"lon": 14.426,
+"vei": 3,
+"end": "1944-04-04",
+"deaths": null
+}
+],
+"tsunami_overrides": {
+"3018": {
+"place": "Spirit Lake, Mount St Helens, Washington"
+},
+"1880": {
+"place": "Lituya Bay, Alaska",
+"cause": "landslide"
+},
+"3209": {
+"place": "Scilla, Strait of Messina, Italy",
+"cause": "landslide"
+},
+"253": {
+"place": "Uchiura Bay, Hokkaido, Japan"
+},
+"269": {
+"place": "Santorini, Greece"
+},
+"419": {
+"place": "Off western Hokkaido, Japan"
+},
+"5413": {
+"place": "Off the north-east coast of Honshu, Japan"
+},
+"1902": {
+"place": "Off the coast of Valdivia, Chile"
+},
+"3139": {
+"place": "Eastern Sicily, Italy"
+},
+"5908": {
+"place": "Steinsholtsjökull, Iceland"
+},
+"2392": {
+"place": "Lake Karymskoye, Kamchatka, Russia"
+}
+},
+"fireball_names": {
+"2013-02-15": "Chelyabinsk",
+"2018-12-18": "Bering Sea",
+"2000-01-18": "Tagish Lake",
+"2012-04-22": "Sutter’s Mill"
+},
+"fireball_manual": [
+{
+"name": "L’Aigle meteorite fall",
+"date": "1803-04-26",
+"lat": 48.77,
+"lon": 0.63,
+"energy": null
+},
+{
+"name": "Orgueil meteorite fall",
+"date": "1864-05-14",
+"lat": 43.883,
+"lon": 1.383,
+"energy": null
+},
+{
+"name": "Tunguska",
+"date": "1908-06-30 00:14",
+"lat": 60.903,
+"lon": 101.91,
+"energy": 10000
+},
+{
+"name": "Curuçá River",
+"date": "1930-08-13",
+"lat": -5.017,
+"lon": -71.633,
+"energy": null
+},
+{
+"name": "Sikhote-Alin meteorite fall",
+"date": "1947-02-12 00:30",
+"lat": 46.16,
+"lon": 134.653,
+"energy": null
+},
+{
+"name": "Norton County meteorite fall",
+"date": "1948-02-18",
+"lat": 39.683,
+"lon": -99.867,
+"energy": null
+},
+{
+"name": "Příbram meteorite fall",
+"date": "1959-04-07",
+"lat": 49.661,
+"lon": 14.197,
+"energy": null
+},
+{
+"name": "Allende meteorite fall",
+"date": "1969-02-08",
+"lat": 26.967,
+"lon": -105.317,
+"energy": null
+},
+{
+"name": "Murchison meteorite fall",
+"date": "1969-09-28",
+"lat": -36.617,
+"lon": 145.2,
+"energy": null
+},
+{
+"name": "Carancas meteorite fall",
+"date": "2007-09-15",
+"lat": -16.664,
+"lon": -69.044,
+"energy": null
+}
+],
+"notable": [
+{
+"date": "1634-10-11",
+"lat": 54.5,
+"lon": 8.7,
+"title": "Burchardi flood",
+"text": "A storm tide broke the dykes of the North Sea coast. Between about 8,000 and 15,000 people drowned.",
+"type": "flood",
+"end": null
+},
+{
+"date": "1703-12-07",
+"lat": 51.3,
+"lon": 0.0,
+"title": "Great Storm of 1703",
+"text": "A violent storm swept southern England and Wales. At least 8,000 people were said to have died, many at sea.",
+"type": "storm",
+"end": null
+},
+{
+"date": "1709-01",
+"lat": 48.86,
+"lon": 2.35,
+"title": "The Great Frost",
+"text": "The coldest European winter in the past 500 years.",
+"type": "cold",
+"end": "1709-03"
+},
+{
+"date": "1717-12-25",
+"lat": 53.4,
+"lon": 7.5,
+"title": "Christmas flood",
+"text": "A storm surge struck the Netherlands, Germany and Scandinavia on Christmas night. About 14,000 people drowned.",
+"type": "flood",
+"end": null
+},
+{
+"date": "1780-05-19",
+"lat": 43.0,
+"lon": -71.5,
+"title": "New England’s Dark Day",
+"text": "Forest fire smoke, fog and cloud made the day so dark that candles were needed at noon.",
+"type": "smoke",
+"end": null
+},
+{
+"date": "1783-06-08",
+"lat": 64.07,
+"lon": -18.23,
+"title": "The Laki haze",
+"text": "Gases from a great Icelandic eruption spread a haze over Europe. About a fifth of Iceland’s people died.",
+"type": "smoke",
+"end": "1784-02"
+},
+{
+"date": "1816-06",
+"lat": 43.5,
+"lon": -72.0,
+"title": "Year Without a Summer",
+"text": "After Tambora erupted, a cold summer ruined crops and caused food shortages in many northern lands.",
+"type": "cold",
+"end": "1816-08"
+},
+{
+"date": "1859-09-01",
+"lat": null,
+"lon": null,
+"title": "The Carrington Event",
+"text": "The most intense solar storm on record. Auroras lit skies far from the poles and telegraph equipment sparked.",
+"type": "sky",
+"end": "1859-09-02"
+},
+{
+"date": "1860-08",
+"lat": 25.28,
+"lon": 91.72,
+"title": "Record year of rain",
+"text": "Cherrapunji in India received 26.47 metres of rain in 12 months, still a world record.",
+"type": "storm",
+"end": "1861-07"
+},
+{
+"date": "1862-01",
+"lat": 38.58,
+"lon": -121.49,
+"title": "Great Flood of 1862",
+"text": "Weeks of rain caused the largest flood in the recorded history of California, Oregon and Nevada.",
+"type": "flood",
+"end": null
+},
+{
+"date": "1871-10-08",
+"lat": 45.05,
+"lon": -87.75,
+"title": "Peshtigo fire",
+"text": "The deadliest wildfire in recorded history. Between about 1,500 and 2,500 people died in Wisconsin.",
+"type": "fire",
+"end": null
+},
+{
+"date": "1876",
+"lat": 15.5,
+"lon": 77.5,
+"title": "Great Famine in India",
+"text": "Drought and crop failure brought famine across much of India. Millions of people died.",
+"type": "drought",
+"end": "1878"
+},
+{
+"date": "1887-09",
+"lat": 34.9,
+"lon": 113.7,
+"title": "Yellow River flood",
+"text": "The river burst its banks and flooded a vast area of China. At least 900,000 people are thought to have died.",
+"type": "flood",
+"end": null
+},
+{
+"date": "1888-03-11",
+"lat": 40.71,
+"lon": -74.0,
+"title": "Great Blizzard of 1888",
+"text": "Snow and gales buried the north-eastern United States. More than 400 people died.",
+"type": "snow",
+"end": "1888-03-14"
+},
+{
+"date": "1888-04-20",
+"lat": 28.8,
+"lon": 78.8,
+"title": "Moradabad hailstorm",
+"text": "A hailstorm in India killed 246 people, the highest toll from hail recorded by the World Meteorological Organization.",
+"type": "storm",
+"end": null
+},
+{
+"date": "1889-05-31",
+"lat": 40.35,
+"lon": -78.78,
+"title": "Johnstown flood",
+"text": "A dam failed after very heavy rain and the water swept through Johnstown. 2,208 people died.",
+"type": "flood",
+"end": null
+},
+{
+"date": "1910-08-20",
+"lat": 47.3,
+"lon": -116.0,
+"title": "The Big Burn",
+"text": "Wildfire burned about 1.2 million hectares of forest in the north-western United States. 87 people died.",
+"type": "fire",
+"end": "1910-08-21"
+},
+{
+"date": "1913-07-10",
+"lat": 36.45,
+"lon": -116.85,
+"title": "Record heat in Death Valley",
+"text": "Furnace Creek reached 56.7 °C, still the highest air temperature officially recorded on Earth.",
+"type": "heat",
+"end": null
+},
+{
+"date": "1925-03-18",
+"lat": 37.76,
+"lon": -89.34,
+"title": "Tri-State tornado",
+"text": "The deadliest tornado in United States history crossed Missouri, Illinois and Indiana. 695 people died.",
+"type": "tornado",
+"end": null
+},
+{
+"date": "1930",
+"lat": 36.7,
+"lon": -101.5,
+"title": "The Dust Bowl",
+"text": "Drought and damaged soil raised huge dust storms on the Great Plains. Many families had to leave their farms.",
+"type": "drought",
+"end": "1940"
+},
+{
+"date": "1931-07",
+"lat": 30.59,
+"lon": 114.3,
+"title": "China floods of 1931",
+"text": "Great floods along the Yangtze and Huai rivers. Hundreds of thousands of people, perhaps millions, died.",
+"type": "flood",
+"end": "1931-08"
+},
+{
+"date": "1936-07",
+"lat": 40.0,
+"lon": -95.0,
+"title": "North American heat wave",
+"text": "One of the most severe heat waves in modern North American history. More than 5,000 people died.",
+"type": "heat",
+"end": null
+},
+{
+"date": "1939-01-13",
+"lat": -37.5,
+"lon": 145.8,
+"title": "Black Friday bushfires",
+"text": "Fires burned almost 2 million hectares in Victoria, Australia. 71 people died.",
+"type": "fire",
+"end": null
+},
+{
+"date": "1952-12-05",
+"lat": 51.51,
+"lon": -0.12,
+"title": "Great Smog of London",
+"text": "Coal smoke was trapped over the city for days. Perhaps 10,000 to 12,000 people died as a result.",
+"type": "smoke",
+"end": "1952-12-09"
+},
+{
+"date": "1953-01-31",
+"lat": 51.7,
+"lon": 3.9,
+"title": "North Sea flood",
+"text": "A storm surge flooded the coasts of the Netherlands and England. More than 2,000 people died on land.",
+"type": "flood",
+"end": "1953-02-01"
+},
+{
+"date": "1966-01-07",
+"lat": -21.23,
+"lon": 55.68,
+"title": "Record day of rain",
+"text": "Foc-Foc on La Réunion received 1.825 metres of rain in 24 hours, a world record.",
+"type": "storm",
+"end": "1966-01-08"
+},
+{
+"date": "1968",
+"lat": 15.0,
+"lon": 2.0,
+"title": "Sahel drought",
+"text": "Years of drought south of the Sahara. By the early 1980s famine had killed about 100,000 people.",
+"type": "drought",
+"end": "1985"
+},
+{
+"date": "1972-02-03",
+"lat": 37.5,
+"lon": 46.0,
+"title": "Iran blizzard",
+"text": "The deadliest blizzard on record. About a week of heavy snow and cold killed more than 4,000 people.",
+"type": "snow",
+"end": "1972-02-09"
+},
+{
+"date": "1974-04-03",
+"lat": 38.5,
+"lon": -85.5,
+"title": "1974 Super Outbreak",
+"text": "More than 100 tornadoes struck the United States and Canada in about a day. More than 300 people died.",
+"type": "tornado",
+"end": "1974-04-04"
+},
+{
+"date": "1982-06",
+"lat": 0.0,
+"lon": -120.0,
+"title": "El Niño of 1982 to 1983",
+"text": "A strong warming of the Pacific brought drought to Indonesia and Australia and floods to parts of the Americas.",
+"type": "ocean",
+"end": "1983-06"
+},
+{
+"date": "1983-07-21",
+"lat": -78.46,
+"lon": 106.84,
+"title": "Record cold at Vostok",
+"text": "The Antarctic station measured −89.2 °C, the lowest air temperature ever recorded at ground level.",
+"type": "cold",
+"end": null
+},
+{
+"date": "1985-05",
+"lat": -75.6,
+"lon": -26.2,
+"title": "Ozone hole reported",
+"text": "British Antarctic scientists reported a sharp loss of ozone each spring over Antarctica.",
+"type": "sky",
+"end": null
+},
+{
+"date": "1986-04-14",
+"lat": 23.0,
+"lon": 89.93,
+"title": "Record hailstone",
+"text": "A hailstone weighing 1.02 kg fell in Gopalganj, Bangladesh, the heaviest on record.",
+"type": "storm",
+"end": null
+},
+{
+"date": "1989-03-13",
+"lat": 46.8,
+"lon": -71.2,
+"title": "Solar storm blacks out Quebec",
+"text": "A geomagnetic storm cut electricity across Quebec for about nine hours.",
+"type": "sky",
+"end": null
+},
+{
+"date": "1989-04-26",
+"lat": 23.9,
+"lon": 90.0,
+"title": "Daulatpur–Saturia tornado",
+"text": "The deadliest tornado on record struck Bangladesh. About 1,300 people died.",
+"type": "tornado",
+"end": null
+},
+{
+"date": "1993-03-12",
+"lat": 33.0,
+"lon": -84.0,
+"title": "Storm of the Century",
+"text": "A vast winter storm brought snow, gales and sea surges from the Gulf of Mexico to Canada.",
+"type": "snow",
+"end": "1993-03-14"
+},
+{
+"date": "1994-11-02",
+"lat": 27.13,
+"lon": 31.17,
+"title": "Dronka lightning disaster",
+"text": "Lightning set fuel tanks alight and burning fuel swept through the flooded Egyptian town. 469 people died.",
+"type": "lightning",
+"end": null
+},
+{
+"date": "1996-04-10 10:55",
+"lat": -20.82,
+"lon": 115.38,
+"title": "Record wind gust",
+"text": "During Cyclone Olivia, Barrow Island in Australia recorded a gust of 408 km/h.",
+"type": "storm",
+"end": null
+},
+{
+"date": "1997-05",
+"lat": 0.0,
+"lon": -110.0,
+"title": "El Niño of 1997 to 1998",
+"text": "One of the most powerful El Niño events on record, linked with droughts and floods around the world.",
+"type": "ocean",
+"end": "1998-05"
+},
+{
+"date": "1997-09",
+"lat": -2.0,
+"lon": 110.0,
+"title": "Southeast Asian haze",
+"text": "Smoke from forest fires in Indonesia spread across much of the region for months.",
+"type": "smoke",
+"end": "1997-11"
+},
+{
+"date": "1998-01-05",
+"lat": 45.3,
+"lon": -73.3,
+"title": "Great ice storm",
+"text": "Days of freezing rain broke trees and power lines in Canada and the north-eastern United States.",
+"type": "snow",
+"end": "1998-01-09"
+},
+{
+"date": "1999-05-03",
+"lat": 35.22,
+"lon": -97.73,
+"title": "Bridge Creek and Moore tornado",
+"text": "Radar measured winds of about 517 km/h, the highest recorded in a tornado.",
+"type": "tornado",
+"end": null
+},
+{
+"date": "1999-12-15",
+"lat": 10.6,
+"lon": -66.85,
+"title": "Vargas floods",
+"text": "Torrential rain sent floods and mudslides through coastal Venezuela. At least 10,000 people died.",
+"type": "flood",
+"end": null
+},
+{
+"date": "2000-09-09",
+"lat": -80.0,
+"lon": 0.0,
+"title": "Largest ozone hole",
+"text": "The ozone hole over Antarctica reached 29.9 million square kilometres, its largest area on a single day.",
+"type": "sky",
+"end": null
+},
+{
+"date": "2003-08",
+"lat": 48.86,
+"lon": 2.35,
+"title": "European heat wave",
+"text": "An exceptionally hot summer across Europe. More than 70,000 people are estimated to have died.",
+"type": "heat",
+"end": null
+},
+{
+"date": "2009-02-07",
+"lat": -37.5,
+"lon": 145.3,
+"title": "Black Saturday bushfires",
+"text": "Fierce fires swept Victoria, Australia, on a day of extreme heat and wind. 173 people died.",
+"type": "fire",
+"end": null
+},
+{
+"date": "2010-07",
+"lat": 55.75,
+"lon": 37.62,
+"title": "Russian heat wave",
+"text": "Weeks of extreme heat, with wildfires and smoke. More than 55,000 people died in Russia.",
+"type": "heat",
+"end": "2010-08"
+},
+{
+"date": "2010-07",
+"lat": 28.0,
+"lon": 69.0,
+"title": "Pakistan floods",
+"text": "Monsoon rains flooded about a fifth of the country.",
+"type": "flood",
+"end": "2010-09"
+},
+{
+"date": "2011-04-25",
+"lat": 33.5,
+"lon": -87.5,
+"title": "2011 Super Outbreak",
+"text": "The largest tornado outbreak recorded. 224 tornadoes touched down on 27 April alone.",
+"type": "tornado",
+"end": "2011-04-28"
+},
+{
+"date": "2012-09-16",
+"lat": 82.0,
+"lon": -160.0,
+"title": "Arctic sea ice record low",
+"text": "Arctic sea ice shrank to about 3.4 million square kilometres, the smallest in the satellite record.",
+"type": "ice",
+"end": null
+},
+{
+"date": "2013-05-31",
+"lat": 35.48,
+"lon": -97.9,
+"title": "El Reno tornado",
+"text": "The widest tornado ever recorded, about 4.2 km across, struck rural Oklahoma.",
+"type": "tornado",
+"end": null
+},
+{
+"date": "2013",
+"lat": 47.0,
+"lon": -145.0,
+"title": "The Blob",
+"text": "A huge patch of unusually warm water formed in the north-east Pacific and lasted for years.",
+"type": "ocean",
+"end": "2016"
+},
+{
+"date": "2015-05",
+"lat": 0.0,
+"lon": -130.0,
+"title": "El Niño of 2015 to 2016",
+"text": "One of the strongest El Niño events on record warmed the central and eastern Pacific.",
+"type": "ocean",
+"end": "2016-05"
+},
+{
+"date": "2017-10-22",
+"lat": 35.4,
+"lon": -95.0,
+"title": "Longest lightning flash",
+"text": "A single flash over the southern United States stretched about 829 km, a world record.",
+"type": "lightning",
+"end": null
+},
+{
+"date": "2019-09",
+"lat": -35.5,
+"lon": 149.0,
+"title": "Black Summer bushfires",
+"text": "Australian fires burned more than 24 million hectares. 33 people died directly, and many more from smoke.",
+"type": "fire",
+"end": "2020-03"
+},
+{
+"date": "2020-06-18 06:49",
+"lat": -34.0,
+"lon": -57.6,
+"title": "Longest lasting lightning flash",
+"text": "A flash over Uruguay and Argentina lasted 17.1 seconds, a world record.",
+"type": "lightning",
+"end": null
+},
+{
+"date": "2020-06-20",
+"lat": 67.55,
+"lon": 133.39,
+"title": "Arctic heat record",
+"text": "Verkhoyansk in Siberia reached 38 °C, the highest temperature recorded north of the Arctic Circle.",
+"type": "heat",
+"end": null
+},
+{
+"date": "2021-06-29",
+"lat": 50.23,
+"lon": -121.58,
+"title": "Western North American heat wave",
+"text": "Lytton in British Columbia reached 49.6 °C, the highest temperature ever measured in Canada.",
+"type": "heat",
+"end": null
+},
+{
+"date": "2021-07-14",
+"lat": 50.5,
+"lon": 6.9,
+"title": "European floods",
+"text": "Extreme rain brought sudden floods, mainly to Germany and Belgium. At least 243 people died.",
+"type": "flood",
+"end": null
+},
+{
+"date": "2022-06-15",
+"lat": 27.0,
+"lon": 68.0,
+"title": "Pakistan floods of 2022",
+"text": "Months of flooding after extreme monsoon rain. About 1,700 people died.",
+"type": "flood",
+"end": "2022-10"
+},
+{
+"date": "2023-06",
+"lat": 54.0,
+"lon": -100.0,
+"title": "Canadian wildfire season",
+"text": "Canada’s largest recorded fire season burned more than 15 million hectares and sent smoke far to the south.",
+"type": "fire",
+"end": "2023-10"
+},
+{
+"date": "2023-06",
+"lat": 0.0,
+"lon": -120.0,
+"title": "El Niño of 2023 to 2024",
+"text": "A strong El Niño warmed the tropical Pacific and helped to push global temperatures to new highs.",
+"type": "ocean",
+"end": "2024-05"
+},
+{
+"date": "2023-08-08",
+"lat": 20.88,
+"lon": -156.68,
+"title": "Maui wildfire",
+"text": "Wind-driven fire destroyed much of the town of Lahaina in Hawaii. At least 102 people died.",
+"type": "fire",
+"end": null
+},
+{
+"date": "2023-09",
+"lat": -68.0,
+"lon": 0.0,
+"title": "Antarctic sea ice record low",
+"text": "The winter sea ice around Antarctica reached the smallest winter maximum seen by satellite up to then.",
+"type": "ice",
+"end": null
+},
+{
+"date": "2023-09-11",
+"lat": 32.76,
+"lon": 22.64,
+"title": "Libya floods",
+"text": "Storm Daniel brought extreme rain and dams collapsed above Derna. More than 5,900 people died.",
+"type": "flood",
+"end": null
+},
+{
+"date": "2024",
+"lat": null,
+"lon": null,
+"title": "Warmest year on record",
+"text": "Global air temperature was about 1.55 °C above the 1850 to 1900 average.",
+"type": "heat",
+"end": null
+},
+{
+"date": "2024-05-10",
+"lat": null,
+"lon": null,
+"title": "Great aurora of May 2024",
+"text": "A powerful series of solar storms brought auroras to places far from the poles.",
+"type": "sky",
+"end": "2024-05-13"
+},
+{
+"date": "2024-10-29",
+"lat": 39.4,
+"lon": -0.5,
+"title": "Valencia floods",
+"text": "More than a year’s worth of rain fell in places, causing deadly floods in eastern Spain.",
+"type": "flood",
+"end": null
+},
+{
+"date": "2025-01-07",
+"lat": 34.07,
+"lon": -118.54,
+"title": "Los Angeles wildfires",
+"text": "Fires driven by fierce winds destroyed thousands of homes. At least 31 people died.",
+"type": "fire",
+"end": "2025-01-31"
+}
+],
+"meteors": [
+{
+"date": "1833-11-13",
+"title": "Leonid meteor storm",
+"text": "The sky over North America filled with shooting stars, perhaps more than 100,000 an hour."
+},
+{
+"date": "1866-11-14",
+"title": "Leonid meteor storm",
+"text": "Europe saw the Leonids return, with a few thousand meteors an hour."
+},
+{
+"date": "1872-11-27",
+"title": "Andromedid meteor storm",
+"text": "Debris from the broken comet Biela produced several thousand meteors an hour."
+},
+{
+"date": "1885-11-27",
+"title": "Andromedid meteor storm",
+"text": "Comet Biela’s debris again gave thousands of meteors an hour. The first photograph of a meteor was taken."
+},
+{
+"date": "1933-10-09",
+"title": "Draconid meteor storm",
+"text": "Europe saw thousands of meteors an hour from the dust of comet Giacobini–Zinner."
+},
+{
+"date": "1946-10-09",
+"title": "Draconid meteor storm",
+"text": "The Draconids returned with thousands of meteors an hour."
+},
+{
+"date": "1966-11-17",
+"title": "Leonid meteor storm",
+"text": "Over the Americas the peak passed 40 meteors a second."
+},
+{
+"date": "1993-08-12",
+"title": "Perseid outburst",
+"text": "With their parent comet back nearby, the Perseids gave several hundred meteors an hour."
+},
+{
+"date": "1999-11-18",
+"title": "Leonid meteor storm",
+"text": "The Leonids produced a few thousand meteors an hour at their peak."
+},
+{
+"date": "2001-11-18",
+"title": "Leonid meteor storm",
+"text": "Another strong Leonid display, with up to about 3,000 meteors an hour."
+}
+],
+"showers": [
+[
+"Quadrantids",
+283.15,
+80,
+230,
+49,
+"Asteroid 2003 EH1",
+41,
+275.9,
+292.2
+],
+[
+"April Lyrids",
+32.32,
+18,
+271,
+34,
+"Comet Thatcher (C/1861 G1)",
+49,
+23.5,
+40.0
+],
+[
+"Eta Aquariids",
+45.5,
+50,
+338,
+-1,
+"Comet 1P/Halley",
+66,
+28.3,
+67.1
+],
+[
+"Southern Delta Aquariids",
+128.0,
+25,
+340,
+-16,
+"Probably comet 96P/Machholz",
+41,
+109.1,
+150.2
+],
+[
+"Perseids",
+140.0,
+110,
+48,
+58,
+"Comet 109P/Swift–Tuttle",
+59,
+113.8,
+151.2
+],
+[
+"Orionids",
+208.0,
+20,
+95,
+16,
+"Comet 1P/Halley",
+66,
+188.2,
+225.0
+],
+[
+"Southern Taurids",
+223.0,
+7,
+52,
+15,
+"Comet 2P/Encke",
+27,
+176.4,
+238.0
+],
+[
+"Leonids",
+235.27,
+15,
+152,
+22,
+"Comet 55P/Tempel–Tuttle",
+71,
+222.9,
+248.2
+],
+[
+"Geminids",
+262.2,
+150,
+112,
+33,
+"Asteroid 3200 Phaethon",
+35,
+251.2,
+268.5
+],
+[
+"Ursids",
+270.7,
+10,
+217,
+76,
+"Comet 8P/Tuttle",
+33,
+264.4,
+274.6
+]
+],
+"place_replace": [
+[
+"Azores, Azores (Portugal)",
+"Azores, Portugal"
+],
+[
+"Kermadec Islands (New Zealand)",
+"New Zealand"
+],
+[
+"New Zealand, New Zealand",
+"Kermadec Islands, New Zealand"
+],
+[
+"Andaman I,",
+"Andaman Islands,"
+],
+[
+"Balkans Nw, ",
+"North-western Balkans, "
+],
+[
+"Hokkadio",
+"Hokkaido"
+],
+[
+"Centrtal",
+"Central"
+],
+[
+"Maderia",
+"Madeira"
+],
+[
+"Xiinzhu",
+"Xinzhu"
+],
+[
+"Caroline Islands, Micronesia, Fed. States of",
+"Caroline Islands, Micronesia"
+],
+[
+"New Britain New Ireland",
+"New Britain and New Ireland"
+],
+[
+"Weiwuer Zizhiqu Province",
+"Uygur Region"
+],
+[
+"Port-Au-Prince",
+"Port-au-Prince"
+],
+[
+"L’aquila (Aquila)",
+"L’Aquila"
+],
+[
+"Sale, Morocco",
+"Salé, Morocco"
+],
+[
+"Pueblo de Torata in Tacna",
+"Torata, Tacna"
+],
+[
+"Sandyo in Etigo",
+"Sanjo, Echigo"
+],
+[
+"Volcan Huaynaputina",
+"Huaynaputina"
+],
+[
+"Bolivia-Peru",
+"Peru and Bolivia border area"
+],
+[
+"Peru-Brazil",
+"Peru and Brazil border area"
+],
+[
+"Peru-Chile",
+"Peru and Chile border area"
+],
+[
+"Chile-Argentina",
+"Chile and Argentina border area"
+],
+[
+"Costa Rica-Nicaragua",
+"Costa Rica and Nicaragua border area"
+],
+[
+"Panama-Costa Rica",
+"Panama and Costa Rica border area"
+],
+[
+"India-China",
+"India and China border area"
+],
+[
+"Lebanon-Syria",
+"Lebanon and Syria"
+],
+[
+"Colombia-Ecuador",
+"Colombia and Ecuador border area"
+],
+[
+"Guerrero-Oaxaca",
+"Guerrero and Oaxaca"
+],
+[
+"Morelos-Guerrero",
+"Morelos and Guerrero"
+],
+[
+"Juin Province Felt Argentina to Mexico City, Peru",
+"Junín, Peru"
+],
+[
+"Felt in Maldives, Indian Ocean",
+"Maldives, Indian Ocean"
+],
+[
+"Aquadas [Aguadulce]",
+"Aguadulce"
+],
+[
+"Hazanderan",
+"Mazandaran"
+],
+[
+"Southern, Indian Ocean",
+"Southern Indian Ocean"
+],
+[
+"S, Indian Ocean",
+"Southern Indian Ocean"
+],
+[
+"Northern, Atlantic Ocean",
+"North Atlantic Ocean"
+],
+[
+"Tel Aviv-Yafo (Jaffa)",
+"Jaffa"
+],
+[
+"Turbat-Haklari",
+"Turbat-e Heydarieh"
+],
+[
+"East Of, Philippines",
+"East of the Philippines"
+],
+[
+"West Of North Island",
+"West of the North Island"
+],
+[
+"East Of Lake",
+"East of Lake"
+],
+[
+"Off Nw Coast Sumatera",
+"Off the north-west coast of Sumatra"
+],
+[
+"Sumatera",
+"Sumatra"
+],
+[
+"Off Southeast Coast Kii Peninsula",
+"Off the south-east coast of the Kii Peninsula"
+],
+[
+"Off the south-east coast of Kii",
+"Off the south-east coast of the Kii"
+],
+[
+"Off Sw Boso Peninsula",
+"Off the south-west Boso Peninsula"
+],
+[
+"Off Se. Boso Peninsula",
+"Off the south-east Boso Peninsula"
+],
+[
+"Off Northeast Coast Honshu",
+"Off the north-east coast of Honshu"
+],
+[
+"Off West Coast of South Island",
+"Off the west coast of the South Island"
+],
+[
+"Off W. Coast of Sumatra",
+"Off the west coast of Sumatra"
+],
+[
+"Virgin Islands, United States territory",
+"United States Virgin Islands"
+],
+[
+"Puerto Rico, United States territory",
+"Puerto Rico"
+],
+[
+"Guam, United States territory",
+"Guam"
+],
+[
+"Northern Mariana Islands, United States territory",
+"Northern Mariana Islands"
+],
+[
+"Cayman Is, Honduras",
+"Near the Cayman Islands"
+],
+[
+"Sakhalin Is,",
+"Sakhalin Island,"
+],
+[
+"Kairiru Is",
+"Kairiru Island"
+],
+[
+"Ischia Is,",
+"Ischia,"
+],
+[
+"South Coast Luzon",
+"South coast of Luzon"
+],
+[
+"West coast of Honshu",
+"West coast of Honshu"
+],
+[
+"South Of Java",
+"South of Java"
+]
+],
+"quake_drop": [
+"1868-08-14"
+]
+}
