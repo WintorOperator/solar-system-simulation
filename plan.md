@@ -2,7 +2,7 @@
 
 This file holds everything needed to build the project again from nothing: what was asked for, what was decided, where every number comes from, how each part works, and what went wrong on the way. It can be given to Claude as it is.
 
-State of the project on 24 December 2026: everything that draws the solar system is finished, up to and including launches and missions, and the page opens without internet. What is left is the website (see "Stages").
+State of the project on 24 December 2026: everything that draws the solar system is finished, up to and including launches and missions, and the page opens without internet. The website is at https://wintoroperator.github.io/solar-system-simulation/. What comes next is under "Later".
 
 ## How to use this file
 
@@ -327,7 +327,7 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 5. **Launches and missions.** Done. Forty spacecraft, 193 moments of spaceflight, the stations close up, the edge of the Sun's bubble and the Oort cloud.
 6. **Use without internet.** Done, and ready for the website.
 7. **Papers.** Done. This file, `CLAUDE.md` with the rules for working on the project, and `README.md` for visitors on GitHub.
-8. **Website.** Next. A new public repository, then GitHub Pages. The owner has said yes to both. No accounts at other hosts are wanted.
+8. **Website.** A public repository, and GitHub Pages serving its `main` branch from the top folder. Pages is switched on by hand under Settings, Pages: "Deploy from a branch", `main`, `/ (root)`, Save. Every push to `main` then brings the website up to date. No accounts at other hosts are wanted.
 
 ### Later
 
