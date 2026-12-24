@@ -331,6 +331,9 @@ Checked against NASA's own software (SPICE) on 24 dates from 1550 to 2650, again
 | Lunar eclipses | all 2,650 found, within 19 seconds |
 | Space station and Hubble on 22 December 2026 | 2 km and 0.1 km |
 | Flybys against published distances | Voyager 2 at Neptune and New Horizons at Pluto within 20 km, most others within 500 km |
+| Asteroids passing Earth: Apophis 2029, 2001 WN5 2028, 2024 YR4 2032, Bennu 2060 | 2, 8, 10 and 0 km from JPL's distances, at the same minute |
+| Comets passing Earth: Halley 1910 and 2134, Swift–Tuttle 2126 | 1,300, 5,200 and 7,800 km from JPL's distances of 14 to 23 million km |
+| Space station with a path measured 12 hours before | 0.5 km from NASA's place |
 | Parker Solar Probe's closest pass, 24 December 2024 | 6.17 million km from the Sun's surface at 190.8 km/s (NASA: 6.1 million km and 192 km/s) |
 | Apollo flights against JPL's paths of their upper stages | 1 to 5 km after the burn for the Moon |
 | Raised ground against the measured heights | typically 45 to 90 m |
