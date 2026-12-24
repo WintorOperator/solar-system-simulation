@@ -26,13 +26,15 @@ async function fresh(q) {
   try { const r = await fetch(q); if (r.ok) { const copy = r.clone(); s.put(q.url, copy).catch(() => {}); } return r; } catch (e) { if (had) return had; throw e; }
 }
 
+/** The browser remembers files for ten minutes, each for itself, which could mix an old version with a new one. So it always asks whether they are still the newest. */
+const newest = q => fetch(q, { cache: 'no-cache' });
 async function fromHome(q, name) {
   const mark = (await known())?.[name]?.[1], key = `${HOME}${name}?${mark}`, kept = async () => mark ? (await shelf()).match(key, { ignoreVary: true }) : undefined;
   if (BIG.test(name)) {
     const had = await kept(); if (had) return part(q, had);
-    const r = await fetch(q); if (mark && r.status === 200) { const copy = r.clone(); shelf().then(s => s.put(key, copy)).catch(() => {}); } return r;            // seen once, kept from then on
+    const r = await newest(q); if (mark && r.status === 200) { const copy = r.clone(); shelf().then(s => s.put(key, copy)).catch(() => {}); } return r;            // seen once, kept from then on
   }
-  const online = fetch(q).then(r => r.ok || r.type === 'opaqueredirect' ? r : Promise.reject(r)), first = await Promise.race([online.catch(() => null), after(4000)]); if (first) return first;
+  const online = newest(q).then(r => r.ok || r.type === 'opaqueredirect' ? r : Promise.reject(r)), first = await Promise.race([online.catch(() => null), after(4000)]); if (first) return first;
   return await kept() ?? online.catch(r => r instanceof Response ? r : Promise.reject(r));
 }
 
