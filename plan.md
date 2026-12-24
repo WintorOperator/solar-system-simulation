@@ -144,6 +144,7 @@ Plain JavaScript modules, no build step, so the files in the folder are the page
 | `js/` | 36 modules: `time` `ephemeris` `events` `timeline` (when and where), `stage` `worlds` `globe` `land` `air` `ground` `shaders` `render` `graphics` (drawing), `view` `horizon` `labels` `panels` `link` `main` (handling), `weather` `storms` `nature` `aurora` `satellites` (Earth), `sunlife` `elsewhere` (Sun and other worlds), `flights` `missions` `models` `edges` `visitors` (spacecraft, comets and the far edge), `keep` (use without internet), `swaps` `hole` `portraits` (stand-ins), `sound` |
 | `data/` | Orbits, spins, names, stars, spacecraft paths, events and records, 15 MB |
 | `maps/` | Pictures of the worlds and the cloud films, 231 MB |
+| `places/` | Close-ups of twelve famous places, for High and Best. `places/index.json` lists them |
 | `finest/` | The biggest maps, for Best only, 183 MB. The page works without them |
 | `audio/` | Three pieces of music and their credits, 11 MB |
 | `offline.js`, `offline.json` | Opening without internet: the service worker, and the list of all files |
@@ -193,6 +194,17 @@ Civil clocks follow Earth's uneven spin. The gap (delta T) comes from Stephenson
 - **Sharpening at rest** (Best): up to 64 pictures, each shifted by part of a dot, are averaged.
 - **Finishing:** lens glow from six ever smaller copies of the picture mixed in at 5%, a touch more contrast, and highlights rolled off so that colours stay true.
 
+### Famous places up close
+
+- `build/places.py` cuts them. They are deeper levels of the same squares the maps are cut into, only where a place is, so a patch simply goes on splitting. `places/index.json` says where each is, how deep its colours (`c`) and slopes (`n`) go, and how steep its slopes can be.
+- Earth: Sentinel-2 photos of 2023 and Copernicus heights. Use the measured bands, not the ready-made pictures, which burn out on sand and snow. The photos (level 2A) already have the light and shade on slopes evened out. Doing that twice gives pale rims.
+- The Moon: Kaguya and, where Apollo 11 landed, the Narrow Angle Camera. Mars: Context Camera, and heights blended from HRSC and MOLA (CC BY-SA, so ours are too).
+- Colours over some 12 km are those of the map of the whole world, so no seam shows and the seasons still work. The rim of a place, a tenth of its width, blends into the map.
+- Each place has one height map of its own (`h-<id>.webp`), 1024 dots across. The camera, the names and the shadows use it, and the finer heights start from it. Until a square's own heights are worked out it stands at its rough height, with long skirts, or holes would show.
+- The camera stays above the ground, and rises by itself when it leaves a place.
+- Shadows close by are worked out from the spot itself. Measured from the middle of the world, single metres are lost in rounding, and whole slopes went dark.
+- Latitude: maps of Earth count it from the horizon, the camera from the centre of the Earth. That is up to 20 km of difference, so `latFrom` turns one into the other.
+
 ### The camera
 
 - Closest approach depends on how sharp the maps are, about 100 km above the Moon on Best. It goes by the maps a world will get, not by what has loaded: links to close-ups once opened too far away because of that.
@@ -232,13 +244,13 @@ Civil clocks follow Earth's uneven spin. The gap (delta T) comes from Stephenson
 ### The Sun and solar storms
 
 - Sunspot groups are placed from daily records. The arrangement of spots inside a group is drawn. The page also holds 1,385 flares (since 1976), 1,036 clouds of gas and 39 famous storms. Outside the records, the same part of another 11-year cycle is borrowed.
-- Close up the gas boils in cells about 1,000 km wide, their real size, about 35 times faster than in reality, with arches over large groups.
+- Close up the gas boils in cells about 1,000 km wide, their real size and speed on the page's clock, with arches over large groups. Nothing on the page moves on its own time: when the owner watched in real time, sped-up movement looked wrong.
 - Clouds of gas leave at their recorded speed, are dragged towards the speed of the solar wind, and reach Earth at the recorded hour, where they set off auroras.
 - Auroras: two ovals round the magnetic poles (IGRF), sized by the Kp index. Faint on most nights, bright and wide only in magnetic storms.
   - Brightness follows the classes observers use, from about 2 thousand rayleighs on a quiet night to more than 100 in a great storm. It is shown the way eyes used to the dark see it: 1 thousand looks like the Milky Way, and each tenfold step looks about four times as bright.
   - Eyes see no colour in faint light, so quiet nights are almost grey. Green comes with livelier nights, red and purple edges only with great storms. Photos look brighter and greener.
   - The curtains are drawn, because nobody records their shapes. They are thin folded sheets, added up exactly along each line of sight, so that they stay sharp with few steps.
-  - They sway, ripple and shimmer all the time, livelier in storms, also while time is paused. They move a few times faster than real ones, so that it shows. For people who ask their device for calm movement they hold still.
+  - They sway, ripple and shimmer on the page's clock, at the speed of real ones: folds drift at some hundred metres a second, rays run along at a few kilometres a second, faster in storms. When time runs faster they speed up too, to 40 times at most. For people who ask their device for calm movement they hold still.
 
 ### Automatic graphics
 
@@ -370,6 +382,7 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 
 9. **Comets and asteroids.** Done.
 10. **The view from the ground.** Done.
+11. **Famous places up close.** Done.
 
 ### Later
 

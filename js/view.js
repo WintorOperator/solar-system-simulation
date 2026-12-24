@@ -50,7 +50,20 @@ export class View {
   body(name = this.focus) { return this.stage.chosen(name); }
 
   /** Closest the camera may come: where the real photographs run out of detail. */
-  closest(name) {
+  closest(name, lat, lon) {
+    const far = this.#nearest(name), b = this.body(name), list = !b.under && this.stage.raised(b) && this.stage.places?.[b.as]; if (!list?.length || !b.M[8] && lat === undefined) return far;
+    if (lat === undefined) { if (name !== this.focus) return far; [lat, lon] = this.#over(b); } let least = far;
+    for (const q of list) { const [W, S, E, N] = q.rect, k = 111.2 * b.R / 6371, x = Math.max(0, W - lon, lon - E) * k * Math.cos(lat * RAD), y = Math.max(0, S - lat, lat - N) * k, dot1 = 2 * Math.PI * b.R / (2048 << q.c); least = Math.min(least, Math.max(dot1 * this.f / 3.4, .8) + Math.hypot(x, y) * 1.3); } return least;
+  }
+  /** Latitude and longitude on the maps of the spot the camera looks at, in degrees. */
+  #over(b, n = null) { const d = n ? into(b.M, n) : (() => { const F = frameOf(b, this.frame), c = Math.cos(this.lat); return into(b.M, out(F, [c * Math.cos(this.lon), c * Math.sin(this.lon), Math.sin(this.lat)])); })(), flat = b.info.level ? (b.radii[2] / b.R) ** 2 : 1; return [Math.atan2(d[2] / flat, Math.hypot(d[0], d[1])) / RAD, Math.atan2(d[1], d[0]) / RAD]; }
+  /** Latitude on the maps to the one the camera counts in, which is measured at the centre of the world (back: the other way). Both in radians. */
+  latFrom(name, lat, back = false) { const b = this.body(name); return b.info.level ? Math.atan(Math.tan(lat) * (b.radii[2] / b.R) ** (back ? -2 : 2)) : lat; }
+  /** How far the ground is from the centre in this direction. Close to a famous place its real height counts. */
+  #foot(b, n, range) {
+    const d = into(b.M, n), r = 1 / Math.hypot(d[0] / b.radii[0], d[1] / b.radii[1], d[2] / b.radii[2]), k = 1 - smooth(40, 150, range); if (k <= 0 || b.under || !b.globe?.land?.places) return r; const e = b.globe.land.exact(...this.#over(b, n)); return e ? r + e[0] * e[1] * k : r;
+  }
+  #nearest(name) {
     const b = this.body(name); if (b.type !== 'world') return b.R * (b.type === 'star' ? b.guest ? 1.2 : .045 : { planet: .8, hole: .35, craft: b.visitor ? 1.25 : .55 }[b.type]); const i = this.stage.index[(b.under && b.info.under ? b.info.under : b.info).layers[0].folder], texel = 2 * Math.PI * b.R / (2048 << Math.max(i.c, i.best && this.stage.how.finest ? i.best.c ?? 0 : 0)), land = this.stage.raised(b);
     return clamp(texel * this.f / 3.4, b.R * (land && i.best?.c && this.stage.how.finest ? .055 : land ? .11 : .14), b.R * 1.6);
   }
@@ -68,8 +81,9 @@ export class View {
   /** Camera place and attitude for a resting state. */
   pose(s) {
     const b = this.body(s.focus), F = frameOf(b, s.frame), cl = Math.cos(s.lat), sl = Math.sin(s.lat), co = Math.cos(s.lon), so = Math.sin(s.lon), n = out(F, [cl * co, cl * so, sl]), e = out(F, [-so, co, 0]), u = out(F, [-sl * co, -sl * so, cl]);
-    const h = add(mul(u, Math.cos(s.heading)), e, Math.sin(s.heading)), tilt = this.leaning(s), d = into(b.M, n), r = 1 / Math.hypot(d[0] / b.radii[0], d[1] / b.radii[1], d[2] / b.radii[2]);
-    const back = add(mul(n, Math.cos(tilt)), h, -Math.sin(tilt)), upward = add(mul(h, Math.cos(tilt)), n, Math.sin(tilt)); return { C: add(mul(n, r), back, s.range), back, up: upward, right: cross(upward, back), n, h };
+    const h = add(mul(u, Math.cos(s.heading)), e, Math.sin(s.heading)), tilt = this.leaning(s), r = this.#foot(b, n, s.range);
+    const back = add(mul(n, Math.cos(tilt)), h, -Math.sin(tilt)), upward = add(mul(h, Math.cos(tilt)), n, Math.sin(tilt)); let C = add(mul(n, r), back, s.range); if (s.range < 150 && b.globe?.land?.places) { const l = len(C), q = mul(C, 1 / l), over = l - this.#foot(b, q, s.range), least = Math.min(.5, s.range * .2); this.clear = Math.max(over, least); if (over < least) C = mul(q, l + least - over); } else this.clear = 0;          // never inside a mountain
+    return { C, back, up: upward, right: cross(upward, back), n, h };
   }
 
   /** Hold a place on the ground, or a point some km above it, in the middle of the picture, however the camera leans. Also while still flying there. */
@@ -212,7 +226,7 @@ export class View {
     if (f.same) path = glide(f.w0, this.range, Math.max(angle, 1e-6) * this.body().R); else path = glide(f.w0, len(end.C), len(gap));
     const time = f.quick ? .9 : clamp(1.1 + path.length * .30, 1.5, 4.6); f.t += dt; const k = clamp(f.t / time, 0, 1), e = k < .5 ? 4 * k * k * k : 1 - (2 - 2 * k) ** 3 / 2, [left, w] = path.at(path.length * e);
     if (k >= 1) { this.flight = null; return end; }
-    if (f.same) { const n = unit(swing(f.from.n, end.n, 1 - left)), way = between(n, f.from, end, e); this.away = w; return { C: add(mul(n, this.body().mean), way.back, w), ...way, n }; }
+    if (f.same) { const n = unit(swing(f.from.n, end.n, 1 - left)), way = between(n, f.from, end, e); this.away = w; return { C: add(mul(n, this.#foot(this.body(), n, w)), way.back, w), ...way, n }; }
     const q0 = attitude(f.from, d0), q1 = attitude(end, d1), dir = swing(d0, d1, smooth(.0, 1, e)), up = unit(add(mul(f.from.up, 1 - e), end.up, e)), base = look(dir, up), q = q0.map((v, i) => v * (1 - e) + q1[i] * e), a = q[0], b = q[1];
     // small tilts at either end are eased away on the way
     const back = unit(add(add(base.back, base.right, a), base.up, b)), rt = unit(cross(up, back)); this.away = w; return { C: add(mul(dir, w), gap, left), back, right: rt, up: cross(back, rt), n: dir, h: up };
@@ -280,9 +294,10 @@ export class View {
       const R = this.body().R; if (this.body().type === 'craft') this.#ride(dt); else if (this.focus !== 'sun') { if (this.range < R * 2.4) this.#reframe('ground'); else if (this.range > R * 3.2) this.#reframe('space'); }
       if (this.straighten) { const w = Math.atan2(Math.sin(this.heading), Math.cos(this.heading)), k = Math.exp(-dt * 5); this.heading = Math.abs(w) < 1e-4 ? 0 : w * k; this.tilt = clamp(this.tilt, 0, this.steepest()); this.tilt = this.tilt < 1e-3 ? 0 : this.tilt * k; this.moved = 1; if (!this.heading && !this.tilt) this.straighten = 0; }
     }
+    if (!this.flight && this.focus !== 'sun') { const least = this.closest(this.focus); if (this.range < least * .999) { this.range = least; this.goal = null; this.moved = 1; } }            // on leaving a famous place the maps get coarser, so the camera rises
     const p = this.flight ? this.#fly(dt) : this.pose(this); if (this.flight) this.moved = 1; else this.away = this.range;
     if (this.swing) { const { axis, angle } = this.swing, c = Math.cos(angle), s = Math.sin(angle), turn = v => add(add(mul(v, c), cross(axis, v), s), axis, dot(axis, v) * (1 - c)); for (const k of ['right', 'up', 'back']) p[k] = turn(p[k]); this.swing.angle = angle * Math.exp(-dt * 3.6); if (this.swing.angle < 2e-4) this.swing = null; this.moved = 1; }
-    this.now = p; this.C = p.C; this.wide = wideness(this.away ?? this.range); return Object.assign(frame, { C: p.C, back: p.back, right: p.right, up: p.up });
+    this.now = p; this.C = p.C; this.wide = wideness(this.away ?? this.range); return Object.assign(frame, { clear: this.clear, C: p.C, back: p.back, right: p.right, up: p.up });
   }
 }
 

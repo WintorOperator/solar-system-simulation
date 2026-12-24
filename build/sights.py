@@ -65,6 +65,8 @@ SIGHTS = [
     ("Mauna Loa", 19.475, -155.605, 110, "volcano", "The largest active volcano on Earth.", 3),
     ("Yellowstone", 44.5, -110.6, 120, "national park", "The world’s first national park, from 1872. It sits on top of a giant volcano.", 3),
     ("Lake Toba", 2.6, 98.8, 100, "volcano", "The scar of a giant eruption about 74,000 years ago, now filled by a lake.", 3),
+    ("Matterhorn", 45.976, 7.658, 45, "mountain", "Its steep pyramid on the border of Switzerland and Italy is 4,478 m high.", 4),
+    ("Pyramids of Giza", 29.977, 31.133, 40, "pyramids", "Built about 4,500 years ago. The Great Pyramid was the tallest building on Earth for some 3,800 years.", 4),
     ("Mount Fuji", 35.361, 138.727, 80, "volcano", "The highest mountain in Japan, 3,776 m.", 3),
     ("Mount Etna", 37.75, 14.99, 80, "volcano", "The most active volcano in Europe.", 3),
     ("Vesuvius", 40.82, 14.43, 60, "volcano", "It buried the Roman towns of Pompeii and Herculaneum in AD 79.", 4),

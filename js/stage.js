@@ -295,7 +295,7 @@ export class Stage {
   #finish(b, look, base) {
     const { how } = this, layers = this.#layers(look.layers), id = layers.find(l => l.slot === 'slopes')?.folder, facts = this.index[id], defines = { ...base }; let land = null;
     if (defines.AIR) defines.STEPS = how.air; if (how.plain) defines.PLAIN = 1; if (how.near && defines.RINGS) defines.RINGLIGHT = 1; if (how.thick && defines.EARTH) Object.assign(defines, { THICK: 1, BEAMS: 1, BANKSTEPS: 22 }); if (how.still) defines.KEEN = 1;
-    if (how.land && facts?.h) { defines.LAND = 1; land = this.lands[id] ??= new Land(this.renderer, this.tiles, id, facts, { km: b.R, polar: b.radii[2] / b.R, level: !!b.info.level, strips: strips(facts), onheights: () => this.onlife?.() }); }
+    if (how.land && facts?.h) { defines.LAND = 1; land = this.lands[id] ??= new Land(this.renderer, this.tiles, id, facts, { km: b.R, polar: b.radii[2] / b.R, level: !!b.info.level, strips: strips(facts), onheights: () => this.onlife?.() }); if (!land.places && this.index[id].deep) land.setPlaces(this.places[id], this.index[id].deep); }
     return { layers, defines, land, grid: how.grid, deepest: (b.R > 2000 ? 6 : 5) + (land && how.finest ? 1 : 0), thrifty: this.thrifty && !land };
   }
   /** The deepest maps there are for this world on this level. */
@@ -305,11 +305,16 @@ export class Stage {
     if (this.finest !== undefined) return; this.finest = null; let list = {}; try { const r = await fetch('finest/index.json'); if (r.ok) list = await r.json(); } catch { /* not here */ }
     this.finest = Object.keys(list).length > 0; for (const [n, best] of Object.entries(list)) if (this.index[n]) this.index[n].best = best; if (this.finest && this.how.finest) this.restyle(this.how); this.onfinest?.();
   }
+  /** Famous places with sharper maps of their own, for the levels that raise the ground. */
+  async findPlaces() {
+    this.places = {}; try { const r = await fetch('places/index.json'); if (!r.ok) return; for (const [id, q] of Object.entries(await r.json())) (this.places[q.world] ??= []).push({ id, ...q }); } catch { return; /* not here */ }
+    for (const [w, list] of Object.entries(this.places)) { const deep = { c: Math.min(...list.map(q => q.from[0])), n: Math.min(...list.map(q => q.from[1])) }; this.index[w].deep = deep; this.lands[w]?.setPlaces(list, deep); } this.restless = true;
+  }
   /** Will this world's ground be raised on this level? Known before any of it has loaded. */
   raised(b) { const look = b.under && b.info.under || b.info, f = look.layers?.find(l => l.slot === 'slopes')?.folder; return !!(this.how.land && this.index[f]?.h); }
   /** Draw everything another way from now on. */
   restyle(how) {
-    this.how = how; if (how.finest) this.finding ??= this.#findFinest(); for (const b of new Set([...Object.values(this.bodies), ...this.wardrobe.values(), ...Object.values(this.bodies).map(q => q.own).filter(Boolean)])) for (const k of Object.values(b.kept ?? {})) { k.globe.redo(this.#finish(b, k.built, k.defines)); if (k.shell) { k.shell.material.defines = { STEPS: how.shell }; k.shell.material.needsUpdate = true; } b.folder = null; }
+    this.how = how; if (how.finest) this.finding ??= this.#findFinest(); if (how.land) this.placing ??= this.findPlaces(); for (const b of new Set([...Object.values(this.bodies), ...this.wardrobe.values(), ...Object.values(this.bodies).map(q => q.own).filter(Boolean)])) for (const k of Object.values(b.kept ?? {})) { k.globe.redo(this.#finish(b, k.built, k.defines)); if (k.shell) { k.shell.material.defines = { STEPS: how.shell }; k.shell.material.needsUpdate = true; } b.folder = null; }
     if (!how.land) { for (const l of Object.values(this.lands)) l.dispose(); this.lands = {}; } this.restless = true;
   }
 
@@ -376,8 +381,8 @@ export class Stage {
     this.gassy = false; const h = this.hole, { cam } = this, b = this.order.find(q => q.type === 'hole'), g = b?.guest, mass = b && g.mass * b.E, on = !!(h && b && !b.within && this.milkyMap) && cam.f * Math.sqrt(4 * mass / b.dist) > 1.5; h?.show(on); this.picture.develop.uniforms.bloomMix.value = on && this.filmed(b) ? .085 : .05; if (!on) return null;
     const film = this.filmed(b), dt = Math.min(.1, (now - (this.holeSeen ?? now)) / 1000), busy = now - (this.holeAt ?? -1e9) < 200; this.holeSeen = now; if (h.look(b.off.map(v => -v / mass), cam, film ? .6 : g.spin, busy)) this.holeAt = now; if (busy) this.restless = true;                // a coarse table while the camera moves, a fine one once it rests
     const pixel = 1 / F, s = h.sky.material.uniforms, u = h.disc.material.uniforms; h.shared.pixel.value = pixel; s.sky.value = this.milkyMap; s.level.value = (this.eyes ? .12 * this.eyes.faint : .17) / ex; for (const m of h.stars) { m.uniforms.years.value = this.t / 365.25; m.uniforms.level.value = (this.eyes?.dark ?? 1) / ex; m.uniforms.dpr.value = this.picture.dpr; m.uniforms.limit.value = this.eyes ? Math.min(6.7, this.eyes.limit) : 6.7; }
-    // the gas really takes about a day to go round; here it is sped up so that you can see it move
-    const pace = Math.abs(this.rate) * 86400 / (g.mass / 299792.458), gassy = g.disc && b.px > 6; this.whirl += pace && !this.calm ? Math.sign(this.rate) * clamp(pace, 2, 18) * dt : 0; const a = Math.floor(this.whirl / 700), c = Math.floor(this.whirl / 700 + .5), seed = k => ((k * 7.31) % 9 + 9) % 9; u.turnAt.value.set(this.whirl - 700 * a, this.whirl + 350 - 700 * c, seed(a), seed(c + .5));
+    // the gas goes round as fast as it really does on the page's clock, up to a speed that eyes can follow
+    const pace = Math.abs(this.rate) * 86400 / (g.mass / 299792.458), gassy = g.disc && b.px > 6; this.whirl += pace && !this.calm ? Math.sign(this.rate) * Math.min(pace, 18) * dt : 0; const a = Math.floor(this.whirl / 700), c = Math.floor(this.whirl / 700 + .5), seed = k => ((k * 7.31) % 9 + 9) % 9; u.turnAt.value.set(this.whirl - 700 * a, this.whirl + 350 - 700 * c, seed(a), seed(c + .5));
     if (g.disc) { h.glow(g.heat); u.heat.value = g.heat; u.span.value.set(...g.disc); } else u.span.value.set(1e7, 2e7); u.shifts.value = film ? 0 : 1; u.level.value = 1 / ex; this.gassy = gassy && pace > 0 && !this.calm; u.ways.value = 0; return b;
   }
 
@@ -399,7 +404,7 @@ export class Stage {
     b.group.matrix.set(M[0] * k, M[3] * k, M[6] * k, o[0], M[1] * k, M[4] * k, M[7] * k, o[1], M[2] * k, M[5] * k, M[8] * k, o[2], 0, 0, 0, 1);
     if (cam.sky && b.flat < .998) squash(b.group.matrix, o, cam.sky.up, b.flat);
     const eye = [-(M[0] * o[0] + M[1] * o[1] + M[2] * o[2]) / k, -(M[3] * o[0] + M[4] * o[1] + M[5] * o[2]) / k, -(M[6] * o[0] + M[7] * o[1] + M[8] * o[2]) / k];
-    const size = k * Math.max(b.outer, b.as === 'earth' ? 1.06 : 1.02) * 1.01, gap = Math.max(b.dist - k, k * 1e-5), near = b.outer > 1 && b.dist < size ? k * .002 : Math.max(gap * .55, b.z - size), far = Math.max(b.dist + size, near * 1.5);
+    const size = k * Math.max(b.outer, b.as === 'earth' ? 1.06 : 1.02) * 1.01, gap = Math.max(b.dist - k, k * 1e-5), near = cam.clear && b.name === cam.focus ? Math.max(.08, Math.min(gap * .55, cam.clear * .35)) : b.outer > 1 && b.dist < size ? k * .002 : Math.max(gap * .55, b.z - size), far = Math.max(b.dist + size, near * 1.5);
     u.reach.value.set(near, far); u.slice.value.set(1 - (i + 1) / n, 1 - i / n); u.eye.value.set(...eye);
     if (b.type === 'star') { b.ball.renderOrder = i * 10; this.#dressStar(b, now, ex); const l = b.guest ? null : this.sunlife; if (l) { if (!l.spotMesh) { const { hiders, hider, hiderFar } = this.trailShared; l.attach(b, { hiders, hider, hiderFar }); this.scene.add(l.cloudGroup); } const show = this.options.sunstorms !== false; if (show && b.px > 24) l.load('data/spots.json', () => this.onlife?.()); l.face(this.t, this.rate, i * 10, show && b.px > 24, b.px); } return; }
     const s = b.sun, sun = [M[0] * s[0] + M[1] * s[1] + M[2] * s[2], M[3] * s[0] + M[4] * s[1] + M[5] * s[2], M[6] * s[0] + M[7] * s[1] + M[8] * s[2]], size0 = RSUN / b.sunFar; u.sun.value.set(...sun);
@@ -416,7 +421,7 @@ export class Stage {
     if (b.name === 'earth' && !b.guest && this.nature) this.nature.update(b, this.t, this.rate, now / 1000, { on: this.options.nature !== false && b.px > 40, order: i * 10 + 3, ex, f: F, blend: TRAIL_BLEND });
     if (b.name !== 'earth' && !b.guest && this.elsewhere) this.elsewhere.update(b, this.t, this.rate, now / 1000, { on: this.options.nature !== false && b.px > 40, order: i * 10 + 3, ex, f: F, blend: TRAIL_BLEND, add: ADD, fluff: this.fluff ?? this.tiles.blank });
     if (b.name === 'earth' && !b.guest && this.craft) this.craft.update(b, this.t, this.rate, { on: this.options.craft !== false && b.px > (this.marked ? 3 : 26) && !cam.sky, swarm: this.options.swarms, order: i * 10 + 6, ex, dpr: this.picture.dpr, mark: this.marked, busy: c => this.missions?.riding(c) });
-    if (b.name === 'earth' && !b.guest && this.aurora && this.fluff) { const a = this.aurora; if (!a.mesh) a.attach(b, ADD); a.mesh.visible = this.options.auroras !== false && b.px > 30 && a.inView(this.t, sun, eye, planes); if (a.mesh.visible) { u.fluff.value = this.fluff; a.mesh.renderOrder = i * 10 + 4; a.update(this.t, Math.min(.1, (now - (a.last ?? now)) / 1000), this.calm, sun, ex); if (!this.calm) this.gassy = true; a.last = now; } }
+    if (b.name === 'earth' && !b.guest && this.aurora && this.fluff) { const a = this.aurora; if (!a.mesh) a.attach(b, ADD); a.mesh.visible = this.options.auroras !== false && b.px > 30 && a.inView(this.t, sun, eye, planes); if (a.mesh.visible) { u.fluff.value = this.fluff; a.mesh.renderOrder = i * 10 + 4; a.update(this.t, Math.min(.1, (now - (a.last ?? now)) / 1000), this.rate, this.calm, sun, ex); if (!this.calm && this.rate) this.gassy = true; a.last = now; } }
     if (b.rings) {
       if (!b.ringMesh) { const r = b.rings.uniforms; b.ringMesh = new THREE.Mesh(b.rings.geometry, material(glsl.ring, { ...r, reach: u.reach, slice: u.slice, eye: u.eye, sun: u.sun, squash: u.squash, sunSize: u.sunSize, shades: u.shades, shade: u.shade, shadeAir: u.shadeAir }, { ...TRAIL_BLEND, side: THREE.DoubleSide, depthTest: true })); b.ringMesh.frustumCulled = false; b.ringMesh.matrixAutoUpdate = false; b.group.add(b.ringMesh); b.ringBase = r.ringGain.value; }
       b.rings.uniforms.ringGain.value = b.ringBase * auto; b.ringMesh.renderOrder = i * 10 + 5;
@@ -477,7 +482,7 @@ export class Stage {
 
   /** A star's face. filter: as if a dark solar filter slid in when it fills the view. */
   #dressStar(b, now, ex) {
-    const u = b.uniforms, filter = this.eyes?.filter ?? smooth(22, 85, b.px), g = b.guest; u.level.value = (9 * (1 - filter) + .80 * filter / (this.eyes?.through ?? 1)) / ex; u.detail.value = smooth(50, 240, b.px) * (g?.crisp ?? 1); u.tint.value.set(...b.face.map((v, i) => b.hue[i] + (v - b.hue[i]) * filter), 1 + .55 * filter); u.time.value = this.calm ? 40 : (now / 9000 / Math.sqrt(g?.coarse ?? 1)) % 1e4; u.grain1.value = 1 / this.cam.f / this.picture.dpr; if (b.px > 330 && !this.calm) this.gassy = true;            // close up, the gas is always on the move
+    const u = b.uniforms, filter = this.eyes?.filter ?? smooth(22, 85, b.px), g = b.guest; u.level.value = (9 * (1 - filter) + .80 * filter / (this.eyes?.through ?? 1)) / ex; u.detail.value = smooth(50, 240, b.px) * (g?.crisp ?? 1); u.tint.value.set(...b.face.map((v, i) => b.hue[i] + (v - b.hue[i]) * filter), 1 + .55 * filter); { const big = g?.coarse ?? 1, dt = Math.min(.1, (now - (b.boiled ?? now)) / 1000); b.boiled = now; if (!this.calm) b.gas = (b.gas ?? 40) + Math.sign(this.rate) * Math.min(Math.abs(this.rate) * 86400 * .0027 / big, .16 / Math.sqrt(big)) * dt; u.time.value = ((b.gas ?? 40) % 1e4 + 1e4) % 1e4; }        // a bubble of gas on the Sun lasts about ten minutes, on a giant star far longer u.grain1.value = 1 / this.cam.f / this.picture.dpr; if (b.px > 330 && !this.calm && this.rate) this.gassy = true;
   }
 
   /** The light that the star in the Sun's place spills into the lens. */

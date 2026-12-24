@@ -11,18 +11,43 @@ const plate = (w, h, type, format, smooth = true, extra = {}) => new THREE.WebGL
 export class Land {
   /** name: folder of the maps. facts: its line in the index. km: the world's radius. polar: polar radius beside the equatorial one. level: do its maps count latitude from the local horizon? */
   constructor(renderer, tiles, name, facts, { km, polar, level, strips, onheights }) {
-    Object.assign(this, { renderer, tiles, name, facts, km, strips }); this.ready = false; this.passes = 0; this.high = facts.h[2] / km; const ext = renderer.extensions, exact = ext.has('EXT_color_buffer_float');
+    Object.assign(this, { renderer, tiles, name, facts, km, strips }); this.ready = false; this.passes = 0; this.places = null; this.deep = {}; this.high = facts.h[2] / km; const ext = renderer.extensions, exact = ext.has('EXT_color_buffer_float');
     this.sharp = exact ? THREE.FloatType : THREE.HalfFloatType; this.kept = exact && ext.has('OES_texture_float_linear') ? THREE.FloatType : THREE.HalfFloatType; this.spare = new Map();
     this.shape = { km: is(km), polar: is(polar), stretch: is(level ? polar : 1 / polar), high: is(this.high) };
-    this.settle = material(landSettle, { from: is(null), lean: is(null), start: is(null), startAs: v4(), span: v4(), leanRect: v4(), size: v2(), km: is(km), most: is(facts.slope), lod: is(0), around: is(0), strips: is(0), mode: is(0) });
+    this.settle = material(landSettle, { from: is(null), lean: is(null), start: is(null), startAs: v4(), span: v4(), leanRect: v4(), size: v2(), km: is(km), most: is(facts.slope), lod: is(0), around: is(0), strips: is(0), mode: is(0), ...this.#near() });
     this.keep = material(landKeep, { from: is(null), lean: is(null), wet: is(facts.wet ? 1 : 0), leanRect: v4(), strips: is(0), size: v2() });
-    const both = { ...this.shape, land: is(null), fine: is(null), fineSpan: v4(), span: v4(), size: v2(), sun: is(new THREE.Vector3()), sunSize: is(.005), first: is(.001), rim: is(RIM), sunMap: is(null) };
+    const both = { ...this.shape, land: is(null), fine: is(null), fineSpan: v4(), span: v4(), size: v2(), sun: is(new THREE.Vector3()), sunSize: is(.005), first: is(.001), rim: is(RIM), sunMap: is(null), ...this.#near() };
     this.light = material(landLight, both); this.glow = material(landGlow, both, { defines: { WAYS: 12, REACH: 8 } }); this.job = this.#whole(); this.low = null; this.#read(onheights);
     this.clear = new THREE.DataTexture(new Uint8Array([255, 0]), 1, 1, THREE.RGFormat); this.clear.unpackAlignment = 1; this.clear.needsUpdate = true;      // nothing in the way: all of the sky, no light from slopes
   }
 
+  #near() { return { near: is(null), nearRect: v4(), nearEdge: is(0) }; }
+  #setNear(u, spot) { const on = spot?.texture; u.near.value = on ?? this.tiles.blank; u.nearEdge.value = on ? spot.edge : 0; if (on) u.nearRect.value.set(...spot.rect.map(v => v * RAD)); }
+  /** Famous places with sharper maps. deep: the first level of squares that only they have. */
+  setPlaces(list, deep) { this.places = list; this.deep = deep; }
+  /** Heights of a whole place, for the camera, for names, and to start the finer ones from. */
+  async bring(spot) {
+    if (spot.asked) return spot.asked; return spot.asked = (async () => {
+      try {
+        const m = await createImageBitmap(await fetch(`places/h-${spot.id}.webp`).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = m.width; c.height = m.height; g.drawImage(m, 0, 0);
+        const { data } = g.getImageData(0, 0, c.width, c.height), [low, step] = spot.h, list = new Float32Array(c.width * c.height); for (let i = 0; i < list.length; i++) list[i] = low + step * (data[i * 4] * 256 + data[i * 4 + 1]); spot.low = { w: c.width, h: c.height, list };
+        const fine = this.kept === THREE.FloatType, t = spot.texture = new THREE.DataTexture(fine ? list : Uint16Array.from(list, v => THREE.DataUtils.toHalfFloat(v)), c.width, c.height, THREE.RedFormat, fine ? THREE.FloatType : THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
+        this.high = Math.max(this.high, spot.h[2] / this.km); this.shape.high.value = this.high;
+      } catch (e) { console.warn('Place not loading:', e.message); setTimeout(() => { spot.asked = null; }, 8000); }
+    })();
+  }
+  /** Height in km inside a famous place, or null outside. */
+  exact(lat, lon) {
+    for (const s of this.places ?? []) {
+      if (!s.low) continue; const [W, S, E, N] = s.rect, x = (lon - W) / (E - W), y = (N - lat) / (N - S); if (!(x > 0 && x < 1 && y > 0 && y < 1)) continue;
+      const { w, h, list } = s.low, a = Math.min(w - 1.001, Math.max(0, x * w - .5)), b = Math.min(h - 1.001, Math.max(0, y * h - .5)), i = Math.floor(a), j = Math.floor(b), f = a - i, g = b - j, q = (i, j) => list[j * w + i], ease = v => { v = Math.min(1, v / s.edge); return v * v * (3 - 2 * v); };
+      return [(q(i, j) * (1 - f) + q(i + 1, j) * f) * (1 - g) + (q(i, j + 1) * (1 - f) + q(i + 1, j + 1) * f) * g, ease(Math.min(x, 1 - x)) * ease(Math.min(y, 1 - y))];
+    }
+    return null;
+  }
+
   /** What each patch of ground needs to know. */
-  slots() { return { hills: is(this.tiles.blank), litMap: is(this.clear), glowMap: is(this.clear), fineSize: v4(), landOn: is(0), trust: is(1) }; }
+  slots() { return { hills: is(this.tiles.blank), litMap: is(this.clear), glowMap: is(this.clear), fineSize: v4(), rise: v4(), landOn: is(0), trust: is(1) }; }
 
   /** The coarse heights once more, for names and for the camera. */
   async #read(onheights) {
@@ -32,14 +57,23 @@ export class Land {
     } catch { this.low = null; }
   }
   /** Height in km at a place, to within a few hundred metres. */
-  at(lat, lon) {
+  at(lat, lon) { const e = this.exact(lat, lon); return e ? e[0] * e[1] + this.#coarse(lat, lon) * (1 - e[1]) : this.#coarse(lat, lon); }
+  #coarse(lat, lon) {
     if (!this.low) return 0; const { w, h, list } = this.low, x = (lon + 180) / 360 * w - .5, y = Math.min(h - 1, Math.max(0, (90 - lat) / 180 * h - .5)), x0 = Math.floor(x), y0 = Math.min(h - 2, Math.floor(y)), fx = x - x0, fy = y - y0, q = (i, j) => list[j * w + ((i % w) + w) % w];
     return (q(x0, y0) * (1 - fx) + q(x0 + 1, y0) * fx) * (1 - fy) + (q(x0, y0 + 1) * (1 - fx) + q(x0 + 1, y0 + 1) * fx) * fy;
   }
   /** The highest point of a patch, in radii. */
   peak(lat1, lon0, dLat, dLon) {
+    const spots = (this.places ?? []).filter(q => q.rect[0] < lon0 + dLon && q.rect[2] > lon0 && q.rect[1] < lat1 && q.rect[3] > lat1 - dLat); if (spots.length) return Math.max(this.facts.h[2], ...spots.map(q => q.h[2])) / this.km;
     if (!this.low || dLon > 100) return this.high; const { w, h, list } = this.low, x0 = Math.floor((lon0 + 180) / 360 * w), y0 = Math.floor((90 - lat1) / 180 * h), nx = Math.ceil(dLon / 360 * w), ny = Math.ceil(dLat / 180 * h); let top = 0;
     for (let y = Math.max(0, y0 - 1); y <= Math.min(h - 1, y0 + ny); y++) for (let x = x0 - 1; x <= x0 + nx; x++) top = Math.max(top, list[y * w + ((x % w) + w) % w]); return Math.min(this.high, (top + .6) / this.km);
+  }
+
+  /** Lowest and highest ground of a patch that touches a famous place, in km. */
+  span({ lat1, lon0, dLat, dLon }, spot) {
+    const [W, S, E, N] = spot.rect, out = lon0 < W || lon0 + dLon > E || lat1 > N || lat1 - dLat < S; let lo = spot.h[0], hi = spot.h[2];
+    if (spot.low) { const { w, h, list } = spot.low, at = (v, n) => Math.min(n - 1, Math.max(0, v)), x0 = at(Math.floor((lon0 - W) / (E - W) * w) - 1, w), x1 = at(Math.ceil((lon0 + dLon - W) / (E - W) * w) + 1, w), y0 = at(Math.floor((N - lat1) / (N - S) * h) - 1, h), y1 = at(Math.ceil((N - lat1 + dLat) / (N - S) * h) + 1, h); lo = 1e9; hi = -1e9; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const v = list[y * w + x]; if (v < lo) lo = v; if (v > hi) hi = v; } }
+    if (out) for (let j = 0; j <= 4; j++) for (let i = 0; i <= 4; i++) { const v = this.at(lat1 - j / 4 * dLat, lon0 + i / 4 * dLon); lo = Math.min(lo, v); hi = Math.max(hi, v); } return [lo - .05, hi + .05];
   }
 
   /** One kind of temporary picture, made once and used again. */
@@ -73,7 +107,8 @@ export class Land {
   /** Finer heights for one patch, from its own relief map. n: points along a side */
   #sharpen(p, n) {
     const q = p.land, size = n + 2 * EDGE, d = EDGE / n, { dLon, dLat, lon0, lat1 } = p.at, rect = p.own.slopesRect.value; q.fine ??= plate(size, size, this.kept, THREE.RedFormat); if (q.fine.width !== size) { q.fine.dispose(); q.fine = plate(size, size, this.kept, THREE.RedFormat); }
-    q.span = [lon0 * RAD - d * dLon * RAD, lat1 * RAD + d * dLat * RAD, dLon * RAD * (1 + 2 * d), dLat * RAD * (1 + 2 * d)]; const each = [rect.x - d * rect.z, rect.y - d * rect.w, rect.z * (1 + 2 * d), rect.w * (1 + 2 * d)], lean = p.own.slopes.value, dots = lean.userData.wide, base = Math.max(0, Math.log2(dots * rect.z / n));
+    q.span = [lon0 * RAD - d * dLon * RAD, lat1 * RAD + d * dLat * RAD, dLon * RAD * (1 + 2 * d), dLat * RAD * (1 + 2 * d)]; const each = [rect.x - d * rect.z, rect.y - d * rect.w, rect.z * (1 + 2 * d), rect.w * (1 + 2 * d)], lean = p.own.slopes.value, dots = lean.userData.wide, u0 = this.settle.uniforms, base = Math.max(0, Math.log2(dots * rect.z / n));
+    u0.most.value = p.own.slopeMax.value; this.#setNear(u0, p.spot); q.deep = p.spot?.texture ?? null;
     const fit = this.#fit(size, size, n > 300 ? [6, 6, 8] : [6, 8], (u, k) => { u.lean.value = lean; u.strips.value = this.strips; u.leanRect.value.set(...each); u.span.value.set(...q.span); u.around.value = 0; u.lod.value = base + k; u.start.value = this.map.texture; u.startAs.value.set(0, 0, 0, 0); }); let r; do r = fit.next(); while (!r.done);
     const k = this.keep.uniforms; k.from.value = r.value.texture; k.lean.value = lean; k.strips.value = this.strips; k.leanRect.value.set(...each); k.size.value.set(size, size); this.#run(this.keep, q.fine); q.from = lean; q.n = n;
   }
@@ -81,16 +116,19 @@ export class Land {
   /** Where sunlight reaches this patch, how much sky it sees, and what light comes back from the slopes around it. */
   #shine(p, sun, sunSize, n, fancy) {
     const q = p.land, u = this.light.uniforms, { dLon, dLat, lon0, lat1 } = p.at, half = Math.max(64, n >> 1); q.lit ??= plate(n + 2 * RIM, n + 2 * RIM, THREE.UnsignedByteType, THREE.RedFormat);
-    u.fine.value = q.fine.texture; u.fineSpan.value.set(...q.span); u.span.value.set(lon0 * RAD, lat1 * RAD, dLon * RAD, dLat * RAD); u.sun.value.set(...sun); u.sunSize.value = sunSize; u.first.value = Math.max(dLat * RAD / n, 2e-5) * 1.2; u.size.value.set(n + 2 * RIM, n + 2 * RIM); this.#run(this.light, q.lit);
+    u.fine.value = q.fine.texture; u.fineSpan.value.set(...q.span); u.span.value.set(lon0 * RAD, lat1 * RAD, dLon * RAD, dLat * RAD); u.sun.value.set(...sun); u.sunSize.value = sunSize; u.first.value = Math.max(dLat * RAD / n, p.spot ? 4e-6 : 2e-5) * 1.2; this.#setNear(u, p.spot); u.size.value.set(n + 2 * RIM, n + 2 * RIM); this.#run(this.light, q.lit);
     q.sun = sun.slice(); if (!fancy) return; q.glow ??= plate(half + 2 * RIM, half + 2 * RIM, THREE.UnsignedByteType, THREE.RGFormat); u.sunMap.value = q.lit.texture; u.size.value.set(half + 2 * RIM, half + 2 * RIM); this.#run(this.glow, q.glow); u.sunMap.value = null;
   }
 
+  /** How high the corners of a patch are, roughly. */
+  #lift(p) { const { lat1, lon0, dLat, dLon } = p.at; p.own.rise.value.set(this.at(lat1, lon0), this.at(lat1, lon0 + dLon), this.at(lat1 - dLat, lon0), this.at(lat1 - dLat, lon0 + dLon)); p.lifted = p.spot.texture; }
+
   /** Bring the patches in view up to date, those that need it most first. Returns whether something is left to do. */
   serve(patches, sun, sunSize, now, { fine = 512, slack = .25, most = 3, fancy = false, veiled = false }) {
-    if (!this.step(most)) return true; const old = this.renderer.getRenderTarget(), list = []; let left = 0, spent = 0;
+    for (const p of patches) if (p.spot && p.L > 4) { if (!p.spot.asked) this.bring(p.spot); if (p.spot.texture && p.lifted !== p.spot.texture) this.#lift(p); } if (!this.step(most)) return true; const old = this.renderer.getRenderTarget(), list = []; let left = 0, spent = 0;
     for (const p of patches) {
       const q = p.land ??= {}, slopes = p.own.slopes.value; if (!slopes?.userData.wide) { left++; continue; }              // not here yet
-      q.off = q.sun ? Math.hypot(q.sun[0] - sun[0], q.sun[1] - sun[1], q.sun[2] - sun[2]) / RAD : 1e3; const rough = q.from !== slopes; if (rough || q.off > slack) list.push([p, rough, (q.sun ? 0 : 1e6) + (rough ? 1e3 : 0) + q.off]);
+      q.off = q.sun ? Math.hypot(q.sun[0] - sun[0], q.sun[1] - sun[1], q.sun[2] - sun[2]) / RAD : 1e3; const rough = q.from !== slopes || q.deep !== (p.spot?.texture ?? null); if (rough || q.off > slack) list.push([p, rough, (q.sun ? 0 : 1e6) + (rough ? 1e3 : 0) + q.off]);
     }
     list.sort((a, b) => b[2] - a[2]);
     for (const [p, rough] of list) { if (spent >= most) { left++; continue; } if (rough) this.#sharpen(p, fine); this.#shine(p, sun, sunSize, fine, fancy); p.land.since ??= now; p.land.off = 0; spent += rough ? 1 : .34; }

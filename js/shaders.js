@@ -310,13 +310,14 @@ export const surface = {
 in vec2 geo;                                       // place on the whole map, 0 to 1
 out vec3 vP, vN; out vec2 vUv, vGeo;
 #ifdef LAND
-uniform sampler2D hills; uniform vec4 fineSize; uniform float landOn, km;
+uniform sampler2D hills; uniform vec4 fineSize, rise; uniform float landOn, km;        // rise: roughly how high the four corners are, until the real heights are there
 #endif
 ${PLACE}
 void main() {
   vP = position; vN = normal; vUv = uv; vGeo = geo;
 #ifdef LAND
-  if (landOn > 0.) vP += normal * textureLod(hills, (uv * fineSize.x + fineSize.y) / (fineSize.x + 2. * fineSize.y), 0.).r / km * landOn;
+  float h = mix(mix(rise.x, rise.y, uv.x), mix(rise.z, rise.w, uv.x), uv.y); if (landOn > 0.) h = mix(h, textureLod(hills, (uv * fineSize.x + fineSize.y) / (fineSize.x + 2. * fineSize.y), 0.).r, landOn);
+  vP += normal * h / km;
 #endif
   gl_Position = place(vP);
 }
@@ -600,10 +601,17 @@ vec3 leanAt(vec2 uv) {
   return vec3(textureLod(lean, vec2(p.x, p.y / strips), lod).r, textureLod(lean, vec2(p.x, (p.y + 1.) / strips), lod).r, strips > 2.5 ? textureLod(lean, vec2(p.x, (p.y + 2.) / strips), lod).r : 0.);
 }
 `;
+const NEAR = `
+uniform sampler2D near; uniform vec4 nearRect; uniform float nearEdge;     // heights of a famous place: west, south, east, north; how far in from its rim they take over
+float mixNear(float h, vec2 at) {
+  if (nearEdge <= 0.) return h; at.x = mod(at.x + 3. * PI, 2. * PI) - PI; vec2 q = vec2(at.x - nearRect.x, nearRect.w - at.y) / (nearRect.zw - nearRect.xy); if (q.x <= 0. || q.y <= 0. || q.x >= 1. || q.y >= 1.) return h;
+  vec2 e = smoothstep(vec2(0.), vec2(nearEdge), min(q, 1. - q)); return mix(h, textureLod(near, q, 0.).r, e.x * e.y);
+}
+`;
 /** One step of fitting heights to slopes: each point moves to the average of where its four neighbours say it should be. */
 export const landSettle = { vertex: QUAD, fragment: `
 out vec4 result; uniform sampler2D from, start; uniform vec4 startAs, span; uniform vec2 size; uniform float km, most, around, mode;
-${PI}${LEAN}
+${PI}${LEAN}${NEAR}
 ivec2 within(ivec2 p, ivec2 s, bool turn) { return ivec2(turn ? (p.x + s.x) % s.x : clamp(p.x, 0, s.x - 1), clamp(p.y, 0, s.y - 1)); }
 float at(ivec2 p) { return texelFetch(from, within(p, textureSize(from, 0), around > .5), 0).r; }
 float base(ivec2 p) { vec2 c = floor(texelFetch(start, within(p, textureSize(start, 0), true), 0).rg * 255. + .5); return startAs.x + startAs.y * (c.r * 256. + c.g); }
@@ -618,7 +626,7 @@ void main() {
   ivec2 i = ivec2(gl_FragCoord.xy), top = ivec2(size) - 1; vec2 px = gl_FragCoord.xy; float h;
   if (mode > 1.5) {
     vec2 uv = px / size, q = vec2((span.x + uv.x * span.z) / (2. * PI) + .5, .5 - (span.y - uv.y * span.w) / PI);
-    if (startAs.z > .5) { vec2 p = q * vec2(textureSize(start, 0)) - .5, f = fract(p); ivec2 c = ivec2(floor(p)); h = mix(mix(base(c), base(c + ivec2(1, 0)), f.x), mix(base(c + ivec2(0, 1)), base(c + 1), f.x), f.y); } else h = smoothly(q);
+    if (startAs.z > .5) { vec2 p = q * vec2(textureSize(start, 0)) - .5, f = fract(p); ivec2 c = ivec2(floor(p)); h = mix(mix(base(c), base(c + ivec2(1, 0)), f.x), mix(base(c + ivec2(0, 1)), base(c + 1), f.x), f.y); } else h = mixNear(smoothly(q), vec2(span.x + uv.x * span.z, span.y - uv.y * span.w));
   } else if (mode > .5) { ivec2 c = i / 2, s = (i & 1) * 2 - 1; h = (9. * at(c) + 3. * at(c + ivec2(s.x, 0)) + 3. * at(c + ivec2(0, s.y)) + at(c + s)) / 16.; }
   else {
     float here = at(i); bool turn = around > .5; vec2 g = climb(px);
@@ -638,9 +646,10 @@ void main() { float h = texelFetch(from, ivec2(gl_FragCoord.xy), 0).r; if (wet >
 
 const LANDS = `
 uniform sampler2D land, fine; uniform vec4 fineSpan, span; uniform vec2 size; uniform vec3 sun; uniform float km, polar, stretch, high, sunSize, first, rim;
+${NEAR}
 float heightAt(vec2 at) {                          // height above the smooth ball, in its radii, at this longitude and latitude
   vec2 f = vec2(mod(at.x - fineSpan.x, 2. * PI), fineSpan.y - at.y) / fineSpan.zw;
-  return (f.x < 1. && f.y > 0. && f.y < 1. ? textureLod(fine, f, 0.).r : textureLod(land, vec2(at.x / (2. * PI) + .5, .5 - at.y / PI), 0.).r) / km;
+  return (f.x < 1. && f.y > 0. && f.y < 1. ? textureLod(fine, f, 0.).r : mixNear(textureLod(land, vec2(at.x / (2. * PI) + .5, .5 - at.y / PI), 0.).r, at)) / km;
 }
 vec3 upAt(vec2 at) { float k = cos(at.y); return normalize(vec3(k * cos(at.x), k * sin(at.x), sin(at.y) * stretch)); }
 `;
@@ -651,8 +660,13 @@ ${PI}${LANDS}
 void main() {
   vec2 uv = (gl_FragCoord.xy - rim) / (size - 2. * rim), at = vec2(span.x + uv.x * span.z, clamp(span.y - uv.y * span.w, -1.5707, 1.5707)); vec3 up = upAt(at), s = normalize(sun * vec3(1., 1., 1. / polar)); float most = 2.;
   if (dot(up, s) < -sqrt(2. * high) - sunSize) { result = vec4(0.); return; }
-  vec3 p = up * (1. + heightAt(at)); float t = first;
+  float t = first, here = heightAt(at); vec3 east = normalize(vec3(-up.y, up.x + 1e-6, 0.)), S = vec3(dot(sun, east), dot(sun, cross(up, east)), dot(sun, up)), p = up * (1. + here);
+  vec2 f0 = vec2(mod(at.x - fineSpan.x, 2. * PI), fineSpan.y - at.y) / fineSpan.zw, way = vec2(S.x / max(cos(at.y), .01), S.y);
   for (int i = 0; i < 150; i++) {
+    if (t < .012) {                                  // close by, all is measured from this very spot: from the middle of the world, single metres would be lost in rounding
+      vec2 f = f0 + vec2(way.x, -way.y) * t / fineSpan.zw; float over = here + t * S.z + .5 * t * t * (1. - S.z * S.z); if (over > high && S.z > 0.) break;
+      float gap = over - (f.x > 0. && f.x < 1. && f.y > 0. && f.y < 1. ? textureLod(fine, f, 0.).r / km : heightAt(at + way * t)); most = min(most, gap / (t * sunSize)); if (most < -1.) break; t += max(gap * .5, first * .7 + t * .018); continue;
+    }
     vec3 x = p + s * t; float r = length(x), h = r - 1.; if (h > high && dot(x, s) > 0.) break;
     float gap = h - heightAt(vec2(atan(x.y, x.x), atan(x.z / stretch, length(x.xy)))); most = min(most, gap / (t * sunSize)); if (most < -1.) break; t += max(gap * .5, first * .7 + t * .018);
   }
@@ -786,7 +800,7 @@ ${PI}
 const float TOP = 1.055, KM = 6378.137, THIN = .085;   // THIN: how thick a curtain is, as a share of the gap to the next
 float noise(vec2 p, float lod) { return textureLod(fluff, p, lod).g - .5; }
 // Curtains hang wherever this number is whole. It grows from the pole side of the ring to the other, and folds as it goes round.
-float folds(float w, float turn) { return (w - band.x) / (band.y - band.x) * arcs + noise(vec2(turn * 2. + clock * .001, w * 1.7 + clock * .004), 4.8) * 5.2 + noise(vec2(turn * 9. + clock * .008, w * 1.6 - clock * .011), 3.) * .75 + noise(vec2(turn * 41. - clock * .03, clock * .022), 2.) * .16; }
+float folds(float w, float turn) { return (w - band.x) / (band.y - band.x) * arcs + noise(vec2(turn * 2. + clock * .00006, w * 1.7 + clock * .00005), 4.8) * 5.2 + noise(vec2(turn * 9. + clock * .0006, w * 1.6 - clock * .00008), 3.) * .75 + noise(vec2(turn * 41. - clock * .005, clock * .0015), 2.) * .16; }
 float passed(float g) { float n = floor(g + .5); return n + .5 * tanh((g - n) / THIN) / tanh(.5 / THIN); }      // how much curtain lies before this point: thin ones are never missed, however long the steps
 void main() {
   vec3 toBall = vec3(1., 1., 1. / squash), o = eye * toBall, d = normalize(vP * toBall - o), s = normalize(sun * toBall); float b = dot(o, d); vec3 side = o - d * b; float c = dot(side, side), high = TOP * TOP - c; if (high <= 0.) discard;
@@ -803,7 +817,7 @@ void main() {
     vec3 p = o + d * (t1 - step1 * (1. - at)); float r = length(p), h = (r - 1.) * KM; if (h < 90.) continue; p /= r;
     float dark = 1. - smoothstep(-.12, .06, dot(p, s)); if (dark <= 0.) continue;
     float spread = smoothstep(-.3, .12, x) * (1. - smoothstep(.55, 1.25, x)), midnight = .55 + .45 * cos(turn * 2. * PI), lively = 0., rays = .6; if (spread < .01) continue;
-    if (sheet > .01) { lively = smoothstep(-.10, .24, noise(vec2(turn * 3. + which * .377 - clock * .005, which * .219 + clock * .014), 4.4)); if (lively > .02) rays = mix(.6, .35 + 1.3 * smoothstep(-.22, .3, noise(vec2(turn * 67. + clock * .05, w * 3.), clamp(log2(step1 * KM / 9.), 1., 4.)) * .72 + .72 * noise(vec2(turn * 53. - clock * .038, w * 3. + clock * .02), clamp(log2(step1 * KM / 9.), 1., 4.))), smoothstep(.02, .3, lively)); }
+    if (sheet > .01) { lively = smoothstep(-.10, .24, noise(vec2(turn * 3. + which * .377 - clock * .0002, which * .219 + clock * .002), 4.4)); if (lively > .02) rays = mix(.6, .35 + 1.3 * smoothstep(-.22, .3, noise(vec2(turn * 67. + clock * .0125, w * 3.), clamp(log2(step1 * KM / 9.), 1., 4.)) * .72 + .72 * noise(vec2(turn * 53. - clock * .01, w * 3. + clock * .003), clamp(log2(step1 * KM / 9.), 1., 4.))), smoothstep(.02, .3, lively)); }
     float glow = spread * dark * midnight * (.02 + .42 * sheet * (.05 + .95 * lively * lively) * rays) * step1 * KM / 52.;
     G += glow * smoothstep(95., 107., h) * exp(-max(h - 107., 0.) / (30. + 22. * rays)); R += glow * smoothstep(150., 230., h) * exp(-max(h - 230., 0.) / 60.) * (.03 + .30 * storm * storm); V += glow * smoothstep(90., 96., h) * exp(-max(h - 96., 0.) / 7.) * storm;
   }
