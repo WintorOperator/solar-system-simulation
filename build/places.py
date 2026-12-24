@@ -116,7 +116,8 @@ def cut(raw, out, id):
             def soft(v): small = lambda t: t[:ny // f * f, :nx // f * f].reshape(ny // f, f, nx // f, f).mean((1, 3)); t = gaussian_filter(small(v * m), sig / f) / np.maximum(gaussian_filter(small(m), sig / f), 1e-3); return zoom(t, (ny / t.shape[0], nx / t.shape[1]), order=1)[:ny, :nx]
             a = base.copy()
             if len(q) == 3:
-                for c in range(3): a[..., c] += (q[c] * np.clip(soft(base[..., c]) / np.maximum(soft(q[c]), 1e-3), .15, 4) - a[..., c]) * A
+                gain = [np.clip(soft(base[..., c]) / np.maximum(soft(q[c]), 1e-3), .15, 4) for c in range(3)]; even = .2126 * gain[0] + .7152 * gain[1] + .0722 * gain[2]; snow = np.clip((q.min(0) - .28) / .2, 0, 1) * (np.ptp(q, axis=0) < .16)      # snow stays white, whatever the colour of the land around it
+                for c in range(3): a[..., c] += (q[c] * (gain[c] + (np.maximum(even, .9) - gain[c]) * snow) - a[..., c]) * A
             else:                                     # a grey photo brings light and dark, the map the colour
                 l = base @ np.array([.2126, .7152, .0722], np.float32); g1 = q[0]; hue = np.stack([soft(base[..., c]) for c in range(3)], -1) / np.maximum(soft(l), 1e-3)[..., None]; a += (hue * (g1 * np.clip(soft(l) / np.maximum(soft(g1), 1e-3), .02, 9))[..., None] - a) * A[..., None]
         for L in range(top, L0 - 1, -1):

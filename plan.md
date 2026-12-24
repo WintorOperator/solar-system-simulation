@@ -199,7 +199,7 @@ Civil clocks follow Earth's uneven spin. The gap (delta T) comes from Stephenson
 - `build/places.py` cuts them. They are deeper levels of the same squares the maps are cut into, only where a place is, so a patch simply goes on splitting. `places/index.json` says where each is, how deep its colours (`c`) and slopes (`n`) go, and how steep its slopes can be.
 - Earth: Sentinel-2 photos of 2023 and Copernicus heights. Use the measured bands, not the ready-made pictures, which burn out on sand and snow. The photos (level 2A) already have the light and shade on slopes evened out. Doing that twice gives pale rims.
 - The Moon: Kaguya and, where Apollo 11 landed, the Narrow Angle Camera. Mars: Context Camera, and heights blended from HRSC and MOLA (CC BY-SA, so ours are too).
-- Colours over some 12 km are those of the map of the whole world, so no seam shows and the seasons still work. The rim of a place, a tenth of its width, blends into the map.
+- Colours over some 12 km are those of the map of the whole world, so no seam shows and the seasons still work. Snow is left out of that, or it turns green among forests. The rim of a place, a tenth of its width, blends into the map.
 - Each place has one height map of its own (`h-<id>.webp`), 1024 dots across. The camera, the names and the shadows use it, and the finer heights start from it. Until a square's own heights are worked out it stands at its rough height, with long skirts, or holes would show.
 - The camera stays above the ground, and rises by itself when it leaves a place.
 - Shadows close by are worked out from the spot itself. Measured from the middle of the world, single metres are lost in rounding, and whole slopes went dark.
