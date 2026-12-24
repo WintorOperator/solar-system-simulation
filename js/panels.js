@@ -1,0 +1,147 @@
+// The cards and dialogs: facts about a world, dates, events, view options, sources.
+import { WORLDS } from './worlds.js';
+import { PARENT, PLANETS, MOONS_OF, AU, position, orientation, radii, gm, orbitPeriod, isEstimate, LIGHT } from './ephemeris.js';
+import { describe, julianDate, fromCivilJD, daysInMonth, zoneOffset, firstTime, lastTime, MONTHS, FIRST_YEAR, LAST_YEAR } from './time.js';
+import { KINDS, upcoming, loadEvents, flightsOf } from './events.js';
+import { LEVELS, SAID } from './graphics.js';
+import { GROUPS, choices, guestOf, meanRadius, widthWords, the, start } from './swaps.js';
+
+export const $ = id => document.getElementById(id);
+export function el(tag, props = {}, ...kids) { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'text') e.textContent = v; else if (v !== null && v !== undefined && v !== false) e.setAttribute(k, v === true ? '' : v); e.append(...kids.filter(x => x !== null && x !== undefined)); return e; }
+const cross = () => { const b = el('button', { type: 'button', class: 'close', 'aria-label': 'Close' }); b.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg>'; return b; };
+/** Keep each number on the same line as its unit. */
+export const glue = s => s.replace(/(\d) (?=[^\s\d(])/g, '$1\u00a0').replace(/(million|billion) (?=km)/g, '$1\u00a0');
+const comma = (n, d = 0) => n.toLocaleString('en-AU', { maximumFractionDigits: d, minimumFractionDigits: 0 });
+
+/** A distance in words: km when near, millions of km further out. */
+export function distance(km) { return km < 1e6 ? `${comma(km < 1e4 ? Math.round(km) : Math.round(km / 100) * 100)} km` : km < 1e9 ? `${comma(km / 1e6, km < 1e7 ? 2 : 1)} million km` : `${comma(km / 1e9, 2)} billion km`; }
+const lightTime = km => { const s = km / LIGHT * 86400; return s < 90 ? `${s.toFixed(1)} seconds` : s < 5400 ? `${Math.floor(s / 60)} min ${Math.round(s % 60)} s` : `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min`; };
+const lap = d => d < 3 ? `${Math.floor(d * 24)} h ${Math.round(d * 1440 % 60)} min` : d < 900 ? `${comma(d, d < 100 ? 1 : 0)} days` : `${comma(d / 365.25, d < 40000 ? 1 : 0)} years`;
+const gap = (a, b, t) => { const p = position(a, t), q = position(b, t); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
+const speedOf = (n, c, t) => { const h = .02, a = position(n, t - h), b = position(n, t + h), p = position(c, t - h), q = position(c, t + h); return Math.hypot(b[0] - q[0] - a[0] + p[0], b[1] - q[1] - a[1] + p[1], b[2] - q[2] - a[2] + p[2]) / (2 * h * 86400); };
+
+/** One line under the title. taken: is there a stand-in in that place? */
+/** The same for a spacecraft: how high it is above the world that holds it, or how far from Earth. */
+export function whereCraft(b, stage) { const q = stage.missions.beside(b), w = q.name === 'sun' ? stage.bodies.earth : q.world, d = Math.hypot(b.at[0] - w.at[0], b.at[1] - w.at[1], b.at[2] - w.at[2]), high = stage.missions.height(b, w); return `${distance(d < 4 * w.R ? high : d)} ${d < 4 * w.R ? 'above' : 'from'} ${the(w.info.name)}`; }
+export function whereabouts(name, t, taken = () => false) { const from = name === 'sun' ? 'earth' : PARENT[name] ?? 'sun', w = the(WORLDS[from].name); return `${distance(gap(name, from, t))} from ${taken(from) ? `${w}’s place` : w}`; }
+
+export class Card {
+  constructor(root) { this.root = root; this.name = this.guest = this.craft = null; }
+  #fill(w, lines, ...rest) {
+    const close = cross(); close.addEventListener('click', () => this.close());
+    this.root.replaceChildren(el('div', { class: 'bar' }, el('div', {}, el('h2', { text: w.name }), el('p', { class: 'kind', text: w.kind })), close), el('p', { class: 'about', text: w.about }), el('dl', {}, ...lines.map(([k, v]) => el('div', {}, el('dt', { text: k }), typeof v === 'string' ? el('dd', { text: glue(v) }) : v))), ...rest); this.root.hidden = false; this.root.scrollTop = 0; this.key = null; this.onchange?.(true);
+  }
+  /** The card of a stand-in: its own facts, and how big it is beside the world it replaces. */
+  #guest(name, g) {
+    const size = 2 * meanRadius(g.radii), was = 2 * meanRadius(radii(name)), hole = g.type === 'hole';
+    this.#fill(g.info, [['In place of', start(the(WORLDS[name].name))], [hole ? 'Shadow' : 'Diameter', `${distance(size)}, ${widthWords(size / was, WORLDS[name].name)}`], ...g.info.facts],
+      g.type === 'planet' ? el('p', { class: 'fine', text: 'Nobody has seen its face. How it looks here is a guess from its size, its temperature and its air.' }) : null, el('p', { class: 'fine', text: 'Only size is compared here. Orbits and sunlight stay as they were.' }));
+  }
+  /** name: a place in the solar system. guest: the stand-in that has taken it, if any. */
+  open(name, guest = null) {
+    this.name = name; this.guest = guest; this.craft = null; if (guest) { this.#guest(name, guest); return; }
+    const w = WORLDS[name], r = radii(name), mean = Math.cbrt(r[0] * r[1] * r[2]), g = gm(name) ?? 0; this.live = {}; const lines = [], live = (k, label) => { const d = el('dd'); this.live[k] = d; lines.push([label, d]); };
+    if (name !== 'sun') { live('sun', 'From the Sun'); if (PARENT[name]) live('parent', `From ${WORLDS[PARENT[name]].name}`); if (name !== 'earth' && name !== 'moon') live('earth', 'From Earth'); live('speed', PARENT[name] ? 'Orbital speed' : 'Speed'); live('phase', 'Sunlit, from Earth'); if (name === 'earth') delete this.live.phase, lines.pop(); if (name === 'moon') { live('moon', 'Phase'); live('wobble', 'Wobble'); } } else { live('earth', 'From Earth'); }
+    const lumpy = r[2] / r[0] < .85, size = lumpy ? r.map(x => (2 * x).toFixed(x < 10 ? 1 : 0).replace('.0', '')).join(' × ') + ' km' : `${comma(2 * mean)} km` + (name === 'earth' ? '' : `, ${comma(2 * mean / 12742, 2 * mean > 12742 ? 1 : 2)} times Earth’s`);
+    lines.push([lumpy ? 'Size' : 'Diameter', size]); if (g && name !== 'sun') lines.push(['Gravity', `${(g / mean ** 2 * 1000).toFixed(g / mean ** 2 * 1000 < .1 ? 3 : 2)} m/s²` + (name === 'earth' ? '' : `, ${comma(g / mean ** 2 * 1e5 / 9.82, 1)}% of Earth’s`)]);
+    if (name !== 'sun') lines.push([PARENT[name] ? `Orbits ${WORLDS[PARENT[name]].name} in` : 'Year', lap(orbitPeriod(name))]); if (g && name !== 'earth') { const m = g / 398600.4355; lines.push(['Mass', m > 1000 ? `${comma(m)} Earths` : m >= .001 ? `${comma(m, m > 10 ? 1 : 4)} Earths` : `${comma(g / 4902.8001 * 100, 4)}% of the Moon’s`]); } lines.push(...w.facts);
+    this.guess = el('p', { class: 'fine' }); this.#fill(w, lines, w.half ? el('p', { class: 'fine', text: 'Only the southern half has been mapped, by Voyager 2 in 1986. The north is drawn plain.' }) : '', this.guess);
+  }
+  /** The card of a spacecraft: where it is now, what it did, and the moments of its journey, to jump to. sure(b): how well its place is known. */
+  board(b, stage, sure, go) {
+    this.name = b.name; this.guest = null; this.craft = { b, stage, sure }; this.live = {}; const lines = [], live = (k, label) => { const d = el('dd'); this.live[k] = d; lines.push([label, d]); }; live('earth', 'From Earth'); live('sun', 'From the Sun'); live('speed', 'Speed'); lines.push(...b.info.facts); this.guess = el('p', { class: 'fine' });
+    const steps = flightsOf(b.name, b.c.missions); this.#fill(b.info, lines, steps.length ? el('h3', { text: 'Its journey' }) : null, steps.length ? el('ul', { class: 'journey' }, ...steps.map(e => { const w = describe(e.t, !e.loose); return el('li', {}, el('button', { type: 'button', onclick: () => go(e) }, el('time', { text: w.short }), el('span', { text: e.title }))); })) : null, this.guess);
+  }
+  #aboard(t) {
+    const { b, stage, sure } = this.craft, key = Math.round(t * 17280); if (key === this.key || !b.here) return; this.key = key; const put = (k, words) => { const s = glue(words); if (this.live[k].textContent !== s) this.live[k].textContent = s; }, off = n => { const w = stage.bodies[n].at; return Math.hypot(b.at[0] - w[0], b.at[1] - w[1], b.at[2] - w[2]); }, e = off('earth'), s = off('sun'), w = stage.bodies[b.ruler], S = b.S, v = Math.hypot(S[3], S[4], S[5]);
+    put('earth', `${distance(b.ruler === 'earth' ? stage.missions.height(b, w) : e)}${b.ruler === 'earth' ? ' above the ground' : ''}${e > 1e5 ? `. Light takes ${lightTime(e)}` : ''}`); put('sun', `${distance(s)}, ${(s / AU).toFixed(s < 20 * AU ? 2 : 1)} times Earth’s average`); put('speed', `${comma(v, v < 10 ? 2 : 1)} km/s${b.ruler === 'sun' ? '' : ` past ${the(w.info.name)}`}, or ${comma(Math.round(v * 3600 / 100) * 100)} km an hour`);
+    const how = sure(b, t), text = [...(how === 'beyond' ? [`JPL’s path ends in ${describe(b.flight.at.at(-1), false).year}. From there it coasts on under the Sun’s pull alone, so its place is an estimate.`] : how === 'planned' ? ['This part of its path is JPL’s plan. The real one can still change.'] : how === 'drawn' ? ['Its climb to space is drawn from the launch time, the pad and the path it was on afterwards.'] : how === 'measured' ? ['Its place comes from an orbit measured within two weeks of this date.'] : how === 'guess' ? ['Its height and tilt are right, but where it is along its path on this date is an estimate.'] : how === 'rebuilt' ? ['Its path is worked out from NASA’s own flight tables: where the ship was, and how fast, at each great moment. Between those it falls freely round Earth and the Moon.'] : []), ...(b.c.end ? [b.c.end] : [])].join(' '); if (this.guess.textContent !== text) this.guess.textContent = text;
+  }
+  close() { if (this.root.hidden) return; this.root.hidden = true; this.name = this.craft = null; this.onchange?.(false); }
+  update(t) {
+    if (!this.name || this.guest) return; if (this.craft) { this.#aboard(t); return; } const n = this.name, L = this.live, key = Math.round(t * 1440); if (key === this.key) return; this.key = key; const put = (k, words) => { const s = glue(words); if (L[k] && L[k].textContent !== s) L[k].textContent = s; };
+    if (n !== 'sun') { const d = gap(n, 'sun', t); put('sun', `${distance(d)}, ${(d / AU).toFixed(d < 2 * AU ? 3 : 2)} times Earth’s average. Sunlight takes ${lightTime(d)}`); } const e = n === 'earth' ? 0 : gap(n, 'earth', t); if (e) put('earth', `${distance(e)}. Light takes ${lightTime(e)}`);
+    if (PARENT[n]) put('parent', distance(gap(n, PARENT[n], t))); if (n !== 'sun') put('speed', `${comma(speedOf(n, PARENT[n] ?? 'sun', t), 1)} km/s`);
+    if (L.phase) { const p = position(n, t), s = position('sun', t), q = position('earth', t), a = [s[0] - p[0], s[1] - p[1], s[2] - p[2]], b = [q[0] - p[0], q[1] - p[1], q[2] - p[2]]; put('phase', `${Math.round((1 + (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / Math.hypot(...a) / Math.hypot(...b)) * 50)}% of the side we see`); }
+    if (n === 'moon') {
+      const m = position('moon', t), s = position('sun', t), q = position('earth', t), v = [q[0] - m[0], q[1] - m[1], q[2] - m[2]], M = orientation('moon', t), d = Math.hypot(...v), east = Math.atan2(M[3] * v[0] + M[4] * v[1] + M[5] * v[2], M[0] * v[0] + M[1] * v[1] + M[2] * v[2]) * 180 / Math.PI, north = Math.asin((M[6] * v[0] + M[7] * v[1] + M[8] * v[2]) / d) * 180 / Math.PI;
+      const a = ((Math.atan2(-v[1], -v[0]) - Math.atan2(s[1] - q[1], s[0] - q[0])) * 180 / Math.PI + 720) % 360, age = a / 360 * 29.53, name = a < 6 || a > 354 ? 'New Moon' : a < 84 ? 'Waxing crescent' : a < 96 ? 'First quarter' : a < 174 ? 'Waxing gibbous' : a < 186 ? 'Full Moon' : a < 264 ? 'Waning gibbous' : a < 276 ? 'Last quarter' : 'Waning crescent';
+      put('moon', `${name}, ${age < 1.5 ? 'about a day' : `about ${Math.round(age)} days`} after new Moon`); put('wobble', `Earth sees ${Math.abs(east).toFixed(1)}° round its ${east > 0 ? 'eastern' : 'western'} edge and ${Math.abs(north).toFixed(1)}° over its ${north > 0 ? 'north' : 'south'} pole`);
+    }
+    const text = isEstimate(n, t) ? `This date is outside the years JPL’s orbit file covers for ${WORLDS[n].name}, so its place along its orbit is an estimate.` : ''; if (this.guess.textContent !== text) this.guess.textContent = text;
+  }
+}
+
+// ---------------------------------------------------------------- dialogs
+export function dialogs({ go, showEvent, clock, options, setOption, sound, graphics, finest, share, swaps, fleet, keep }) {
+  const sheet = (id, title, build) => { const d = $(id), body = el('div'), x = cross(); x.addEventListener('click', () => d.close()); d.replaceChildren(el('div', { class: 'bar' }, el('h2', { id: `${id}-h`, text: title }), x), body); d.addEventListener('click', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right || e.clientY > r.bottom) d.close(); } }); return { d, body, open() { build(body); if (!d.open) d.showModal(); } }; };
+
+  const dates = sheet('dates', 'Go to a date', body => {
+    const c = describe(clock.t), day = el('input', { type: 'number', inputmode: 'numeric', min: 1, max: 31, value: c.day, required: true }), month = el('select', {}, ...MONTHS.map((m, i) => el('option', { value: i + 1, text: m }))), year = el('input', { type: 'number', inputmode: 'numeric', min: FIRST_YEAR, max: LAST_YEAR - 1, value: c.year, required: true }), time = el('input', { type: 'time', value: c.time }), error = el('p', { class: 'error', role: 'alert' }); month.value = c.month;
+    const form = el('form', { novalidate: true, onsubmit: e => { e.preventDefault(); const y = Math.round(+year.value), m = +month.value, d = Math.round(+day.value), [h, q] = (time.value || '12:00').split(':').map(Number); if (!(y >= FIRST_YEAR && y < LAST_YEAR)) { error.textContent = `Choose a year from ${FIRST_YEAR} to ${LAST_YEAR - 1}. That is the span NASA’s DE440 covers.`; return; } if (y === 1582 && m === 10 && d > 4 && d < 15) { error.textContent = '5 to 14 October 1582 never happened: the calendar skipped from the 4th to the 15th.'; return; } if (!(d >= 1 && d <= (y === 1582 && m === 10 ? 31 : daysInMonth(y, m)))) { error.textContent = `${MONTHS[m - 1]} ${y} has ${daysInMonth(y, m)} days.`; return; } let t = fromCivilJD(julianDate(y, m, d, h + q / 60)); t -= (zoneOffset(t) ?? 0) / 24; dates.d.close(); go(t); } },
+      el('div', { class: 'fields' }, el('label', {}, 'Day', day), el('label', {}, 'Month', month), el('label', {}, 'Year', year), el('label', {}, 'Time', time)), error, el('div', { class: 'ends' }, el('button', { type: 'submit', class: 'main', text: 'Go' }), el('button', { type: 'button', class: 'quiet', text: 'Now', onclick: () => { dates.d.close(); go(null); } }), el('button', { type: 'button', class: 'quiet', text: 'Find an event', onclick: () => { dates.d.close(); events.open(); } })), el('p', { class: 'fine', text: c.year >= 1972 && c.year <= 2100 ? 'Times are your own local time from 1972 to 2100, and Universal Time (UTC) in other years.' : 'Times in this year are Universal Time. Dates before 15 October 1582 use the Julian calendar, as history books do.' }));
+    body.replaceChildren(form);
+  });
+
+  let group = 'all', from = 0;
+  const events = sheet('events', 'Events', body => {
+    from = clock.t; const list = el('ul', { id: 'list' }), chips = el('div', { class: 'chips', role: 'group', 'aria-label': 'Kinds of event' }), ends = el('div', { class: 'ends' });
+    const fill = async (back = false) => {
+      chips.replaceChildren(...KINDS.map(([k, label]) => el('button', { type: 'button', class: 'pill', 'aria-pressed': String(k === group), text: label, onclick: () => { group = k; fill(); } }))); list.replaceChildren(el('li', { class: 'fine', text: 'Looking…' })); try { await loadEvents(); } catch (e) { list.replaceChildren(el('li', { class: 'fine', text: 'The event list did not load. Check your connection and try again.' })); return; }
+      let found = upcoming(from, group, 14, back), word = null; if (!found.length) { word = back ? 'Nothing earlier. These are the first ones.' : 'Nothing later. These are the latest ones.'; found = upcoming(back ? firstTime() : lastTime(), group, 14, !back); back = !back; if (!found.length) { list.replaceChildren(el('li', { class: 'fine', text: 'Nothing in this list between 1550 and 2650.' })); return; } } const last = found.at(-1).t;
+      list.replaceChildren(...(word ? [el('li', { class: 'fine', text: word })] : []), ...found.map(e => { const w = describe(e.t, !e.loose); return el('li', {}, el('button', { type: 'button', onclick: () => { events.d.close(); showEvent(e); } }, el('time', { text: e.loose === 3 ? String(w.year) : e.loose === 2 ? `${MONTHS[w.month - 1].slice(0, 3)} ${w.year}` : w.short }), el('span', {}, el('b', { text: e.title }), el('small', { text: e.detail })))); }));
+      ends.replaceChildren(el('button', { type: 'button', class: 'quiet', text: 'Earlier', onclick: () => fill(true) }), el('button', { type: 'button', class: 'quiet', text: 'Later', onclick: () => { from = last; fill(); } }), el('button', { type: 'button', class: 'quiet', text: 'From today', onclick: () => { from = null; from = upcomingStart(); fill(); } })); if (back) from = found[0].t;
+      events.d.scrollTop = 0;
+    };
+    body.replaceChildren(chips, list, ends); fill();
+  });
+  const upcomingStart = () => fromCivilJD(Date.now() / 864e5 + 2440587.5);
+
+  const pick = (key, values) => { const box = el('div', { class: 'pick', role: 'group' }); const draw = () => box.replaceChildren(...values.map(([v, label]) => el('button', { type: 'button', 'aria-pressed': String(options[key] === v), text: label, onclick: () => { setOption(key, v); draw(); } }))); draw(); return box; };
+  const toggle = (label, small, on, set) => el('label', { class: 'row' }, el('span', {}, label, small ? el('small', { text: small }) : null), el('input', { type: 'checkbox', class: 'switch', role: 'switch', checked: on, onchange: e => set(e.target.checked) }));
+  const flip = (key, label, small) => toggle(label, small, options[key], v => setOption(key, v));
+  const copy = () => {
+    const button = el('button', { type: 'button', class: 'pill', text: 'Copy link' }), row = el('div', { class: 'row' }, el('span', {}, 'Link to this view', el('small', { text: 'Opens this date, place and angle.' })), button);
+    button.addEventListener('click', async () => {
+      const link = share(); try { await navigator.clipboard.writeText(link); button.textContent = 'Copied'; }
+      catch { const box = el('input', { type: 'text', readonly: true, value: link, 'aria-label': 'Link to this view' }); row.classList.add('tall'); button.replaceWith(box); box.focus(); box.select(); row.querySelector('small').textContent = 'Press and hold the link to copy it.'; }
+    }); return row;
+  };
+  const offline = () => { const k = keep?.(); if (!k) return []; const row = toggle('Keep everything on this device', k.words, k.all, v => k.want(v)), small = row.querySelector('small'); small.setAttribute('role', 'status'); k.onchange = () => { small.textContent = k.words; }; return [row]; };
+  const tune = () => { const name = el('small', { role: 'status' }), row = el('div', { class: 'row' }, el('span', {}, 'Now playing', name), el('button', { type: 'button', class: 'pill', text: 'Next piece', onclick: () => sound.skip() })), show = () => { name.textContent = sound.title; }; show(); sound.onchange = show; row.hidden = !sound.music; return row; };
+  const finely = () => {
+    const dial = el('input', { type: 'range', class: 'dial', min: 0, max: LEVELS.length - 1, step: 1, 'aria-label': 'Graphics' }), said = el('small', { role: 'status' }), at = () => LEVELS[dial.value], names = LEVELS.map((k, i) => el('button', { type: 'button', text: SAID[k][0], onclick: () => { dial.value = i; pick1(); } }));
+    const show = () => {
+      const k = at(), [name, does] = SAID[k]; dial.setAttribute('aria-valuetext', name); names.forEach((b, i) => b.setAttribute('aria-pressed', String(LEVELS[i] === k)));
+      said.textContent = `${does}${k === 'auto' && graphics.choice === 'auto' ? ` Now: ${SAID[graphics.level][0]}.` : ''}${k === 'best' && finest() === false ? ' The very finest maps are too big for this version of the page, so the ground is as sharp as on High.' : ''}`;
+    }, pick1 = () => { show(); if (at() !== graphics.choice) requestAnimationFrame(() => setTimeout(() => { graphics.choose(at()); show(); setTimeout(show, 2500); })); };          // first the words, then the work
+    dial.value = LEVELS.indexOf(graphics.choice); dial.addEventListener('input', show); dial.addEventListener('change', pick1); show(); return el('div', { class: 'row tall finely' }, el('span', {}, 'Graphics', said), el('div', { class: 'stops' }, dial, el('div', {}, ...names)));
+  };
+  const view = sheet('options', 'View', (body, piece = tune()) => body.replaceChildren(...(share ? [copy()] : []), finely(),
+    toggle('Music', 'Three quiet pieces by Kevin MacLeod, in random order.', sound.music, v => { sound.setMusic(v); piece.hidden = !v; }), piece, toggle('Sound effects', 'For eclipses, storms, quakes and buttons. Space itself is silent.', sound.effects, v => sound.setEffects(v)), ...offline(),
+    el('div', { class: 'row' }, el('span', {}, 'Distances', el('small', { text: 'Squeezed pulls the outer planets in so everything fits.' })), pick('squeezed', [[true, 'Squeezed'], [false, 'Real']])),
+    el('div', { class: 'row' }, el('span', {}, 'Sizes', el('small', { text: 'Enlarged keeps far-off worlds visible. At real size most are specks.' })), pick('enlarged', [[true, 'Enlarged'], [false, 'Real']])),
+    flip('orbits', 'Orbit trails', 'Brightest where a world has just been.'), flip('labels', 'World names'), flip('places', 'Place names', 'They appear as you get close. Tap one for its story.'), flip('stars', 'Star names'), flip('moons', 'Moons'), el('div', { class: 'row' }, el('span', {}, 'Earth’s clouds', el('small', { text: 'Real shows satellite pictures, on dates that have them. Always fills the other dates with typical clouds.' })), pick('clouds', [[false, 'Off'], ['real', 'Real'], ['always', 'Always']])), flip('stay', 'Clouds close up', 'Without this they clear away on the way down, to show the ground.'), flip('storms', 'Storm tracks', 'Every recorded hurricane, typhoon and cyclone since 1842.'), flip('nature', 'Natural events', 'Quakes, eruptions, comet impacts and dust storms, where and when they happened.'), flip('auroras', 'Northern and southern lights', 'As strong as magnetic records say, back to 1932.'), flip('craft', 'Satellites', 'Space stations, telescopes and other famous satellites, from Sputnik on.'), flip('swarms', 'Satellite swarms', 'About 12,500 more: Starlink, OneWeb, navigation and the ring above the equator.'), flip('probes', 'Spacecraft and launches', 'Forty great journeys, from Mariner 2 to Artemis II, and rockets as they lift off.'), flip('edge', 'Edge of the Sun’s bubble', 'Where the wind from the Sun gives way to the gas between the stars.'), flip('oort', 'Oort cloud', 'A swarm of icy bodies far beyond the planets. Nobody has seen it yet: it is worked out from comets.'), flip('sunstorms', 'Solar storms', 'Sunspots since 1874, flares, and the clouds they throw into space.'), flip('lamps', 'City lights'), flip('fill', 'Light up the night side', 'A soft lamp for exploring. The real night side is black.')));
+
+  // which place to fill, and which shelf of stand-ins is open
+  let place = 'sun', shelf = 'holes';
+  const swap = sheet('swap', 'Swap worlds', body => {
+    const at = Object.fromEntries(swaps.now()), choose = key => { swap.d.close(); swaps.put(place, key); }, options = names => names.map(n => el('option', { value: n, text: WORLDS[n].name + (at[n] ? ` (now ${guestOf(at[n]).name})` : '') }));
+    const where = el('select', { onchange: () => { place = where.value; swap.open(place); } }, ...options(['sun', ...PLANETS]), el('optgroup', { label: 'Moons' }, ...options(Object.values(MOONS_OF).flat()))); where.value = place;
+    const chips = el('div', { class: 'chips', role: 'group', 'aria-label': 'Kinds of stand-in' }), list = el('ul', { class: 'cast' }), was = meanRadius(radii(place)), mine = WORLDS[place].name;
+    const fill = () => {
+      chips.replaceChildren(...GROUPS.map(([k, label]) => el('button', { type: 'button', class: 'pill', 'aria-pressed': String(k === shelf), text: label, onclick: () => { shelf = k; fill(); } })));
+      list.replaceChildren(...choices(shelf, place).map(g => el('li', {}, el('button', { type: 'button', 'aria-pressed': String(at[place] === g.key), onclick: () => choose(g.key) }, swaps.picture(g), el('span', {}, el('b', { text: g.name }), el('small', { text: `${g.info.kind}. ${glue(start(`${g.type === 'hole' ? 'its shadow is ' : ''}${widthWords(meanRadius(g.radii) / was, mine)}`))}.` }))))));
+    };
+    body.replaceChildren(el('div', { class: 'fields one' }, el('label', {}, 'In place of', where)), at[place] ? el('div', { class: 'ends' }, el('button', { type: 'button', class: 'main', text: `Put ${the(mine)} back`, onclick: () => choose(null) })) : '', chips, list, el('p', { class: 'fine', text: 'Everything comes in at its true size, so you can see how big it is. Its pull and its light are left out: orbits and sunlight stay as they were.' })); fill();
+  });
+  const open = swap.open; swap.open = (at = place) => { place = at; open(); };
+
+  const crew = sheet('fleet', 'Spacecraft', body => {
+    const list = fleet.list(), row = q => el('li', {}, el('button', { type: 'button', onclick: () => { crew.d.close(); fleet.go(q.id); } }, el('i', { class: 'spark', style: `background:${q.hue}`, 'aria-hidden': 'true' }), el('span', {}, el('b', { text: q.name }), el('small', { text: glue(q.words) })))), some = (title, rows) => rows.length ? [el('h3', { text: title }), el('ul', { class: 'cast fleet' }, ...rows.map(row))] : [];
+    body.replaceChildren(...(list ? [...some('Flying on this date', list.filter(q => q.now)), ...some('At other times', list.filter(q => !q.now)), el('p', { class: 'fine', text: 'Paths come from NASA’s Jet Propulsion Laboratory. The Apollo flights are worked out from NASA’s flight tables. The two stations and Hubble follow measured satellite orbits.' })] : [el('p', { class: 'fine', text: 'The spacecraft have not loaded yet. Try again in a moment.' })]));
+  });
+
+  const about = sheet('about', 'About this simulation', body => { body.innerHTML = $('about-text').innerHTML; if (!keep) body.querySelector('.own').remove(); });
+  return { dates, events, options: view, swap, about, fleet: crew };
+}
