@@ -135,6 +135,12 @@ export class Missions {
   adopt(sats) {
     for (const [id, w] of Object.entries(RESIDENTS)) { const sat = sats.rows.find(r => r.id === w.number); if (!sat || this.of[id]) continue; const flight = new Circling(sats, sat), b = new Craft({ ...w, id, name: sat.name, model: id, launch: flight.from, known: flight.from, best: null, flight }); b.sat = sat; b.track = new Lap(flight); b.level = new Float64Array(9); this.fleet.push(b); this.of[id] = b; this.stage.bodies[id] = b; this.stage.scene.add(b.group); }
   }
+  /** Comets and asteroids join them. kit: their bodies and tails (visitors.js). */
+  enlist(record, kit) { this.wild = kit; this.tails = new kit.Tails(this.stage.scene); for (const c of unpack(record)) { const b = new Craft(c); b.visitor = true; this.fleet.push(b); this.of[c.id] = b; this.stage.bodies[c.id] = b; this.stage.scene.add(b.group); } }
+  /** Is it worth showing on its own? Comets when they have a tail, asteroids around the days when they pass close by, and always the two largest. */
+  awake(b) { const { c } = b, r = b.sunFar / AU; return !!c.always || !!c.tail && r < c.tail[2] || c.sort === 'star' && r < 6 || !!c.near?.some(d => Math.abs(d - this.t) < 40); }
+  /** How much of the sky a comet and its tail take up as seen from Earth, in degrees, or 0 while it has none. */
+  breadth(b) { const t = b.visitor && b.c.tail && b.here ? this.wild.Tails.of(b) : null; if (!t || t.on < .06) return 0; const e = this.stage.bodies.earth.at, p = [0, 1, 2].map(i => b.at[i] - e[i]), L = Math.max(t.dust, t.gas * .85), q = p.map((v, i) => v - b.sun[i] * L); return Math.acos(clamp(dot(p, q) / len(p) / len(q), -1, 1)) / RAD; }
   /** Is this satellite shown as a craft at the moment, with its own dot, line and name? */
   riding(sat) { return this.here.some(b => b.sat === sat && b.seen > .5); }
   get on() { return this.stage.options.probes !== false; }
@@ -146,7 +152,7 @@ export class Missions {
     const ran = t - this.t; if (ran > 0 && ran < .005 && this.on) for (const r of this.lifts) if (r.t > this.t && r.t <= t) { this.onlaunch?.(r); break; }                    // time has just run past a lift-off
     this.t = t; this.here = []; const sun = stage.bodies.sun;
     for (const b of this.fleet) {
-      b.here = b.flight.flying(t); if (!b.here) { b.seen = 0; b.group.visible = false; continue; } this.here.push(b); const m = b.model(t); if (m !== b.wears) { b.wears = m; b.size(this.sizes[m] ?? 4); } const s = b.spell = b.flight.spell(t), S = b.flight.state(t, b.S, s), r = stage.bodies[s.body]; b.ruler = s.body; for (let i = 0; i < 3; i++) b.at[i] = r.at[i] + S[i];
+      b.here = b.flight.flying(t); if (!b.here) { b.seen = 0; b.group.visible = false; continue; } this.here.push(b); const m = b.model(t); if (m !== b.wears) { b.wears = m; b.size(b.c.size ?? this.sizes[m] ?? 4); } const s = b.spell = b.flight.spell(t), S = b.flight.state(t, b.S, s), r = stage.bodies[s.body]; b.ruler = s.body; for (let i = 0; i < 3; i++) b.at[i] = r.at[i] + S[i];
       const h = [b.at[0] - sun.at[0], b.at[1] - sun.at[1], b.at[2] - sun.at[2]], d = b.far = b.sunFar = len(h), k = stage.pull(d); for (let i = 0; i < 3; i++) b.sun[i] = -h[i] / d;
       const p = s.body === 'sun' ? this.#beside(b, s) : home(s.body); let w = 0, off = null; if (p) { const q = stage.bodies[p]; off = [b.at[0] - q.at[0], b.at[1] - q.at[1], b.at[2] - q.at[2]]; const g = len(off); w = k === 1 ? 0 : 1 - smooth(HOLD[p][0], HOLD[p][1], g); b.beside = p; b.gap = g; } else { b.beside = null; b.gap = Infinity; }
       for (let i = 0; i < 3; i++) { const far = sun.shown[i] + h[i] * k; b.shown[i] = w ? far * (1 - w) + (stage.bodies[p].shown[i] + off[i]) * w : far; } if (s.body !== 'sun' && k === 1) for (let i = 0; i < 3; i++) b.shown[i] = r.shown[i] + S[i];
@@ -162,6 +168,7 @@ export class Missions {
   #beside(b, s) { const L = b.flight.spells, k = L.indexOf(s), a = L[k - 1], c = L[k + 1], near = a && c ? this.t - s.from < s.to - this.t ? a : c : a ?? c; return near && near.body !== 'sun' ? home(near.body) : null; }
   /** Which way it points: its dish to Earth, its shield to the Sun, or its nose along the way. And how much sunlight falls on it. */
   #aim(b, t, stage) {
+    if (b.visitor) { this.wild.turned(b.c, t, b.M); b.light = 1; return; }
     const how = b.shape?.aim ?? 'earth', e = stage.bodies.earth.at, z = how === 'sun' ? b.sun : how === 'along' ? unit([b.S[3], b.S[4], b.S[5]]) : unit([e[0] - b.at[0], e[1] - b.at[1], e[2] - b.at[2]]), x = unit(cross(Math.abs(z[2]) > .98 ? [0, 1, 0] : [0, 0, 1], z)), y = cross(z, x); b.M.set([...x, ...y, ...z]); b.light = 1;
     if (b.level) { const up = unit(b.S), side = unit(cross(up, [b.S[3], b.S[4], b.S[5]])), ahead = cross(side, up); b.level.set([...ahead, ...side, ...up]); if (how === 'along') b.M.set([...side, ...up, ...ahead]); }                    // a station keeps its floor to the Earth, and the camera goes round with it
     if (b.ruler !== 'sun') for (const n of [b.ruler, home(b.ruler)]) { const w = stage.bodies[n], v = [w.at[0] - b.at[0], w.at[1] - b.at[1], w.at[2] - b.at[2]], along = dot(v, b.sun); if (along <= 0) continue; const miss = Math.sqrt(Math.max(0, dot(v, v) - along * along)), blur = Math.max(w.mean * .004, along * 695700 / b.sunFar); b.light = Math.min(b.light, smooth(w.mean - blur, w.mean + blur, miss)); }
@@ -201,21 +208,21 @@ export class Missions {
     for (const w of this.stage.hides ?? []) { const along = dot(o, w.off) / d, R = w.R * w.E; if (along <= 0) continue; const miss2 = dot(w.off, w.off) - along * along; if (miss2 >= R * R) continue; if (d > along - Math.sqrt(R * R - miss2)) return true; } return false;
   }
   arrange(cam, F) {
-    const { stage } = this, show = this.on && !cam.sky; this.cam = cam; stage.hides = stage.order.filter(w => w.seen > .02 && !w.within && w.px > 1.5 && w.type !== 'hole'); const crowd = stage.wide;
+    const { stage } = this, sail = this.on && !cam.sky, roam = stage.options.visitors !== false; this.cam = cam; stage.hides = stage.order.filter(w => w.seen > .02 && !w.within && w.px > 1.5 && w.type !== 'hole'); const crowd = stage.wide;
     for (const b of this.here) {
-      const mine = b.name === cam.focus || b.name === this.marked, lone = b.sat && !mine; for (let i = 0; i < 3; i++) b.off[i] = (b.name === cam.focus ? 0 : b.shown[i] - F[i]) - cam.C[i]; const d = this.#view(b, cam); b.px = d > b.R ? cam.f * b.R / Math.sqrt(d * d - b.R * b.R) : 1e9; b.near = d - b.R;
+      const mine = b.name === cam.focus || b.name === this.marked, show = b.visitor ? cam.sky ? cam.sky.target === b.name : roam && (mine || this.awake(b)) : sail, lone = b.sat && !mine; for (let i = 0; i < 3; i++) b.off[i] = (b.name === cam.focus ? 0 : b.shown[i] - F[i]) - cam.C[i]; const d = this.#view(b, cam); b.px = d > b.R ? cam.f * b.R / Math.sqrt(d * d - b.R * b.R) : 1e9; b.near = d - b.R;
       const w = b.beside && stage.bodies[b.beside], lap = w ? cam.f * Math.hypot(b.shown[0] - w.shown[0], b.shown[1] - w.shown[1], b.shown[2] - w.shown[2]) / Math.max(d, 1) - (w.E > 1.02 ? w.px * .8 : 0) : 1e9;                    // beside a far-off planet there is no room for it
       b.hid = this.#behind(b.off, d); b.seen = (show || b.name === cam.focus) && b.z > 0 && !lone ? mine ? 1 : smooth(9, 20, lap) * (stage.pitted && crowd > .5 ? 0 : 1) : 0;
     }
-    for (const q of this.rising) { const e = stage.bodies.earth, p = q.way.point(Math.min(q.age, q.way.end)); q.off = p.map((v, i) => e.off[i] + v); this.#view(q, cam); q.hid = this.#behind(q.off, q.dist); q.seen = show && q.z > 0 && e.px > 30 ? q.fade : 0; }
+    for (const q of this.rising) { const e = stage.bodies.earth, p = q.way.point(Math.min(q.age, q.way.end)); q.off = p.map((v, i) => e.off[i] + v); this.#view(q, cam); q.hid = this.#behind(q.off, q.dist); q.seen = sail && q.z > 0 && e.px > 30 ? q.fade : 0; }
   }
 
   /** Those near enough to show their shape, for the stage to draw among the worlds. */
   close() { const { cam } = this; return this.here.filter(b => { const room = b.px * Math.max(1.5, (b.shape?.full ?? 0) / b.R) + 4, on = b.seen > .02 && b.px > 1.1 && b.dist > b.R * .05 && Math.abs(b.x - cam.width / 2) < cam.width / 2 + room && Math.abs(b.y - cam.height / 2) < cam.height / 2 + room; b.group.visible = on; return on; }); }
   #shape(b) {
-    const key = b.wears; if (b.shape?.key === key) return b.shape; if (!this.kit) { this.kit = import('./models.js').then(m => { this.shaped = m; this.stage.onlife?.(); }, e => { console.warn('Models:', e.message); this.kit = null; }); return null; } if (!this.shaped) return null;
+    const key = b.wears; if (b.shape?.key === key) return b.shape; if (!this.kit && !b.visitor) { this.kit = import('./models.js').then(m => { this.shaped = m; this.stage.onlife?.(); }, e => { console.warn('Models:', e.message); this.kit = null; }); return null; } if (!this.shaped && !b.visitor) return null;
     // full: how far it reaches, to the tips of its longest wires (km)
-    let s = b.shapes.get(key); if (!s) { const m = this.shaped.build(key), p = m.geometry.attributes.position.array, u = { reach: { value: new THREE.Vector2() }, slice: { value: new THREE.Vector2() }, eye: { value: new THREE.Vector3() }, sun: { value: new THREE.Vector3() }, light: { value: 1 }, globe: { value: new THREE.Vector4() }, globeHue: { value: new THREE.Vector3() }, fill: { value: 0 }, size: { value: m.radius * 1.03 }, turn: { value: new THREE.Matrix3() }, shade: { value: null } }, mesh = new THREE.Mesh(m.geometry, material(glsl.vessel, u, { depthTest: true, depthWrite: true })); mesh.frustumCulled = false; mesh.matrixAutoUpdate = false; b.group.add(mesh); let full = 0; for (let i = 0; i < p.length; i += 3) full = Math.max(full, Math.hypot(p[i], p[i + 1], p[i + 2])); s = { key, mesh, u, aim: m.aim, full: full / 1000, shade: new Shade(m.geometry, u) }; b.shapes.set(key, s); }
+    let s = b.shapes.get(key); if (!s) { const m = b.visitor ? this.wild.build(key, b.c.size) : this.shaped.build(key), p = m.geometry.attributes.position.array, u = { reach: { value: new THREE.Vector2() }, slice: { value: new THREE.Vector2() }, eye: { value: new THREE.Vector3() }, sun: { value: new THREE.Vector3() }, light: { value: 1 }, globe: { value: new THREE.Vector4() }, globeHue: { value: new THREE.Vector3() }, fill: { value: 0 }, size: { value: m.radius * 1.03 }, turn: { value: new THREE.Matrix3() }, shade: { value: null } }, mesh = new THREE.Mesh(m.geometry, material(glsl.vessel, u, { depthTest: true, depthWrite: true })); mesh.frustumCulled = false; mesh.matrixAutoUpdate = false; b.group.add(mesh); let full = 0; for (let i = 0; i < p.length; i += 3) full = Math.max(full, Math.hypot(p[i], p[i + 1], p[i + 2])); s = { key, mesh, u, aim: m.aim, full: full / 1000, shade: new Shade(m.geometry, u) }; b.shapes.set(key, s); }
     for (const q of b.shapes.values()) q.mesh.visible = q === s; b.shape = s; this.#aim(b, this.t, this.stage); this.stage.restless = true; return s;
   }
   /** Draw one craft in its own share of the depth range. */
@@ -231,13 +238,14 @@ export class Missions {
     for (const b of [...this.here].sort((a, b) => a.c.rank - b.c.rank)) { if (b.seen < .3 || b.hid || b.x < -9 || b.y < -9 || b.x > W + 9 || b.y > H + 9) continue; const mine = b.name === cam.focus || b.name === this.marked, a = 1 - smooth(1.6, 5, b.px); if (a > .02) dotAt(b.x, b.y, (mine ? 4.1 : 3.1) * a, b.dotColour, 1); }
     for (const q of this.rising) if (q.seen > .05 && !q.hid) dotAt(q.x, q.y, 3.4, linear('#fff1dc'), q.seen);
     this.dotAt.needsUpdate = this.dotTint.needsUpdate = true; this.dots.geometry.setDrawRange(0, k); this.dots.visible = k > 0; this.dots.material.uniforms.dpr.value = dpr; this.spare = 1; this.#threads(ex);
+    if (this.tails) { const sun = [0, 0, 0]; this.tails.dress(this.here.filter(b => b.visitor && b.c.tail && b.seen > .05).map(b => ({ b, strength: b.seen })), cam, ex, p => { const k = stage.pull(len(p)); return [p[0] * k, p[1] * k, p[2] * k]; }); }
   }
   #line(id, most, hue) { let l = this.lines.get(id); if (!l) { l = new Thread(this.stage.trailShared, this.stage.scene, most, hue); this.lines.set(id, l); } l.used = true; l.start(); return l; }
   #threads(ex) {
-    const { cam, stage } = this, F = stage.bodies[cam.focus].shown, wide = stage.wide, on = this.on && stage.options.orbits && !cam.sky, C = cam.C, focus = this.of[cam.focus], system = stage.bodies[cam.focus].system; for (const l of this.lines.values()) l.used = false;
+    const { cam, stage } = this, F = stage.bodies[cam.focus].shown, wide = stage.wide, on = stage.options.orbits && !cam.sky, C = cam.C, focus = this.of[cam.focus], system = stage.bodies[cam.focus].system; for (const l of this.lines.values()) l.used = false;
     if (on) for (const b of this.here) {
       const mine = b.name === this.marked || b === focus && !this.marked, calm = this.marked && !mine ? .35 : 1, clear = b.R * 1.2, fresh = (l, x, y, z, g) => { const gap = Math.hypot(x - b.off[0], y - b.off[1], z - b.off[2]) / clear; l.put(x, y, z, g * smooth(1.5, 9, gap)); };
-      if (b.sat && !mine) continue;
+      if (b.sat && !mine || (b.visitor ? b.seen < .05 : !this.on)) continue;
       // round the Sun
       const far = b.sat ? 0 : (mine ? .9 : .13 + .05 * b.c.rank) * wide + (mine && b.system === 'sun' ? .5 : 0) * (1 - wide); if (far > .02 && !(stage.pitted && wide > .5)) {
         const way = b.track.course ?? (this.spare-- > 0 ? b.track.round() : null); if (!way) stage.restless = true; else {                                      // working one out takes a moment, so only one is done for each picture
@@ -261,12 +269,15 @@ export class Missions {
   /** How high it is above a world (km): above the cloud tops or the ground right below it, for worlds are flattened. */
   height(b, w) { const v = [b.at[0] - w.at[0], b.at[1] - w.at[1], b.at[2] - w.at[2]], d = len(v), M = w.M, s = M ? dot(v, [M[6], M[7], M[8]]) / d : 0; return Math.max(0, d - 1 / Math.sqrt((1 - s * s) / w.radii[0] ** 2 + s * s / w.radii[2] ** 2)); }
   /** How sure is its place at this moment? */
-  sure(b, t = this.t) { if (b.sat) return this.stage.craft.sure(b.sat, uOf(t)) ? 'measured' : 'guess'; const c = b.c, last = b.flight.at.at(-1); return t > last ? 'beyond' : c.planned && t > c.planned ? 'planned' : t < c.known - 1e-4 ? 'drawn' : c.rebuilt ? 'rebuilt' : 'known'; }
+  sure(b, t = this.t) { if (b.sat) return this.stage.craft.sure(b.sat, uOf(t)) ? 'measured' : 'guess'; const c = b.c, last = b.flight.at.at(-1); if (b.visitor) return 'reckoned'; return t > last ? 'beyond' : c.planned && t > c.planned ? 'planned' : t < c.known - 1e-4 ? 'drawn' : c.rebuilt ? 'rebuilt' : 'known'; }
   /** How far the camera opens for it: more beside a dark world, so that both can be seen. */
   expose(b) { const { world: w, away } = this.beside(b), k = w.R / away, { back } = this.cam ?? {}, dim = back && k < .012 ? 1 - smooth(-.45, .15, dot(back, b.sun)) : 0; return b.info.expose * (1 + 3 * (1 - b.light)) * (1 + 1.4 * dim) * (w.name === 'sun' ? 1 : 1 + Math.max(0, w.info.expose * .62 - 1) * smooth(.05, .5, k)); }
   /** The best way to look at it. Beside a world: with that world's edge behind it, on the side where both are in sunlight, and the world below rather than above. Out in space: from its sunny side. Longitude and latitude for the camera, and which way is up when that is not north. */
   look(id, home = false) {
-    const b = this.of[id], { world: w, v: to, away: g } = this.beside(b); let v = null, above = null; if (home) {                    // over its shoulder, back to Earth
+    const b = this.of[id], { world: w, v: to, away: g } = this.beside(b); let v = null, above = null; const tail = b.visitor && b.c.tail && b.ruler === 'sun' ? this.wild.Tails.of(b) : null; if (tail?.on > .06) {              // a comet with its tail: from the side, far enough away to see all of it
+      const { cam, stage } = this, out = b.sun.map(x => -x), L = Math.max(tail.dust, tail.gas * .85), side = unit(cross(out, [b.S[3], b.S[4], b.S[5]])), s = side[2] < 0 ? -1 : 1, n = unit(side.map((x, i) => x * s * .92 + b.sun[i] * .30)), h = out.map(x => x * b.sunFar), e = out.map(x => x * (b.sunFar + L)), k = Math.abs(len(e) * stage.pull(len(e)) - len(h) * stage.pull(len(h))), f = cam?.f ?? 900, room = Math.min(cam?.width ?? 400, (cam?.height ?? 800) * .9); return { lon: Math.atan2(n[1], n[0]), lat: Math.asin(clamp(n[2], -1, 1)), range: Math.max(k * f / (room * .40), b.R * 40) };
+    }
+    if (home) {                    // over its shoulder, back to Earth
       const e = this.stage.bodies.earth.at, d = unit([b.at[0] - e[0], b.at[1] - e[1], b.at[2] - e[2]]), up = b.ruler === 'sun' ? [0, 0, 1] : unit(to.map(x => -x)), s = unit(cross(d, up)); above = b.ruler === 'sun' ? null : up; v = unit(d.map((x, i) => x + s[i] * .2 + cross(s, d)[i] * .1));
     } else {
       const n = to.map(x => -x / g), wide = Math.asin(Math.min(1, w.R / g)); if (wide > (w.name === 'sun' ? .05 : .012)) {

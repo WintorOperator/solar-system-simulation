@@ -8,6 +8,9 @@ import { gm } from './ephemeris.js';
 /** Their names in links and in the event list. */
 export const FLEET = new Set('iss hubble tiangong mariner2 pioneer10 pioneer11 voyager1 voyager2 galileo ulysses pathfinder cassini huygens spirit opportunity rosetta messenger newhorizons dawn juno curiosity hayabusa2 osirisrex parker bepicolombo solarorbiter perseverance lucy webb artemis1 juice psyche clipper artemis2 apollo8 apollo10 apollo11 apollo12 apollo13 apollo14 apollo15 apollo16 apollo17'.split(' '));
 
+/** The same for comets and asteroids. */
+export const VISITORS = new Set('halley encke halebopp hyakutake neowise tsuchinshan lemmon swifttuttle tempeltuttle churyumov oumuamua borisov atlas apophis wn5 yr4 bennu ryugu eros ceres vesta'.split(' '));
+
 const SUN = 132712440041.279, DAY = 86400, STARS = 1e-14;
 const bytes = s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0));
 /** The two series behind Kepler's equation in the form that serves every kind of orbit. */

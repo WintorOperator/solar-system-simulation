@@ -22,6 +22,12 @@ export function emblem() {
   g.fillStyle = '#f3f0ea'; g.beginPath(); g.moveTo(-23, -12); g.quadraticCurveTo(0, 14, 23, -12); g.quadraticCurveTo(0, -4, -23, -12); g.fill(); g.fillStyle = '#cfcabf'; g.fillRect(-8, 1, 16, 13); g.fillStyle = '#ff7d61'; g.beginPath(); g.arc(0, -22, 3.2, 0, 7); g.fill(); return c;
 }
 
+/** A small drawing of a comet, for the button that opens the list of comets and asteroids. */
+export function wanderer() {
+  const c = el('canvas', { width: 80, height: 80, 'aria-hidden': 'true' }), g = c.getContext('2d'), tail = (x, y, w, hue) => { const s = g.createLinearGradient(26, 54, x, y), dx = x - 26, dy = y - 54, l = Math.hypot(dx, dy); s.addColorStop(0, hue); s.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = s; g.beginPath(); g.moveTo(26 - dy / l * 7, 54 + dx / l * 7); g.lineTo(x - dy / l * w, y + dx / l * w); g.lineTo(x + dy / l * w, y - dx / l * w); g.lineTo(26 + dy / l * 7, 54 - dx / l * 7); g.fill(); };
+  tail(74, 22, 15, 'rgba(243,240,234,.75)'); tail(58, 6, 5, 'rgba(150,185,255,.8)'); const h = g.createRadialGradient(26, 54, 1, 26, 54, 14); h.addColorStop(0, '#ffffff'); h.addColorStop(.45, '#f3f0ea'); h.addColorStop(1, 'rgba(243,240,234,0)'); g.fillStyle = h; g.beginPath(); g.arc(26, 54, 14, 0, 7); g.fill(); return c;
+}
+
 // ---- stand-ins that have no map: drawn from the same colours that the 3D view uses
 const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), screen = c => `rgb(${c.map(v => Math.round(255 * Math.min(1, v) ** (1 / 2.2))).join()})`, WHITE = [1, 1, 1];
 const speck = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };

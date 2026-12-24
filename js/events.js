@@ -11,8 +11,10 @@ const span = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.
 const arc = m => m < 1 ? `${Math.round(m * 60)} arcseconds` : m < 60 ? `${m < 10 ? m.toFixed(1).replace(/\.0$/, '') : Math.round(m)} arcminutes` : `${(m / 60).toFixed(1)}°`;
 const spot = (la, lo) => `${Math.abs(la).toFixed(0)}° ${la < 0 ? 'S' : 'N'}, ${Math.abs(lo).toFixed(0)}° ${lo < 0 ? 'W' : 'E'}`;
 
-export const KINDS = [['all', 'Everything'], ['solar', 'Solar eclipses'], ['lunar', 'Lunar eclipses'], ['meet', 'Planets meeting'], ['transit', 'Transits'], ['rings', 'Saturn’s rings'], ['storm', 'Great storms'], ['quake', 'Earthquakes and tsunamis'], ['volcano', 'Eruptions'], ['meteor', 'Meteors'], ['sunstorm', 'Solar storms'], ['flight', 'Spaceflight'], ['worlds', 'On other worlds'], ['notable', 'Climate and disasters'], ['season', 'Seasons'], ['phase', 'Full and new Moons']];
+export const KINDS = [['all', 'Everything'], ['solar', 'Solar eclipses'], ['lunar', 'Lunar eclipses'], ['meet', 'Planets meeting'], ['transit', 'Transits'], ['rings', 'Saturn’s rings'], ['storm', 'Great storms'], ['quake', 'Earthquakes and tsunamis'], ['volcano', 'Eruptions'], ['meteor', 'Meteors'], ['visitor', 'Comets and asteroids'], ['sunstorm', 'Solar storms'], ['flight', 'Spaceflight'], ['worlds', 'On other worlds'], ['notable', 'Climate and disasters'], ['season', 'Seasons'], ['phase', 'Full and new Moons']];
 const GROUP = { world: 'worlds', solarstorm: 'sunstorm', flare: 'sunstorm', pair: 'meet', gathering: 'meet', tsunami: 'quake', eruption: 'volcano', fireball: 'meteor', meteors: 'meteor' };
+/** Which group of the list a stored row belongs to. */
+const groupOf = r => r[1] === 'flight' && r[2] === 'visit' ? 'visitor' : GROUP[r[1]] ?? r[1];
 export const NATURAL = new Set(['quake', 'tsunami', 'eruption', 'fireball', 'notable', 'meteors']);
 
 let rows = null, sky = false, cities = null, earth = [], worlds = [], flights = [], stormWords = null;
@@ -36,6 +38,8 @@ export async function loadNature() {
 export const earthRows = () => earth;
 /** Earthquakes that came in after the list was stored: all from magnitude 5 on show on the globe, those from 6 on are in the list of events. */
 export function addQuakes(list) { const fresh = list.map(q => Object.assign([fromCivilJD(q[0] + 2451545), ...q.slice(1)], { fresh: true })), stored = r => !r.fresh; earth = [...earth.filter(stored), ...fresh].sort((a, b) => a[0] - b[0]); rows = [...(rows ?? []).filter(r => !(r.fresh && r[1] === 'quake')), ...fresh.filter(q => q[5] >= 6)].sort((a, b) => a[0] - b[0]); }
+/** Small asteroids that pass closer than the Moon. Those with a path of their own are left out. */
+export function addPasses(list, known) { const km = v => (Math.round(v / 1000) * 1000).toLocaleString('en-AU'), fresh = list.filter(p => !known.has(p[1])).map(([u, des, far, a, b]) => Object.assign([fromCivilJD(u + 2451545), 'flight', 'visit', 0, null, des, `Asteroid ${des} passes by`, `${a ? `It is ${a} to ${b} m wide, judging by its light. ` : ''}It comes within ${km(far)} km, closer than the Moon, and misses`, 'earth', null, null, '', null, null, far < 1e5 ? 1.6 : 1.1], { fresh: true })); rows = [...(rows ?? []).filter(r => !(r.fresh && r[1] === 'flight')), ...fresh].sort((a, b) => a[0] - b[0]); }
 /** Solar storms that are new since the list was stored, or still on their way. */
 export function addSunStorms(list) { const fresh = list.map(q => Object.assign(q, { fresh: true })); rows = [...(rows ?? []).filter(r => !(r.fresh && r[1] === 'solarstorm')), ...fresh].sort((a, b) => a[0] - b[0]); }
 /** Events on the other worlds and the Moon: [time, 'world', world, what, how loosely dated, latitude, longitude, size, end, title, story, class of scar, minutes until Earth saw it]. */
@@ -48,6 +52,8 @@ export const worldRows = () => worlds;
 export async function loadFlights() {
   if (flights.length) return flights; const r = await fetch('data/events/flights.json'); if (!r.ok) throw new Error('The list of space flights did not load.'); const d = await r.json(), list = d.rows.map(q => [fromCivilJD(q[0] + 2451545), 'flight', ...q.slice(1)]); join(list); return flights = list.map(describe);
 }
+/** Comets and asteroids, in the same form. */
+export async function loadVisitors() { const r = await fetch('data/events/visitors.json'); if (!r.ok) throw new Error('The list of comets did not load.'); const list = (await r.json()).rows.map(q => [fromCivilJD(q[0] + 2451545), 'flight', ...q.slice(1)]); join(list); flights = [...flights, ...list.map(describe)].sort((a, b) => a.t - b.t); }
 /** The moments of one craft's journey. missions: further ones that belong to its story. */
 export const flightsOf = (craft, missions = []) => flights.filter(e => e.craft === craft || missions.includes(e.mission));
 /** Famous storms, from the storm records. */
@@ -59,7 +65,7 @@ function where(la, lo) {
 
 /** Turn a stored row into words. weight ranks events when there is little room. */
 export function describe(r) {
-  const [t, kind, a, b, c, d, e] = r, base = { t, kind, row: r, group: GROUP[kind] ?? kind };
+  const [t, kind, a, b, c, d, e] = r, base = { t, kind, row: r, group: groupOf(r) };
   if (kind === 'solar') { const type = { T: 'Total', A: 'Annular', H: 'Hybrid', P: 'Partial' }[a]; return { ...base, title: `${type} solar eclipse`, detail: a === 'P' ? `Up to ${Math.round(b * 100)}% of the Sun’s width hidden, deepest ${where(c, d)}` : a === 'A' ? `A ring of Sun for up to ${span(e)}, ${where(c, d)}` : `Day turns to night for up to ${span(e)}, ${where(c, d)}`, weight: { T: 5, H: 4.5, A: 4, P: 2 }[a], place: [c, d] }; }
   if (kind === 'lunar') return { ...base, title: `${{ T: 'Total', P: 'Partial', N: 'Penumbral' }[a]} lunar eclipse`, detail: a === 'T' ? `The whole Moon in shadow for ${span(c * 60)}` : a === 'P' ? `Up to ${Math.max(1, Math.round(b * 100))}% of the Moon’s width in shadow` : 'Only a faint shading, easy to miss', weight: { T: 4, P: 2.5, N: .6 }[a] };
   if (kind === 'transit') return { ...base, title: `${name(a)} crosses the Sun`, detail: `A tiny black dot takes ${span(b * 3600)} to cross`, weight: a === 'venus' ? 5 : 3 };
@@ -108,7 +114,7 @@ function phasesIn(k) {                             // k counts new Moons from Ja
 
 /** Events between two times, soonest first. group: one of KINDS. */
 export function between(t0, t1, group = 'all', phasesToo = group === 'phase') {
-  const out = []; if (rows && group !== 'season' && group !== 'phase') { let a = 0, b = rows.length; while (a < b) { const m = (a + b) >> 1; if (rows[m][0] < t0) a = m + 1; else b = m; } for (; a < rows.length && rows[a][0] <= t1; a++) { const g = GROUP[rows[a][1]] ?? rows[a][1]; if (group === 'all' || g === group) out.push(rows[a]); } }
+  const out = []; if (rows && group !== 'season' && group !== 'phase') { let a = 0, b = rows.length; while (a < b) { const m = (a + b) >> 1; if (rows[m][0] < t0) a = m + 1; else b = m; } for (; a < rows.length && rows[a][0] <= t1; a++) { if (group === 'all' || groupOf(rows[a]) === group) out.push(rows[a]); } }
   const said = out.map(describe);
   if (group === 'all' || group === 'season') { const y0 = calendar(civilJD(t0)).year, y1 = calendar(civilJD(t1)).year; if (y1 - y0 < 90) for (let y = Math.max(1550, y0); y <= Math.min(2649, y1); y++) said.push(...yearSeasons(y).filter(e => e.t >= t0 && e.t <= t1)); }
   if (phasesToo && t1 - t0 < 4000) for (let k = Math.floor((t0 - 20) / 29.530588861); k <= Math.ceil((t1 + 1) / 29.530588861); k++) said.push(...phasesIn(k).filter(e => e.t >= t0 && e.t <= t1));
