@@ -92,8 +92,8 @@ rows, seen = [], set()
 def add(name, lat, lon, km, kind, note="", tier=None, famous=0):
     name = plain(name, kind); key = (name.lower(), kind)
     if name in MAJOR or name == "Tibetan Plateau": km, tier = max(km, 700), 2
-    if kind == "city" and any(r[0] == name and r[4] == "capital" and abs(r[1] - lat) < 2 for r in rows): return
-    if not name or key in seen or (name, kind) in DROP or any(q[0] == key[0] for q in seen if kind in ("island", "islands", "lake", "region", "sea") and q[1] != "city"): return      # one name, one label
+    town = kind in ("city", "capital")                                  # two cities may share a name, if they are far apart: there is a Sydney in Canada, too
+    if not name or (any(r[0] == name and r[4] in ("city", "capital") and abs(r[1] - lat) < 3 and abs((r[2] - lon + 180) % 360 - 180) < 4 for r in rows) if town else key in seen) or (name, kind) in DROP or any(q[0] == key[0] for q in seen if kind in ("island", "islands", "lake", "region", "sea") and q[1] != "city"): return      # one name, one label
     if tier is None: mid, near = FAR.get(kind, (900, 330)); tier = 2 if km >= mid else 3 if km >= near else 4
     seen.add(key); rows.append([name, round(lat, 2), round(lon, 2), round(km, 1), kind, note, tier, famous])
 

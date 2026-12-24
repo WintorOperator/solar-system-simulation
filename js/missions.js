@@ -235,10 +235,10 @@ export class Missions {
   // ---- dots and lines
   dress(ex, dpr) {
     const { cam, stage } = this, W = cam.width, H = cam.height, p = this.dotAt.array, c = this.dotTint.array; let k = 0; const dotAt = (x, y, size, hue, a) => { if (k >= 64) return; p[k * 3] = 2 * x / W - 1; p[k * 3 + 1] = 1 - 2 * y / H; p[k * 3 + 2] = size; c.set([hue.r, hue.g, hue.b, a / ex], k * 4); k++; };
-    for (const b of [...this.here].sort((a, b) => a.c.rank - b.c.rank)) { if (b.seen < .3 || b.hid || b.x < -9 || b.y < -9 || b.x > W + 9 || b.y > H + 9) continue; const mine = b.name === cam.focus || b.name === this.marked, a = 1 - smooth(1.6, 5, b.px); if (a > .02) dotAt(b.x, b.y, (mine ? 4.1 : 3.1) * a, b.dotColour, 1); }
+    for (const b of [...this.here].sort((a, b) => a.c.rank - b.c.rank)) { if (b.seen < .3 || b.hid || b.x < -9 || b.y < -9 || b.x > W + 9 || b.y > H + 9) continue; const mine = b.name === cam.focus || b.name === this.marked, a = 1 - smooth(1.6, 5, b.px); if (a > .02) dotAt(b.x, b.y, (mine ? 4.1 : 3.1) * a, b.dotColour, stage.eyes?.shows(2.5, b.name) ?? 1); }
     for (const q of this.rising) if (q.seen > .05 && !q.hid) dotAt(q.x, q.y, 3.4, linear('#fff1dc'), q.seen);
     this.dotAt.needsUpdate = this.dotTint.needsUpdate = true; this.dots.geometry.setDrawRange(0, k); this.dots.visible = k > 0; this.dots.material.uniforms.dpr.value = dpr; this.spare = 1; this.#threads(ex);
-    if (this.tails) { const sun = [0, 0, 0]; this.tails.dress(this.here.filter(b => b.visitor && b.c.tail && b.seen > .05).map(b => ({ b, strength: b.seen })), cam, ex, p => { const k = stage.pull(len(p)); return [p[0] * k, p[1] * k, p[2] * k]; }); }
+    if (this.tails) { const sun = [0, 0, 0]; this.tails.dress(this.here.filter(b => b.visitor && b.c.tail && b.seen > .05).map(b => ({ b, strength: b.seen * (stage.eyes?.tails ?? 1) })), cam, ex, p => { const k = stage.pull(len(p)); return [p[0] * k, p[1] * k, p[2] * k]; }); }
   }
   #line(id, most, hue) { let l = this.lines.get(id); if (!l) { l = new Thread(this.stage.trailShared, this.stage.scene, most, hue); this.lines.set(id, l); } l.used = true; l.start(); return l; }
   #threads(ex) {

@@ -17,17 +17,13 @@ import { material, fullScreen, pass } from './render.js';
 import { RSUN, faceOf, glareOf } from './swaps.js';
 import { Land } from './land.js';
 import { HOW } from './graphics.js';
+import { lift, covered } from './horizon.js';
+import { Ground } from './ground.js';
 
 export const NAMES = ['sun', ...PLANETS.flatMap(p => [p, ...(MOONS_OF[p] ?? [])])];
-const TAU = Math.PI * 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+const TAU = Math.PI * 2, RAD = Math.PI / 180, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = a => Math.hypot(a[0], a[1], a[2]);
 const wrap = a => a - TAU * Math.round(a / TAU);
-/** Share of a disc of radius r hidden by a disc of radius R whose centre is d away. */
-function covered(r, R, d) {
-  if (d >= r + R) return 0; if (d <= R - r) return 1; if (d <= r - R) return (R / r) ** 2;
-  const a = clamp((d * d + r * r - R * R) / (2 * d * r), -1, 1), b = clamp((d * d + R * R - r * r) / (2 * d * R), -1, 1);
-  return (r * r * Math.acos(a) + R * R * Math.acos(b) - .5 * Math.sqrt(Math.max(0, (r + R - d) * (d + r - R) * (d + R - r) * (d + r + R)))) / (Math.PI * r * r);
-}
 const linear = hex => new THREE.Color(hex);        // three turns the hex colour into linear light
 
 /** Squeezed distance from the Sun: logarithmic, with Earth left at 1 AU. */
@@ -98,6 +94,12 @@ class Trail {
 }
 
 // ---------------------------------------------------------------- the whole scene
+/** Press a world flatter along the upright, as the air does near the horizon. */
+function squash(m, at, up, k) {
+  const d = len(at), v = [0, 1, 2].map(i => at[i] / d), s = dot(up, v), u = [0, 1, 2].map(i => up[i] - v[i] * s), l = len(u) || 1, e = m.elements; for (let i = 0; i < 3; i++) u[i] /= l;
+  for (let c = 0; c < 12; c += 4) { const a = (e[c] * u[0] + e[c + 1] * u[1] + e[c + 2] * u[2]) * (k - 1); for (let i = 0; i < 3; i++) e[c + i] += a * u[i]; }
+}
+
 export class Stage {
   constructor(picture, tiles, { index, rings, stars, shapes, redspot }) {
     Object.assign(this, { picture, tiles, index, ringData: rings, shapes, redspot, renderer: picture.renderer });
@@ -249,19 +251,25 @@ export class Stage {
     if (bodies.sun.type !== 'star') { const s = bodies.sun, v = [0, 1, 2].map(i => .75 * back[i] - .5 * right[i] + .4 * up[i]), l = len(v); for (let i = 0; i < 3; i++) s.sun[i] = v[i] / l; s.sunFar = AU; }                   // nothing lights a stand-in for the Sun, so a lamp hangs over the visitor's shoulder
     for (const n of NAMES) {
       const b = bodies[n], bend = b.bend ?? bodies[b.parent]?.bend; for (let i = 0; i < 3; i++) b.off[i] = (n === cam.focus ? 0 : b.shown[i] - F[i]) - cam.C[i] + (bend ? bend[i] : 0);
-      const d = b.dist = len(b.off), z = b.z = -dot(b.off, back); b.x = W / 2 + cam.shift[0] + f * dot(b.off, right) / z; b.y = H / 2 + cam.shift[1] - f * dot(b.off, up) / z;
+      if (cam.sky && n !== 'earth') this.#raise(b, cam.sky.up); const d = b.dist = len(b.off), z = b.z = -dot(b.off, back); b.x = W / 2 + cam.shift[0] + f * dot(b.off, right) / z; b.y = H / 2 + cam.shift[1] - f * dot(b.off, up) / z;
       const px = b.truePx = d > b.R ? f * b.R / Math.sqrt(d * d - b.R * b.R) : 1e9; let least = b.info.icon * icon * clamp(Math.min(W, H) / 420, 1, 1.5) * (b.guest ? 1 : modest), show = 1;
       if (b.parent) {
-        const p = bodies[b.parent], orbit = f * b.away / Math.max(p.dist, 1); show = options.moons || cam.focus === n || cam.focus === b.parent ? smooth(17, 30, orbit) : 0; if (cam.focus === n || cam.sky) show = 1;
+        const p = bodies[b.parent], orbit = f * b.away / Math.max(p.dist, 1); show = options.moons || cam.focus === n || cam.focus === b.parent ? smooth(17, 30, orbit) : 0; if (cam.focus === n) show = 1; if (cam.sky) show = n === 'moon' || n === cam.sky.target ? 1 : smooth(9, 18, orbit);
         const room = (b.away - p.R * p.E) * .22 * f / Math.max(d, 1); least = Math.min(least, room);                        // never let a swollen moon touch its planet
         if (Math.abs(this.rate) * .7 > orbitPeriod(n) && cam.focus !== n) show = 0;                                           // too fast to follow: leave only its orbit
       }
       if (b.guest || !b.parent && (cam.focus !== n || n === 'sun')) least *= smooth(.02, .6, this.wide);
       b.E = Math.max(1, least / px); if (b.grow) { const age = now - b.grow.at, k = smooth(0, 1500, age), size = b.grow.from * (b.R / b.grow.from) ** k; b.E *= Math.min(size, .6 * d) / b.R; this.restless = true; if (age > 7000 || age > 1500 && .6 * d > b.R) b.grow = null; }           // while the camera pulls back, a huge one never grows past it
       b.px = px * b.E; b.seen = z > 0 || d < b.R * b.E * b.outer * 1.5 ? show : 0; if (b.within) { b.E = 1; b.px = 3.4; if (b.within.type === 'hole') b.seen = 0; }
-      b.near = d - b.R * b.E;
+      b.near = d - b.R * b.E; if (cam.sky && n !== 'earth' && b.high < -.4 - Math.asin(Math.min(1, b.R * b.outer / d)) / RAD) b.seen = 0;
     }
     this.missions?.arrange(cam, F); this.#hidden();
+  }
+
+  /** Seen from the ground, the air lifts everything a little, most of all near the horizon, where it also squashes the Sun. high: how far up it then stands, in degrees. */
+  #raise(b, up) {
+    const v = b.off, d = len(v), h = Math.asin(clamp(dot(v, up) / d, -1, 1)), k = lift(h), side = [0, 1, 2].map(i => v[i] / d - up[i] * Math.sin(h)), l = len(side) || 1, c = Math.cos(h + k) / l, s = Math.sin(h + k); for (let i = 0; i < 3; i++) v[i] = d * (side[i] * c + up[i] * s);
+    b.high = (h + k) / RAD; b.flat = b.high > 20 ? 1 : 1 + (lift(h + .002) - lift(h - .002)) / .004;
   }
 
   /** How much of the Sun's disc this camera can see. */
@@ -271,7 +279,7 @@ export class Stage {
       const b = this.bodies[n]; if (n === 'sun' || b.within || b.dist > d || b.seen <= 0 || n === this.cam.skip) continue; const R = Math.asin(Math.min(1, b.R * b.E / b.dist)), a = Math.acos(clamp(dot(b.off, u) / b.dist, -1, 1)), k = covered(r, R, a);
       clear *= 1 - k; if (k > most) { most = k; this.veil = { b, far: R / r }; }
     }
-    this.sunClear = clear;
+    this.sunOpen = clear; this.sunClear = this.cam.sky ? clear * smooth(-.35, .8, s.high) : clear;             // sunOpen: without what the horizon hides
   }
 
   /** Screen place of a point given relative to a world's centre (km, world axes). Null when behind the camera. */
@@ -346,13 +354,13 @@ export class Stage {
     const { cam, bodies, scene, picture, options } = this, { f, width: W, height: H, right, up, back, shift } = cam, dpr = picture.dpr, F = f * dpr, camera = picture.camera;
     camera.matrix.set(right[0], up[0], back[0], 0, right[1], up[1], back[1], 0, right[2], up[2], back[2], 0, 0, 0, 0, 1); camera.matrixWorldNeedsUpdate = true;
     const nudge = this.nudge ?? [0, 0], sx = 2 * (shift[0] + nudge[0] / dpr) / W, sy = -2 * (shift[1] + nudge[1] / dpr) / H; if (this.turnOf) { this.turnOf.value = this.nudge ? nudge[2] : 0; this.keen.value = this.nudge ? -.7 : 0; } camera.projectionMatrix.set(2 * f / W, 0, -sx, 0, 0, 2 * f / H, -sy, 0, 0, 0, -1, -2, 0, 0, -1, 0);
-    this.lens.value.set(W / 2 / f, H / 2 / f); this.shift.value.set(sx, sy); const ex = picture.exposure = this.exposure;
+    this.lens.value.set(W / 2 / f, H / 2 / f); this.shift.value.set(sx, sy); const ex = picture.exposure = this.exposure, eyes = this.eyes = cam.sky ? (this.ground ??= new Ground(this.renderer, scene, this.lens, this.shift, ADD)).update(this, cam, dpr) : null; if (!eyes) this.ground?.hide();
 
     // sky and stars (cos and sin of Earth's tilt turn the drawing's frame into the star map's)
     const cb = Math.cos(23.4392911 * Math.PI / 180), sb = Math.sin(23.4392911 * Math.PI / 180), eq = v => [v[0], cb * v[1] - sb * v[2], sb * v[1] + cb * v[2]], a = eq(right), b2 = eq(up), c = eq(back);
-    this.milky.material.uniforms.turn.value.set(a[0], b2[0], c[0], a[1], b2[1], c[1], a[2], b2[2], c[2]); this.milky.material.uniforms.level.value = (cam.sky ? .12 : .17) / ex;
+    this.milky.material.uniforms.turn.value.set(a[0], b2[0], c[0], a[1], b2[1], c[1], a[2], b2[2], c[2]); this.milky.material.uniforms.level.value = (eyes ? .12 * eyes.faint : .17) / ex;
     if (!this.milkyMap) { const t = this.tiles.get('sky.webp', 30, { wrap: true, keep: true }); if (t) this.milky.material.uniforms.sky.value = this.milkyMap = t; } const pit = this.pit = this.#dressHole(now, ex, F); this.milky.visible = !!this.milkyMap && !pit; this.starry.visible = !pit;
-    const su = this.starry.material.uniforms; su.view.value.set(...right, ...up, ...back); su.years.value = this.t / 365.25; su.level.value = 1 / ex; su.dpr.value = dpr; su.limit.value = 6.7;
+    const su = this.starry.material.uniforms; su.view.value.set(...right, ...up, ...back); su.years.value = this.t / 365.25; su.level.value = (eyes?.dark ?? 1) / ex; su.dpr.value = dpr; su.limit.value = eyes ? Math.min(6.7, eyes.limit) : 6.7;
 
     // which worlds are drawn as globes, far to near
     const list = []; for (const n of NAMES) { const b = bodies[n]; const on = b === pit || b.type !== 'hole' && b.seen > .02 && !b.within && b.px > .75 && n !== cam.skip && (b.dist < b.R * b.E * b.outer * 1.6 || (b.z > 0 && Math.abs(b.x - W / 2) < W / 2 + b.px * b.outer * 1.3 + 4 && Math.abs(b.y - H / 2) < H / 2 + b.px * b.outer * 1.3 + 4)); b.group.visible = on; if (on) list.push(b); else if (b.globe) b.globe.hide(); }
@@ -365,7 +373,7 @@ export class Stage {
   #dressHole(now, ex, F) {
     this.gassy = false; const h = this.hole, { cam } = this, b = this.order.find(q => q.type === 'hole'), g = b?.guest, mass = b && g.mass * b.E, on = !!(h && b && !b.within && this.milkyMap) && cam.f * Math.sqrt(4 * mass / b.dist) > 1.5; h?.show(on); this.picture.develop.uniforms.bloomMix.value = on && this.filmed(b) ? .085 : .05; if (!on) return null;
     const film = this.filmed(b), dt = Math.min(.1, (now - (this.holeSeen ?? now)) / 1000), busy = now - (this.holeAt ?? -1e9) < 200; this.holeSeen = now; if (h.look(b.off.map(v => -v / mass), cam, film ? .6 : g.spin, busy)) this.holeAt = now; if (busy) this.restless = true;                // a coarse table while the camera moves, a fine one once it rests
-    const pixel = 1 / F, s = h.sky.material.uniforms, u = h.disc.material.uniforms; h.shared.pixel.value = pixel; s.sky.value = this.milkyMap; s.level.value = (cam.sky ? .12 : .17) / ex; for (const m of h.stars) { m.uniforms.years.value = this.t / 365.25; m.uniforms.level.value = 1 / ex; m.uniforms.dpr.value = this.picture.dpr; m.uniforms.limit.value = 6.7; }
+    const pixel = 1 / F, s = h.sky.material.uniforms, u = h.disc.material.uniforms; h.shared.pixel.value = pixel; s.sky.value = this.milkyMap; s.level.value = (this.eyes ? .12 * this.eyes.faint : .17) / ex; for (const m of h.stars) { m.uniforms.years.value = this.t / 365.25; m.uniforms.level.value = (this.eyes?.dark ?? 1) / ex; m.uniforms.dpr.value = this.picture.dpr; m.uniforms.limit.value = this.eyes ? Math.min(6.7, this.eyes.limit) : 6.7; }
     // the gas really takes about a day to go round; here it is sped up so that you can see it move
     const pace = Math.abs(this.rate) * 86400 / (g.mass / 299792.458), gassy = g.disc && b.px > 6; this.whirl += pace && !this.calm ? Math.sign(this.rate) * clamp(pace, 2, 18) * dt : 0; const a = Math.floor(this.whirl / 700), c = Math.floor(this.whirl / 700 + .5), seed = k => ((k * 7.31) % 9 + 9) % 9; u.turnAt.value.set(this.whirl - 700 * a, this.whirl + 350 - 700 * c, seed(a), seed(c + .5));
     if (g.disc) { h.glow(g.heat); u.heat.value = g.heat; u.span.value.set(...g.disc); } else u.span.value.set(1e7, 2e7); u.shifts.value = film ? 0 : 1; u.level.value = 1 / ex; this.gassy = gassy && pace > 0 && !this.calm; u.ways.value = 0; return b;
@@ -387,12 +395,13 @@ export class Stage {
     if (b.type === 'craft') { this.missions.dressOne(b, i * 10, [1 - (i + 1) / n, 1 - i / n]); return; } if (b.type === 'hole') { this.hole.disc.renderOrder = i * 10; return; } if (b.type !== 'world') { if (!b.ball) this.#ball(b); } else if (!b.globe || b.stale) { b.stale = false; this.#build(b); }
     const { cam, bodies } = this, M = b.M, k = b.R * b.E, u = b.uniforms, o = b.off;
     b.group.matrix.set(M[0] * k, M[3] * k, M[6] * k, o[0], M[1] * k, M[4] * k, M[7] * k, o[1], M[2] * k, M[5] * k, M[8] * k, o[2], 0, 0, 0, 1);
+    if (cam.sky && b.flat < .998) squash(b.group.matrix, o, cam.sky.up, b.flat);
     const eye = [-(M[0] * o[0] + M[1] * o[1] + M[2] * o[2]) / k, -(M[3] * o[0] + M[4] * o[1] + M[5] * o[2]) / k, -(M[6] * o[0] + M[7] * o[1] + M[8] * o[2]) / k];
     const size = k * Math.max(b.outer, b.as === 'earth' ? 1.06 : 1.02) * 1.01, gap = Math.max(b.dist - k, k * 1e-5), near = b.outer > 1 && b.dist < size ? k * .002 : Math.max(gap * .55, b.z - size), far = Math.max(b.dist + size, near * 1.5);
     u.reach.value.set(near, far); u.slice.value.set(1 - (i + 1) / n, 1 - i / n); u.eye.value.set(...eye);
     if (b.type === 'star') { b.ball.renderOrder = i * 10; this.#dressStar(b, now, ex); const l = b.guest ? null : this.sunlife; if (l) { if (!l.spotMesh) { const { hiders, hider, hiderFar } = this.trailShared; l.attach(b, { hiders, hider, hiderFar }); this.scene.add(l.cloudGroup); } const show = this.options.sunstorms !== false; if (show && b.px > 24) l.load('data/spots.json', () => this.onlife?.()); l.face(this.t, this.rate, i * 10, show && b.px > 24, b.px); } return; }
     const s = b.sun, sun = [M[0] * s[0] + M[1] * s[1] + M[2] * s[2], M[3] * s[0] + M[4] * s[1] + M[5] * s[2], M[6] * s[0] + M[7] * s[1] + M[8] * s[2]], size0 = RSUN / b.sunFar; u.sun.value.set(...sun);
-    const look = b.built, own = this.exposeFor(b.name), auto = (own / ex) ** (cam.sky || cam.focus === 'sun' ? 1 : this.wide); if (b.type === 'planet') { b.ball.renderOrder = i * 10; u.level.value = auto; u.fill.value = cam.sky ? 0 : Math.max(.13 * this.wide, this.options.fill ? .16 : 0); u.time.value = (now / 9000) % 1e4; return; } u.sunSize.value = size0; u.gain.value = this.index[b.folder ?? look.layers[0].folder].gain * auto; u.fill.value = cam.sky ? 0 : Math.max(.13 * this.wide, this.options.fill ? .16 : 0);   // in the wide view a faint fill light keeps night sides from vanishing
+    const look = b.built, own = this.eyes ? Math.min(this.exposeFor(b.name), this.eyes.gain * (AU / b.sunFar) ** 2) * this.eyes.dark * this.eyes.boost(b.high) : this.exposeFor(b.name), auto = (own / ex) ** (cam.sky || cam.focus === 'sun' ? 1 : this.wide); if (b.type === 'planet') { b.ball.renderOrder = i * 10; u.level.value = auto; u.fill.value = cam.sky ? 0 : Math.max(.13 * this.wide, this.options.fill ? .16 : 0); u.time.value = (now / 9000) % 1e4; return; } u.sunSize.value = size0; u.gain.value = this.index[b.folder ?? look.layers[0].folder].gain * auto; u.fill.value = cam.sky ? 0 : Math.max(.13 * this.wide, this.options.fill ? .16 : 0);   // in the wide view a faint fill light keeps night sides from vanishing
     this.#shadows(b, u, size0);
     if (b.as === 'earth') this.#seasons(b, u); u.bounce.value = 1 / auto; if (b.name === 'moon' && !b.guest && !bodies.earth.guest) this.#earthshine(b, u); else if (this.how.near && b.parent && look.ground === 'dust' && !b.guest && !bodies[b.parent].guest) this.#planetshine(b, u); else u.shine.value.w = 0; if (b.as === 'jupiter') this.#clouds(b, u); if (b.as === 'mars') this.#dust(b, u);
     // the edges of the view, in the globe's own frame, decide which patches are worth drawing
@@ -466,18 +475,18 @@ export class Stage {
 
   /** A star's face. filter: as if a dark solar filter slid in when it fills the view. */
   #dressStar(b, now, ex) {
-    const u = b.uniforms, filter = smooth(22, 85, b.px), g = b.guest; u.level.value = (9 * (1 - filter) + .80 * filter) / ex; u.detail.value = smooth(50, 240, b.px) * (g?.crisp ?? 1); u.tint.value.set(...b.face.map((v, i) => b.hue[i] + (v - b.hue[i]) * filter), 1 + .55 * filter); u.time.value = this.calm ? 40 : (now / 9000 / Math.sqrt(g?.coarse ?? 1)) % 1e4; u.grain1.value = 1 / this.cam.f / this.picture.dpr; if (b.px > 330 && !this.calm) this.gassy = true;            // close up, the gas is always on the move
+    const u = b.uniforms, filter = this.eyes?.filter ?? smooth(22, 85, b.px), g = b.guest; u.level.value = (9 * (1 - filter) + .80 * filter / (this.eyes?.through ?? 1)) / ex; u.detail.value = smooth(50, 240, b.px) * (g?.crisp ?? 1); u.tint.value.set(...b.face.map((v, i) => b.hue[i] + (v - b.hue[i]) * filter), 1 + .55 * filter); u.time.value = this.calm ? 40 : (now / 9000 / Math.sqrt(g?.coarse ?? 1)) % 1e4; u.grain1.value = 1 / this.cam.f / this.picture.dpr; if (b.px > 330 && !this.calm) this.gassy = true;            // close up, the gas is always on the move
   }
 
   /** The light that the star in the Sun's place spills into the lens. */
   #dressSun(ex) {
-    const { cam } = this, b = this.bodies.sun, g = this.glare.material.uniforms, W = cam.width, H = cam.height, filter = smooth(22, 85, b.px); if (b.type !== 'star') { this.glare.visible = false; return; } g.hue.value.set(...b.glow);
+    const { cam } = this, b = this.bodies.sun, g = this.glare.material.uniforms, W = cam.width, H = cam.height, eyes = this.eyes, filter = eyes?.filter ?? smooth(22, 85, b.px), dazzle = eyes ? eyes.rush ? .2 : 1 + 2.2 * eyes.naked : 1; if (b.type !== 'star') { this.glare.visible = false; return; } g.hue.value.set(...b.glow.map((v, i) => v * (this.eyes?.tint[i] ?? 1)));
     // the corona only shows when something just big enough hides the whole bright face, as the Moon does from Earth
-    const v = this.veil, total = v && this.sunClear < .004 && v.far < 2.5 ? 1 - this.sunClear / .004 : 0, reach = Math.max(90, Math.min(760, 150 + b.px * 9));
+    const v = this.veil, total = v && this.sunOpen < .004 && v.far < 2.5 ? (1 - this.sunOpen / .004) * (eyes ? smooth(-.35, .8, b.high) : 1) : 0, reach = Math.max(90, Math.min(760, 150 * (1 + .5 * (dazzle - 1)) + b.px * 9));
     this.glare.visible = b.z > 0 && b.x > -W && b.x < 2 * W && b.y > -H && b.y < 2 * H && (this.sunClear > 0 || total > 0); if (!this.glare.visible) return;
     if (v) g.veil.value.set((v.b.x - b.x) / reach, (b.y - v.b.y) / reach, v.b.px / reach); else g.veil.value.set(0, 0, 0); g.part.value = this.sunClear;
     g.at.value.set(2 * b.x / W - 1, 1 - 2 * b.y / H, 0); g.size.value.set(2 * reach / W, 2 * reach / H); g.reachPx.value = reach; g.disc.value = Math.min(.95, b.px / reach);
-    const bright = smooth(0, 4, b.px) * .7 + .3; g.strength.value = 1.15 * bright * (1 - .93 * filter) * Math.sqrt(this.sunClear) / ex; g.corona.value = 1.5 * total / ex;
+    const bright = smooth(0, 4, b.px) * .7 + .3; g.strength.value = 1.15 * bright * dazzle * (1 - .93 * filter) * this.sunClear ** (eyes ? .3 : .5) / ex; g.corona.value = 1.5 * total / ex;
   }
 
   /** How a camera would be set for this world, opened right up for a Moon lit only by Earth's sunsets. */
@@ -490,7 +499,7 @@ export class Stage {
     for (const n of NAMES) {
       const b = bodies[n]; if (n === cam.skip || b.z <= 0 || b.seen <= .02 || b.type === 'hole' || b.x < -9 || b.y < -9 || b.x > W + 9 || b.y > H + 9) continue;
       if (b.within) { const c = b.dotColour ??= linear(b.info.colour); q.set([2 * b.x / W - 1, 1 - 2 * b.y / H, b.px], j * 3); g.set([c.r, c.g, c.b, 1.1 / ex], j * 4); j++; continue; } if (n === 'sun' && b.type === 'star' || b.px > 2.4) continue;
-      const mag = b.mag = b.type === 'star' ? -9 : this.magnitude(b), fade = (1 - smooth(1.1, 2.4, b.px)) * b.seen, amp = 10 ** (-.4 * mag) * 12, r = Math.min(5, 1.1 + .58 * Math.log2(1 + amp * .6)); if (fade <= 0) continue;
+      const mag = b.mag = b.type === 'star' ? -9 : this.magnitude(b), fade = (1 - smooth(1.1, 2.4, b.px)) * b.seen * (this.eyes ? this.eyes.shows(mag, n) : 1), amp = 10 ** (-.4 * mag) * 12, r = Math.min(5, 1.1 + .58 * Math.log2(1 + amp * .6)); if (fade <= 0) continue;
       const col = b.dotColour ??= linear(b.info.colour), level = Math.min(9, Math.max(.10, amp / (1 + amp * .30))) * fade / ex;
       p[k * 3] = 2 * b.x / W - 1; p[k * 3 + 1] = 1 - 2 * b.y / H; p[k * 3 + 2] = Math.max(1.25, r); c[k * 4] = col.r; c[k * 4 + 1] = col.g; c[k * 4 + 2] = col.b; c[k * 4 + 3] = level; k++;
     }

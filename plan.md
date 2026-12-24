@@ -57,7 +57,8 @@ It is for families, curious people and anyone learning about space.
 - Zooming in with the pointer on another world makes that the one the camera circles. Zooming far out hands a moon back to its planet, and a planet back to the Sun.
 - One click or tap selects a world, a spacecraft or a comet: a ring marks it and its facts come up, but the camera stays where it is. Two clicks, or the button Fly there, go to it. On the ground of the world in the middle, two clicks zoom in. The pictures along the bottom and the lists go straight there.
 - Flights pull back, sweep across and close in.
-- Eclipses can be watched from Earth through a telescope.
+- **From the ground:** "See from Earth" puts you in the main city of your time zone, or anywhere else you pick from the list, under the sky of that moment: blue, orange or full of stars. Hills on the horizon and the points of the compass show which way you look. Drag to look around.
+- First you see with bare eyes. "Telescope" zooms in, with a round eyepiece. If daylight or the horizon hides what you want to see, a button takes you to when it can be seen. Eclipses and planets meeting are shown from a place where they can be seen, and the sky goes dark in a total eclipse.
 - Links that reopen an exact date, place and angle, from the share button: through the phone's own menu, or copied.
 
 ### Panels
@@ -140,7 +141,7 @@ Plain JavaScript modules, no build step, so the files in the folder are the page
 | Where | What |
 |---|---|
 | `index.html`, `style.css` | The page, the About text and the design |
-| `js/` | 34 modules: `time` `ephemeris` `events` `timeline` (when and where), `stage` `worlds` `globe` `land` `air` `shaders` `render` `graphics` (drawing), `view` `labels` `panels` `link` `main` (handling), `weather` `storms` `nature` `aurora` `satellites` (Earth), `sunlife` `elsewhere` (Sun and other worlds), `flights` `missions` `models` `edges` `visitors` (spacecraft, comets and the far edge), `keep` (use without internet), `swaps` `hole` `portraits` (stand-ins), `sound` |
+| `js/` | 36 modules: `time` `ephemeris` `events` `timeline` (when and where), `stage` `worlds` `globe` `land` `air` `ground` `shaders` `render` `graphics` (drawing), `view` `horizon` `labels` `panels` `link` `main` (handling), `weather` `storms` `nature` `aurora` `satellites` (Earth), `sunlife` `elsewhere` (Sun and other worlds), `flights` `missions` `models` `edges` `visitors` (spacecraft, comets and the far edge), `keep` (use without internet), `swaps` `hole` `portraits` (stand-ins), `sound` |
 | `data/` | Orbits, spins, names, stars, spacecraft paths, events and records, 15 MB |
 | `maps/` | Pictures of the worlds and the cloud films, 231 MB |
 | `finest/` | The biggest maps, for Best only, 183 MB. The page works without them |
@@ -199,6 +200,18 @@ Civil clocks follow Earth's uneven spin. The gap (delta T) comes from Stephenson
 - One wheel click changes the distance by a factor of 1.75. Touchpads and pinches are followed directly.
 - Zooming in: a world within 28 px of the pointer, or 34 px of the middle of two fingers, takes over. Zooming out: a planet gives way to the Sun at 1.3 times its distance from the Sun, a moon to its planet at 2.6 times the size of its orbit.
 - Flights use the smooth path of van Wijk and Nuij 2003.
+
+### The view from the ground
+
+- `horizon.js` holds the numbers: where a spot on the ground is, how high and in which direction things stand, when they rise and set, when they can next be seen well, and which city to watch an event from. `ground.js` draws the sky and the land. `view.js` turns the eyes and the telescope.
+- Heights and directions agree with JPL Horizons to within 0.012° for everything above the horizon (checked for the Sun, the Moon and four planets, from four cities on four dates). The air lifts what stands low by up to half a degree (Sæmundsson 1986) and squashes a setting Sun.
+- **Sky:** the whole dome is worked out into a picture of 256 × 128 dots whenever the Sun or the Moon has moved, with the same air as the globe seen from space. Deep twilight comes from measurements, because light that has been scattered many times is missing from the sums. Moonlight lights the sky as well, about 400,000 times weaker than sunlight.
+- **Eyes:** a moonless night is some ten million times darker than day. The picture opens up as eyes do, but not all the way, so night still looks like night. In the telescope the eye settles on what it looks at: beside a bright Moon the sky turns black. How many stars show follows from the brightness of the sky.
+- **Eclipses:** for each spot in the air it is worked out how much of the Sun the Moon hides there, so the sky darkens towards the shadow and a ring of light stays along the horizon.
+- **Land:** two rows of low hills and a plain, made up, the same every time you come back to a place.
+- The first place is the main city of the browser's time zone (`data/zones.json`). Nobody is asked where they are, and nothing is sent. A chosen place is kept on the device only.
+- Things stay where they are above the land while time runs, so they rise and set. The view only follows when what you watch is about to leave the picture. The telescope follows it all the time.
+- From one day per second on, the time of day is held, and from one year per second on the light of the sky is held too. Without that, day and night would flicker, which can harm people with epilepsy.
 
 ### Earth's weather
 
@@ -352,6 +365,7 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 8. **Website.** A public repository, and GitHub Pages serving its `main` branch from the top folder. Pages is switched on by hand under Settings, Pages: "Deploy from a branch", `main`, `/ (root)`, Save. Every push to `main` then brings the website up to date. No accounts at other hosts are wanted.
 
 9. **Comets and asteroids.** Done.
+10. **The view from the ground.** Done.
 
 ### Later
 
@@ -378,12 +392,13 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 
 ### What the owner noticed
 
-- Live weather was built after an offer that had not been answered, and had to come out again. Wait for a clear yes.
+- Live weather, comets and asteroids were built after an offer that had not been answered. The weather had to come out again, the comets were allowed to stay. Wait for a clear yes before building anything new.
 - A click that flies off at once is too much. Select first, travel on a second click.
 - One panel for everything is too much, too. Sound has to be one click away, layers beside the picture, and graphics on their own.
 - Zooming that is too gentle feels broken. So does a camera that leans by itself while zooming in.
 - A swipe must never invert. In the wide view the far half of the plate of orbits moves the other way, so sideways drags there have to follow the half that was grabbed. Up and down stay the same everywhere.
 - Clouds that never move look wrong. Better none than made-up ones.
+- A telescope that floats in black space is not immersive. It has to stand somewhere, under a sky.
 - Auroras every single night look wrong, even if a faint ring is really there. Keep quiet nights faint.
 - Pausing must not change the zoom of the timeline.
 
@@ -391,6 +406,7 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 
 - Every map has its own starting longitude and direction. Check each against known landmarks, and check heights against colours. Charon's heights were half a turn off at first.
 - Relief maps hold the lean of the ground, which points down the slope.
+- Cities far apart may share a name. Keeping only the first of each once left Los Angeles in Chile and Sydney in Canada.
 - Pluto's great ice plain is flat, but its height map shows 100 to 200 m of noise there. Smooth the plain and keep the ice mountains.
 - Under Venus' clouds light comes from all sides, so nothing casts a shadow.
 - A coarse cloud film has no eye in its hurricanes. Say so.

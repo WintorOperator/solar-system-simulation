@@ -8,6 +8,7 @@ import { calendar, MONTHS } from './time.js';
 
 const SVG = 'http://www.w3.org/2000/svg', RAD = Math.PI / 180, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const WATER = new Set(['ocean', 'sea', 'gulf', 'bay', 'lake', 'strait', 'sound', 'channel', 'fjord', 'reef', 'methane sea', 'methane lake', 'methane bay', 'methane strait', 'river', 'lakes', 'salt lake', 'buried lake', 'ocean trench', 'shallows', 'canal', 'loneliest place']);
+const POINTS = [['N', 0], ['E', 90], ['S', 180], ['W', 270], ['NE', 45], ['SE', 135], ['SW', 225], ['NW', 315]];
 const DOTS = new Set(['city', 'capital', 'landing site', 'volcano', 'plume', 'mountain', 'moonquake nest']), VAGUE = ['', 'The exact hour is not known.', 'The exact day is not known.', 'Only the year is known.'];
 // how much each kind of place matters when space is short, and the fewest pixels it needs to be worth naming
 const WEIGHT = { ocean: 1.6, continent: 2.2, country: 1.25, sea: 1.1, city: 1.05, desert: .9, 'mountain range': .95, islands: .7, island: .9, region: .7, peninsula: .6, plateau: .55, coast: .35, basin: .5, 'sea of lava': 1.7, 'ringed basin': 1.5, volcano: 1.8, 'landing site': 3, crater: .85, 'ring structure': .8, marking: .6, 'crater chain': .5, scarp: .6, plume: 2, mountain: 1.1 };
@@ -18,7 +19,7 @@ const SHARE = [null, { land: 1, water: 1 }, { land: 1, nature: 1, water: .6, riv
 const measure = document.createElement('canvas').getContext('2d'), FONT = { place: 'italic 500 15px Newsreader, Georgia, serif', large: 'italic 500 18px Newsreader, Georgia, serif', land: '500 16px Newsreader, Georgia, serif', city: '500 13px "Hanken Grotesk", sans-serif', world: '500 13.500px "Hanken Grotesk", sans-serif' };
 const day = u => { const c = calendar(u + 2451545); return `${c.day} ${MONTHS[c.month - 1]} ${c.year}`; };
 /** A stand-in that also has its own place on the page says whose place it has taken. */
-const titleOf = w => w.guest && w.as ? `${w.info.name} (${the(WORLDS[w.name].name)}’s place)` : w.info.name, beside = w => w.px * (w.type === 'hole' ? w.outer : w.outer > 1.6 ? 1.6 : 1) + 7;
+const titleOf = w => w.guest && w.as ? `${w.info.name} (${the(WORLDS[w.name].name)}’s place)` : w.info.name, beside = w => Math.max(w.ringed ? 18 : 0, w.px * (w.type === 'hole' ? w.outer : w.outer > 1.6 ? 1.6 : 1) + 7);
 const widths = new Map(), widthOf = (text, font) => { const k = font + text; let w = widths.get(k); if (w === undefined) { measure.font = FONT[font]; w = measure.measureText(text).width; widths.set(k, w); } return w; };
 
 export class Labels {
@@ -48,9 +49,11 @@ export class Labels {
 
     // the size of what was swapped out
     for (const { b, R, text, i } of this.#compared(cam)) { const r = () => this.#ringOf(b, R), small = r() < 2.5, words = small ? `${text} is smaller than this dot` : text; add({ id: `size-${i}-${small}`, text: words, cls: 'world', dx: 8, where: () => { const k = Math.max(2.5, r()) * Math.SQRT1_2 * (i ? -1 : 1); return [b.x + k, b.y - k]; } }, widthOf(words, 'world'), 15, false); }
+    // from the ground: the points of the compass, just below the horizon
+    if (cam.sky?.fov > 12) for (const [text, az] of POINTS) add({ id: 'to-' + text, text, cls: 'compass' + (text.length > 1 ? ' minor' : ''), dx: 0, dy: 17, where: () => { const s = stage.cam.sky, a = az * RAD; return s && this.#ahead([0, 1, 2].map(i => s.north[i] * Math.cos(a) + s.east[i] * Math.sin(a))); } }, widthOf(text, 'world') + 2, 15, true);
     // worlds: the bigger family members first
     if (show.worlds || cam.sky) {
-      const list = stage.order.filter(b => b.seen > .5 && b.z > 0 && b.px < (b.name === cam.focus ? 24 : 120) && b.name !== cam.skip && !(cam.sky && b.px > 26)); list.sort((p, q) => (q.name === this.picked) - (p.name === this.picked) || (q.name === cam.focus) - (p.name === cam.focus) || (!!p.parent - !!q.parent) || q.info.icon - p.info.icon);
+      const list = stage.order.filter(b => b.seen > .5 && b.z > 0 && b.px < (b.name === cam.focus ? 24 : 120) && b.name !== cam.skip && !(cam.sky && (b.px > 26 || b.name !== cam.sky.target && stage.eyes && stage.eyes.shows(b.type === 'star' ? -20 : stage.magnitude(b), b.name) < .3))); list.sort((p, q) => (q.name === this.picked) - (p.name === this.picked) || (q.name === cam.focus) - (p.name === cam.focus) || (!!p.parent - !!q.parent) || q.info.icon - p.info.icon);
       for (const w of list) {
         if (drawn.some(o => o !== w && o !== w.within && o.dist < w.dist && Math.hypot(o.x - w.x, o.y - w.y) < o.px * .98)) continue; const text = titleOf(w), k = widthOf(text, 'world');
         add({ id: `w-${w.name}-${w.guest?.key ?? ''}`, text, cls: w.parent && !w.guest ? 'moon' : 'world', world: w.name, dx: beside(w), where: () => [w.x, w.y], follow: w }, k, 15, false);
@@ -191,7 +194,7 @@ export class Labels {
     const { stage } = this, P = stage.starPlaces, { back } = cam; let n = 0;
     for (const [i, name] of stage.starNames) {
       if (n >= most) break; const x = P[i * 3] / 32767, y = P[i * 3 + 1] / 32767, z = P[i * 3 + 2] / 32767, depth = -(x * back[0] + y * back[1] + z * back[2]); if (depth < .1) continue;
-      const where = () => { const c = this.stage.cam, q = -(x * c.back[0] + y * c.back[1] + z * c.back[2]); return q <= 0 ? null : this.#bent([c.width / 2 + c.shift[0] + c.f * (x * c.right[0] + y * c.right[1] + z * c.right[2]) / q, c.height / 2 + c.shift[1] - c.f * (x * c.up[0] + y * c.up[1] + z * c.up[2]) / q]); }, p = where(); if (!p) continue;
+      if (cam.sky && (x * cam.sky.up[0] + y * cam.sky.up[1] + z * cam.sky.up[2] < .012 || stage.eyes?.shows(stage.starMag[i] / 25 - 1.5) < .5)) continue; const where = () => { const c = this.stage.cam, q = -(x * c.back[0] + y * c.back[1] + z * c.back[2]); return q <= 0 ? null : this.#bent([c.width / 2 + c.shift[0] + c.f * (x * c.right[0] + y * c.right[1] + z * c.right[2]) / q, c.height / 2 + c.shift[1] - c.f * (x * c.up[0] + y * c.up[1] + z * c.up[2]) / q]); }, p = where(); if (!p) continue;
       if ((stage.drawn ?? []).some(o => Math.hypot(o.x - p[0], o.y - p[1]) < o.px)) continue; if (add({ id: 'star-' + i, text: name, cls: 'star', dx: 7, where, star: name }, widthOf(name, 'city'), 14, false)) n++;
     }
   }
