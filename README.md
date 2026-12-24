@@ -19,7 +19,7 @@ It runs on phones and computers, with nothing to install.
 - **Fly to 31 worlds** and down to their mountains and craters, with 11,000 place names to find on the way.
 - **Follow 40 spacecraft,** from Mariner 2 to Artemis II, and ride along with the International Space Station and Hubble.
 - **Meet comets and asteroids.** Halley's comet on every visit since 1607, visitors from other stars, and Apophis skimming past Earth in 2029.
-- **Watch the weather.** Live clouds from satellite pictures, renewed every three hours, today's earthquakes and tonight's northern lights. Go back to every recorded tropical storm since 1842, to eruptions and to solar storms.
+- **Watch the weather.** Real clouds from satellite pictures, every recorded tropical storm since 1842, quakes, eruptions, solar storms and the northern lights they caused.
 - **Compare sizes.** Put a black hole, a giant star or another planet in any world's place.
 - **Look up.** See the sky from a place on Earth, with real stars and eclipses as they looked from there.
 - **Share a view.** A link brings others to the same moment and the same spot.

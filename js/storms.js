@@ -24,11 +24,8 @@ export function numbers(code) {
 export class Storms {
   /** rows: [name, season, basin, first day, points six hours apart, strongest wind in knots, lowest pressure, code]; famous: [row, title, sentence] */
   constructor({ rows, famous }) {
-    this.#sort(rows); this.famous = new Map(famous.map(([i, title, text]) => [i, { title, text }])); this.here = []; this.key = ''; this.group = null; this.fade = 0;
+    this.rows = rows; this.order = rows.map((_, i) => i).sort((a, b) => rows[a][3] - rows[b][3]); this.first = this.order.map(i => rows[i][3]); this.famous = new Map(famous.map(([i, title, text]) => [i, { title, text }])); this.tracks = new Map(); this.here = []; this.key = ''; this.group = null; this.fade = 0;
   }
-  #sort(rows) { this.rows = rows; this.order = rows.map((_, i) => i).sort((a, b) => rows[a][3] - rows[b][3]); this.first = this.order.map(i => rows[i][3]); this.tracks = new Map(); }
-  /** Newer tracks take the place of the stored ones from a certain day on. */
-  renew({ from, rows }) { this.#sort([...this.rows.filter(r => r[3] < from), ...rows]); this.key = ''; }
 
   /** Latitudes, longitudes (running on past 180°) and winds, every six hours. */
   track(i) {

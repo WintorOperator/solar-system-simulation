@@ -35,7 +35,7 @@ export class Nature {
       if (n >= MOST) break; const { r, kind, age } = e, la = r[3], lo = r[4]; if (la === null || la === undefined) continue; const p = this.shape(la, lo), q = [p[0], p[1], p[2] / sq], l = Math.hypot(...q), C = q.map(v => v / l);
       const w = kind === 'tsunami' ? r : r.wave; if (w && !wave && age >= 0 && age < 1.4 + Math.abs(rate) * 2) { if (w.map !== undefined) wave = [w.map % 5, Math.floor(w.map / 5), Math.min(age, 1.6) * 24, 1 - smooth(1.05, 1.5, age)]; else if (n < MOST - 1) { u.spotAt.value[n].set(...C, 2); u.spotLook.value[n].set(age * 24 * 700 / 6371, 1 - smooth(.10, .45, age), 0, 0); n++; } }
       let look = null;
-      if (kind === 'quake') { const m = r[5] ?? 7.5, R = clamp(10 ** (.42 * m - .75) / 6371, .012, .36); look = [R, 1, clock / 2.6 % 1, slow && r[2] === 0 && age > 0 && m >= 6.5 ? age * SURFACE : 0]; }
+      if (kind === 'quake') { const m = r[5] ?? 7.5, R = clamp(10 ** (.42 * m - .75) / 6371, .012, .36); look = [R, 1, clock / 2.6 % 1, slow && r[2] === 0 && age > 0 ? age * SURFACE : 0]; }
       else if (kind === 'eruption') { const v = r[5] ?? 3, ash = [0, 0, 0, 60, 170, 420, 800, 1300][clamp(v, 0, 7)] / 6371, d = Math.max(0, age); look = [ash * smooth(0, .25, d + (r[2] ? .2 : 0)), 1 - .8 * smooth(0, 6, e.rest), clock * .05 % 100, (1 - smooth(1.5, 5, d)) * (v > 3 ? .85 : .6)]; }
       else if (kind === 'fireball') { const s = age * 86400; look = [Math.min(.05, .006 * (r[5] || 1) ** .25), s < 0 ? 0 : slow && Math.abs(rate) < 2e-5 ? Math.exp(-s / 2.2) : 1, clock / 2 % 1, 0]; }
       else if (kind === 'notable' || kind === 'meteors') look = null;
