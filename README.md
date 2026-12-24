@@ -18,6 +18,7 @@ It runs on phones and computers, with nothing to install.
 - **Travel in time.** It opens at this very moment. Play, pause, speed up, run backwards, or jump to an eclipse, a landing or a hurricane.
 - **Fly to 31 worlds** and down to their mountains and craters, with 11,000 place names to find on the way.
 - **Follow 40 spacecraft,** from Mariner 2 to Artemis II, and ride along with the International Space Station and Hubble.
+- **Come down to famous places.** The Grand Canyon, Everest, the pyramids, Tycho, the Apollo 11 landing site and Olympus Mons, from measured heights and sharp photos.
 - **Look up from the ground.** Stand in any city, watch things rise and set, and see an eclipse darken the sky. Then pick up the telescope.
 - **Meet comets and asteroids.** Halley's comet on every visit since 1607, visitors from other stars, and Apophis skimming past Earth in 2029.
 - **Watch the weather.** Real clouds from satellite pictures, every recorded tropical storm since 1842, quakes, eruptions, solar storms and the northern lights they caused.

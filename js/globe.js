@@ -90,10 +90,10 @@ export function shaper({ radii: [a, b, c], kind = 'centre', lumps = null }) {
   };
 }
 
-function patchGeometry(shape, lat1, lon0, dLat, dLon, nx = GRID, ny = GRID) {
+function patchGeometry(shape, lat1, lon0, dLat, dLon, nx = GRID, ny = GRID, hem = 0) {
   // (nx+3) x (ny+3) points: the outer ring is a skirt that hides hairline gaps between neighbours of different sharpness
   const w = nx + 3, h = ny + 3, p = new Float32Array(w * h * 3), n = new Float32Array(w * h * 3), uv = new Float32Array(w * h * 2), geo = new Float32Array(w * h * 2), index = [];
-  const drop = 1 - Math.min(.02, dLon * RAD * .006);
+  const drop = 1 - Math.max(Math.min(.02, dLon * RAD * .006), hem);          // hem: longer skirts where the ground is steep
   for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k++) {
     const x = Math.min(1, Math.max(0, (i - 1) / nx)), y = Math.min(1, Math.max(0, (j - 1) / ny)), skirt = i === 0 || j === 0 || i === w - 1 || j === h - 1 ? drop : 1, q = shape(lat1 - y * dLat, lon0 + x * dLon);
     p[k * 3] = q[0] * skirt; p[k * 3 + 1] = q[1] * skirt; p[k * 3 + 2] = q[2] * skirt; n[k * 3] = q[3]; n[k * 3 + 1] = q[4]; n[k * 3 + 2] = q[5];
@@ -123,15 +123,15 @@ export class Globe {
 
   #patch(L, c, r) {
     const key = `${L}/${c}/${r}`; let p = this.patches.get(key); if (p) return p;
-    const dLon = 360 / across(L), dLat = 180 / down(L), lon0 = -180 + c * dLon, lat1 = 90 - r * dLat, own = { mapFade: { value: 1 }, mapOld: { value: null }, mapOldRect: { value: new THREE.Vector4() }, patchSpan: { value: new THREE.Vector2(1 / across(L), 1 / down(L)) } }, { land } = this, grid = land && L ? this.grid : GRID, high = land ? land.peak(lat1, lon0, dLat, dLon) : 0;
+    const dLon = 360 / across(L), dLat = 180 / down(L), lon0 = -180 + c * dLon, lat1 = 90 - r * dLat, own = { ...(this.shared.slopeMax ? { slopeMax: { value: this.shared.slopeMax.value } } : {}), mapFade: { value: 1 }, mapOld: { value: null }, mapOldRect: { value: new THREE.Vector4() }, patchSpan: { value: new THREE.Vector2(1 / across(L), 1 / down(L)) } }, { land } = this, grid = land && L ? this.grid : GRID, high = land ? land.peak(lat1, lon0, dLat, dLon) : 0;
     if (land) Object.assign(own, land.slots());
     for (const l of this.layers) { own[l.slot] = { value: l.blank ?? this.tiles.blank }; own[l.slot + 'Rect'] = { value: new THREE.Vector4(0, 0, 1, 1) }; }
-    const mat = material(surface, { ...this.shared, ...own }, { defines: this.defines, depthTest: true, depthWrite: true }), geometry = patchGeometry(this.shape, lat1, lon0, dLat, dLon, L ? grid : 96, L ? grid : 48);
+    const mat = material(surface, { ...this.shared, ...own }, { defines: this.defines, depthTest: true, depthWrite: true }), geometry = patchGeometry(this.shape, lat1, lon0, dLat, dLon, L ? grid : 96, L ? grid : 48, L > 6 && land?.places ? 5e-4 : 0);
     const mesh = new THREE.Mesh(geometry, mat); mesh.frustumCulled = false; mesh.matrixAutoUpdate = false; mesh.visible = false; this.group.add(mesh);
     // a bounding ball, from corners, edges and middle
     const pts = []; for (let j = 0; j <= 2; j++) for (let i = 0; i <= 2; i++) pts.push(this.shape(lat1 - j / 2 * dLat, lon0 + i / 2 * dLon));
     const mid = L ? pts[4].slice(0, 3) : [0, 0, 0], size = L ? Math.max(...pts.map(q => Math.hypot(q[0] - mid[0], q[1] - mid[1], q[2] - mid[2]))) * 1.02 + high : 1.05, len = Math.hypot(...mid) || 1;
-    p = { key, L, c, r, mesh, own, mid, size, dir: mid.map(v => v / len), turn: L ? Math.min(Math.PI, 2 * Math.asin(Math.min(1, size / 2 / len)) * 1.05) + Math.sqrt(2 * high) : Math.PI, at: { lat1, lon0, dLat, dLon }, first: true, used: 0 }; this.patches.set(key, p); return p;
+    p = { key, L, c, r, mesh, own, mid, size, flat: { mid: mid.slice(), size: size - high }, dir: mid.map(v => v / len), turn: L ? Math.min(Math.PI, 2 * Math.asin(Math.min(1, size / 2 / len)) * 1.05) + Math.sqrt(2 * high) : Math.PI, at: { lat1, lon0, dLat, dLon }, first: true, used: 0 }; this.patches.set(key, p); return p;
   }
 
   /** Choose patches for this view. eye: camera in radii, planes: view edges in the same frame, focal: screen pixels per radian. */
@@ -143,8 +143,9 @@ export class Globe {
         if (Math.acos(Math.max(-1, Math.min(1, p.dir[0] * up[0] + p.dir[1] * up[1] + p.dir[2] * up[2]))) > over + p.turn + .03) return;
         for (const q of planes) if (q[0] * m[0] + q[1] * m[1] + q[2] * m[2] + q[3] < -p.size) return;
       }
+      const spot = this.#spot(p); if (spot && L > 4 && p.fitted !== (spot.low ?? spot)) this.#fit(p, spot); const sharp = spot ? Math.max(spot.c, spot.n) : this.sharp, deepest = spot ? sharp + 2 : this.deepest;
       const near = Math.max(d - 1.002, Math.hypot(eye[0] - m[0], eye[1] - m[1], eye[2] - m[2]) - p.size, 1e-4), pixels = focal / near, map = (2048 << L) / (2 * Math.PI);
-      if (L < this.deepest && (this.land && !L ? pixels > 30 : L < this.sharp ? pixels > map * 1.15 : pixels > map * (this.land ? 2.6 : 5))) { const C = L ? c * 2 : 0, R = L ? r * 2 : 0; for (let j = 0; j < 2; j++) for (let i = 0; i < (L ? 2 : 4); i++) visit(L + 1, C + i, R + j); return; }
+      if (L < deepest && (this.land && !L ? pixels > 30 : L < sharp ? pixels > map * 1.15 : pixels > map * (this.land ? 2.6 : 5))) { const C = L ? c * 2 : 0, R = L ? r * 2 : 0; for (let j = 0; j < 2; j++) for (let i = 0; i < (L ? 2 : 4); i++) visit(L + 1, C + i, R + j); return; }
       pick.push([p, pixels / map, near]);
     };
     visit(0, 0, 0);
@@ -156,6 +157,11 @@ export class Globe {
     if (this.land) for (const p of this.patches.values()) if (p.land && p.used < now - 4000) this.land.drop(p);
   }
 
+  /** Bound a patch of a famous place by the lowest and highest ground in it, or it would seem nearer than it is and split for nothing. */
+  #fit(p, spot) { const [lo, hi] = this.land.span(p.at, spot), km = this.land.km, k = 1 + (lo + hi) / 2 / km; for (let i = 0; i < 3; i++) p.mid[i] = p.flat.mid[i] * k; p.size = p.flat.size + (hi - lo) / 2 / km; p.fitted = spot.low ?? spot; }
+  /** The famous place this patch shows some of, if there is one with sharper maps. */
+  #spot(p) { const list = this.land?.places; if (p.spots !== list) { p.spots = list; const { lat1, lon0, dLat, dLon } = p.at; p.spot = list?.find(q => q.rect[0] < lon0 + dLon && q.rect[2] > lon0 && q.rect[1] < lat1 && q.rect[3] > lat1 - dLat) ?? null; } return p.spot; }
+
   hide() { for (const p of this.shown) p.mesh.visible = false; if (this.land && this.shown.size) for (const p of this.patches.values()) this.land.drop(p); this.shown = new Set(); }
 
   /** Give a patch the sharpest tiles that have arrived, and ask for better ones. */
@@ -166,7 +172,7 @@ export class Globe {
     for (const l of this.layers) {
       if (l.night && !dark) continue;                // city lights are only fetched where it is getting dark
       if (p.L) this.tiles.touch(`${l.folder}/${l.kind}0.webp`);
-      const want = l.slot === this.still ? 0 : Math.max(0, Math.min(p.L - (l.coarser ?? (this.thrifty && l.kind === 'n' ? 1 : 0)), l.top)); let got = null, L = want;
+      const deep = p.spot && this.land.deep[l.kind], within = deep && p.L >= deep && (l.slot === 'map' || l.slot === 'slopes'), want = within ? Math.min(p.L, p.spot[l.kind]) : l.slot === this.still ? 0 : Math.max(0, Math.min(p.L - (l.coarser ?? (this.thrifty && l.kind === 'n' ? 1 : 0)), l.top)); let got = null, L = want;
       for (; L >= 0; L--) {
         const k = p.L - L, c = L ? p.c >> k : 0, r = L ? p.r >> k : 0, path = L ? `${l.folder}/${l.kind}${L}-${c}-${r}.webp` : small && l.slot === 'map' ? `${l.folder}/s.webp` : `${l.folder}/${l.kind}0.webp`;
         const t = L === want || L === 0 ? this.tiles.get(path, (L === 0 ? 50 : 1) * urgency * (l.weight ?? 1), { colour: l.colour !== false, single: l.single, wrap: L === 0, keep: small && l.slot === 'map' && L === 0 }) : this.tiles.has(path) ? this.tiles.get(path, urgency) : null;
@@ -179,7 +185,7 @@ export class Globe {
       const x = (p.c - got.c * nx) / nx, y = (p.r - got.r * ny) / ny, w = 1 / nx, h = 1 / ny;
       if (l.slot === 'map') { if (!p.first) { u.mapOld.value = u.map.value; u.mapOldRect.value.copy(rect); p.fadeFrom = now; u.mapFade.value = 0; } else { u.mapOld.value = got.t; u.mapFade.value = 1; } p.first = false; }
       if (got.L) rect.set(GUTTER + x * SPAN, GUTTER + y * SPAN, w * SPAN, h * SPAN); else rect.set(x, y, w, h);
-      u[l.slot].value = got.t;
+      u[l.slot].value = got.t; if (l.slot === 'slopes' && u.slopeMax) u.slopeMax.value = within && got.L >= deep ? p.spot.slope : this.shared.slopeMax.value;
     }
     if (own.mapFade.value < 1) own.mapFade.value = Math.min(1, (now - p.fadeFrom) / 350); else own.mapOld.value = own.map.value;
   }
