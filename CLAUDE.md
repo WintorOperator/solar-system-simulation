@@ -9,7 +9,7 @@ An accurate, educational 3D solar system that runs in a web browser. Plain JavaS
 - **Accuracy comes first.** Positions, dates, names, sizes and events come from published records, never from memory. Note the source. Where something is estimated, rebuilt, drawn or only planned, the page says so.
 - **One wording for everyone:** plain words that suit a child and an expert alike. British spelling.
 - **The design is settled.** It is described under "How it looks" in `plan.md`. Don't restyle it.
-- **Live weather, forecasts and future projections** wait until the owner has decided how they should work.
+- **Live data** is collected by a job on GitHub (see "Live data" in `plan.md`). A cloud forecast waits until the owner has decided.
 - **Nothing personal** in any file or commit message. The project is meant to be public.
 - **Size:** under 1 GB altogether and under 100 MB per file, the limits of GitHub Pages and GitHub. Save big files only when they are final, because every version stays in the history.
 - **GitHub is the only host.** Ask the owner before adding an outside service, and before anything that can't be undone.
@@ -27,7 +27,7 @@ Run `python -m http.server 8000` in this folder and open `http://localhost:8000`
 1. Run `python build/offline/list.py`. It writes `offline.json`. Without it, visitors keep the old version for use without internet.
 2. Look at what changed, on a phone-sized and a desktop-sized window.
 3. Update `plan.md`, and `README.md` if visitors would notice the difference.
-4. Commit to `main`. The website follows a few minutes later.
+4. Commit to `main`. The website follows a few minutes later. Leave the branch `live` alone: the job rewrites it every three hours.
 
 ## Easy to get wrong
 

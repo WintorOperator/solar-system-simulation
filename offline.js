@@ -1,5 +1,6 @@
 // Lets the page open without internet, from what is kept on this device. js/keep.js decides what that is; this file only hands it out.
 // The page and its records are always asked for on the internet first, so that a new version shows at once. Maps, films and music come from the device when they are there.
+const LIVE = /^https:\/\/raw\.githubusercontent\.com\/[^/]+\/solar-system-simulation\/live\//;
 const SHELF = 'solar-system', HOME = new URL('./', self.location.href).href, LIST = HOME + 'offline.json', FAR = /^https:\/\/(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//, BIG = /^(maps|finest|audio)\//;
 const shelf = () => caches.open(SHELF), after = ms => new Promise(r => setTimeout(r, ms));
 // the files of the version kept here: name → [bytes, fingerprint]
@@ -9,7 +10,7 @@ self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('message', e => { if (e.data === 'list') list = null; });
 self.addEventListener('fetch', e => {
-  const q = e.request, far = FAR.test(q.url); if (q.method !== 'GET' || q.headers.has('x-keep') || !far && !q.url.startsWith(HOME)) return;
+  const q = e.request; if (LIVE.test(q.url)) { e.respondWith(fresh(q)); return; } const far = FAR.test(q.url); if (q.method !== 'GET' || q.headers.has('x-keep') || !far && !q.url.startsWith(HOME)) return;
   e.respondWith(far ? fromFar(q) : fromHome(q, decodeURIComponent(new URL(q.url).pathname.slice(new URL(HOME).pathname.length)) || 'index.html'));
 });
 
@@ -17,6 +18,12 @@ self.addEventListener('fetch', e => {
 async function fromFar(q) {
   const s = await shelf(), had = await s.match(q.url, { ignoreVary: true }); if (had) return had;
   const r = await fetch(q); if (r.ok) { const copy = r.clone(); s.put(q.url, copy).catch(() => {}); } return r;
+}
+
+/** Live data: the list is always asked for anew; the files it names never change. */
+async function fresh(q) {
+  const s = await shelf(), list = q.url.endsWith('/index.json'), had = await s.match(q.url, { ignoreVary: true }); if (had && !list) return had;
+  try { const r = await fetch(q); if (r.ok) { const copy = r.clone(); s.put(q.url, copy).catch(() => {}); } return r; } catch (e) { if (had) return had; throw e; }
 }
 
 async function fromHome(q, name) {

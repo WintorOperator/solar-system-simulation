@@ -43,8 +43,15 @@ export class Keeper {
     await this.#keep(this.#lacks(true, files), files); for (const url of await this.#far()) if (!this.on.has(url)) { await this.shelf.put(url, await this.#get(url)); this.on.add(url); }
     await this.shelf.put(LIST, new Response(text, { headers: { 'content-type': 'application/json' } })); this.files = files; this.ready = true; for (const r of await navigator.serviceWorker.getRegistrations()) r.active?.postMessage('list');
     for (const url of this.on) if (url.startsWith(HOME) && url !== LIST) { const [name, mark] = url.slice(HOME.length).split('?'); if (files[name]?.[1] !== mark) { await this.shelf.delete(url); this.on.delete(url); } } this.onchange?.();
-    const seen = performance.getEntriesByType('resource').map(e => e.name.startsWith(HOME) ? e.name.slice(HOME.length) : '').filter(n => files[n] && !n.startsWith('audio/') && !this.on.has(this.key(n))); await this.#keep([...new Set(seen)], files);
+    await this.#fresh().catch(() => {}); const seen = performance.getEntriesByType('resource').map(e => e.name.startsWith(HOME) ? e.name.slice(HOME.length) : '').filter(n => files[n] && !n.startsWith('audio/') && !this.on.has(this.key(n))); await this.#keep([...new Set(seen)], files);
     if (this.all) await this.#keep(this.#lacks(false).sort((a, b) => a.startsWith('finest/') - b.startsWith('finest/') || files[a][0] - files[b][0]), files, () => this.all);
+  }
+  /** The live data: its list, the files it names and the last two days of clouds. Files that no list names any more go. */
+  async #fresh() {
+    const old = /^(https:\/\/raw\.githubusercontent\.com\/.*\/live\/)(.*)$/, base = [...performance.getEntriesByType('resource').map(e => e.name), ...this.on].map(u => old.exec(u)?.[1]).find(Boolean); if (!base) return;
+    const r = await fetch(base + 'index.json'), text = await r.clone().text(), list = JSON.parse(text), { swarms, ...files } = list.files; await this.shelf.put(base + 'index.json', r);
+    for (const n of [...Object.values(files), ...(list.clouds?.parts.slice(-2) ?? [])]) if (!this.on.has(base + n)) { const q = await fetch(base + n); if (q.ok) { await this.shelf.put(base + n, q); this.on.add(base + n); } }
+    for (const url of this.on) { const n = old.exec(url)?.[2]; if (n && n !== 'index.json' && !text.includes(n)) { await this.shelf.delete(url); this.on.delete(url); } }
   }
   async #get(url, cache = 'default') { const r = await fetch(url, FAR.test(url) ? { cache } : { ...PASS, cache }); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r; }
   /** Fetch files, four at a time, and keep those that are what the list says. */
