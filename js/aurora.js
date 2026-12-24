@@ -11,20 +11,15 @@ const POLE = [[1900, 78.61, -68.79], [1925, 78.55, -68.27], [1950, 78.47, -68.85
 
 export class Aurora {
   /** record: {from, kp} one letter for every three hours; great: storms from before the record, [day, strength]. */
-  constructor(record, great = []) { Object.assign(this, { record, great }); this.level = 2.3; this.known = false; this.fresh = null; this.clock = 0; this.mesh = null; }
+  constructor(record, great = []) { Object.assign(this, { record, great }); this.level = 2.3; this.known = false; this.clock = 0; this.mesh = null; }
 
   /** The famous solar storms from before the record: strong lights on the nights they were seen. */
   remember(storms) { this.great = storms.filter(s => s[0] < this.record.from).map(s => [s[0], /Carrington|1872|1921/.test(s[3]) ? 9 : 8.3]); }
 
-  /** Values that arrived after the record was stored: kp, measured; soon, NOAA's prediction for the next three days. */
-  renew({ kp, soon }) { this.fresh = { kp, soon }; }
-  /** Kp at a moment. known tells whether it was measured (true) or predicted ('soon'). */
+  /** Kp at a moment. known tells whether it was measured. */
   at(t) {
-    const u = civilJD(t) - 2451545, look = r => { if (!r?.kp) return null; const x = (u - r.from) * 8 - .5, i = Math.floor(x), read = k => { const c = r.kp.charCodeAt(k) - 48; return c >= 0 && c <= 27 ? c / 3 : null; }; if (i < 0 || i >= r.kp.length - 1) return null; const a = read(i), b = read(i + 1); return a !== null && b !== null ? a + (b - a) * (x - i) : null; };
-    const f = this.fresh, v = look(f?.kp) ?? look(this.record); if (v !== null) { this.known = true; return v; }
-    if (f?.soon?.kp && f.kp?.kp) {          // from the last measurement into the prediction
-      const w = look(f.soon), end = f.kp.from + (f.kp.kp.length - .5) / 8, begin = f.soon.from + .5 / 8, last = r => (r.charCodeAt(r.length - 1) - 48) / 3; if (w !== null) { this.known = 'soon'; return w; } if (u >= end && u <= begin && begin - end < 2.5) { this.known = 'soon'; const a = last(f.kp.kp), b = (f.soon.kp.charCodeAt(0) - 48) / 3; return a + (b - a) * (u - end) / (begin - end); }
-    }
+    const u = civilJD(t) - 2451545, { from, kp } = this.record, x = (u - from) * 8 - .5, i = Math.floor(x), read = k => { const c = kp.charCodeAt(k) - 48; return c >= 0 && c <= 27 ? c / 3 : null; };
+    if (i >= 0 && i < kp.length - 1) { const a = read(i), b = read(i + 1); if (a !== null && b !== null) { this.known = true; return a + (b - a) * (x - i); } }
     this.known = false; let k = 2.2; for (const [d, strength] of this.great) { const far = Math.abs(u - d); if (far < 1.6) k = Math.max(k, k + (strength - k) * smooth(1.6, .55, far)); } return k;
   }
 

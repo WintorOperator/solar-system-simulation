@@ -24,16 +24,8 @@ export class SunLife {
     this.cmes = [...cmes.filter(c => c[6] !== null || c[2] !== null), ...old].sort((a, b) => a[0] - b[0]);
   }
 
-  /** Newer records take the place of the stored ones from a certain day on: spots, flares and clouds of gas. */
-  renew(fresh) {
-    this.fresh = fresh; const from = fresh.spots?.from ?? fresh.kp?.from; if (!from) return; this.flares = [...this.flares.filter(f => f[0] < from), ...(fresh.flares ?? [])]; this.cmes = [...this.cmes.filter(c => c[0] < from), ...(fresh.cmes ?? [])]; if (this.spots) this.#join();
-  }
-  #join() { const f = this.fresh?.spots; if (!f || f.until <= this.spots.until) return; this.spots = { ...this.spots, rows: [...this.spots.rows.filter(r => r[0] < f.from), ...f.rows], until: f.until }; this.layouts.clear(); }
-  /** Magnetic storms since the list was stored, and clouds that are still expected at Earth. */
-  news(u) { return [...(this.fresh?.storms ?? []).map(s => [tOf(s[0]), 'solarstorm', s[3], s[4], s[1], s[2], s[5], false]), ...this.cmes.filter(c => c[7] && c[6] > u).map(c => [tOf(c[6]), 'solarstorm', 'A cloud from the Sun may arrive', 'NASA expects its edge at Earth about now. Such forecasts are often half a day off, and it may still miss', null, null, null, 1])]; }
-
   /** The daily sunspot record, fetched when the Sun is first looked at. */
-  load(url, done) { this.asked ??= fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { this.spots = d; this.#join(); done?.(); }).catch(e => { this.asked = null; console.warn('Sunspots did not load', e); }); }
+  load(url, done) { this.asked ??= fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { this.spots = d; done?.(); }).catch(e => { this.asked = null; console.warn('Sunspots did not load', e); }); }
 
   /** A date outside the record borrows the same part of the eleven-year cycle from inside it, a whole number of turns away. */
   #lend(u) {
@@ -73,7 +65,7 @@ export class SunLife {
   flareTitle(f) { return `${f[1].replace('.0', '')} solar flare`; }
   tellFlare(f) { return [`An explosion on the Sun, brightest on ${day(f[0])}. X is the strongest class, and each step in the number adds as much again`, 'Its X-rays reached Earth in about eight minutes and disturbed radio on the daytime side']; }
   cloudTitle(c) { return 'Solar storm cloud'; }
-  tellCloud(c) { return [`Billions of tonnes of hot gas, thrown out on ${day(c[0])}${c[5] ? ` with an ${c[5]} flare` : ''}. ${c[2] === null && !c.measured ? 'Its speed is worked out from the time it took' : `It left at about ${thousands(c[1])} km a second`}`, c[7] ? `NASA expected it near Earth ${span((c[6] - c[0]) * 24)} later, on ${day(c[6])}. That is a forecast, often half a day off, and such clouds can also miss` : c[6] !== null ? `It reached Earth after ${span((c[6] - c[0]) * 24)}, on ${day(c[6])}` : c[4] ? 'No arrival at Earth was recorded' : 'It left from the far side, away from Earth', 'Real clouds are very thin and hard to see; this one is drawn brighter, with a simple rounded shape']; }
+  tellCloud(c) { return [`Billions of tonnes of hot gas, thrown out on ${day(c[0])}${c[5] ? ` with an ${c[5]} flare` : ''}. ${c[2] === null && !c.measured ? 'Its speed is worked out from the time it took' : `It left at about ${thousands(c[1])} km a second`}`, c[6] !== null ? `It reached Earth after ${span((c[6] - c[0]) * 24)}, on ${day(c[6])}` : c[4] ? 'No arrival at Earth was recorded' : 'It left from the far side, away from Earth', 'Real clouds are very thin and hard to see; this one is drawn brighter, with a simple rounded shape']; }
   /** For the list of events: the great geomagnetic storms, and flares of class X10 and more. */
   events() {
     const flares = this.flares.filter(f => strength(f[1]) >= 1000); return [...this.storms.map((s, i) => [tOf(s[0]), 'solarstorm', s[3], s[4], s[1], s[2], s[5], Math.abs(s[0] - Math.round(s[0])) < 1e-6 && s[0] < -53000]), ...flares.map(f => [tOf(f[0]), 'flare', f[1], f[2], f[3], f[6]])];

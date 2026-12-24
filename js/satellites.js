@@ -25,20 +25,12 @@ export class Satellites {
     const x = a * (Math.cos(E) - e), y = a * Math.sqrt(1 - e * e) * Math.sin(E), cw = Math.cos(W), sw = Math.sin(W), p = x * cw - y * sw, q = x * sw + y * cw, ci = Math.cos(i), cn = Math.cos(N), sn = Math.sin(N); return [p * cn - q * ci * sn, p * sn + q * ci * cn, q * Math.sin(i)];
   }
 
-  /** Paths measured later: catalogue number → a list of two-line sets, oldest first. */
-  renew(sets) {
-    for (const c of this.rows) if (c.rec && sets[c.id]) { const own = c.sets?.[0] ?? { rec: c.rec, epoch: c.epoch, el: c.el }, more = sets[c.id].map(l => { const rec = this.sgp4.twoline2satrec(...l); return { rec, epoch: rec.jdsatepoch + (rec.jdsatepochF ?? 0) - 2451545, el: { i: rec.inclo, node: rec.nodeo, w: rec.argpo, e: rec.ecco, M: rec.mo, n: rec.no * 1440 } }; }).filter(s => s.epoch > own.epoch + .01); c.sets = [own, ...more]; c.near = null; }
-  }
-  /** Work with the path that was measured nearest to this date. */
-  #pick(c, u) { if (!c.sets || c.near !== null && Math.abs(u - c.near) < .25) return; c.near = u; Object.assign(c, c.sets.reduce((a, b) => Math.abs(b.epoch - u) < Math.abs(a.epoch - u) ? b : a)); }
-
   /** Place in space, km from Earth's centre in a frame that does not turn; sure: measured, not estimated. */
   place(c, u) {
-    this.#pick(c, u);
     const d = u - c.epoch; if (c.rec && Math.abs(d) < 45) { const s = this.sgp4.sgp4(c.rec, d * 1440); if (s?.position) return [s.position.x, s.position.y, s.position.z]; }
     return this.#drift(c.el, d);
   }
-  sure(c, u) { this.#pick(c, u); return !!c.rec && Math.abs(u - c.epoch) <= SURE; }
+  sure(c, u) { return !!c.rec && Math.abs(u - c.epoch) <= SURE; }
   /** The same, turning with the ground, in Earth radii along the axis the globe is drawn with. */
   fixed(c, u, g = turn(u)) { const p = this.place(c, u), s = Math.sin(g), k = Math.cos(g); return [(p[0] * k + p[1] * s) / RE, (p[1] * k - p[0] * s) / RE, p[2] / RE]; }
   spin(u) { return turn(u); }
