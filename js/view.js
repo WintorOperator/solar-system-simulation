@@ -52,7 +52,7 @@ export class View {
 
   /** Closest the camera may come: where the real photographs run out of detail. */
   closest(name, lat, lon) {
-    const b = this.body(name); const near = b.type === 'world' && !b.under && this.stage.reaches(b) ? Math.max(FAR[b.as].dot / 1000 * this.f / 3.4, !this.stage.raised(b) ? 12 : b.as === 'earth' ? 2 : 4) : 0; if (near && b.as === 'earth') return near; const far = near || this.#nearest(name), list = !b.under && this.stage.raised(b) && this.stage.places?.[b.as]; if (!list?.length || !b.M[8] && lat === undefined) return far;
+    const b = this.body(name); const near = b.type === 'world' && this.stage.reaches(b) ? Math.max(FAR[b.as].dot / 1000 * this.f / 3.4, !this.stage.raised(b) ? 12 : b.as === 'earth' ? 2 : 4) : 0; if (near && b.as === 'earth') return near; const far = near || this.#nearest(name), list = !b.under && this.stage.raised(b) && this.stage.places?.[b.as]; if (!list?.length || !b.M[8] && lat === undefined) return far;
     if (lat === undefined) { if (name !== this.focus) return far; [lat, lon] = this.#over(b); } let least = far;
     for (const q of list) { const [W, S, E, N] = q.rect, k = 111.2 * b.R / 6371, x = Math.max(0, W - lon, lon - E) * k * Math.cos(lat * RAD), y = Math.max(0, S - lat, lat - N) * k, dot1 = 2 * Math.PI * b.R / (2048 << q.c); least = Math.min(least, Math.max(dot1 * this.f / 3.4, .8) + Math.hypot(x, y) * 1.3); } return least;
   }
@@ -62,7 +62,7 @@ export class View {
   latFrom(name, lat, back = false) { const b = this.body(name); return b.info.level ? Math.atan(Math.tan(lat) * (b.radii[2] / b.R) ** (back ? -2 : 2)) : lat; }
   /** How far the ground is from the centre in this direction. Close to a famous place its real height counts. */
   #foot(b, n, range) {
-    const d = into(b.M, n), r = 1 / Math.hypot(d[0] / b.radii[0], d[1] / b.radii[1], d[2] / b.radii[2]), k = 1 - smooth(40, 150, range); if (k <= 0 || b.under || !b.globe?.land?.places) return r; const e = b.globe.land.exact(...this.#over(b, n)); return e ? r + e[0] * e[1] * k : r;
+    const d = into(b.M, n), r = 1 / Math.hypot(d[0] / b.radii[0], d[1] / b.radii[1], d[2] / b.radii[2]), k = 1 - smooth(40, 150, range); const { land } = b.globe ?? {}; if (k <= 0 || !(land?.far || !b.under && land?.places)) return r; const e = land.exact(...this.#over(b, n)); return e ? r + e[0] * e[1] * k : r;
   }
   #nearest(name) {
     const b = this.body(name); if (b.type !== 'world') return b.R * (b.type === 'star' ? b.guest ? 1.2 : .045 : { planet: .8, hole: .35, craft: b.visitor ? 1.25 : .55 }[b.type]); const i = this.stage.index[(b.under && b.info.under ? b.info.under : b.info).layers[0].folder], texel = 2 * Math.PI * b.R / (2048 << Math.max(i.c, i.best && (this.stage.how.finest || this.stage.how.far && FAR[b.as]) ? i.best.c ?? 0 : 0)), land = this.stage.raised(b);
@@ -83,7 +83,7 @@ export class View {
   pose(s) {
     const b = this.body(s.focus), F = frameOf(b, s.frame), cl = Math.cos(s.lat), sl = Math.sin(s.lat), co = Math.cos(s.lon), so = Math.sin(s.lon), n = out(F, [cl * co, cl * so, sl]), e = out(F, [-so, co, 0]), u = out(F, [-sl * co, -sl * so, cl]);
     const h = add(mul(u, Math.cos(s.heading)), e, Math.sin(s.heading)), tilt = this.leaning(s), r = this.#foot(b, n, s.range);
-    const back = add(mul(n, Math.cos(tilt)), h, -Math.sin(tilt)), upward = add(mul(h, Math.cos(tilt)), n, Math.sin(tilt)); let C = add(mul(n, r), back, s.range); if (s.range < 150 && b.globe?.land?.places) { const l = len(C), q = mul(C, 1 / l), over = l - this.#foot(b, q, s.range), least = Math.min(.5, s.range * .2); this.clear = Math.max(over, least); if (over < least) C = mul(q, l + least - over); } else this.clear = 0;          // never inside a mountain
+    const back = add(mul(n, Math.cos(tilt)), h, -Math.sin(tilt)), upward = add(mul(h, Math.cos(tilt)), n, Math.sin(tilt)); let C = add(mul(n, r), back, s.range); if (s.range < 150 && (b.globe?.land?.places || b.globe?.land?.far)) { const l = len(C), q = mul(C, 1 / l), over = l - this.#foot(b, q, s.range), least = Math.min(.5, s.range * .2); this.clear = Math.max(over, least); if (over < least) C = mul(q, l + least - over); } else this.clear = 0;          // never inside a mountain
     return { C, back, up: upward, right: cross(upward, back), n, h };
   }
 

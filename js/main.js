@@ -56,7 +56,7 @@ async function start(saved = {}) {
   };
   // On its own address the page keeps its files on this device, so that it opens without internet. Inside claude.ai there is no room for that.
   let keeper = null; const keeps = window.top === window && 'serviceWorker' in navigator && 'caches' in window && !!crypto.subtle;
-  arrive().catch(e => console.warn('Extras:', e.message)).then(() => keeps && setTimeout(async () => { try { const { Keeper } = await import('./keep.js'); keeper = new Keeper(name => graphics.how.finest || !!graphics.how.far && /^finest\/(earth|mars|moon)\//.test(name)); globalThis.solar.keeper = keeper; await keeper.start(); } catch (e) { keeper = null; console.warn('Keeping files:', e.message); } }, 2500));
+  arrive().catch(e => console.warn('Extras:', e.message)).then(() => keeps && setTimeout(async () => { try { const { Keeper } = await import('./keep.js'); keeper = new Keeper(name => graphics.how.finest || !!graphics.how.far && /^finest\/(earth|mars|moon|mercury)\//.test(name)); globalThis.solar.keeper = keeper; await keeper.start(); } catch (e) { keeper = null; console.warn('Keeping files:', e.message); } }, 2500));
 
   // ---- sound: silent until the first tap, as browsers require, and off for good if muted at the top or switched off under Graphics and sound
   const sound = new Sound(); for (const kind of ['pointerup', 'touchend', 'keydown', 'click']) addEventListener(kind, () => sound.unlock(), { capture: true, passive: true });

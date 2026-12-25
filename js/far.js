@@ -1,6 +1,6 @@
-// Sharp photos of Earth, Mars and the Moon, and sharp heights of Earth, fetched square by square while zooming in. They come from open services,
+// Sharp photos of Earth, Mars, the Moon and Mercury, a sharp radar map of Venus, and sharp heights of Earth, fetched square by square while zooming in. They come from open services,
 // not from this website: photos of Earth from Sentinel-2 cloudless 2016 by EOX, of Mars from the Context Camera (Murray Lab, by way of Esri), of the
-// Moon from NASA's Moon Trek; heights from the Terrain Tiles on Amazon's open data. A few workers fetch and prepare them (one of them the heights,
+// Moon and Mercury from NASA's Trek; the radar map from the US Geological Survey; heights from the Terrain Tiles on Amazon's open data. A few workers fetch and prepare them (one of them the heights,
 // whose squares it shares between neighbours), so that moving stays smooth. Where a service does not answer, the page goes on with its own maps.
 
 /** The levels they add. first to c: colours; n: heights, from first on; lat: how far south and north; dot: metres a dot at the deepest level. */
@@ -8,6 +8,8 @@ export const FAR = {
   earth: { first: 6, c: 11, n: 10, lat: [-60, 83.5], dot: 9.6 },
   mars: { first: 4, c: 11, n: 0, lat: [-85, 85], dot: 5.1 },
   moon: { first: 5, c: 6, n: 0, lat: [-72, 72], dot: 83 },
+  mercury: { first: 3, c: 5, n: 0, lat: [-78, 78], dot: 234 },
+  venus: { first: 3, c: 8, n: 0, lat: [-85, 85], dot: 73 },
 };
 const able = typeof Worker === 'function' && typeof OffscreenCanvas === 'function' && typeof DecompressionStream === 'function' && !navigator.connection?.saveData;
 
