@@ -6,15 +6,18 @@ const canvas = (w, h) => new OffscreenCanvas(w, h).getContext('2d', { willReadFr
 /** Only a few things at a time are kept, the last ones used. */
 const store = most => { const m = new Map(); return (key, make) => { let v = m.get(key); if (v) m.delete(key); else { v = make(); v.catch?.(() => m.delete(key)); } m.set(key, v); if (m.size > most) m.delete(m.keys().next().value); return v; }; };
 
-// ---------------------------------------------------------------- photos
+// ---------------------------------------------------------------- photos of Earth
 const LIN = Float32Array.from({ length: 256 }, (_, i) => (i /= 255) < .04045 ? i / 12.92 : ((i + .055) / 1.055) ** 2.4), FIT = Float32Array.from({ length: 256 }, (_, i) => (i / 255) ** 2 * 4);
 const SHOW = Uint8Array.from({ length: 4097 }, (_, i) => Math.round(255 * ((i /= 4096) < .0031308 ? i * 12.92 : 1.055 * i ** (1 / 2.4) - .055))); let factors = null;
+
+/** The border of a square repeats its outermost dots. */
+function rim(g) { const m = g.canvas; g.drawImage(m, 8, 8, 1, 1024, 0, 8, 8, 1024); g.drawImage(m, 1031, 8, 1, 1024, 1032, 8, 8, 1024); g.drawImage(m, 0, 8, 1040, 1, 0, 0, 1040, 8); g.drawImage(m, 0, 1031, 1040, 1, 0, 1032, 1040, 8); }
 
 async function photo(L, c, r) {
   const g = canvas(1040, 1040), jobs = []; factors ??= picture(`${HOME}maps/earth/far.webp`).catch(e => { factors = null; throw e; });
   for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) jobs.push(picture(`${PHOTO}/${L + 2}/${r * 4 + j}/${c * 4 + i}.jpg`).then(m => { g.drawImage(m, 8 + i * 256, 8 + j * 256); m.close(); }));
   const [k] = await Promise.all([factors, ...jobs]), edge = g.canvas;
-  g.drawImage(edge, 8, 8, 1, 1024, 0, 8, 8, 1024); g.drawImage(edge, 1031, 8, 1, 1024, 1032, 8, 8, 1024); g.drawImage(edge, 0, 8, 1040, 1, 0, 0, 1040, 8); g.drawImage(edge, 0, 1031, 1040, 1, 0, 1032, 1040, 8);
+  rim(g);
   // the factors that bring its colours to those of our map, over some 10 km; from close by, the photo keeps more of its own hue
   const S = 1040, n = 4096 / (2 << L), f = canvas(S, S), x = c * n - n / 128, y = r * n - n / 128, w = n * S / 1024; f.imageSmoothingQuality = 'high'; f.drawImage(k, x, y, w, w, 0, 0, S, S);
   const shot = g.getImageData(0, 0, S, S), d = shot.data, q = f.getImageData(0, 0, S, S).data, own = Math.min(.45, Math.max(0, (L - 6) * .15));
@@ -26,6 +29,35 @@ async function photo(L, c, r) {
     d[i] = SHOW[Math.min(4096, R * a * 4096 | 0)]; d[i + 1] = SHOW[Math.min(4096, G * b * 4096 | 0)]; d[i + 2] = SHOW[Math.min(4096, B * e * 4096 | 0)];
   }
   g.putImageData(shot, 0, 0); return { image: edge.transferToImageBitmap() };
+}
+
+// ---------------------------------------------------------------- photos of Mars and the Moon
+/** at: address of a square of the service at its level z; size: its dots along a side; up: how much deeper their level is called than ours; per: their squares along one of ours.
+ *  ours: the level and folder of our own map, which gives the colours; mid: their level of about 330 m a dot, as fine as our hills; fine, broad: how strongly what is finer and what is wider than that comes through (their contrast is weak on Mars, and evened out round grey);
+ *  hue: a coarser map of ours for the colours alone, because close up the packing of the finer one shows as blocks. */
+const OTHER = {
+  mars: { at: (z, r, c) => `https://astro.arcgis.com/arcgis/rest/services/OnMars/CTX/MapServer/tile/${z}/${r}/${c}`, size: 512, up: 1, per: 2, ours: [3, 'maps/mars/c3'], mid: 6, blank: 12, fine: 4, broad: 1.4, grey: 131, hue: 'maps/mars/c1' },
+  moon: { at: (z, r, c) => `https://trek.nasa.gov/tiles/Moon/EQ/LRO_WAC_Mosaic_Global_303ppd_v02/1.0.0/default/default028mm/${z}/${r}/${c}.jpg`, size: 256, up: 2, per: 4, ours: [4, 'finest/moon/c4'], mid: 6, blank: 0, fine: 1, broad: 0, grey: 0 },
+};
+const wider = store(24), mine = store(6);
+/** Our square and its border out of a coarser level of theirs, smoothly enlarged. Neighbours lend a few dots, so that no edge shows. */
+async function coarse(w, world, z, L, c, r) {
+  const n = w.per * w.size / 2 ** (L + w.up - z), x = c * n - n / 128, y = r * n - n / 128, wide = n * 1040 / 1024, X = Math.floor(x) - 3, Y = Math.floor(y) - 3, E = Math.ceil(wide) + 7, across = 2 << z, g = canvas(E, E), jobs = [];
+  for (let j = Math.floor(Y / w.size); j <= Math.floor((Y + E) / w.size); j++) for (let i = Math.floor(X / w.size); i <= Math.floor((X + E) / w.size); i++) { if (j < 0 || j >= across / 2) continue; const k = (i % across + across) % across; jobs.push(wider(`${world}/${z}/${j}/${k}`, () => picture(w.at(z, j, k))).then(m => g.drawImage(m, i * w.size - X, j * w.size - Y))); }
+  await Promise.all(jobs); const f = canvas(1040, 1040); f.imageSmoothingQuality = 'high'; f.drawImage(g.canvas, x - X, y - Y, wide, wide, 0, 0, 1040, 1040); return f.getImageData(0, 0, 1040, 1040).data;
+}
+/** Colours from our own map, detail from their photo. The photos were lit from one side, and light and shade as wide as our hills would be there twice, so only what is finer comes through in full. */
+async function detail(world, L, c, r) {
+  const w = OTHER[world], g = canvas(1040, 1040), z = L + w.up, e = 1024 / w.per, jobs = []; for (let j = 0; j < w.per; j++) for (let i = 0; i < w.per; i++) jobs.push(picture(w.at(z, r * w.per + j, c * w.per + i)).then(m => { g.drawImage(m, 8 + i * e, 8 + j * e); m.close(); }));
+  const [l, name] = w.ours, k = L - l, C = c >> k, R = r >> k, n = 1024 / (1 << k), sheet = mine(`${name}-${C >> 1}-${R >> 1}`, () => picture(`${HOME}${name}-${C >> 1}-${R >> 1}.webp`)); const [m, mid, hue] = await Promise.all([sheet, z > w.mid ? coarse(w, world, w.mid, L, c, r) : null, w.hue ? mine(w.hue, () => picture(`${HOME}${w.hue}.webp`)) : null, ...jobs]); rim(g);
+  const f = canvas(1040, 1040); f.imageSmoothingQuality = 'high'; f.drawImage(m, (C & 1) * 1040 + 8 + (c - (C << k)) * n - n / 128, (R & 1) * 1040 + 8 + (r - (R << k)) * n - n / 128, n * 1040 / 1024, n * 1040 / 1024, 0, 0, 1040, 1040);
+  const shot = f.getImageData(0, 0, 1040, 1040), d = shot.data, p = g.getImageData(0, 0, 1040, 1040).data; let tone = null; if (hue) { const h = canvas(1040, 1040), k = 4096 / (2 << L); h.imageSmoothingQuality = 'high'; h.drawImage(hue, 8 + c * k - k / 128, 8 + r * k - k / 128, k * 1040 / 1024, k * 1040 / 1024, 0, 0, 1040, 1040); tone = h.getImageData(0, 0, 1040, 1040).data; }
+  for (let i = 0; i < d.length; i += 4) {
+    if (tone) { const k = (LIN[d[i]] * .3 + LIN[d[i + 1]] * .6 + LIN[d[i + 2]] * .1) / Math.max(1e-3, LIN[tone[i]] * .3 + LIN[tone[i + 1]] * .6 + LIN[tone[i + 2]] * .1); for (let j = 0; j < 3; j++) d[i + j] = SHOW[Math.min(4096, LIN[tone[i + j]] * k * 4096 | 0)]; }
+    const a = p[i]; if (a <= w.blank || mid && mid[i] <= w.blank) continue; const m = mid ? mid[i] : a; let q = mid ? ((a + 6) / (m + 6)) ** w.fine : 1; if (w.broad) q *= ((m + 6) / (w.grey + 6)) ** w.broad;
+    q = q < 1 ? Math.max(.35, 1 - (1 - q) * .9) : 1 + (q - 1) / (1 + (q - 1) * .5); for (let j = 0; j < 3; j++) d[i + j] = SHOW[Math.min(4096, LIN[d[i + j]] * q * 4096 | 0)];
+  }
+  f.putImageData(shot, 0, 0); return { image: f.canvas.transferToImageBitmap() };
 }
 
 // ---------------------------------------------------------------- heights
@@ -64,6 +96,6 @@ async function relief(L, c, r) {
   g.putImageData(out, 0, 0); return { image: g.canvas.transferToImageBitmap(), heights, slope: most, low, high };
 }
 
-self.onmessage = async ({ data: { id, kind, L, c, r } }) => {
-  try { const q = kind === 'c' ? await photo(L, c, r) : await relief(L, c, r); self.postMessage({ id, ...q }, [q.image, ...(q.heights ? [q.heights.buffer] : [])]); } catch (e) { self.postMessage({ id, error: e.message || 'no answer' }); }
+self.onmessage = async ({ data: { id, world, kind, L, c, r } }) => {
+  try { const q = world !== 'earth' ? await detail(world, L, c, r) : kind === 'c' ? await photo(L, c, r) : await relief(L, c, r); self.postMessage({ id, ...q }, [q.image, ...(q.heights ? [q.heights.buffer] : [])]); } catch (e) { self.postMessage({ id, error: e.message || 'no answer' }); }
 };

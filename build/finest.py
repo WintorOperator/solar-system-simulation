@@ -5,7 +5,7 @@ Usage: python finest.py path/to/downloads path/to/colours.json ../finest [job ..
 
 Relief at 32,768 dots round: the Moon every 333 m (SLDEM2015, and LOLA beyond 60 degrees), Mars every 651 m (MOLA), Earth every 1.2 km (ETOPO 2022).
 Relief at 16,384 dots round: Mercury (MESSENGER) and Pluto (New Horizons); Charon at 8,192. Colours at 32,768: the Moon (LROC, 27,360 dots) and Earth (Blue Marble, 86,400 dots).
-Earth again at 65,536 dots round, every 611 m: colours from Blue Marble, relief from ETOPO 2022 at 15 arc seconds (jobs earth_colour5, earth_relief5).
+Earth again at 65,536 dots round, every 611 m: colours from Blue Marble, relief from ETOPO 2022 at 15 arc seconds (jobs earth_colour5, earth_relief5). Mars at 65,536 dots round, every 325 m: relief from HRSC and MOLA (job mars_relief5).
 """
 import sys, json, time
 from pathlib import Path
@@ -117,6 +117,25 @@ def earth_relief5():
             w = wet[np.ix_(ys[1:-1] // 2, xs[1:-1] // 2)]; out[..., 2] = np.asarray(Image.fromarray(w).resize((w.shape[1] // 2, w.shape[0] // 2), Image.BOX).resize((w.shape[1], w.shape[0]), Image.BICUBIC)); block(out, OUT / "earth", "n", 5, c // 1024, r // 1024, 56, 3)
     p = Path(z.filename); del z; p.unlink(); p.parent.rmdir()
 
+def mars_relief5():
+    """Every 325 m, from the 200 m blend of HRSC and MOLA (ESA/DLR/FU Berlin, NASA, USGS), read over the network in bands."""
+    N = 65536; H = N // 2; B = 8192; url = "/vsicurl/https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Mars/HRSC_MOLA_Blend/Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif"; z = np.empty((H, N), np.int16); step = 256
+    def band(y):
+        for go in range(6):
+            try:
+                with rasterio.open(url) as d: k = d.height / H; a = d.read(1, window=Window(0, int(y * k) - (y > 0) * 2, d.width, int(step * k) + 5), boundless=False).astype(np.float32); top = int(y * k) - (y > 0) * 2; f = d.width / N
+                break
+            except Exception as e:
+                if go == 5: raise
+                time.sleep(3 * 2 ** go)
+        a[a < -30000] = 0; z[y:y + step] = np.round(np.asarray(Image.fromarray(a).resize((N, step), Image.BOX, box=(0, y * k - top, a.shape[1], min(a.shape[0], (y + step) * k - top))))); print(".", end="", flush=True)
+    with ThreadPoolExecutor(6) as pool: list(pool.map(band, range(0, H, step)))
+    print("\nheights in", time.strftime("%H:%M:%S"), z[::16, ::16].min(), z[::16, ::16].max(), flush=True); m = np.pi * 3389500 / H; k = 127 / .45 / (2 * m); lat = np.pi / 2 - (np.arange(H) + .5) / H * np.pi
+    for r in range(0, H, B):
+        for c in range(0, N, B):
+            g = GUT + 1; ys = np.clip(np.arange(r - g, r + B + g), 0, H - 1); xs = np.arange(c - g, c + B + g) % N; t = z[ys[0]:ys[-1] + 1][np.ix_(ys - ys[0], xs)].astype(np.float32); out = np.empty((B + 2 * GUT, B + 2 * GUT, 2), np.uint8)
+            out[..., 1] = np.clip((t[2:, 1:-1] - t[:-2, 1:-1]) * k + 128, 0, 255); out[..., 0] = np.clip((t[1:-1, 2:] - t[1:-1, :-2]) * -k / np.maximum(np.cos(lat[ys[1:-1]]), .03).astype(np.float32)[:, None] + 128, 0, 255); block(out, OUT / "mars", "n", 5, c // 1024, r // 1024, 36, 2)
+
 if __name__ == "__main__":
-    for job in sys.argv[4:] or ["moon_relief", "mars_relief", "earth_relief", "small_relief", "moon_colour", "earth_colour", "earth_colour5", "earth_relief5"]: globals()[job]()
+    for job in sys.argv[4:] or ["moon_relief", "mars_relief", "earth_relief", "small_relief", "moon_colour", "earth_colour", "earth_colour5", "earth_relief5", "mars_relief5"]: globals()[job]()
     index = {d.name: {k: max(int(f.name[1]) for f in d.glob(k + "*")) for k in "cn" if list(d.glob(k + "*"))} for d in sorted(OUT.iterdir()) if d.is_dir()}; (OUT / "index.json").write_text(json.dumps(index) + "\n"); print(index)

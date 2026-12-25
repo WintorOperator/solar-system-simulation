@@ -18,7 +18,7 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter, zoom
 
 ROOT = Path(__file__).resolve().parent.parent; GUT = 8
-KM = {"earth": 6378.137, "moon": 1737.4, "mars": 3396.19}; OWN = {"everest", "giza", "matterhorn", "fuji"}      # better than the photos the page fetches, which are burnt out on snow and sand
+KM = {"earth": 6378.137, "moon": 1737.4, "mars": 3396.19}; OWN = {"everest", "giza", "matterhorn", "fuji", "tycho", "copernicus", "apollo11"}      # better than the photos the page fetches, which are burnt out on snow and sand, or coarser
 BASE = {"earth": (5, 5), "moon": (4, 4), "mars": (3, 4)}      # deepest colours and slopes of the whole world
 # id: world, name as on the map, latitude, longitude, width and height in km, levels of colour and slopes, dates to look for photos
 PLACES = {

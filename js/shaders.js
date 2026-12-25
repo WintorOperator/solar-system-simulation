@@ -655,6 +655,11 @@ void main() {
   result = vec4(g0.y * (g0.x * textureLod(from, a, 0.).r + g1.x * textureLod(from, vec2(b.x, a.y), 0.).r) + g1.y * (g0.x * textureLod(from, vec2(a.x, b.y), 0.).r + g1.x * textureLod(from, b, 0.).r), 0., 0., 1.);
 }` };
 
+/** Heights packed into two bytes, in metres above -20 km, for the camera to read. */
+export const landTell = { vertex: QUAD, fragment: `
+out vec4 result; uniform sampler2D from; uniform float edge;
+void main() { vec2 uv = edge + floor(gl_FragCoord.xy) / 47. * (1. - 2. * edge); float h = clamp(floor((textureLod(from, uv, 0.).r + 20.) * 1000. + .5), 0., 65535.), a = floor(h / 256.); result = vec4(a, h - a * 256., 0., 255.) / 255.; }` };
+
 /** Puts the finished heights away; the sea is level. */
 export const landKeep = { vertex: QUAD, fragment: `
 out vec4 result; uniform sampler2D from; uniform vec2 size; uniform float wet;
