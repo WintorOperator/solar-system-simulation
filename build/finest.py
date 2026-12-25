@@ -5,6 +5,7 @@ Usage: python finest.py path/to/downloads path/to/colours.json ../finest [job ..
 
 Relief at 32,768 dots round: the Moon every 333 m (SLDEM2015, and LOLA beyond 60 degrees), Mars every 651 m (MOLA), Earth every 1.2 km (ETOPO 2022).
 Relief at 16,384 dots round: Mercury (MESSENGER) and Pluto (New Horizons); Charon at 8,192. Colours at 32,768: the Moon (LROC, 27,360 dots) and Earth (Blue Marble, 86,400 dots).
+Earth again at 65,536 dots round, every 611 m: colours from Blue Marble, relief from ETOPO 2022 at 15 arc seconds (jobs earth_colour5, earth_relief5).
 """
 import sys, json, time
 from pathlib import Path
@@ -68,6 +69,54 @@ def earth_colour():
             for y in range(0, 8192, 512): out[(r - 1) * 8192 + y:(r - 1) * 8192 + y + 512, c * 8192:(c + 1) * 8192] = earth_tone(to_lin[a[y:y + 512]])
     cut(out, OUT / "earth", "c", 4, 74)
 
+def block(a, folder, kind, level, c0, r0, q, slope=0):
+    """Tiles from one part of the map that comes with its own border of GUT dots. c0, r0: its first tile."""
+    folder.mkdir(parents=True, exist_ok=True); nx, ny = (a.shape[1] - 2 * GUT) // 1024, (a.shape[0] - 2 * GUT) // 1024; tile = lambda c, r: a[r * 1024:(r + 1) * 1024 + 2 * GUT, c * 1024:(c + 1) * 1024 + 2 * GUT]
+    def one(k):
+        c, r = k
+        if slope: write(np.concatenate([strips(tile(c + i, r), slope) for i in range(4)], 1), folder / f"{kind}{level}-{(c0 + c) // 4}-{r0 + r}", q)
+        else: write(np.concatenate([np.concatenate([tile(c + i, r + j) for i in (0, 1)], 1) for j in (0, 1)]), folder / f"{kind}{level}-{(c0 + c) // 2}-{(r0 + r) // 2}", q)
+    with ThreadPoolExecutor(3) as pool: list(pool.map(one, [(c, r) for r in range(0, ny, 1 if slope else 2) for c in range(0, nx, 4 if slope else 2)]))
+    f = list(folder.glob(f"{kind}{level}-*")); print(f"{folder.name} {kind}{level}: {len(f)} files, {sum(x.stat().st_size for x in f) / 1e6:.1f} MB, {time.strftime('%H:%M:%S')}", flush=True)
+def earth_colour5():
+    """Every 611 m, straight from Blue Marble's 463 m."""
+    S = 16384; Image.MAX_IMAGE_PIXELS = None; strip = {}
+    def piece(c, r):                                                                         # one of the eight pictures, shrunk
+        im = Image.open(DL / f"finest/earth_{'ABCD'[c]}{r + 1}.jpg"); return np.asarray(im.resize((S, S), Image.LANCZOS))
+    def side(c, r, right):                                                                   # the border the next picture lends
+        im = Image.open(DL / f"finest/earth_{'ABCD'[c]}{r + 1}.jpg"); w = im.width; k = 256; m = im.crop((w - k, 0, w, w) if right else (0, 0, k, w)).resize((round(k * S / w), S), Image.LANCZOS); a = np.asarray(m); return a[:, -GUT:] if right else a[:, :GUT]
+    for r in range(2):
+        for c in range(4):
+            a = np.empty((S + 2 * GUT, S + 2 * GUT, 3), np.uint8); a[GUT:-GUT, GUT:-GUT] = piece(c, r); a[GUT:-GUT, :GUT] = side((c + 3) % 4, r, True); a[GUT:-GUT, -GUT:] = side((c + 1) % 4, r, False); a[:GUT] = a[GUT]; a[-GUT:] = a[-GUT - 1]
+            im = Image.open(DL / f"finest/earth_{'ABCD'[c]}{2 - r}.jpg"); w = im.width; k = 256; m = np.asarray(im.crop((0, 0, w, k) if r == 0 else (0, w - k, w, w)).resize((S, round(k * S / w)), Image.LANCZOS)); 
+            if r == 0: a[-GUT:, GUT:-GUT] = m[:GUT]
+            else: a[:GUT, GUT:-GUT] = m[-GUT:]
+            for y in range(0, a.shape[0], 512): a[y:y + 512] = earth_tone(to_lin[a[y:y + 512]])
+            block(a, OUT / "earth", "c", 5, c * 16, r * 16, 74)
+def earth_relief5():
+    """The same grid from ETOPO's 15 arc seconds (464 m), read over the network one square of 15 degrees at a time."""
+    N = 65536; wet = water_mask(32768); B = 8192; site = "/vsicurl/https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/15s/15s_surface_elev_gtif/ETOPO_2022_v1_15s_{}_surface.tif"
+    import tempfile; z = np.memmap(Path(tempfile.mkdtemp(dir=DL / "finest")) / "z.dat", np.int16, "w+", shape=(N // 2, N)); z[:] = 0
+    def load(k):
+        la, lo = k; name = f"{'N' if la >= 0 else 'S'}{abs(la):02d}{'E' if lo >= 0 else 'W'}{abs(lo):03d}"
+        for go in range(6):
+            try:
+                with rasterio.open(site.format(name)) as d: a = d.read(1)
+                break
+            except Exception as e:
+                if go == 5: raise
+                time.sleep(3 * 2 ** go)
+        x0, x1, y0, y1 = [v * N / 360 for v in (lo + 180, lo + 195, 90 - la, 105 - la)]; X = np.arange(round(x0), round(x1)); Y = np.arange(round(y0), round(y1)); f = a.shape[1] / (N / 24)      # each dot from where it lies, not from a stretched square
+        im = Image.fromarray(np.maximum(a, 0).astype(np.float32)); z[Y[0]:Y[-1] + 1, X[0]:X[-1] + 1] = np.asarray(im.resize((len(X), len(Y)), Image.BOX if f > 2 else Image.BICUBIC, box=((X[0] - x0) * f, (Y[0] - y0) * f, (X[-1] + 1 - x0) * f if (X[-1] + 1 - x0) * f <= a.shape[1] else a.shape[1], min(a.shape[0], (Y[-1] + 1 - y0) * f)), reducing_gap=None) if (X[0] >= x0 and Y[0] >= y0) else im.resize((len(X), len(Y)), Image.BICUBIC)); print(".", end="", flush=True)
+    with ThreadPoolExecutor(6) as pool: list(pool.map(load, [(la, lo) for la in range(90, -90, -15) for lo in range(-180, 180, 15)]))
+    print("\nheights in", time.strftime("%H:%M:%S"), float(z[::16, ::16].max()), flush=True); m = np.pi * 6371000 / (N // 2); k = 127 / .35 / (2 * m); lat = np.pi / 2 - (np.arange(N // 2) + .5) / (N // 2) * np.pi
+    for r in range(0, N // 2, B):
+        for c in range(0, N, B):
+            g = GUT + 1; ys = np.clip(np.arange(r - g, r + B + g), 0, N // 2 - 1); xs = np.arange(c - g, c + B + g) % N; t = np.asarray(z[ys[0]:ys[-1] + 1])[np.ix_(ys - ys[0], xs)].astype(np.float32); out = np.empty((B + 2 * GUT, B + 2 * GUT, 3), np.uint8)
+            out[..., 1] = np.clip((t[2:, 1:-1] - t[:-2, 1:-1]) * k + 128, 0, 255); out[..., 0] = np.clip((t[1:-1, 2:] - t[1:-1, :-2]) * -k / np.maximum(np.cos(lat[ys[1:-1]]), .03).astype(np.float32)[:, None] + 128, 0, 255)
+            w = wet[np.ix_(ys[1:-1] // 2, xs[1:-1] // 2)]; out[..., 2] = np.asarray(Image.fromarray(w).resize((w.shape[1] // 2, w.shape[0] // 2), Image.BOX).resize((w.shape[1], w.shape[0]), Image.BICUBIC)); block(out, OUT / "earth", "n", 5, c // 1024, r // 1024, 56, 3)
+    p = Path(z.filename); del z; p.unlink(); p.parent.rmdir()
+
 if __name__ == "__main__":
-    for job in sys.argv[4:] or ["moon_relief", "mars_relief", "earth_relief", "small_relief", "moon_colour", "earth_colour"]: globals()[job]()
+    for job in sys.argv[4:] or ["moon_relief", "mars_relief", "earth_relief", "small_relief", "moon_colour", "earth_colour", "earth_colour5", "earth_relief5"]: globals()[job]()
     index = {d.name: {k: max(int(f.name[1]) for f in d.glob(k + "*")) for k in "cn" if list(d.glob(k + "*"))} for d in sorted(OUT.iterdir()) if d.is_dir()}; (OUT / "index.json").write_text(json.dumps(index) + "\n"); print(index)

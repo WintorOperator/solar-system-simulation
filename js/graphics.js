@@ -4,12 +4,12 @@ export const LEVELS = ['auto', 'low', 'medium', 'high', 'best'];
 /** What each level draws.
  *  dots: most screen dots per layout dot; samples: smoothing of edges; rate: most pictures a second; air, shell: steps along each line of sight through air
  *  maps: deepest colour map; plain: clouds without shape or shadow; land: points along each side of a patch of raised ground; grid: its mesh; pace: how much of it to work out per picture
- *  glow: light thrown back by slopes; near: light from planets and rings on night sides; thick: clouds with real depth; still: keeps sharpening while nothing moves; finest: the biggest maps, where they are installed */
+ *  glow: light thrown back by slopes; near: light from planets and rings on night sides; thick: clouds with real depth; still: keeps sharpening while nothing moves; finest: the biggest maps, where they are installed; far: sharp squares of Earth from elsewhere, and its biggest maps of our own */
 export const HOW = {
   low: { dots: 1, least: .6, samples: 2, rate: 30, air: 5, shell: 7, maps: 2, plain: true, land: 0, grid: 32 },
-  medium: { dots: 2, least: .75, samples: 4, rate: 0, air: 9, shell: 14, maps: 3, land: 0, grid: 32 },
-  high: { dots: 2, least: .75, samples: 4, rate: 0, air: 14, shell: 20, maps: 3, land: 512, grid: 64, pace: 2, near: true },
-  best: { dots: 2, least: 1, samples: 4, rate: 0, air: 28, shell: 36, maps: 3, land: 1024, grid: 112, pace: 3, near: true, glow: true, thick: true, still: true, finest: true },
+  medium: { dots: 2, least: .75, samples: 4, rate: 0, air: 9, shell: 14, maps: 3, land: 0, grid: 32, far: true },
+  high: { dots: 2, least: .75, samples: 4, rate: 0, air: 14, shell: 20, maps: 3, land: 512, grid: 64, pace: 2, near: true, far: true },
+  best: { dots: 2, least: 1, samples: 4, rate: 0, air: 28, shell: 36, maps: 3, land: 1024, grid: 112, pace: 3, near: true, glow: true, thick: true, still: true, finest: true, far: true },
 };
 
 export const SAID = {

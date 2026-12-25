@@ -5,7 +5,7 @@ const fingerprint = async data => [...new Uint8Array(await crypto.subtle.digest(
 const MB = n => Math.round(n / 1e6), known = r => r?.json().then(d => d.files);
 
 export class Keeper {
-  /** finest(): whether the page is using the very finest maps. */
+  /** finest(name): whether the page is using this one of the very finest maps. */
   constructor(finest) { this.finest = finest; this.files = null; this.on = new Set(); this.ready = false; this.trouble = ''; this.onchange = null; this.busy = null; try { this.all = localStorage.getItem(KEY) === 'all'; } catch { this.all = false; } }
 
   async start() {
@@ -16,7 +16,7 @@ export class Keeper {
   key(name, files = this.files) { return `${HOME}${name}?${files[name][1]}`; }
   /** What is still missing: of the files for the first visit, or of everything this device would use. */
   #lacks(first, files = this.files) { return Object.keys(files).filter(n => (first ? files[n][2] : this.#mine(n)) && !this.on.has(this.key(n, files))); }
-  #mine(name) { return !name.startsWith('finest/') || this.finest(); }
+  #mine(name) { return !name.startsWith('finest/') || this.finest(name); }
   async #look() { this.on = new Set((await this.shelf.keys()).map(q => q.url)); }
 
   /** How much of everything is here: [bytes kept, bytes in all]. */

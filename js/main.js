@@ -56,7 +56,7 @@ async function start(saved = {}) {
   };
   // On its own address the page keeps its files on this device, so that it opens without internet. Inside claude.ai there is no room for that.
   let keeper = null; const keeps = window.top === window && 'serviceWorker' in navigator && 'caches' in window && !!crypto.subtle;
-  arrive().catch(e => console.warn('Extras:', e.message)).then(() => keeps && setTimeout(async () => { try { const { Keeper } = await import('./keep.js'); keeper = new Keeper(() => graphics.how.finest); globalThis.solar.keeper = keeper; await keeper.start(); } catch (e) { keeper = null; console.warn('Keeping files:', e.message); } }, 2500));
+  arrive().catch(e => console.warn('Extras:', e.message)).then(() => keeps && setTimeout(async () => { try { const { Keeper } = await import('./keep.js'); keeper = new Keeper(name => graphics.how.finest || !!graphics.how.far && name.startsWith('finest/earth/')); globalThis.solar.keeper = keeper; await keeper.start(); } catch (e) { keeper = null; console.warn('Keeping files:', e.message); } }, 2500));
 
   // ---- sound: silent until the first tap, as browsers require, and off for good if muted at the top or switched off under Graphics and sound
   const sound = new Sound(); for (const kind of ['pointerup', 'touchend', 'keydown', 'click']) addEventListener(kind, () => sound.unlock(), { capture: true, passive: true });
@@ -308,7 +308,7 @@ async function start(saved = {}) {
   /** Famous places with sharper maps of their own. */
   const closeUp = (world, name, lat, lon, kind) => stage.places?.[world]?.find(q => q.name === name || kind === 'landing' && lon > q.rect[0] && lon < q.rect[2] && lat > q.rect[1] && lat < q.rect[3]), goClose = (q, lat, lon) => {
     const [W, S, E, N] = q.rect; if (!(lon > W && lon < E && lat > S && lat < N)) { lat = (S + N) / 2; lon = (W + E) / 2; } const R = view.body(q.world).R, wide = (E - W) * RAD * R * Math.cos(lat * RAD), la = view.latFrom(q.world, lat * RAD);
-    visit(q.world, { frame: 'ground', lat: la, lon: lon * RAD, range: Math.max(view.closest(q.world, lat, lon) * 2.2, .17 * wide), heading: 0, tilt: 1.12 }); if (!stage.how.land) note('For the close-up, choose High or Best under Graphics & sound.', 9000);
+    visit(q.world, { frame: 'ground', lat: la, lon: lon * RAD, range: Math.max(view.closest(q.world, lat, lon) * 2.2, .17 * wide), heading: 0, tilt: 1.12 }); if (!stage.how.land && !stage.reaches(stage.bodies[q.world])) note('For the close-up, choose High or Best under Graphics & sound.', 9000);
     else { const b = stage.bodies[q.world], d = [Math.cos(la) * Math.cos(lon * RAD), Math.cos(la) * Math.sin(lon * RAD), Math.sin(la)], M = b.M, up = [0, 1, 2].reduce((t, i) => t + (M[i] * d[0] + M[3 + i] * d[1] + M[6 + i] * d[2]) * b.sun[i], 0); if (up < .05) note('It is night there now. Let time run to see it in daylight.', 9000); }
   };
   const spot = $('spot'); function closeSpot() { if (spot.hidden) return; spot.hidden = true; covered(); } function openSpot(c) {
@@ -423,7 +423,7 @@ async function start(saved = {}) {
     frames++; if (ms - since > 1400) { const mean = (ms - since) / frames; if (frames > 12 && !picture.steady) { const then = picture.pace(mean, cap ? cap * 1.4 : 30, cap ? cap * 1.1 : 18.5, tiles.busy); if (then) layout(); else if (then === null && !tiles.busy && graphics.ease()) note(`The graphics have eased off to ${SAID[graphics.level][0]}, to keep movement smooth.`); } frames = 0; since = ms; }
   }
 
-  layout(); if (graphics.choice === 'auto' && !graphics.settled) graphics.judge(picture.strength()); if (graphics.how.finest) stage.restyle(graphics.how); Object.assign(view, view.welcome('sun')); stage.locate(clock.t, 0, 0, 1); refresh(); layout(); Object.assign(view, view.welcome('sun')); const link = saved.view ? null : readLink(location.hash); if (saved.swaps?.length) await dress(saved.swaps); await crewed(saved.view?.focus); if (saved.view && stage.bodies[saved.view.focus]) Object.assign(view, saved.view), wide = saved.wide; else if (link) await follow(link, false); refresh(); words(); tick();
+  layout(); if (graphics.choice === 'auto' && !graphics.settled) graphics.judge(picture.strength()); if (graphics.how.finest || graphics.how.far) stage.restyle(graphics.how); Object.assign(view, view.welcome('sun')); stage.locate(clock.t, 0, 0, 1); refresh(); layout(); Object.assign(view, view.welcome('sun')); const link = saved.view ? null : readLink(location.hash); if (saved.swaps?.length) await dress(saved.swaps); await crewed(saved.view?.focus); if (saved.view && stage.bodies[saved.view.focus]) Object.assign(view, saved.view), wide = saved.wide; else if (link) await follow(link, false); refresh(); words(); tick();
   await Promise.all(['mercury', 'venus_clouds', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'].map(n => tiles.need(`${n}/s.webp`, { wrap: true }).catch(() => {}))); tick();
   view.drift = link || calm ? 0 : .012; requestAnimationFrame(t => { last = t; since = t; frame(t); requestAnimationFrame(() => { $('start').classList.add('gone'); setTimeout(() => $('start').remove(), 900); }); });
   loadEvents().then(() => ruler.draw(true), () => {}); globalThis.solar = { clock, sound, graphics, view, stage, picture, tiles, labels, visit, fromEarth, showEvent, options, setOption, wake, swapIn };

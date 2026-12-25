@@ -51,7 +51,7 @@ export class View {
 
   /** Closest the camera may come: where the real photographs run out of detail. */
   closest(name, lat, lon) {
-    const far = this.#nearest(name), b = this.body(name), list = !b.under && this.stage.raised(b) && this.stage.places?.[b.as]; if (!list?.length || !b.M[8] && lat === undefined) return far;
+    const b = this.body(name); if (b.type === 'world' && !b.under && this.stage.reaches(b)) return Math.max(.0096 * this.f / 3.4, this.stage.raised(b) ? 2 : 12); const far = this.#nearest(name), list = !b.under && this.stage.raised(b) && this.stage.places?.[b.as]; if (!list?.length || !b.M[8] && lat === undefined) return far;
     if (lat === undefined) { if (name !== this.focus) return far; [lat, lon] = this.#over(b); } let least = far;
     for (const q of list) { const [W, S, E, N] = q.rect, k = 111.2 * b.R / 6371, x = Math.max(0, W - lon, lon - E) * k * Math.cos(lat * RAD), y = Math.max(0, S - lat, lat - N) * k, dot1 = 2 * Math.PI * b.R / (2048 << q.c); least = Math.min(least, Math.max(dot1 * this.f / 3.4, .8) + Math.hypot(x, y) * 1.3); } return least;
   }
@@ -64,8 +64,8 @@ export class View {
     const d = into(b.M, n), r = 1 / Math.hypot(d[0] / b.radii[0], d[1] / b.radii[1], d[2] / b.radii[2]), k = 1 - smooth(40, 150, range); if (k <= 0 || b.under || !b.globe?.land?.places) return r; const e = b.globe.land.exact(...this.#over(b, n)); return e ? r + e[0] * e[1] * k : r;
   }
   #nearest(name) {
-    const b = this.body(name); if (b.type !== 'world') return b.R * (b.type === 'star' ? b.guest ? 1.2 : .045 : { planet: .8, hole: .35, craft: b.visitor ? 1.25 : .55 }[b.type]); const i = this.stage.index[(b.under && b.info.under ? b.info.under : b.info).layers[0].folder], texel = 2 * Math.PI * b.R / (2048 << Math.max(i.c, i.best && this.stage.how.finest ? i.best.c ?? 0 : 0)), land = this.stage.raised(b);
-    return clamp(texel * this.f / 3.4, b.R * (land && i.best?.c && this.stage.how.finest ? .055 : land ? .11 : .14), b.R * 1.6);
+    const b = this.body(name); if (b.type !== 'world') return b.R * (b.type === 'star' ? b.guest ? 1.2 : .045 : { planet: .8, hole: .35, craft: b.visitor ? 1.25 : .55 }[b.type]); const i = this.stage.index[(b.under && b.info.under ? b.info.under : b.info).layers[0].folder], texel = 2 * Math.PI * b.R / (2048 << Math.max(i.c, i.best && (this.stage.how.finest || this.stage.how.far && b.as === 'earth') ? i.best.c ?? 0 : 0)), land = this.stage.raised(b);
+    return clamp(texel * this.f / 3.4, b.R * (i.best?.c > 4 && this.stage.how.far ? .035 : land && i.best?.c && this.stage.how.finest ? .055 : land ? .11 : .14), b.R * 1.6);
   }
   get farthest() { return Math.max((this.stage.squeezed ? 70 : this.stage.options.oort ? 3.2e5 : 400) * AU, ...Object.keys(this.stage.guests).map(n => 3 * this.framing(n))); }
   /** Distance from the centre at which a world fills a comfortable part of the free space. A stand-in shares it with the world it replaces, unless it is wanted alone. */

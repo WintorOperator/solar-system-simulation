@@ -104,7 +104,8 @@ export const strips = entry => entry?.wet ? 3 : 2;
 
 /** Which picture file a tile is in, and where: tiles share files, and so do the small maps of all worlds. */
 export function source(path, index) {
-  const more = /^(.+)\/([cn])(\d+)-/.exec(path), known = more && index[more[1]]; if (known?.deep && +more[3] >= known.deep[more[2]]) return { file: `../places/${path}`, corner: null };      // a close-up of a famous place
+  if (path.startsWith('far/')) return { file: path, corner: null, far: true }; if (path.startsWith('places/')) return { file: `../${path}`, corner: null };      // fetched from elsewhere, or a close-up of a famous place
+  const more = /^(.+)\/([cn])(\d+)-/.exec(path), known = more && index[more[1]];
   if (known && +more[3] > (known[more[2]] ?? 0) && known.best) return { ...pieces(path, index), file: `../finest/${pieces(path, index).file}` }; return pieces(path, index);
 }
 function pieces(path, index) {
