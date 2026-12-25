@@ -339,7 +339,7 @@ uniform sampler2D slopes; uniform vec4 slopesRect; uniform float slopeMax;
 uniform sampler2D litMap, glowMap; uniform vec4 fineSize; uniform float landOn, trust, bounce;    // trust: how fresh the shadows are; bounce: turns a surface's brightness on screen into the share of light it reflects
 #endif
 #ifdef EARTH
-uniform sampler2D july, monthA, monthB, clouds, lamps, weather, fluff; uniform vec4 cloudsRect, lampsRect; uniform float seasons, monthMix, cloudsOn, lampsOn, cloudHeight, film, fine; uniform vec2 patchSpan;
+uniform sampler2D july, monthA, monthB, clouds, lamps, weather, fluff; uniform vec4 cloudsRect, lampsRect; uniform float seasons, monthMix, cloudsOn, lampsOn, cloudHeight, film, fine, detail; uniform vec2 patchSpan;     // detail: 0 for our own maps, 1 for sharp photos
 #endif
 ${PI}${SHADE}
 #ifdef EARTH
@@ -386,8 +386,16 @@ void main() {
   if (seasons > 0.) {
     vec3 base = texture(july, vGeo).rgb, now = mix(texture(monthA, vGeo).rgb, texture(monthB, vGeo).rgb, monthMix);
     float white = smoothstep(.22, .42, min(colour.r, min(colour.g, colour.b)));                   // snow on a peak too small for those maps stays as white as it is
-    colour = mix(max(now + (colour - base) * clamp(now / max(base, .01), .4, 1.6), 0.), colour, white);
+    vec3 year = max(now + (colour - base) * clamp(now / max(base, .01), .4, 1.6), 0.);
+    if (detail > 0.) {                               // snow that the month adds lies in some spots and not in others: bare and bright ones first, dark woods last
+      float was = dot(base, vec3(.2126, .7152, .0722)), is = dot(now, vec3(.2126, .7152, .0722)), more = clamp((is - was) / max(.62 - was, .1), 0., 1.) * smoothstep(.05, .14, min(now.r, min(now.g, now.b))), here = dot(colour, vec3(.2126, .7152, .0722)) / max(was, .012), line = mix(2.1, .12, sqrt(more));
+      vec3 bare = colour * clamp(mix(now, base, smoothstep(.0, .12, more)) / max(base, .01), .5, 1.6); year = mix(year, mix(bare, vec3(.60, .63, .67), smoothstep(line - .22, line + .22, here) * smoothstep(.02, .10, more)), detail);
+    }
+    colour = mix(year, colour, white);
   }
+#endif
+#if defined(EARTH) && defined(SLOPES)
+  water *= smoothstep(-.004, .004, colour.b - colour.r) * (1. - smoothstep(.10, .30, colour.r));       // the photos know the shore better than the map of water does
 #endif
   vec3 albedo = colour * gain * tint, glow, light;
 #ifdef BELT
@@ -637,6 +645,14 @@ void main() {
     h += i.y < top.y ? at(i + ivec2(0, 1)) - .5 * (climb(px + vec2(0., 1.)).y + g.y) : here; h *= .25;
   }
   result = vec4(h, 0., 0., 1.);
+}` };
+
+/** Measured heights as they are, smoothed between their dots. */
+export const landCopy = { vertex: QUAD, fragment: `
+out vec4 result; uniform sampler2D from; uniform vec4 rect; uniform vec2 size;
+void main() {
+  vec2 s = vec2(textureSize(from, 0)), q = (rect.xy + gl_FragCoord.xy / size * rect.zw) * s - .5, i = floor(q), f = q - i, f2 = f * f, f3 = f2 * f, w0 = (1. - f) * (1. - f) * (1. - f) / 6., w1 = (4. - 6. * f2 + 3. * f3) / 6., w3 = f3 / 6., w2 = 1. - w0 - w1 - w3, g0 = w0 + w1, g1 = w2 + w3, a = (i - .5 + w1 / g0) / s, b = (i + 1.5 + w3 / g1) / s;
+  result = vec4(g0.y * (g0.x * textureLod(from, a, 0.).r + g1.x * textureLod(from, vec2(b.x, a.y), 0.).r) + g1.y * (g0.x * textureLod(from, vec2(a.x, b.y), 0.).r + g1.x * textureLod(from, b, 0.).r), 0., 0., 1.);
 }` };
 
 /** Puts the finished heights away; the sea is level. */

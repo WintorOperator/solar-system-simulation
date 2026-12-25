@@ -18,7 +18,8 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter, zoom
 
 ROOT = Path(__file__).resolve().parent.parent; GUT = 8
-KM = {"earth": 6378.137, "moon": 1737.4, "mars": 3396.19}; BASE = {"earth": (4, 4), "moon": (4, 4), "mars": (3, 4)}      # deepest colours and slopes of the whole world
+KM = {"earth": 6378.137, "moon": 1737.4, "mars": 3396.19}; OWN = {"everest", "giza", "matterhorn", "fuji"}      # better than the photos the page fetches, which are burnt out on snow and sand
+BASE = {"earth": (5, 5), "moon": (4, 4), "mars": (3, 4)}      # deepest colours and slopes of the whole world
 # id: world, name as on the map, latitude, longitude, width and height in km, levels of colour and slopes, dates to look for photos
 PLACES = {
  "canyon": ("earth", "Grand Canyon", 36.17, -112.22, 105, 62, 10, 9, "2023-05-15/2023-07-15"),
@@ -132,7 +133,7 @@ def cut(raw, out, id):
                 for c in range(C1 - C0):
                     t = im[r * 1024:(r + 1) * 1024 + 2 * GUT, c * 1024:(c + 1) * 1024 + 2 * GUT]; p = folder / f"{kind}{L}-{C0 + c}-{R0 + r}.webp"
                     Image.fromarray(np.concatenate([t[..., i] for i in range(t.shape[-1])]) if kind == "n" else t).save(p, quality=76 if kind == "n" else 84, method=5); size += p.stat().st_size; files += 1
-    index = out / "places/index.json"; all = json.loads(index.read_text()) if index.exists() else {}; all[id] = {"world": w, "name": name, "rect": [round(v, 5) for v in rect], "c": Lc, "n": Ln, "slope": smax, "h": [low / 1000, step / 1000, round(float(z.max()) / 1000, 3)], "edge": edge, "from": [v + 1 for v in BASE[w]]}
+    index = out / "places/index.json"; all = json.loads(index.read_text()) if index.exists() else {}; all[id] = {"world": w, "name": name, "rect": [round(v, 5) for v in rect], "c": Lc, "n": Ln, "slope": smax, "h": [low / 1000, step / 1000, round(float(z.max()) / 1000, 3)], "edge": edge, **({"own": 1} if id in OWN else {}), "from": [v + 1 for v in BASE[w]]}
     index.write_text(json.dumps(all, separators=(",", ":"), sort_keys=True)); print(id, f"levels {Lc}/{Ln}, slope {smax}, {files + 1} files, {size / 1e6:.1f} MB", flush=True)
 
 if __name__ == "__main__":

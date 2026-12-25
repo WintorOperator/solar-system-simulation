@@ -16,6 +16,7 @@ import * as glsl from './shaders.js';
 import { material, fullScreen, pass } from './render.js';
 import { RSUN, faceOf, glareOf } from './swaps.js';
 import { Land } from './land.js';
+import { Far } from './far.js';
 import { HOW } from './graphics.js';
 import { lift, covered } from './horizon.js';
 import { Ground } from './ground.js';
@@ -103,7 +104,7 @@ function squash(m, at, up, k) {
 export class Stage {
   constructor(picture, tiles, { index, rings, stars, shapes, redspot }) {
     Object.assign(this, { picture, tiles, index, ringData: rings, shapes, redspot, renderer: picture.renderer });
-    this.scene = new THREE.Scene(); this.scene.matrixAutoUpdate = false; this.t = 0; this.wide = 1; this.rate = 0; this.guests = {}; this.wardrobe = new Map(); this.huge = false; this.real = this.flat = 0; this.whirl = 200; this.restless = false; this.how = HOW.medium; this.lands = {};
+    this.scene = new THREE.Scene(); this.scene.matrixAutoUpdate = false; this.t = 0; this.wide = 1; this.rate = 0; this.guests = {}; this.wardrobe = new Map(); this.huge = false; this.real = this.flat = 0; this.whirl = 200; this.restless = false; this.how = HOW.medium; this.lands = {}; this.far = new Far(); this.far.onback = () => { this.restless = true; };
     this.options = { squeezed: true, enlarged: true, orbits: true, clouds: 'real', lamps: true, moons: true, fill: false, film: false };
     this.bodies = {}; for (const n of NAMES) { const b = this.bodies[n] = new Body(n); this.scene.add(b.group); } this.order = NAMES.map(n => this.bodies[n]);
     this.lens = { value: new THREE.Vector2(1, 1) }; this.shift = { value: new THREE.Vector2() }; this.exposure = 1;
@@ -296,25 +297,28 @@ export class Stage {
     const { how } = this, layers = this.#layers(look.layers), id = layers.find(l => l.slot === 'slopes')?.folder, facts = this.index[id], defines = { ...base }; let land = null;
     if (defines.AIR) defines.STEPS = how.air; if (how.plain) defines.PLAIN = 1; if (how.near && defines.RINGS) defines.RINGLIGHT = 1; if (how.thick && defines.EARTH) Object.assign(defines, { THICK: 1, BEAMS: 1, BANKSTEPS: 22 }); if (how.still) defines.KEEN = 1;
     if (how.land && facts?.h) { defines.LAND = 1; land = this.lands[id] ??= new Land(this.renderer, this.tiles, id, facts, { km: b.R, polar: b.radii[2] / b.R, level: !!b.info.level, strips: strips(facts), onheights: () => this.onlife?.() }); if (!land.places && this.index[id].deep) land.setPlaces(this.places[id], this.index[id].deep); }
-    return { layers, defines, land, grid: how.grid, deepest: (b.R > 2000 ? 6 : 5) + (land && how.finest ? 1 : 0), thrifty: this.thrifty && !land };
+    const far = how.far && b.as === 'earth' && look.layers[0].folder === 'earth' ? this.far : null; if (far) { this.tiles.far = far; far.begin(); } if (land) land.far = far;
+    return { layers, defines, land, far, grid: how.grid, deepest: (b.R > 2000 ? 6 : 5) + (land && how.finest ? 1 : 0), thrifty: this.thrifty && !land };
   }
   /** The deepest maps there are for this world on this level. */
-  sharpest(folder, kind = 'c') { const i = this.index[folder]; return this.how.finest && i.best?.[kind] || (kind === 'c' ? Math.min(i.c, this.how.maps) : i.n ?? 0); }
+  sharpest(folder, kind = 'c') { const i = this.index[folder]; return (this.how.finest || this.how.far && folder === 'earth') && i.best?.[kind] || (kind === 'c' ? Math.min(i.c, this.how.maps) : i.n ?? 0); }
   /** Best uses maps that are too big for some places this page lives in. Where they are missing, it does without. */
   async #findFinest() {
     if (this.finest !== undefined) return; this.finest = null; let list = {}; try { const r = await fetch('finest/index.json'); if (r.ok) list = await r.json(); } catch { /* not here */ }
-    this.finest = Object.keys(list).length > 0; for (const [n, best] of Object.entries(list)) if (this.index[n]) this.index[n].best = best; if (this.finest && this.how.finest) this.restyle(this.how); this.onfinest?.();
+    this.finest = Object.keys(list).length > 0; for (const [n, best] of Object.entries(list)) if (this.index[n]) this.index[n].best = best; if (this.finest && (this.how.finest || this.how.far)) this.restyle(this.how); this.onfinest?.();
   }
   /** Famous places with sharper maps of their own, for the levels that raise the ground. */
   async findPlaces() {
     this.places = {}; try { const r = await fetch('places/index.json'); if (!r.ok) return; for (const [id, q] of Object.entries(await r.json())) (this.places[q.world] ??= []).push({ id, ...q }); } catch { return; /* not here */ }
     for (const [w, list] of Object.entries(this.places)) { const deep = { c: Math.min(...list.map(q => q.from[0])), n: Math.min(...list.map(q => q.from[1])) }; this.index[w].deep = deep; this.lands[w]?.setPlaces(list, deep); } this.restless = true;
   }
+  /** Can sharp squares of this world be fetched from elsewhere just now? */
+  reaches(b) { return !!this.how.far && b.as === 'earth' && this.far.alive; }
   /** Will this world's ground be raised on this level? Known before any of it has loaded. */
   raised(b) { const look = b.under && b.info.under || b.info, f = look.layers?.find(l => l.slot === 'slopes')?.folder; return !!(this.how.land && this.index[f]?.h); }
   /** Draw everything another way from now on. */
   restyle(how) {
-    this.how = how; if (how.finest) this.finding ??= this.#findFinest(); if (how.land) this.placing ??= this.findPlaces(); for (const b of new Set([...Object.values(this.bodies), ...this.wardrobe.values(), ...Object.values(this.bodies).map(q => q.own).filter(Boolean)])) for (const k of Object.values(b.kept ?? {})) { k.globe.redo(this.#finish(b, k.built, k.defines)); if (k.shell) { k.shell.material.defines = { STEPS: how.shell }; k.shell.material.needsUpdate = true; } b.folder = null; }
+    this.how = how; if (how.finest || how.far) this.finding ??= this.#findFinest(); if (how.land) this.placing ??= this.findPlaces(); for (const b of new Set([...Object.values(this.bodies), ...this.wardrobe.values(), ...Object.values(this.bodies).map(q => q.own).filter(Boolean)])) for (const k of Object.values(b.kept ?? {})) { k.globe.redo(this.#finish(b, k.built, k.defines)); if (k.shell) { k.shell.material.defines = { STEPS: how.shell }; k.shell.material.needsUpdate = true; } b.folder = null; }
     if (!how.land) { for (const l of Object.values(this.lands)) l.dispose(); this.lands = {}; } this.restless = true;
   }
 

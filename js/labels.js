@@ -170,7 +170,8 @@ export class Labels {
     found.sort((a, b) => b[0] - a[0]); let n = 0;
     if (step) { const turn = {}; for (const f of found) { const g = GROUP(f[3]); turn[g] = (turn[g] ?? 0) + 1; f[0] = turn[g] / SHARE[step][g]; } found.sort((a, b) => a[0] - b[0]); }
     for (const [, i, id, kind, px] of found.slice(0, 220)) {
-      if (n >= most) break; const text = rows[i][0], q = [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]], dots = DOTS.has(kind) || (step && rows[i][7] && px < 46), land = kind === 'country' || kind === 'continent', large = kind === 'continent' || (!dots && !land && px > 230), cls = dots ? kind === 'city' ? 'city' : kind === 'capital' ? 'city capital' : 'dot' : land ? 'land' + (large ? ' large' : '') : (WATER.has(kind) ? 'water' : 'place') + (large ? ' large' : ''), font = dots ? 'city' : large ? 'large' : land ? 'land' : 'place';
+      if (n >= most) break; if (across < 250 && w.globe?.land?.far) { const s = w.spot(rows[i][1], rows[i][2]); for (let k = 0; k < 3; k++) p[i * 3 + k] = s[k]; }      // up close, on the finer heights that have come in since
+      const text = rows[i][0], q = [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]], dots = DOTS.has(kind) || (step && rows[i][7] && px < 46), land = kind === 'country' || kind === 'continent', large = kind === 'continent' || (!dots && !land && px > 230), cls = dots ? kind === 'city' ? 'city' : kind === 'capital' ? 'city capital' : 'dot' : land ? 'land' + (large ? ' large' : '') : (WATER.has(kind) ? 'water' : 'place') + (large ? ' large' : ''), font = dots ? 'city' : large ? 'large' : land ? 'land' : 'place';
       if (add({ id, text, cls, dx: dots ? 9 : 0, where: () => this.#onGlobe(w, q), place: { world: w.name, as: w.as, row: rows[i] } }, widthOf(text, font), large ? 19 : 16, !dots)) n++;
     }
   }

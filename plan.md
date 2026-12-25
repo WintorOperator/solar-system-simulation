@@ -112,7 +112,7 @@ Dates, places, sizes and names are the same on all of them. A slider under Graph
 |---|---|
 | Automatic (default) | Times the graphics chip once and picks the setting that suits it. Steps down if movement gets jerky |
 | Low | One picture dot per layout dot, at most 30 pictures a second, smaller maps, flat clouds. Saves battery |
-| Medium | Full sharpness, sunlight scattered in the air, clouds that shade the ground |
+| Medium | Full sharpness, sunlight scattered in the air, clouds that shade the ground, sharp photos of Earth fetched up close |
 | High | Raised ground on Mercury, Venus, Earth, the Moon, Mars, Pluto and Charon, with cast shadows. Planets light the night side of their moons, and Saturn's rings light Saturn |
 | Best | The finest ground, light thrown back by sunlit slopes, soft shadow edges, clouds with real thickness, sunbeams through haze, and a picture that keeps sharpening while nothing moves |
 
@@ -145,7 +145,7 @@ Plain JavaScript modules, no build step, so the files in the folder are the page
 | `data/` | Orbits, spins, names, stars, spacecraft paths, events and records, 15 MB |
 | `maps/` | Pictures of the worlds and the cloud films, 231 MB |
 | `places/` | Close-ups of twelve famous places, for High and Best. `places/index.json` lists them |
-| `finest/` | The biggest maps, for Best only, 183 MB. The page works without them |
+| `finest/` | The biggest maps, for Best, 290 MB. Medium and High use those of Earth too. The page works without them |
 | `audio/` | Three pieces of music and their credits, 11 MB |
 | `offline.js`, `offline.json` | Opening without internet: the service worker, and the list of all files |
 | `manifest.json`, `icon-192.png`, `icon-512.png` | What a phone needs to put the page among its apps |
@@ -184,7 +184,7 @@ Civil clocks follow Earth's uneven spin. The gap (delta T) comes from Stephenson
 
 ### Drawing the worlds
 
-- **Globes** are cut into patches. Near the camera a patch splits into four, and fetches finer map tiles. Maps are 2048, 4096, 8192 and 16,384 dots round, and 32,768 in `finest/`. Tiles are 1024 dots plus a border of 8 copied from the neighbours, saved as WebP, several to a file to keep the number of files low.
+- **Globes** are cut into patches. Near the camera a patch splits into four, and fetches finer map tiles. Maps are 2048, 4096, 8192 and 16,384 dots round, and 32,768 in `finest/`, 65,536 for Earth. Tiles are 1024 dots plus a border of 8 copied from the neighbours, saved as WebP, several to a file to keep the number of files low.
 - **Colours** are matched to measured spectra, so that each world has its true average colour and brightness.
 - **Light on the ground:** McEwen's lunar-Lambert law for airless worlds, Minnaert's law for the giant planets, and a rough-mirror model (GGX) for the sea.
 - **Air** follows Hillaire 2020, with three small tables per world (sunlight left at each height, light scattered many times, daylight from the whole sky). Earth, Mars, Venus, Titan and Pluto have it. It gives blue days, orange sunsets and a glowing edge.
@@ -193,6 +193,17 @@ Civil clocks follow Earth's uneven spin. The gap (delta T) comes from Stephenson
 - **Clouds close up** (Best): the line of sight is followed down through the cloud, and from each step another towards the Sun. Tops stand as high as their temperature says.
 - **Sharpening at rest** (Best): up to 64 pictures, each shifted by part of a dot, are averaged.
 - **Finishing:** lens glow from six ever smaller copies of the picture mixed in at 5%, a touch more contrast, and highlights rolled off so that colours stay true.
+
+### Sharp Earth, fetched while zooming in
+
+- `js/far.js` asks, `js/far-worker.js` fetches and prepares, several at a time beside the page. These are deeper levels of the same squares: colours from level 6 to 11 (9.5 m a dot), heights from 6 to 10. Medium, High and Best use them.
+- Photos: EOX's Sentinel-2 cloudless of 2016 (`s2cloudless`, WGS84). Its squares line up with ours: level L is their zoom L + 2, 16 of theirs to one of ours. Use 2016 only: it is CC BY 4.0 and covers all land. 2017 covers only Europe, and the years after that may not be used commercially.
+- Heights: Terrain Tiles on Amazon's open data (`terrarium`). They are stretched towards the poles, so each row is looked up. The worker unpacks the PNG files itself: some browsers change picture dots a little for privacy, and one wrong bit is a cliff of 256 m. Sea floor is cut off at sea level, except in the few boxes of dry land below it.
+- `build/far.py` makes `maps/earth/far.webp`, factors for every 10 km that bring the photos to the colours of our map, and `shore.webp`, where there is land at all. Photos of the open sea and of Antarctica are painted in the source, so they are not fetched.
+- Snow that a month adds comes from a coarse map. Spread evenly over a sharp photo it looks like milk, so the bare and bright spots turn white first.
+- After four misses in a row the page asks nothing for half a minute. What has come in stays on show. If nothing comes for a minute and a half, it goes on with its own maps, and the camera keeps its distance. With the browser's data saver on, nothing is fetched.
+- They are burnt out on snow and bright sand. So in the middle of Everest, Fuji, the Matterhorn and Giza (`own` in `places/index.json`) the places' own maps go first. The Grand Canyon and Uluru look better fetched: side by side the two met in a hard edge. Their own maps are for when the service is away or there is no internet.
+- A middle level is fetched first, so that something sharper shows soon.
 
 ### Famous places up close
 
@@ -310,6 +321,7 @@ Everything here is free to use. Credits that a licence asks for are in the About
 | Saturn, clouds of Venus, still clouds of Earth | Solar System Scope, CC BY 4.0 |
 | Earth's ground, seasons, night lights | NASA Blue Marble and Black Marble (`assets.science.nasa.gov`) |
 | Earth's heights and sea depths | NOAA ETOPO 2022: `www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022` |
+| Sharp photos and heights of Earth, fetched by the page | Sentinel-2 cloudless 2016 by EOX, CC BY 4.0: `tiles.maps.eox.at`. Terrain Tiles: `registry.opendata.aws/terrain-tiles` |
 | Coasts, countries, cities | Natural Earth |
 | Place names elsewhere | IAU Gazetteer of Planetary Nomenclature: `planetarynames.wr.usgs.gov` |
 | Stars | HYG 4.1 by David Nash, CC BY-SA 4.0 |
@@ -364,7 +376,7 @@ Checked against NASA's own software (SPICE) on 24 dates from 1550 to 2650, again
 
 ## Where it lives, and the limits there
 
-- **Repository:** everything, including `build/` and `finest/`. GitHub allows 100 MB per file, and a GitHub Pages website may be up to 1 GB. The project is about 440 MB. Keep it under 1 GB in total, and save big files only once, when they are final, because every version stays in the history.
+- **Repository:** everything, including `build/` and `finest/`. GitHub allows 100 MB per file, and a GitHub Pages website may be up to 1 GB. The project is about 600 MB. Keep it under 1 GB in total, and save big files only once, when they are final, because every version stays in the history.
 - **GitHub Pages** serves a project from a folder below the address, so every path in the page is relative.
 
 ## Stages
@@ -383,6 +395,7 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 9. **Comets and asteroids.** Done.
 10. **The view from the ground.** Done.
 11. **Famous places up close.** Done.
+12. **Sharper Earth.** Our own map at 600 metres a dot, and photos and heights fetched while zooming in. Done.
 
 ### Later
 
@@ -454,4 +467,4 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 
 ## What needs a yes first
 
-The owner approved `CLAUDE.md`, `README.md`, the public repository and GitHub Pages on 24 December 2026. Still to be asked: live weather and other live data, forecasts and future projections, any outside service, and removing anything that can't be brought back. No personal details go into any file, because a public repository can be read by anyone.
+The owner approved `CLAUDE.md`, `README.md`, the public repository and GitHub Pages on 24 December 2026, and photos from EOX and heights from Amazon's open data on 25 December 2026. Still to be asked: live weather and other live data, forecasts and future projections, any other outside service, and removing anything that can't be brought back. No personal details go into any file, because a public repository can be read by anyone.
