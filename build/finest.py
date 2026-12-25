@@ -6,6 +6,7 @@ Usage: python finest.py path/to/downloads path/to/colours.json ../finest [job ..
 Relief at 32,768 dots round: the Moon every 333 m (SLDEM2015, and LOLA beyond 60 degrees), Mars every 651 m (MOLA), Earth every 1.2 km (ETOPO 2022).
 Relief at 16,384 dots round: Mercury (MESSENGER) and Pluto (New Horizons); Charon at 8,192. Colours at 32,768: the Moon (LROC, 27,360 dots) and Earth (Blue Marble, 86,400 dots).
 Earth again at 65,536 dots round, every 611 m: colours from Blue Marble, relief from ETOPO 2022 at 15 arc seconds (jobs earth_colour5, earth_relief5). Mars at 65,536 dots round, every 325 m: relief from HRSC and MOLA (job mars_relief5).
+The big moons and Pluto at 16,384 dots round: colours (job big_moons).
 """
 import sys, json, time
 from pathlib import Path
@@ -136,6 +137,27 @@ def mars_relief5():
             g = GUT + 1; ys = np.clip(np.arange(r - g, r + B + g), 0, H - 1); xs = np.arange(c - g, c + B + g) % N; t = z[ys[0]:ys[-1] + 1][np.ix_(ys - ys[0], xs)].astype(np.float32); out = np.empty((B + 2 * GUT, B + 2 * GUT, 2), np.uint8)
             out[..., 1] = np.clip((t[2:, 1:-1] - t[:-2, 1:-1]) * k + 128, 0, 255); out[..., 0] = np.clip((t[1:-1, 2:] - t[1:-1, :-2]) * -k / np.maximum(np.cos(lat[ys[1:-1]]), .03).astype(np.float32)[:, None] + 128, 0, 255); block(out, OUT / "mars", "n", 5, c // 1024, r // 1024, 36, 2)
 
+def big_moons():
+    """Io, Europa, Ganymede, Callisto, Triton and Pluto at 16,384 dots round, 0.5 to 1 km a dot. Tones and colours come from the recipe in maps.py at half that size,
+    detail from the original: the recipe itself at full size needs more memory than most computers have."""
+    import maps, tempfile; from scipy.ndimage import gaussian_filter1d; INDEX = json.loads((OUT.parent / "maps/index.json").read_text()); W, H = 16384, 8192; w3 = np.array([.2126, .7152, .0722], np.float32)
+    FILES = {"io": "Io_GalileoSSI-Voyager_Global_Mosaic_ClrMerge_1km", "europa": "Europa_Voyager_GalileoSSI_global_mosaic_500m", "ganymede": "Ganymede_1km", "callisto": "Callisto_Voyager_GalileoSSI_global_mosaic_1km", "triton": "Triton_Voyager2_ClrMosaic_GlobalFill_600m", "pluto": "Pluto_NewHorizons_Global_Mosaic_300m_Jul2017_8bit"}
+    for name, file in FILES.items():
+        a, gain = getattr(maps, name)(W // 2); k = gain / INDEX[name]["gain"]                         # the same scale of brightness as the coarser maps
+        with rasterio.open(DL / f"usgs/{file}.tif") as d: b = min(d.count, 3); left = maps.left_edge(d); g = np.asarray(d.read(list(range(1, b + 1)), out_shape=(b, H, W), resampling=Resampling.average if d.width > W else Resampling.cubic))
+        g = (g.transpose(1, 2, 0) @ w3 if b == 3 else g[0]).astype(np.uint8); g = np.roll(g, int(round((left + 180) / 360 * W)), 1); half = np.asarray(Image.fromarray(g).resize((W // 2, H // 2), Image.BOX))
+        # how bright our map is where the original has this grey: detail gets the same contrast
+        L = to_lin[a[::4, ::4]] @ w3; q = half[::4, ::4]; good = q > 4; F = np.array([np.median(L[good & (np.abs(q.astype(int) - v) <= 2)]) if (good & (np.abs(q.astype(int) - v) <= 2)).sum() > 40 else np.nan for v in range(256)]); ok = np.isfinite(F); F = gaussian_filter1d(np.maximum.accumulate(np.interp(range(256), np.where(ok)[0], F[ok])), 4) + .004
+        if name in ("io", "ganymede", "triton"): F = to_lin[np.arange(256)] + .004                    # these keep the greys of the original
+        out = np.empty((H, W, 3), np.uint8); S = 512
+        for y in range(0, H, S):
+            y0, y1 = max(0, y // 2 - 4), min(H // 2, (y + S) // 2 + 4); up = lambda m: np.asarray(Image.fromarray(np.concatenate([m[y0:y1, -4:], m[y0:y1], m[y0:y1, :4]], 1)).resize((W + 16, (y1 - y0) * 2), Image.BICUBIC))[y - y0 * 2:y - y0 * 2 + S, 8:-8]
+            src, soft = g[y:y + S], up(half); r = np.where((src > 4) & (soft > 4), np.clip(F[src] / F[soft], .4, 2.2), 1).astype(np.float32); out[y:y + S] = np.clip(maps.to_srgb((to_lin[up(a)] * (r * k)[..., None]).astype(np.float32)) * 255 + .5, 0, 255)
+        del g, half, a; (OUT / name).mkdir(exist_ok=True); cut(out, OUT / name, "c", 3, 80)
+        if INDEX[name]["c"] < 2:                                                                      # and the step between
+            with tempfile.TemporaryDirectory() as t: maps.pyramid(np.asarray(Image.fromarray(out).resize((W // 2, H // 2), Image.BOX)), Path(t), "c", 2); [(OUT / name / f.name).write_bytes(f.read_bytes()) for f in Path(t).glob("c2*")]
+        print(name, "gain", gain, INDEX[name]["gain"], flush=True)
+
 if __name__ == "__main__":
-    for job in sys.argv[4:] or ["moon_relief", "mars_relief", "earth_relief", "small_relief", "moon_colour", "earth_colour", "earth_colour5", "earth_relief5", "mars_relief5"]: globals()[job]()
+    for job in sys.argv[4:] or ["moon_relief", "mars_relief", "earth_relief", "small_relief", "moon_colour", "earth_colour", "earth_colour5", "earth_relief5", "mars_relief5", "big_moons"]: globals()[job]()
     index = {d.name: {k: max(int(f.name[1]) for f in d.glob(k + "*")) for k in "cn" if list(d.glob(k + "*"))} for d in sorted(OUT.iterdir()) if d.is_dir()}; (OUT / "index.json").write_text(json.dumps(index) + "\n"); print(index)

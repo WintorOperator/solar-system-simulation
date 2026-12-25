@@ -301,7 +301,7 @@ export class Stage {
     return { layers, defines, land, far, grid: how.grid, deepest: (b.R > 2000 ? 6 : 5) + (land && how.finest ? 1 : 0), thrifty: this.thrifty && !land };
   }
   /** The deepest maps there are for this world on this level. */
-  sharpest(folder, kind = 'c') { const i = this.index[folder]; return (this.how.finest || this.how.far && this.fars[folder]) && i.best?.[kind] || (kind === 'c' ? Math.min(i.c, this.how.maps) : i.n ?? 0); }
+  sharpest(folder, kind = 'c') { const i = this.index[folder]; return (this.how.finest || this.how.far) && i.best?.[kind] || (kind === 'c' ? Math.min(i.c, this.how.maps) : i.n ?? 0); }
   /** Best uses maps that are too big for some places this page lives in. Where they are missing, it does without. */
   async #findFinest() {
     if (this.finest !== undefined) return; this.finest = null; let list = {}; try { const r = await fetch('finest/index.json'); if (r.ok) list = await r.json(); } catch { /* not here */ }
@@ -502,7 +502,8 @@ export class Stage {
 
   /** How a camera would be set for this world, opened right up for a Moon lit only by Earth's sunsets. */
   // Land and sea are much darker than clouds, so eyes open up when there are none. They also do close above airless ground while the Sun is low.
-  exposeFor(name) { const b = this.bodies[name]; if (b.type === 'craft') return this.missions.expose(b); const k = (b.under && b.info.under ? b.info.under : b.info).expose; if (b.as === 'earth') return k * (1 + .5 * (1 - (b.uniforms?.cloudsOn?.value ?? 1))); if (name === 'moon' && !b.guest && b.light < .14) return k * (1 + 11 * (1 - smooth(0, .14, b.light))); const { cam } = this; if (!cam || cam.sky || cam.focus !== name || b.info.ground !== 'dust') return k; const d = Math.hypot(...cam.C), high = (cam.C[0] * b.sun[0] + cam.C[1] * b.sun[1] + cam.C[2] * b.sun[2]) / d; return k * (1 + 1.3 * smooth(-.04, .1, high) * (1 - smooth(.1, .6, high)) * (1 - smooth(1.15, 2.2, d / b.R))); }
+  // Over bright ice close by, a camera closes its aperture.
+  exposeFor(name) { const b = this.bodies[name]; if (b.type === 'craft') return this.missions.expose(b); let k = (b.under && b.info.under ? b.info.under : b.info).expose; if (b.info.ground === 'dust' && b.info.p > .4 && !b.under) k *= 1 - .42 * smooth(.4, .75, b.info.p) * (1 - smooth(1.12, 2.2, b.dist / b.R)); if (b.as === 'earth') return k * (1 + .5 * (1 - (b.uniforms?.cloudsOn?.value ?? 1))); if (name === 'moon' && !b.guest && b.light < .14) return k * (1 + 11 * (1 - smooth(0, .14, b.light))); const { cam } = this; if (!cam || cam.sky || cam.focus !== name || b.info.ground !== 'dust') return k; const d = Math.hypot(...cam.C), high = (cam.C[0] * b.sun[0] + cam.C[1] * b.sun[1] + cam.C[2] * b.sun[2]) / d; return k * (1 + 1.3 * smooth(-.04, .1, high) * (1 - smooth(.1, .6, high)) * (1 - smooth(1.15, 2.2, d / b.R))); }
 
   /** Worlds too small to show a disc shine as points, as bright as they would really look from here. */
   #dressDots(ex, dpr) {

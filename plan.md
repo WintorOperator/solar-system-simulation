@@ -145,7 +145,7 @@ Plain JavaScript modules, no build step, so the files in the folder are the page
 | `data/` | Orbits, spins, names, stars, spacecraft paths, events and records, 15 MB |
 | `maps/` | Pictures of the worlds and the cloud films, 231 MB |
 | `places/` | Close-ups of twelve famous places, for High and Best. `places/index.json` lists them |
-| `finest/` | The biggest maps, for Best, 380 MB. Medium and High use those of Earth, Mars, the Moon and Mercury too. The page works without them |
+| `finest/` | The biggest maps, 420 MB. Medium and High use them too. The page works without them |
 | `audio/` | Three pieces of music and their credits, 11 MB |
 | `offline.js`, `offline.json` | Opening without internet: the service worker, and the list of all files |
 | `manifest.json`, `icon-192.png`, `icon-512.png` | What a phone needs to put the page among its apps |
@@ -386,7 +386,7 @@ Checked against NASA's own software (SPICE) on 24 dates from 1550 to 2650, again
 
 ## Where it lives, and the limits there
 
-- **Repository:** everything, including `build/` and `finest/`. GitHub allows 100 MB per file, and a GitHub Pages website may be up to 1 GB. The project is about 600 MB. Keep it under 1 GB in total, and save big files only once, when they are final, because every version stays in the history.
+- **Repository:** everything, including `build/` and `finest/`. GitHub allows 100 MB per file, and a GitHub Pages website may be up to 1 GB. The project is about 770 MB. Keep it under 1 GB in total, and save big files only once, when they are final, because every version stays in the history.
 - **GitHub Pages** serves a project from a folder below the address, so every path in the page is relative.
 
 ## Stages
@@ -408,6 +408,7 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 12. **Sharper Earth.** Our own map at 600 metres a dot, and photos and heights fetched while zooming in. Done.
 13. **Sharper Mars and Moon.** Photos fetched while zooming in, and hills of Mars every 325 m. Done.
 14. **Sharper Mercury and Venus.** Photos of Mercury and a radar map of Venus fetched while zooming in. Done.
+15. **Sharper big moons and Pluto.** Io, Europa, Ganymede, Callisto, Triton and Pluto at 16,384 dots round, 0.5 to 1 km a dot, in `finest/`. Done. Their photos allow no more, except in a few small areas.
 
 ### Later
 

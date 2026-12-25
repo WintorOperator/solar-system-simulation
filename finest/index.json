@@ -1,1 +1,1 @@
-{"charon": {"n": 2}, "earth": {"c": 5, "n": 5}, "mars": {"n": 5}, "mercury": {"n": 3}, "moon": {"c": 4, "n": 4}, "pluto": {"n": 3}}
+{"callisto": {"c": 3}, "charon": {"n": 2}, "earth": {"c": 5, "n": 5}, "europa": {"c": 3}, "ganymede": {"c": 3}, "io": {"c": 3}, "mars": {"n": 5}, "mercury": {"n": 3}, "moon": {"c": 4, "n": 4}, "pluto": {"c": 3, "n": 3}, "triton": {"c": 3}}
