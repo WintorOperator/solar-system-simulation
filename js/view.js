@@ -65,8 +65,8 @@ export class View {
     const d = into(b.M, n), r = 1 / Math.hypot(d[0] / b.radii[0], d[1] / b.radii[1], d[2] / b.radii[2]), k = 1 - smooth(40, 150, range); const { land } = b.globe ?? {}; if (k <= 0 || !(land?.far || !b.under && land?.places)) return r; const e = land.exact(...this.#over(b, n)); return e ? r + e[0] * e[1] * k : r;
   }
   #nearest(name) {
-    const b = this.body(name); if (b.type !== 'world') return b.R * (b.type === 'star' ? b.guest ? 1.2 : .045 : { planet: .8, hole: .35, craft: b.visitor ? 1.25 : .55 }[b.type]); const i = this.stage.index[(b.under && b.info.under ? b.info.under : b.info).layers[0].folder], texel = 2 * Math.PI * b.R / (2048 << Math.max(i.c, i.best && (this.stage.how.finest || this.stage.how.far && FAR[b.as]) ? i.best.c ?? 0 : 0)), land = this.stage.raised(b);
-    return clamp(texel * this.f / 3.4, b.R * (i.best?.c > 4 && this.stage.how.far ? .035 : land && i.best?.c && (this.stage.how.finest || this.stage.how.far) ? .055 : land ? .11 : .14), b.R * 1.6);
+    const b = this.body(name); if (b.type !== 'world') return b.R * (b.type === 'star' ? b.guest ? 1.2 : .045 : { planet: .8, hole: .35, craft: b.visitor ? 1.25 : .55 }[b.type]); const i = this.stage.index[(b.under && b.info.under ? b.info.under : b.info).layers[0].folder], texel = 2 * Math.PI * b.R / (2048 << Math.max(i.c, i.best && (this.stage.how.finest || this.stage.how.far) ? i.best.c ?? 0 : 0)), land = this.stage.raised(b);
+    return clamp(texel * this.f / 3.4, b.R * (i.best?.c > 4 && this.stage.how.far ? .035 : i.best?.c && (this.stage.how.finest || this.stage.how.far) ? land ? .055 : .08 : land ? .11 : .14), b.R * 1.6);
   }
   get farthest() { return Math.max((this.stage.squeezed ? 70 : this.stage.options.oort ? 3.2e5 : 400) * AU, ...Object.keys(this.stage.guests).map(n => 3 * this.framing(n))); }
   /** Distance from the centre at which a world fills a comfortable part of the free space. A stand-in shares it with the world it replaces, unless it is wanted alone. */
