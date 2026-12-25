@@ -4,7 +4,6 @@ import * as THREE from 'three';
 import { surface } from './shaders.js';
 import { material } from './render.js';
 import { source } from './worlds.js';
-import { FAR } from './far.js';
 
 const GRID = 32, RAD = Math.PI / 180, GUTTER = 8 / 1040, SPAN = 1024 / 1040;
 
@@ -12,7 +11,7 @@ const GRID = 32, RAD = Math.PI / 180, GUTTER = 8 / 1040, SPAN = 1024 / 1040;
 const AS_IS = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
 export class Tiles {
   constructor(renderer, folder, index, { anisotropy = 4, budget = 260e6 } = {}) {
-    Object.assign(this, { renderer, folder, index, anisotropy, budget }); this.all = new Map(); this.loading = 0; this.arrived = []; this.frame = 0; this.bytes = 0; this.onchange = null; this.far = null; this.flying = 0;
+    Object.assign(this, { renderer, folder, index, anisotropy, budget }); this.all = new Map(); this.loading = 0; this.arrived = []; this.frame = 0; this.bytes = 0; this.onchange = null; this.fars = {}; this.flying = 0;
     this.blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); this.blank.needsUpdate = true;
     this.level = [2, 3].map(n => { const t = new THREE.DataTexture(new Uint8Array([128, 128, 0].slice(0, n)), 1, n, THREE.RedFormat); t.unpackAlignment = 1; t.needsUpdate = true; return t; });      // flat ground, for slope maps that have not arrived
   }
@@ -35,7 +34,7 @@ export class Tiles {
   async #fetch(tiles) {
     const { file, corner } = tiles[0], join = t => { t.state = 'loading'; }; tiles.forEach(join); const away = tiles[0].far; if (away) this.flying++; else this.loading++;
     try {
-      if (away) { const t = tiles[0], q = await this.far.get(file); t.image = q.image; t.facts = q; t.state = 'arrived'; this.arrived.push(t); this.flying--; return; }
+      if (away) { const t = tiles[0], q = await this.fars[file.split('/')[1]].get(file); t.image = q.image; t.facts = q; t.state = 'arrived'; this.arrived.push(t); this.flying--; return; }
       const r = await fetch(this.folder + file); if (!r.ok) throw new Error(`${file}: ${r.status}`); const whole = await createImageBitmap(await r.blob(), AS_IS);
       if (corner) for (const t of this.all.values()) if (t.file === file && t.state === 'wanted') { join(t); tiles.push(t); }      // asked for while the file was on its way
       for (const t of tiles) { t.image = t.corner ? await createImageBitmap(whole, ...t.corner, t.size ? { ...AS_IS, resizeWidth: t.size[0], resizeHeight: t.size[1], resizeQuality: 'high' } : AS_IS) : whole; t.state = 'arrived'; this.arrived.push(t); }
@@ -58,7 +57,7 @@ export class Tiles {
     this.arrived = this.arrived.filter(t => { if (!t.far || t.asked >= this.frame - 12) return true; t.image.close?.(); this.all.delete(t.path); return false; });      // passed on the way, and out of sight by now
     for (let spent = 0; this.arrived.length && spent < limit;) { const t = this.arrived.sort((a, b) => (b.asked >= this.frame - 1) - (a.asked >= this.frame - 1) || b.urgency - a.urgency)[0]; spent += t.image.width * t.image.height; this.#upload(t); }
     for (const t of this.all.values()) if (t.state === 'wanted' && t.asked >= this.frame - 1 && t.retryAt < now) wanted.push(t);
-    wanted.sort((a, b) => b.urgency - a.urgency); for (let i = 0; i < wanted.length; i++) if (wanted[i].far) { const [t] = wanted.splice(i--, 1); if (this.flying < 7 && this.far?.ok) this.#fetch([t]); }
+    wanted.sort((a, b) => b.urgency - a.urgency); for (let i = 0; i < wanted.length; i++) if (wanted[i].far) { const [t] = wanted.splice(i--, 1); if (this.flying < 7 && this.fars[t.path.split('/')[1]]?.ok) this.#fetch([t]); }
     while (this.loading < 4 && wanted.length) { const { file } = wanted[0], mates = wanted.filter(t => t.file === file); for (const t of mates) wanted.splice(wanted.indexOf(t), 1); this.#fetch(mates); }
     if (this.bytes > this.budget) {
       const old = [...this.all.values()].filter(t => t.state === 'ready' && !t.keep && t.asked < this.frame - 30).sort((a, b) => a.asked - b.asked);
@@ -147,7 +146,7 @@ export class Globe {
         if (Math.acos(Math.max(-1, Math.min(1, p.dir[0] * up[0] + p.dir[1] * up[1] + p.dir[2] * up[2]))) > over + p.turn + .03) return;
         for (const q of planes) if (q[0] * m[0] + q[1] * m[1] + q[2] * m[2] + q[3] < -p.size) return;
       }
-      const spot = this.#spot(p); if (this.land && L > 4 && (spot || p.away)) { const by = spot ? spot.low ?? spot : p.own.slopes.value.userData?.high ?? this.land.low; if (by && p.fitted !== by) this.#fit(p, spot, by); } const sharp = spot ? Math.max(spot.c, spot.n) : p.away ? FAR.c : this.sharp, deepest = spot || p.away ? sharp + 2 : this.deepest;
+      const spot = this.#spot(p); if (this.land && L > 4 && (spot || p.away)) { const by = spot ? spot.low ?? spot : p.own.slopes.value.userData?.high ?? this.land.known.get(p.key) ?? this.land.low; if (by && p.fitted !== by) this.#fit(p, spot, by); } const sharp = Math.max(this.sharp, spot ? Math.max(spot.c, spot.n) : 0, p.photo ? this.far.c : 0), deepest = spot || p.away ? sharp + 2 : this.deepest;
       const near = Math.max(d - 1.002, Math.hypot(eye[0] - m[0], eye[1] - m[1], eye[2] - m[2]) - p.size, 1e-4), pixels = focal / near, map = (2048 << L) / (2 * Math.PI);
       if (L < deepest && (this.land && !L ? pixels > 30 : L < sharp ? pixels > map * 1.15 : pixels > map * (this.land ? 2.6 : 5))) { const C = L ? c * 2 : 0, R = L ? r * 2 : 0; for (let j = 0; j < 2; j++) for (let i = 0; i < (L ? 2 : 4); i++) visit(L + 1, C + i, R + j); return; }
       pick.push([p, pixels / map, near]);
@@ -163,9 +162,9 @@ export class Globe {
 
   /** Bound a patch of a famous place by the lowest and highest ground in it, or it would seem nearer than it is and split for nothing. */
   #fit(p, spot, by) { const [lo, hi] = this.land.span(p.at, spot), km = this.land.km, k = 1 + (lo + hi) / 2 / km; for (let i = 0; i < 3; i++) p.mid[i] = p.flat.mid[i] * k; p.size = p.flat.size + (hi - lo) / 2 / km; p.fitted = by; }
-  /** The famous place this patch shows some of, if there is one with sharper maps. Where squares from elsewhere reach (p.away), they go first, except in the middle of a place whose own photos are better (own). */
+  /** The famous place this patch shows some of, if there is one with sharper maps. Where squares from elsewhere reach (p.away), their photos go first (p.photo), except in the middle of a place whose own are better (own). Heights from elsewhere, where there are any, go with the photos. */
   #spot(p) { const list = this.land?.places; if (p.spots !== list) { p.spots = list; const { lat1, lon0, dLat, dLon } = p.at; p.found = list?.find(q => q.rect[0] < lon0 + dLon && q.rect[2] > lon0 && q.rect[1] < lat1 && q.rect[3] > lat1 - dLat) ?? null; if (p.found) { const [W, S, E, N] = p.found.rect, x = (E - W) * p.found.edge, y = (N - S) * p.found.edge; p.inner = !!p.found.own && lon0 > W + x && lon0 + dLon < E - x && lat1 < N - y && lat1 - dLat > S + y; } }
-    if (this.far) { p.reach ??= p.L >= 5 && this.far.land ? this.far.covers(p.at) : p.L < 5 ? false : undefined; p.away = !!p.reach && this.far.alive; } p.spot = p.found && !(p.away && !p.inner) ? p.found : null; if (p.spot) p.away = false; return p.spot; }
+    if (this.far) { p.reach ??= p.L >= this.far.first - 1 && this.far.land ? this.far.covers(p.at) : p.L < this.far.first - 1 ? false : undefined; p.away = !!p.reach && this.far.alive; p.photo = p.away && !p.inner; } p.spot = p.found && !(p.photo && this.far.n) ? p.found : null; if (p.spot && this.far?.n) p.away = false; return p.spot; }
 
   hide() { for (const p of this.shown) p.mesh.visible = false; if (this.land && this.shown.size) for (const p of this.patches.values()) this.land.drop(p); this.shown = new Set(); }
 
@@ -177,18 +176,18 @@ export class Globe {
     for (const l of this.layers) {
       if (l.night && !dark) continue;                // city lights are only fetched where it is getting dark
       if (p.L) this.tiles.touch(`${l.folder}/${l.kind}0.webp`);
-      const own2 = l.slot === 'map' || l.slot === 'slopes', away = p.away && own2 && p.L >= FAR.first, name = (L, c, r) => `${L >= FAR.first && away ? 'far' : within && L >= deep ? `places/${l.folder}` : l.folder}/${l.kind}${L}-${c}-${r}${away && L >= FAR.first ? '' : '.webp'}`, deep = p.spot && this.land?.deep[l.kind], within = deep && p.L >= deep && own2, want = away ? l.kind === 'c' ? Math.min(p.L, FAR.c) : Math.max(FAR.first, Math.min(p.L - (l.coarser ?? 0), FAR.n)) : within ? Math.min(p.L, p.spot[l.kind]) : l.slot === this.still ? 0 : Math.max(0, Math.min(p.L - (l.coarser ?? (this.thrifty && l.kind === 'n' ? 1 : 0)), l.top)); let got = null, L = want;
+      const own2 = l.slot === 'map' || l.slot === 'slopes', { far } = this, away = p.photo && own2 && p.L >= far.first && (l.kind === 'c' || far.n > 0), name = (L, c, r) => `${away && L >= far.first ? `far/${far.world}` : within && L >= deep ? `places/${l.folder}` : l.folder}/${l.kind}${L}-${c}-${r}${away && L >= far.first ? '' : '.webp'}`, deep = p.spot && this.land?.deep[l.kind], within = !away && deep && p.L >= deep && own2, want = away ? l.kind === 'c' ? Math.min(p.L, far.c) : Math.max(far.first, Math.min(p.L - (l.coarser ?? 0), far.n)) : within ? Math.min(p.L, p.spot[l.kind]) : l.slot === this.still ? 0 : Math.max(0, Math.min(p.L - (l.coarser ?? (this.thrifty && l.kind === 'n' ? 1 : 0)), l.top)); let got = null, L = want;
       for (; L >= 0; L--) {
         const k = p.L - L, c = L ? p.c >> k : 0, r = L ? p.r >> k : 0, path = L ? name(L, c, r) : small && l.slot === 'map' ? `${l.folder}/s.webp` : `${l.folder}/${l.kind}0.webp`;
         const t = L === want || L === 0 ? this.tiles.get(path, (L === 0 ? 50 : 1) * urgency * (l.weight ?? 1), { colour: l.colour !== false, single: l.single, wrap: L === 0, keep: small && l.slot === 'map' && L === 0 }) : this.tiles.has(path) ? this.tiles.get(path, urgency) : null;
         if (t) { got = { t, L, c, r }; break; }
       }
-      if (away && want > FAR.first && (!got || got.L < want - 3)) { const L = Math.max(FAR.first, want - 3), k = p.L - L; this.tiles.get(name(L, p.c >> k, p.r >> k), urgency * 8, { colour: l.colour !== false, single: l.single }); }      // something in between first, for many patches at once
+      if (away && want > far.first && (!got || got.L < want - 3)) { const L = Math.max(far.first, want - 3), k = p.L - L; this.tiles.get(name(L, p.c >> k, p.r >> k), urgency * 8, { colour: l.colour !== false, single: l.single }); }      // something in between first, for many patches at once
       const u = p.own; if (!got) { if (l.slot === 'map' && !small && p.first) { const t = this.tiles.get(`${l.folder}/s.webp`, 100 * urgency, { wrap: true, keep: true }); if (t) got = { t, L: 0, c: 0, r: 0 }; } if (!got) continue; }
       if (u[l.slot].value === got.t) continue;
       // where this patch sits inside that tile
       const nx = got.L ? across(p.L) / across(got.L) : across(p.L), ny = got.L ? down(p.L) / down(got.L) : down(p.L), rect = u[l.slot + 'Rect'].value;
-      if (l.slot === 'map') own.detail.value = away && got.L >= FAR.first ? Math.min(1, (got.L - 5) / 3) : 0;
+      if (l.slot === 'map') own.detail.value = away && got.L >= far.first ? Math.min(1, (got.L - 5) / 3) : 0;
       const x = (p.c - got.c * nx) / nx, y = (p.r - got.r * ny) / ny, w = 1 / nx, h = 1 / ny;
       if (l.slot === 'map') { if (!p.first) { u.mapOld.value = u.map.value; u.mapOldRect.value.copy(rect); p.fadeFrom = now; u.mapFade.value = 0; } else { u.mapOld.value = got.t; u.mapFade.value = 1; } p.first = false; }
       if (got.L) rect.set(GUTTER + x * SPAN, GUTTER + y * SPAN, w * SPAN, h * SPAN); else rect.set(x, y, w, h);

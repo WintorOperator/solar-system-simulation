@@ -33,7 +33,7 @@ export const WORLDS = {
     about: 'It always shows us nearly the same face. Twelve people walked on it between 1969 and 1972.',
     facts: [['Day', '29.5 Earth days, sunrise to sunrise'], ['Temperature', '−178 °C at night to 117 °C by day, at the equator'], ['Air', 'None to speak of']], solarDay: 29.53 },
 
-  mars: { name: 'Mars', kind: 'Planet', colour: '#e58a5e', icon: 5.8, p: .17, ground: 'air', expose: 2.1, layers: [c('map', 'mars'), c('slopes', 'mars', 'n')],
+  mars: { name: 'Mars', kind: 'Planet', colour: '#e58a5e', icon: 5.8, p: .17, ground: 'air', clear: .55, expose: 2.1, layers: [c('map', 'mars'), c('slopes', 'mars', 'n')],
     about: 'A cold desert coloured by rust. It has the tallest volcano known, Olympus Mons, and a canyon system as long as the United States is wide.',
     facts: [['Day', '24 h 40 min'], ['Tilt', '25.2°'], ['Temperature', '−59 °C on average'], ['Air', '95% carbon dioxide, at 0.6% of Earth’s pressure'], ['Moons', '2']], solarDay: 1.0275 },
   phobos: { name: 'Phobos', kind: 'Moon of Mars', colour: '#b7a99a', icon: 2.6, p: .071, ground: 'dust', expose: 5.2, layers: [c('map', 'phobos')], lumpy: true,
