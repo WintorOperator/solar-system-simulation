@@ -145,7 +145,7 @@ Plain JavaScript modules, no build step, so the files in the folder are the page
 | `data/` | Orbits, spins, names, stars, spacecraft paths, events and records, 15 MB |
 | `maps/` | Pictures of the worlds and the cloud films, 231 MB |
 | `places/` | Close-ups of twelve famous places, for High and Best. `places/index.json` lists them |
-| `finest/` | The biggest maps, for Best, 380 MB. Medium and High use those of Earth, Mars and the Moon too. The page works without them |
+| `finest/` | The biggest maps, for Best, 380 MB. Medium and High use those of Earth, Mars, the Moon and Mercury too. The page works without them |
 | `audio/` | Three pieces of music and their credits, 11 MB |
 | `offline.js`, `offline.json` | Opening without internet: the service worker, and the list of all files |
 | `manifest.json`, `icon-192.png`, `icon-512.png` | What a phone needs to put the page among its apps |
@@ -194,12 +194,15 @@ Civil clocks follow Earth's uneven spin. The gap (delta T) comes from Stephenson
 - **Sharpening at rest** (Best): up to 64 pictures, each shifted by part of a dot, are averaged.
 - **Finishing:** lens glow from six ever smaller copies of the picture mixed in at 5%, a touch more contrast, and highlights rolled off so that colours stay true.
 
-### Sharp Earth, Mars and Moon, fetched while zooming in
+### Sharp Earth, Mars, Moon, Mercury and Venus, fetched while zooming in
 
 - `js/far.js` asks, `js/far-worker.js` fetches and prepares, several at a time beside the page. These are deeper levels of the same squares: colours from level 6 to 11 (9.5 m a dot), heights from 6 to 10. Medium, High and Best use them. `FAR` in `js/far.js` lists the levels for each world.
 - Mars: the Context Camera mosaic beta01 of the Murray Lab, by way of Esri (`OnMars/CTX`), free for all purposes with credit. Level L is their zoom L + 1, four squares of 512 dots to one of ours, down to 5 m a dot. About 3% is missing, in strips. It is evened out round grey 131, so its contrast has to be made much stronger.
 - The Moon: the LRO Wide Angle Camera mosaic from NASA's Moon Trek, zoom L + 2, down to 83 m a dot. It was taken in low sunlight. Only what is finer than our own map (level 6 there, 333 m) is taken from it. That leaves out the big shadows, which would otherwise point the wrong way.
-- Heights of Mars and the Moon can't be fetched in pieces: the files are stored in rows as long as the whole world. They are ours, 325 m and 333 m a dot. The camera reads back how high the drawn ground is (`landTell`), or it would fly into mountains.
+- Mercury: the MESSENGER map of 166 m from the same service, zoom L + 2, down to 234 m a dot, treated like the Moon.
+- Venus, only under the clouds: Magellan's left-looking radar map of 75 m from the US Geological Survey's map server, which draws any part on request, so one request is one of our squares. About 8% is missing. Our own map of Venus is the radar's brightness to the power of 3.3, and the fetched squares have to follow the same rule, or everything bright gets a glow.
+- Jupiter, Saturn, Uranus and Neptune stay as they are. The sharper map of Jupiter by Björn Jónsson joins Cassini and Juno pictures of other years, so its clouds would be the wrong ones.
+- Heights of the other worlds can't be fetched in pieces: the files are stored in rows as long as the whole world. They are ours, 325 m and 333 m a dot. The camera reads back how high the drawn ground is (`landTell`), or it would fly into mountains.
 - The famous places on the Moon keep their own photos, which are sharper. Those on Mars use the fetched photos and their own heights.
 - Photos: EOX's Sentinel-2 cloudless of 2016 (`s2cloudless`, WGS84). Its squares line up with ours: level L is their zoom L + 2, 16 of theirs to one of ours. Use 2016 only: it is CC BY 4.0 and covers all land. 2017 covers only Europe, and the years after that may not be used commercially.
 - Heights: Terrain Tiles on Amazon's open data (`terrarium`). They are stretched towards the poles, so each row is looked up. The worker unpacks the PNG files itself: some browsers change picture dots a little for privacy, and one wrong bit is a cliff of 256 m. Sea floor is cut off at sea level, except in the few boxes of dry land below it.
@@ -327,6 +330,7 @@ Everything here is free to use. Credits that a licence asks for are in the About
 | Earth's heights and sea depths | NOAA ETOPO 2022: `www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022` |
 | Sharp photos and heights of Earth, fetched by the page | Sentinel-2 cloudless 2016 by EOX, CC BY 4.0: `tiles.maps.eox.at`. Terrain Tiles: `registry.opendata.aws/terrain-tiles` |
 | Sharp photos of Mars and the Moon, fetched by the page | `astro.arcgis.com/arcgis/rest/services/OnMars/CTX/MapServer` and `trek.nasa.gov/tiles/Moon/EQ/LRO_WAC_Mosaic_Global_303ppd_v02` |
+| Sharp Mercury and Venus, fetched by the page | `trek.nasa.gov/tiles/Mercury/EQ/Mercury_MESSENGER_MDIS_Basemap_BDR_Mosaic_Global_166m` and `planetarymaps.usgs.gov/cgi-bin/mapserv`, map `venus_simp_cyl`, layer `MAGELLAN` |
 | Fine heights of Mars | HRSC and MOLA blend v2, 200 m, CC BY-SA 3.0 IGO, US Geological Survey |
 | Coasts, countries, cities | Natural Earth |
 | Place names elsewhere | IAU Gazetteer of Planetary Nomenclature: `planetarynames.wr.usgs.gov` |
@@ -403,6 +407,7 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 11. **Famous places up close.** Done.
 12. **Sharper Earth.** Our own map at 600 metres a dot, and photos and heights fetched while zooming in. Done.
 13. **Sharper Mars and Moon.** Photos fetched while zooming in, and hills of Mars every 325 m. Done.
+14. **Sharper Mercury and Venus.** Photos of Mercury and a radar map of Venus fetched while zooming in. Done.
 
 ### Later
 
@@ -474,4 +479,4 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 
 ## What needs a yes first
 
-The owner approved `CLAUDE.md`, `README.md`, the public repository and GitHub Pages on 24 December 2026, and photos from EOX and heights from Amazon's open data, and photos of Mars from Esri and of the Moon from NASA, on 25 December 2026. Still to be asked: live weather and other live data, forecasts and future projections, any other outside service, and removing anything that can't be brought back. No personal details go into any file, because a public repository can be read by anyone.
+The owner approved `CLAUDE.md`, `README.md`, the public repository and GitHub Pages on 24 December 2026, and photos from EOX and heights from Amazon's open data, and photos of Mars from Esri, of the Moon and Mercury from NASA, and the radar map of Venus from the US Geological Survey, on 25 December 2026. Still to be asked: live weather and other live data, forecasts and future projections, any other outside service, and removing anything that can't be brought back. No personal details go into any file, because a public repository can be read by anyone.

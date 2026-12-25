@@ -313,7 +313,7 @@ export class Stage {
     for (const [w, list] of Object.entries(this.places)) { const deep = { c: Math.min(...list.map(q => q.from[0])), n: Math.min(...list.map(q => q.from[1])) }; this.index[w].deep = deep; this.lands[w]?.setPlaces(list, deep); } this.restless = true;
   }
   /** Can sharp squares of this world be fetched from elsewhere just now? */
-  reaches(b) { return !!this.how.far && !!this.fars[b.as]?.alive; }
+  reaches(b) { const look = b.under && b.info.under || b.info; return !!this.how.far && look.layers?.[0].folder === b.as && !!this.fars[b.as]?.alive; }
   /** Will this world's ground be raised on this level? Known before any of it has loaded. */
   raised(b) { const look = b.under && b.info.under || b.info, f = look.layers?.find(l => l.slot === 'slopes')?.folder; return !!(this.how.land && this.index[f]?.h); }
   /** Draw everything another way from now on. */
