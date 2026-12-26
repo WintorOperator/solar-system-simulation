@@ -413,9 +413,12 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 ### Later
 
 - **Read the facts aloud** (text to speech) for any world or object. A browser's own voice may be missing inside phone apps, so recorded narration is the fallback.
-- **Live data, live and forecast weather, and projections.** The owner is thinking about a proper plan (24 December 2026). Nothing of it is built before they have approved that plan. A first version was built without their approval and taken out again the same day. It can still be found in the history of the repository (commit `1802042` and before).
-- **Measured shapes** for Ceres, Vesta, Eros, Bennu, Ryugu and comet 67P. The archive that holds them refuses automatic downloads.
-- Ideas that came up but were never decided: a slow fly-in at the first visit, and guided tours such as Apollo 11, Voyager 2, the comet that struck Jupiter, or the 2024 eclipse.
+- **Live data, live and forecast weather, and projections.** Next, once a plan is approved (26 December 2026). Nothing of it is built before they have approved that plan. A first version was built without their approval and taken out again the same day. It can still be found in the history of the repository (commit `1802042` and before).
+  - Part of that plan: **new cloud pictures every month**, as history. A scheduled GitHub Actions job early in each month fetches the month before from NOAA (`noaa-gmgsi-pds`, about 2 GB, not kept), makes one film of about 5 MB, checks it, commits it and updates the website. Free for a public repository. To solve first: `js/weather.js` expects the films to be exactly one year; commits made by such a job do not start a Pages build by themselves; and GitHub switches a schedule off after 60 days without any activity. About 57 MB a year, so there is room for about four years.
+- **Measured shapes** for Ceres, Vesta, Eros, Bennu, Ryugu and comet 67P. Wanted. The archive that holds them refuses automatic downloads, so another source is needed.
+- **Guided tours**, such as Apollo 11, Voyager 2, the comet that struck Jupiter, or the 2024 eclipse. After the live weather.
+- **Northern and southern lights in the view from the ground.** Wanted, later.
+- **A slow fly-in at the first visit.** Liked, to be discussed after that.
 
 ## Decisions and why
 
@@ -425,6 +428,7 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 | Three.js in a web page | Runs on phones and computers without installing anything |
 | Clouds only where satellites saw them | Clouds that aren't real were misleading. "Always" stays available for looks |
 | Famous satellites on, swarms off | Thousands of dots would hide everything else |
+| Long lists are shown in full | The owner finds a button that only expands a list annoying |
 | Historic weather now, live and forecast weather later | Records can be saved with the page. Live data adds complexity and is to be discussed first |
 | Music by Kevin MacLeod | Free to use with a credit, and it fits |
 | Raised ground and heavy light only on High and Best | Phones stay smooth, and a good computer still gets a stunning picture |
