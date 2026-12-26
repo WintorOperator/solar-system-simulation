@@ -4,6 +4,7 @@ import { loadBasics, loadCentury, ready, position, orientation, radii, toLatLon,
 import { WORLDS } from './worlds.js';
 import { Clock, Ruler, clockWords } from './timeline.js';
 import { loadEvents, loadNature, loadWorlds, loadFlights, loadVisitors, flightsOf, addStorms, join, NATURAL } from './events.js';
+import { reader } from './speech.js';
 import { $, el, glue, Card, dialogs, whereabouts, whereCraft } from './panels.js';
 import { Sound } from './sound.js';
 import { writeLink, readLink } from './link.js';
@@ -226,7 +227,7 @@ async function start(saved = {}) {
   // ---- buttons
   const panels = dialogs({ go: goTime, showEvent, clock, options, setOption, sound, graphics, finest: () => stage.finest, swaps: { now: swapped, put: swapIn, picture: g => portraitOf(g, index) }, fleet: { go: aboard, list: roster }, wild: { go: aboard, list: strays }, stand: { list: places, town: homeTown, now: () => view.sky?.place, go: p => { settleAt(p); fromEarth(view.sky.target, { at: p, scope: !view.sky.naked }); } }, keep: keeps ? () => keeper : null }); for (const b of document.querySelectorAll('[data-open]')) b.addEventListener('click', () => panels[b.dataset.open].open());
   $('layered').onclick = () => panels.layers.show(); panels.layers.onchange = on => { $('layered').setAttribute('aria-expanded', String(on)); if (on && !roomy() && !$('card').hidden) card.close(); layout(); wake(); };
-  const hush = () => { const off = sound.silent, b = $('mute'); b.setAttribute('aria-pressed', String(off)); b.setAttribute('aria-label', off ? 'Sound is off. Turn it on' : 'Mute'); b.title = off ? 'Turn the sound on (M)' : 'Mute (M)'; }, mute = () => { if (!sound.silent) sound.setMuted(true); else if (sound.music || sound.effects) sound.setMuted(false); else { sound.setMusic(true); sound.setEffects(true); } }; sound.onswitch = hush; hush(); $('mute').onclick = mute;
+  const hush = () => { const off = sound.silent, b = $('mute'); b.setAttribute('aria-pressed', String(off)); b.setAttribute('aria-label', off ? 'Sound is off. Turn it on' : 'Mute'); b.title = off ? 'Turn the sound on (M)' : 'Mute (M)'; }, mute = () => { if (!sound.silent) sound.setMuted(true); else if (sound.music || sound.effects) sound.setMuted(false); else { sound.setMusic(true); sound.setEffects(true); } }; sound.onswitch = () => { hush(); if (sound.muted) reader.stop(); }; hush(); $('mute').onclick = mute; card.aloud = { muted: () => sound.muted, starts: () => sound.hush(true), ends: () => sound.hush(false) };
   /** A link to exactly this view: through the phone's own menu for sharing, or copied. */
   $('share').hidden = !homeLink(); $('share').onclick = async () => {
     const link = share(); if (navigator.share && matchMedia('(pointer: coarse)').matches) try { await navigator.share({ title: document.title, url: link }); return; } catch (e) { if (e.name === 'AbortError') return; }
