@@ -4,6 +4,7 @@ import { PARENT, PLANETS, MOONS_OF, AU, position, orientation, radii, gm, orbitP
 import { describe, julianDate, fromCivilJD, daysInMonth, zoneOffset, firstTime, lastTime, MONTHS, FIRST_YEAR, LAST_YEAR } from './time.js';
 import { KINDS, upcoming, loadEvents, flightsOf } from './events.js';
 import { LEVELS, SAID } from './graphics.js';
+import { reader } from './speech.js';
 import { GROUPS, choices, guestOf, meanRadius, widthWords, the, start } from './swaps.js';
 
 export const $ = id => document.getElementById(id);
@@ -28,9 +29,17 @@ export function whereabouts(name, t, taken = () => false) { const from = name ==
 export class Card {
   /** offer: a button for going there, while the card describes something the camera is not at: { text, go }. */
   constructor(root) { this.root = root; this.name = this.guest = this.craft = this.offer = null; }
+  /** A button that reads the card aloud, or stops. aloud: what the page lends it: { muted, starts, ends }. */
+  #loud() {
+    if (!reader.able || !this.aloud) return null; const b = el('button', { type: 'button', class: 'pill', 'aria-pressed': 'false', text: 'Read aloud' }), word = el('p', { class: 'fine', role: 'status', hidden: true }), tell = t => { word.textContent = t; word.hidden = !t; }, show = on => { b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Stop reading' : 'Read aloud'; };
+    b.addEventListener('click', () => {
+      if (b.getAttribute('aria-pressed') === 'true') { reader.stop(); return; } tell(''); if (this.aloud.muted()) { tell('Sound is off. Tap the loudspeaker at the top right, then try again.'); return; } const text = q => this.root.querySelector(q)?.textContent ?? '', facts = [...this.root.querySelectorAll('dl div')].map(d => `${d.children[0].textContent}: ${d.children[1].textContent}.`), notes = [...this.root.querySelectorAll('.fine')].filter(p => p !== word).map(p => p.textContent);
+      show(true); reader.read([`${text('h2')}. ${text('.kind')}.`, text('.about'), ...facts, ...notes].filter(Boolean), { starts: this.aloud.starts, ends: () => { show(false); this.aloud.ends(); }, fails: () => tell('This device has no voice for reading aloud.') });
+    }); return [b, word];
+  }
   #fill(w, lines, ...rest) {
-    const close = cross(); close.addEventListener('click', () => this.close());
-    this.root.replaceChildren(el('div', { class: 'bar' }, el('div', {}, el('h2', { text: w.name }), el('p', { class: 'kind', text: w.kind })), close), el('p', { class: 'about', text: w.about }), ...[this.offer ? el('button', { type: 'button', class: 'main', text: this.offer.text, onclick: this.offer.go }) : null, el('dl', {}, ...lines.map(([k, v]) => el('div', {}, el('dt', { text: k }), typeof v === 'string' ? el('dd', { text: glue(v) }) : v))), ...rest].filter(x => x)); this.root.classList.toggle('peek', !!this.offer); this.root.hidden = false; this.root.scrollTop = 0; this.key = null; this.onchange?.(true);
+    reader.stop(); const loud = this.#loud(), go = this.offer ? el('button', { type: 'button', class: 'main', text: this.offer.text, onclick: this.offer.go }) : null, close = cross(); close.addEventListener('click', () => this.close());
+    this.root.replaceChildren(el('div', { class: 'bar' }, el('div', {}, el('h2', { text: w.name }), el('p', { class: 'kind', text: w.kind })), close), el('p', { class: 'about', text: w.about }), ...[go || loud ? el('div', { class: 'ends' }, go, loud?.[0]) : null, loud?.[1], el('dl', {}, ...lines.map(([k, v]) => el('div', {}, el('dt', { text: k }), typeof v === 'string' ? el('dd', { text: glue(v) }) : v))), ...rest].filter(x => x)); this.root.classList.toggle('peek', !!this.offer); this.root.hidden = false; this.root.scrollTop = 0; this.key = null; this.onchange?.(true);
   }
   /** The card of a stand-in: its own facts, and how big it is beside the world it replaces. */
   #guest(name, g) {
@@ -58,7 +67,7 @@ export class Card {
     put('earth', `${distance(b.ruler === 'earth' ? stage.missions.height(b, w) : e)}${b.ruler === 'earth' ? ' above the ground' : ''}${e > 1e5 ? `. Light takes ${lightTime(e)}` : ''}`); put('sun', `${distance(s)}, ${(s / AU).toFixed(s < 20 * AU ? 2 : 1)} times Earth’s average`); put('speed', `${comma(v, v < 10 ? 2 : 1)} km/s${b.ruler === 'sun' ? '' : ` past ${the(w.info.name)}`}, or ${comma(Math.round(v * 3600 / 100) * 100)} km an hour`);
     const how = sure(b, t), text = [...(how === 'reckoned' ? [`Its path is worked out by JPL from everything that has been seen of it. ${b.c.tail ? 'Far ahead the real one can differ a little, because jets of gas push a comet about. ' : ''}Its shape is drawn from its size${b.c.tail ? ', and its tail follows a simple rule' : ''}.`] : how === 'beyond' ? [`JPL’s path ends in ${describe(b.flight.at.at(-1), false).year}. From there it coasts on under the Sun’s pull alone, so its place is an estimate.`] : how === 'planned' ? ['This part of its path is JPL’s plan. The real one can still change.'] : how === 'drawn' ? ['Its climb to space is drawn from the launch time, the pad and the path it was on afterwards.'] : how === 'measured' ? ['Its place comes from an orbit measured within two weeks of this date.'] : how === 'guess' ? ['Its height and tilt are right, but where it is along its path on this date is an estimate.'] : how === 'rebuilt' ? ['Its path is worked out from NASA’s own flight tables: where the ship was, and how fast, at each great moment. Between those it falls freely round Earth and the Moon.'] : []), ...(b.c.end ? [b.c.end] : [])].join(' '); if (this.guess.textContent !== text) this.guess.textContent = text;
   }
-  close() { if (this.root.hidden) return; this.root.hidden = true; this.name = this.craft = null; this.onchange?.(false); }
+  close() { if (this.root.hidden) return; reader.stop(); this.root.hidden = true; this.name = this.craft = null; this.onchange?.(false); }
   update(t) {
     if (!this.name || this.guest) return; if (this.craft) { this.#aboard(t); return; } const n = this.name, L = this.live, key = Math.round(t * 1440); if (key === this.key) return; this.key = key; const put = (k, words) => { const s = glue(words); if (L[k] && L[k].textContent !== s) L[k].textContent = s; };
     if (n !== 'sun') { const d = gap(n, 'sun', t); put('sun', `${distance(d)}, ${(d / AU).toFixed(d < 2 * AU ? 3 : 2)} times Earth’s average. Sunlight takes ${lightTime(d)}`); } const e = n === 'earth' ? 0 : gap(n, 'earth', t); if (e) put('earth', `${distance(e)}. Light takes ${lightTime(e)}`);

@@ -410,9 +410,10 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 14. **Sharper Mercury and Venus.** Photos of Mercury and a radar map of Venus fetched while zooming in. Done.
 15. **Sharper big moons and Pluto.** Io, Europa, Ganymede, Callisto, Triton and Pluto at 16,384 dots round, 0.5 to 1 km a dot, in `finest/`. Done. Their photos allow no more, except in a few small areas.
 
+16. **Facts read aloud.** Done. Read aloud on the card of facts uses the device's own voice (`js/speech.js`), sentence by sentence, because some browsers fall silent after 15 seconds. Units are written out before they are spoken, the music goes far down meanwhile, and closing the card, muting or leaving the page stops it. Browsers inside other apps may have no voice: then there is no button, or the card says so.
+
 ### Later
 
-- **Read the facts aloud** (text to speech) for any world or object. A browser's own voice may be missing inside phone apps, so recorded narration is the fallback.
 - **Live data, live and forecast weather, and projections.** Next, once a plan is approved (26 December 2026). Nothing of it is built before they have approved that plan. A first version was built without their approval and taken out again the same day. It can still be found in the history of the repository (commit `1802042` and before).
   - Part of that plan: **new cloud pictures every month**, as history. A scheduled GitHub Actions job early in each month fetches the month before from NOAA (`noaa-gmgsi-pds`, about 2 GB, not kept), makes one film of about 5 MB, checks it, commits it and updates the website. Free for a public repository. To solve first: `js/weather.js` expects the films to be exactly one year; commits made by such a job do not start a Pages build by themselves; and GitHub switches a schedule off after 60 days without any activity. About 57 MB a year, so there is room for about four years.
 - **Measured shapes** for Ceres, Vesta, Eros, Bennu, Ryugu and comet 67P. Wanted. The archive that holds them refuses automatic downloads, so another source is needed.

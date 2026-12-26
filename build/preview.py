@@ -1,6 +1,8 @@
 """Puts a branch on show beside the real page, at /preview/, before it is merged. Only what the branch changes is copied; everything else is borrowed from the folder above.
 
-Usage, on main: python build/preview.py name-of-the-branch       (and `git rm -r preview` when the owner has decided)
+Usage, on main: python build/preview.py name-of-the-branch
+
+The preview stays up until the owner says to take it down. A new one takes its place, so ask first.
 
 It can show changes to index.html, style.css and the modules in js/. A branch that changes maps, records or js/far-worker.js needs more than this.
 """
