@@ -34,7 +34,7 @@ Run `python -m http.server 8000` in this folder and open `http://localhost:8000`
 The owner looks at these on a website of their own before they reach the real one.
 
 1. Get a yes to build it, then work on a branch named after it, and push that branch.
-2. Put a preview online at `/preview/`. GitHub Pages builds one website per project, from `main`, so the preview is a folder `preview/` in `main` that holds only the files the branch changes. Everything else is borrowed from the folder above: `<base href="../">`, and an import map that points the changed modules to their copies. Give it `noindex` and a title that starts with "Preview". Leave `preview/` out of `offline.json`. Commit `e9cd4b8` shows how.
+2. Put a preview online at `/preview/`: on `main`, run `python build/preview.py name-of-the-branch`. GitHub Pages builds one website per project, from `main`, so the preview is a folder in `main` that holds only what the branch changes and borrows the rest. It can show changes to `index.html`, `style.css` and `js/`. New maps or records need more than that.
 3. Check that the real page's own files have not changed, test both, and send the owner both links.
 4. After their yes, merge the branch into `main` and remove `preview/`. After a no, only remove `preview/`. Then tell them the branch can go.
 
