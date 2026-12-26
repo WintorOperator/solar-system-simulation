@@ -27,7 +27,16 @@ Run `python -m http.server 8000` in this folder and open `http://localhost:8000`
 1. Run `python build/offline/list.py`. It writes `offline.json`. Without it, visitors keep the old version for use without internet.
 2. Look at what changed, on a phone-sized and a desktop-sized window.
 3. Update `plan.md`, and `README.md` if visitors would notice the difference.
-4. Commit to `main`. The website follows a few minutes later.
+4. Small fixes: commit to `main`. The website follows a few minutes later. New features and major changes: see below.
+
+## New features and major changes
+
+The owner looks at these on a website of their own before they reach the real one.
+
+1. Get a yes to build it, then work on a branch named after it, and push that branch.
+2. Put a preview online at `/preview/`. GitHub Pages builds one website per project, from `main`, so the preview is a folder `preview/` in `main` that holds only the files the branch changes. Everything else is borrowed from the folder above: `<base href="../">`, and an import map that points the changed modules to their copies. Give it `noindex` and a title that starts with "Preview". Leave `preview/` out of `offline.json`. Commit `e9cd4b8` shows how.
+3. Check that the real page's own files have not changed, test both, and send the owner both links.
+4. After their yes, merge the branch into `main` and remove `preview/`. After a no, only remove `preview/`. Then tell them the branch can go.
 
 ## Easy to get wrong
 

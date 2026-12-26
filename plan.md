@@ -400,7 +400,7 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 5. **Launches and missions.** Done. Forty spacecraft, 193 moments of spaceflight, the stations close up, the edge of the Sun's bubble and the Oort cloud.
 6. **Use without internet.** Done, and ready for the website.
 7. **Papers.** Done. This file, `CLAUDE.md` with the rules for working on the project, and `README.md` for visitors on GitHub.
-8. **Website.** A public repository, and GitHub Pages serving its `main` branch from the top folder. Pages is switched on by hand under Settings, Pages: "Deploy from a branch", `main`, `/ (root)`, Save. Every push to `main` then brings the website up to date. No accounts at other hosts are wanted.
+8. **Website.** A public repository, and GitHub Pages serving its `main` branch from the top folder. Pages is switched on by hand under Settings, Pages: "Deploy from a branch", `main`, `/ (root)`, Save. Every push to `main` then brings the website up to date. New features and major changes are first shown at `/preview/`, as `CLAUDE.md` says. No accounts at other hosts are wanted.
 
 9. **Comets and asteroids.** Done.
 10. **The view from the ground.** Done.
