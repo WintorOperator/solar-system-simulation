@@ -2,7 +2,7 @@
 # offline.js and js/keep.js work from this list, so run this after every change to the page: python build/offline/list.py
 import hashlib, json, os, re
 P = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-AWAY = re.compile(r'^(build/|pictures/|offline\.|.*\.md$|\.|.*/\.)')                                                       # not part of the page
+AWAY = re.compile(r'^(build/|pictures/|preview/|offline\.|.*\.md$|\.|.*/\.)')                                                       # not part of the page
 FIRST = re.compile(r'^(index\.html|style\.css|manifest\.json|icon.*|js/.*|data/.*|maps/[^/]+|maps/[^/]+/(c0|n0)\.webp|finest/index\.json)$')  # kept from the first visit on: enough to open and to see every world
 files = {}
 for folder, _, names in os.walk(P):
