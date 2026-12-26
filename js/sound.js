@@ -171,7 +171,7 @@ export class Sound {
   #base; #music = true; #effects = true; #muted = false;
   #ctx = null; #noise; #limiter; #effectBus;
   #audio = null; #fade; #duck; #order = shuffled(); #track = 0; #ending = false; #failures = 0; #pauseTimer = 0; #skipTimer = 0;
-  #last = {}; #playing = []; #duckUntil = 0;
+  #last = {}; #playing = []; #duckUntil = 0; #hushed = false;
   onchange = null;
 
   constructor({ base = 'audio/' } = {}) {
@@ -251,6 +251,9 @@ export class Sound {
     } catch { /* never let a sound break the page */ }
   }
 
+  /** Music far down while a voice speaks. */
+  hush(on) { this.#hushed = !!on; if (this.#audio) this.#ramp(this.#duck.gain, on ? 0.2 : 1, on ? 0.4 : 1.2); }
+
   #changed() {
     try {
       localStorage.setItem(KEY, JSON.stringify({ music: this.#music, effects: this.#effects, muted: this.#muted }));
@@ -281,7 +284,7 @@ export class Sound {
 
   // Lowers the music while a big effect plays, then brings it back.
   #dip(until) {
-    if (!this.#audio) return;
+    if (!this.#audio || this.#hushed) return;
     this.#duckUntil = Math.max(this.#duckUntil, until);
     const gain = this.#duck.gain;
     this.#ramp(gain, 0.45, 0.3);
@@ -298,6 +301,7 @@ export class Sound {
     this.#fade = ctx.createGain();
     this.#fade.gain.value = 0;
     this.#duck = ctx.createGain();
+    this.#duck.gain.value = this.#hushed ? 0.2 : 1;
     const level = ctx.createGain();
     level.gain.value = MUSIC_LEVEL;
     source.connect(this.#fade).connect(this.#duck).connect(level).connect(this.#limiter);

@@ -84,7 +84,7 @@ nav button { padding: 0 6px; font-size: 14px; font-weight: 500; white-space: now
 .bar h2, dialog h2 { font: 500 24px/1.15 var(--book); }
 .close { width: 44px; height: 44px; margin: -8px -10px -8px 0; display: grid; place-items: center; border-radius: 50%; } .close svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.800; fill: none; }
 #card .kind { color: var(--dim); font-size: 14px; } #card .about { margin-top: 10px; font: 400 17px/1.45 var(--book); max-width: 60ch; }
-#card .main { margin-top: 12px; min-height: 44px; } #card.peek { max-height: min(41vh, 350px); }
+#card .ends { margin-top: 12px; } #card .main { min-height: 44px; } #card.peek { max-height: min(41vh, 350px); }
 dl { margin-top: 14px; } dl div { display: grid; grid-template-columns: 9.500em 1fr; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; } dt { color: var(--dim); } dd { margin: 0; }
 .fine { color: var(--dim); font-size: 14px; margin-top: 12px; max-width: 62ch; }
 
