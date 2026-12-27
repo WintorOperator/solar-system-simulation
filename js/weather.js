@@ -74,7 +74,7 @@ export class Weather {
 
   /** Bring the sky to this moment. rate: days per second. Returns true when the picture changed. */
   update(t, rate) {
-    const u = civilJD(t) - 2451545, speed = Math.abs(rate); if (speed > 2.5 && this.on) return false;                      // months rush by: hold the sky still
+    const speed = Math.abs(rate), rush = speed > 2.5; if (rush && this.on) return false; const u = this.stop = rush ? this.stop ?? civilJD(t) - 2451545 : civilJD(t) - 2451545;                      // months rush by: hold the sky still, or fetch one day of it and hold that
     const { a, b, part, wraps } = this.#find(u), A = this.#have(a), B = this.#have(b), now = performance.now();
     if (!(this.again > now)) { if (!A) this.#load(a); else if (!B) this.#load(b); else if (rate) { const k = a[1] + DAY * Math.sign(rate), f = this.films[a[0]]; if (k >= 0 && k < f.n) this.#load([a[0], k]); } }
     if (!A && !B) return false; const mix = A && B ? part : A ? 0 : 1, id = `${a}|${mix.toFixed(3)}|${!!A}${!!B}`; if (id === this.shown) return false; this.shown = id;

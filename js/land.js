@@ -2,7 +2,7 @@
 // give heights as fine as the relief maps. The graphics chip works them out once for the whole world, then again, finer, for each patch in view.
 // The same heights decide where the Sun's light reaches, how much sky a place sees, and how much light the slopes around it throw back.
 import * as THREE from 'three';
-import { landJoin, landSettle, landKeep, landCopy, landTell, landLight, landGlow } from './shaders.js';
+import { landJoin, landClimb, landPush, landSettle, landKeep, landCopy, landTell, landLight, landGlow } from './shaders.js';
 import { material, pass } from './render.js';
 
 const RAD = Math.PI / 180, EDGE = 8, RIM = 2, TOLD = 48, v2 = () => ({ value: new THREE.Vector2() }), v4 = () => ({ value: new THREE.Vector4() }), is = value => ({ value });      // EDGE: spare points round a patch's heights, RIM: round its light
@@ -14,11 +14,11 @@ export class Land {
     Object.assign(this, { renderer, tiles, name, facts, km, strips }); this.ready = false; this.passes = 0; this.places = null; this.deep = {}; this.known = new Map(); this.high = facts.h[2] / km; const ext = renderer.extensions, exact = ext.has('EXT_color_buffer_float');
     this.sharp = exact ? THREE.FloatType : THREE.HalfFloatType; this.kept = exact && ext.has('OES_texture_float_linear') ? THREE.FloatType : THREE.HalfFloatType; this.spare = new Map();
     this.shape = { km: is(km), polar: is(polar), stretch: is(level ? polar : 1 / polar), high: is(this.high) };
-    this.settle = material(landSettle, { from: is(null), lean: is(null), start: is(null), startAs: v4(), span: v4(), leanRect: v4(), size: v2(), km: is(km), most: is(facts.slope), lod: is(0), around: is(0), strips: is(0), mode: is(0), ...this.#near() });
+    this.settle = material(landSettle, { from: is(null), lean: is(null), start: is(null), startAs: v4(), span: v4(), leanRect: v4(), size: v2(), km: is(km), most: is(facts.slope), lod: is(0), around: is(0), strips: is(0), mode: is(0), climb: is(null), push: is(null), ...this.#near() }); this.climb = material(landClimb, this.settle.uniforms); this.push = material(landPush, this.settle.uniforms);
     this.keep = material(landKeep, { from: is(null), lean: is(null), wet: is(facts.wet ? 1 : 0), leanRect: v4(), strips: is(0), size: v2() });
     this.copy = material(landCopy, { from: is(null), rect: v4(), size: v2() }); this.tell = material(landTell, { from: is(null), edge: is(0) });
     const both = { ...this.shape, land: is(null), fine: is(null), fineSpan: v4(), span: v4(), size: v2(), sun: is(new THREE.Vector3()), sunSize: is(.005), first: is(.001), rim: is(RIM), sunMap: is(null), ...this.#near() };
-    this.light = material(landLight, both); this.glow = material(landGlow, both, { defines: { WAYS: 12, REACH: 8 } }); this.job = this.#whole(); this.low = null; this.#read(onheights);
+    this.light = material(landLight, both); this.glow = material(landGlow, both, { defines: { WAYS: 12, REACH: 8 } }); this.slice = 1e7; this.job = { p: null, run: this.#whole() }; this.low = null; this.#read(onheights);
     this.clear = new THREE.DataTexture(new Uint8Array([255, 0]), 1, 1, THREE.RGFormat); this.clear.unpackAlignment = 1; this.clear.needsUpdate = true;      // nothing in the way: all of the sky, no light from slopes
   }
 
@@ -79,6 +79,8 @@ export class Land {
   /** What each patch of ground needs to know. */
   slots() { return { hills: is(this.tiles.blank), litMap: is(this.clear), glowMap: is(this.clear), fineSize: v4(), rise: v4(), landOn: is(0), trust: is(1) }; }
 
+  reset(o) { o.hills.value = this.tiles.blank; o.litMap.value = o.glowMap.value = this.clear; o.landOn.value = 0; o.trust.value = 1; o.rise.value.set(0, 0, 0, 0); }
+
   /** The coarse heights once more, for names and for the camera. */
   async #read(onheights) {
     try {
@@ -101,22 +103,28 @@ export class Land {
 
   /** Lowest and highest ground of a patch that touches a famous place, or that squares from elsewhere reach, in km. */
   span({ lat1, lon0, dLat, dLon }, spot) {
-    if (!spot) { let lo = 1e9, hi = -1e9; for (let j = 0; j <= 12; j++) for (let i = 0; i <= 12; i++) { const v = this.at(lat1 - j / 12 * dLat, lon0 + i / 12 * dLon); lo = Math.min(lo, v); hi = Math.max(hi, v); } const more = (this.far?.n ? .03 : .3) + (hi - lo) * .15; return [lo - more, hi + more]; }
+    if (!spot) { let lo = 1e9, hi = -1e9; for (let j = 0; j <= 6; j++) for (let i = 0; i <= 6; i++) { const v = this.at(lat1 - j / 6 * dLat, lon0 + i / 6 * dLon); lo = Math.min(lo, v); hi = Math.max(hi, v); } const more = (this.far?.n ? .03 : .3) + (hi - lo) * .2; return [lo - more, hi + more]; }
     const [W, S, E, N] = spot.rect, out = lon0 < W || lon0 + dLon > E || lat1 > N || lat1 - dLat < S; let lo = spot.h[0], hi = spot.h[2];
     if (spot.low) { const { w, h, list } = spot.low, at = (v, n) => Math.min(n - 1, Math.max(0, v)), x0 = at(Math.floor((lon0 - W) / (E - W) * w) - 1, w), x1 = at(Math.ceil((lon0 + dLon - W) / (E - W) * w) + 1, w), y0 = at(Math.floor((N - lat1) / (N - S) * h) - 1, h), y1 = at(Math.ceil((N - lat1 + dLat) / (N - S) * h) + 1, h); lo = 1e9; hi = -1e9; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const v = list[y * w + x]; if (v < lo) lo = v; if (v > hi) hi = v; } }
     if (out) for (let j = 0; j <= 4; j++) for (let i = 0; i <= 4; i++) { const v = this.at(lat1 - j / 4 * dLat, lon0 + i / 4 * dLon); lo = Math.min(lo, v); hi = Math.max(hi, v); } return [lo - .05, hi + .05];
   }
 
   /** One kind of temporary picture, made once and used again. */
-  #scratch(w, h, k) { const id = `${w}/${h}/${k}`; let t = this.spare.get(id); if (!t) this.spare.set(id, t = plate(w, h, this.sharp, THREE.RedFormat, false)); return t; }
+  #scratch(w, h, k, format = THREE.RedFormat) { const id = `${w}/${h}/${k}`; let t = this.spare.get(id); if (!t) this.spare.set(id, t = plate(w, h, this.sharp, format, false)); return t; }
   #run(mat, target) { pass(this.renderer, mat, target); this.passes++; }
+  /** Draw a picture in strips when it is too much work for one go. looks: how often each dot looks at a map. Hands back how much each strip took. */
+  *#draw(mat, target, looks) {
+    const { width: w, height: h } = target, n = Math.max(1, Math.ceil(w * h * looks / this.slice)); if (n === 1) { this.#run(mat, target); yield w * h * looks; return; }
+    for (let i = 0; i < n; i++) { const a = Math.floor(h * i / n), b = Math.floor(h * (i + 1) / n); target.scissorTest = true; target.scissor.set(0, a, w, b - a); this.#run(mat, target); target.scissorTest = false; target.scissor.set(0, 0, w, h); yield w * (b - a) * looks; }
+  }
 
   /** Heights that fit both the coarse map and the slopes: every point moves to where its neighbours say it should be, first on a coarse grid. */
   *#fit(w, h, rounds, set) {
     const u = this.settle.uniforms; let from = null;
     for (let i = 0; i < rounds.length; i++) {
-      const k = rounds.length - 1 - i, W = w >> k, H = h >> k; let a = this.#scratch(W, H, 0), b = this.#scratch(W, H, 1); u.size.value.set(W, H); u.lod.value = k; set(u, k);
-      for (let j = 0; j < rounds[i]; j++) { u.mode.value = from ? j ? 0 : 1 : 2; u.from.value = from?.texture ?? null; this.#run(this.settle, a); from = a; [a, b] = [b, a]; yield; }
+      const k = rounds.length - 1 - i, W = w >> k, H = h >> k, climb = this.#scratch(W, H, 'climb', THREE.RGFormat), push = this.#scratch(W, H, 'push'); let a = this.#scratch(W, H, 0), b = this.#scratch(W, H, 1); u.size.value.set(W, H); u.lod.value = k; set(u, k);
+      u.climb.value = u.push.value = u.from.value = null; yield* this.#draw(this.climb, climb, 2); u.climb.value = climb.texture; yield* this.#draw(this.push, push, 5); u.push.value = push.texture;
+      for (let j = 0; j < rounds[i]; j++) { u.mode.value = from ? j ? 0 : 1 : 2; u.from.value = from?.texture ?? null; yield* this.#draw(this.settle, a, 5); from = a; [a, b] = [b, a]; }
     }
     return from;
   }
@@ -125,54 +133,60 @@ export class Land {
     const W = 4096, H = 2048, base = `${this.name}/h.webp`, sheet = (c, r) => `${this.name}/n1-${c}-${r}.webp`, plain = { colour: false }; const got = () => { let all = !!this.tiles.get(base, 1e5, { ...plain, exact: true }); for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) all = !!this.tiles.get(sheet(c, r), 9e4, plain) && all; return all; };
     while (!got()) yield 'wait';
     const lean = plate(W, H, THREE.UnsignedByteType, THREE.RGBAFormat, true, { minFilter: THREE.LinearMipmapLinearFilter, wrapS: THREE.RepeatWrapping }), join = material(landJoin, { from: is(null), strips: is(this.strips) });
-    for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) { join.uniforms.from.value = this.tiles.get(sheet(c, r), 9e4, plain); lean.viewport.set(c * 1024, r * 1024, 1024, 1024); lean.texture.generateMipmaps = r + c === 4; this.#run(join, lean); }
-    lean.viewport.set(0, 0, W, H); yield;
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) { join.uniforms.from.value = this.tiles.get(sheet(c, r), 9e4, plain); lean.viewport.set(c * 1024, r * 1024, 1024, 1024); lean.texture.generateMipmaps = r + c === 4; this.#run(join, lean); yield 3.2e6; }
+    lean.viewport.set(0, 0, W, H);
     const [low, step] = this.facts.h, last = yield* this.#fit(W, H, [14, 14], u => { u.lean.value = lean.texture; u.strips.value = 0; u.leanRect.value.set(0, 0, 1, 1); u.span.value.set(-Math.PI, Math.PI / 2, 2 * Math.PI, Math.PI); u.around.value = 1; u.start.value = this.tiles.get(base, 1e5, { ...plain, exact: true }); u.startAs.value.set(low, step, 1, 0); });
-    this.map = plate(W, H, THREE.HalfFloatType, THREE.RedFormat, true, { minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, wrapS: THREE.RepeatWrapping }); const k = this.keep.uniforms; k.from.value = last.texture; k.lean.value = lean.texture; k.strips.value = 0; k.leanRect.value.set(0, 0, 1, 1); k.size.value.set(W, H); this.#run(this.keep, this.map); yield;
+    this.map = plate(W, H, THREE.HalfFloatType, THREE.RedFormat, true, { minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, wrapS: THREE.RepeatWrapping }); const k = this.keep.uniforms; k.from.value = last.texture; k.lean.value = lean.texture; k.strips.value = 0; k.leanRect.value.set(0, 0, 1, 1); k.size.value.set(W, H); this.#run(this.keep, this.map); yield W * H * 2;
     lean.dispose(); join.dispose(); for (const t of this.spare.values()) t.dispose(); this.spare.clear(); this.light.uniforms.land.value = this.map.texture; this.ready = true;
   }
 
-  /** Work on the heights of the whole world, a few steps at a time. */
-  step(most) { for (let i = 0; i < most && !this.ready; i++) if (this.job.next().value === 'wait') break; return this.ready; }
-
-  /** Finer heights for one patch, from its own relief map. n: points along a side */
-  #sharpen(p, n) {
-    const q = p.land, size = n + 2 * EDGE, d = EDGE / n, { dLon, dLat, lon0, lat1 } = p.at, rect = p.own.slopesRect.value; q.fine ??= plate(size, size, this.kept, THREE.RedFormat); if (q.fine.width !== size) { q.fine.dispose(); q.fine = plate(size, size, this.kept, THREE.RedFormat); }
-    q.span = [lon0 * RAD - d * dLon * RAD, lat1 * RAD + d * dLat * RAD, dLon * RAD * (1 + 2 * d), dLat * RAD * (1 + 2 * d)]; const each = [rect.x - d * rect.z, rect.y - d * rect.w, rect.z * (1 + 2 * d), rect.w * (1 + 2 * d)], lean = p.own.slopes.value, dots = lean.userData.wide, u0 = this.settle.uniforms, base = Math.max(0, Math.log2(dots * rect.z / n));
-    const high = lean.userData.high, near = this.#around(p); q.deep = near?.texture ?? null; q.from = lean; q.n = n;
+  /** Finer heights for one patch, from its own relief map, and then its light. n: points along a side */
+  *#make(p, n, fancy, sun, sunSize) {
+    const q = p.land ??= {}, size = n + 2 * EDGE, d = EDGE / n, { dLon, dLat, lon0, lat1 } = p.at, rect = p.own.slopesRect.value; if (q.fine && q.fine.width !== size) { q.fine.dispose(); q.fine = null; } q.fine ??= plate(size, size, this.kept, THREE.RedFormat);
+    const span = [lon0 * RAD - d * dLon * RAD, lat1 * RAD + d * dLat * RAD, dLon * RAD * (1 + 2 * d), dLat * RAD * (1 + 2 * d)], each = [rect.x - d * rect.z, rect.y - d * rect.w, rect.z * (1 + 2 * d), rect.w * (1 + 2 * d)], lean = p.own.slopes.value, dots = lean.userData.wide, u0 = this.settle.uniforms, base = Math.max(0, Math.log2(dots * rect.z / n));
+    const high = lean.userData.high, near = this.#around(p); q.span = span; q.deep = near?.texture ?? null; q.from = lean;
     if (high) {                                      // measured heights: nothing to work out
-      const u = this.copy.uniforms, g = 8 / high.n, s = 1 - 2 * g, x = (rect.x - 8 / 1040) * 1040 / 1024, y = (rect.y - 8 / 1040) * 1040 / 1024, w = rect.z * 1040 / 1024, h = rect.w * 1040 / 1024; u.from.value = this.#picture(high); u.rect.value.set(g + (x - d * w) * s, g + (y - d * h) * s, w * (1 + 2 * d) * s, h * (1 + 2 * d) * s); u.size.value.set(size, size); this.#run(this.copy, q.fine); return;
+      const u = this.copy.uniforms, g = 8 / high.n, s = 1 - 2 * g, x = (rect.x - 8 / 1040) * 1040 / 1024, y = (rect.y - 8 / 1040) * 1040 / 1024, w = rect.z * 1040 / 1024, h = rect.w * 1040 / 1024; u.from.value = this.#picture(high); u.rect.value.set(g + (x - d * w) * s, g + (y - d * h) * s, w * (1 + 2 * d) * s, h * (1 + 2 * d) * s); u.size.value.set(size, size); this.#run(this.copy, q.fine); yield size * size * 4;
+    } else {
+      u0.most.value = p.own.slopeMax.value; this.#setNear(u0, near); const last = yield* this.#fit(size, size, n > 300 ? [6, 6, 8] : [6, 8], (u, k) => { u.lean.value = lean; u.strips.value = this.strips; u.leanRect.value.set(...each); u.span.value.set(...span); u.around.value = 0; u.lod.value = base + k; u.start.value = this.map.texture; u.startAs.value.set(0, 0, 0, 0); });
+      const k = this.keep.uniforms; k.from.value = last.texture; k.lean.value = lean; k.strips.value = this.strips; k.leanRect.value.set(...each); k.size.value.set(size, size); this.#run(this.keep, q.fine); this.#note(p); yield size * size * 2;
     }
-    u0.most.value = p.own.slopeMax.value; this.#setNear(u0, near);
-    const fit = this.#fit(size, size, n > 300 ? [6, 6, 8] : [6, 8], (u, k) => { u.lean.value = lean; u.strips.value = this.strips; u.leanRect.value.set(...each); u.span.value.set(...q.span); u.around.value = 0; u.lod.value = base + k; u.start.value = this.map.texture; u.startAs.value.set(0, 0, 0, 0); }); let r; do r = fit.next(); while (!r.done);
-    const k = this.keep.uniforms; k.from.value = r.value.texture; k.lean.value = lean; k.strips.value = this.strips; k.leanRect.value.set(...each); k.size.value.set(size, size); this.#run(this.keep, q.fine); this.#note(p);
+    q.n = n; yield* this.#shine(p, sun, sunSize, n, fancy);
   }
 
   /** Where sunlight reaches this patch, how much sky it sees, and what light comes back from the slopes around it. */
-  #shine(p, sun, sunSize, n, fancy) {
-    const q = p.land, u = this.light.uniforms, { dLon, dLat, lon0, lat1 } = p.at, half = Math.max(64, n >> 1); q.lit ??= plate(n + 2 * RIM, n + 2 * RIM, THREE.UnsignedByteType, THREE.RedFormat);
-    u.fine.value = q.fine.texture; u.fineSpan.value.set(...q.span); u.span.value.set(lon0 * RAD, lat1 * RAD, dLon * RAD, dLat * RAD); u.sun.value.set(...sun); u.sunSize.value = sunSize; u.first.value = Math.max(dLat * RAD / n, p.spot || p.away ? 4e-6 : 2e-5) * 1.2; this.#setNear(u, this.#around(p)); u.size.value.set(n + 2 * RIM, n + 2 * RIM); this.#run(this.light, q.lit);
-    q.sun = sun.slice(); if (!fancy) return; q.glow ??= plate(half + 2 * RIM, half + 2 * RIM, THREE.UnsignedByteType, THREE.RGFormat); u.sunMap.value = q.lit.texture; u.size.value.set(half + 2 * RIM, half + 2 * RIM); this.#run(this.glow, q.glow); u.sunMap.value = null;
+  *#shine(p, sun, sunSize, n, fancy) {
+    const q = p.land, u = this.light.uniforms, { dLon, dLat, lon0, lat1 } = p.at, half = Math.max(64, n >> 1), at = sun.slice(); q.lit ??= plate(n + 2 * RIM, n + 2 * RIM, THREE.UnsignedByteType, THREE.RedFormat);
+    u.sunMap.value = null; u.fine.value = q.fine.texture; u.fineSpan.value.set(...q.span); u.span.value.set(lon0 * RAD, lat1 * RAD, dLon * RAD, dLat * RAD); u.sun.value.set(...at); u.sunSize.value = sunSize; u.first.value = Math.max(dLat * RAD / n, p.spot || p.away ? 4e-6 : 2e-5) * 1.2; this.#setNear(u, this.#around(p)); u.size.value.set(n + 2 * RIM, n + 2 * RIM); yield* this.#draw(this.light, q.lit, 26);
+    if (fancy) { q.glow ??= plate(half + 2 * RIM, half + 2 * RIM, THREE.UnsignedByteType, THREE.RGFormat); u.sunMap.value = q.lit.texture; u.size.value.set(half + 2 * RIM, half + 2 * RIM); yield* this.#draw(this.glow, q.glow, 115); u.sunMap.value = null; } q.sun = at; q.off = 0;
   }
 
   /** How high the corners of a patch are, roughly. */
   #lift(p) { const { lat1, lon0, dLat, dLon } = p.at; p.own.rise.value.set(this.at(lat1, lon0), this.at(lat1, lon0 + dLon), this.at(lat1 - dLat, lon0), this.at(lat1 - dLat, lon0 + dLon)); }
 
-  /** Bring the patches in view up to date, those that need it most first. Returns whether something is left to do. */
-  serve(patches, sun, sunSize, now, { fine = 512, slack = .25, most = 3, fancy = false, veiled = false }) {
-    for (const p of patches) if (p.L > 4 && (p.spot || p.away)) { if (p.spot && !p.spot.asked) this.bring(p.spot); const by = p.spot ? p.spot.texture : p.own.slopes.value.userData?.high ?? this.known.get(p.key) ?? this.low; if (by && p.lifted !== by) { this.#lift(p); p.lifted = by; } } if (!this.step(most)) return true; const old = this.renderer.getRenderTarget(), list = []; let left = 0, spent = 0;
-    for (const p of patches) {
-      const q = p.land ??= {}, slopes = p.own.slopes.value; if (!slopes?.userData.wide) { left++; continue; }              // not here yet
-      q.off = q.sun ? Math.hypot(q.sun[0] - sun[0], q.sun[1] - sun[1], q.sun[2] - sun[2]) / RAD : 1e3; const rough = q.from !== slopes || q.deep !== (this.#around(p)?.texture ?? null); if (rough || q.off > slack) list.push([p, rough, (q.sun ? 0 : 1e6) + (rough ? 1e3 : 0) + q.off]);
+  /** What to work on next: first what the view is waiting for, then ground that is shown without its heights, then sharper relief that has come in, and last shadows that the Sun has left behind. */
+  #next(shown, needs, sun, now, fine, slack, fancy, sunSize) {
+    if (!this.ready) return this.job ?? null; const can = p => p.mesh && p.own.slopes.value?.userData.wide, make = p => ({ p, run: this.#make(p, fine, fancy, sun, sunSize) });
+    for (const p of shown) if (!p.land?.sun && p.L && can(p)) return make(p); for (const p of needs) if (!p.land?.sun && can(p) && (p.sharpest || now - p.born > 450)) return make(p);
+    let best = null, most = slack; for (const p of shown) { const q = p.land; if (!p.L || !q?.sun) continue; if ((p.sharpest || q.from?.userData.gone) && (q.from !== p.own.slopes.value || q.deep !== (this.#around(p)?.texture ?? null)) && can(p)) return make(p); q.off = Math.hypot(q.sun[0] - sun[0], q.sun[1] - sun[1], q.sun[2] - sun[2]) / RAD; if (q.off > most) { most = q.off; best = p; } }
+    return best && { p: best, run: this.#shine(best, sun, sunSize, best.land.n, fancy) };
+  }
+
+  /** Work on the ground for a moment. budget: how many looks at a map this picture may take. shown: what is on show; needs: what the view is waiting for. Returns whether something is left to do. */
+  serve(shown, needs, sun, sunSize, now, { fine = 512, slack = .25, budget = 1e7, fancy = false, veiled = false }) {
+    for (const list of [shown, needs]) for (const p of list) if (p.mesh && p.L > 4 && (p.spot || p.away)) { if (p.spot && !p.spot.asked) this.bring(p.spot); const by = p.spot ? p.spot.texture : p.own.slopes.value.userData?.high ?? this.known.get(p.key) ?? this.low; if (by && p.lifted !== by) { this.#lift(p); p.lifted = by; } }
+    const old = this.renderer.getRenderTarget(); let left = budget, waits = false; this.slice = Math.max(4e6, budget);
+    while (left > 0) {
+      this.job ??= this.#next(shown, needs, sun, now, fine, slack, fancy, sunSize); if (!this.job) break; const { p, run } = this.job;
+      if (p && (!p.mesh || p.used < now - 300 || p.own.slopes.value?.userData.gone || p.land?.from?.userData.gone)) { if (p.land) p.land.from = null; this.job = null; continue; }                    // nobody waits for this one any more
+      const { value, done } = run.next(); if (value === 'wait') { waits = true; break; } if (!done) { left -= value; continue; } if (p) p.land.since ??= p.bare ? now : now - 1e3; this.job = null;
     }
-    list.sort((a, b) => b[2] - a[2]);
-    for (const [p, rough] of list) { if (spent >= most) { left++; continue; } if (rough) this.#sharpen(p, fine); this.#shine(p, sun, sunSize, fine, fancy); p.land.since ??= now; p.land.off = 0; spent += rough ? 1 : .34; }
-    for (const p of patches) {
-      const q = p.land, o = p.own; if (!q?.sun) { o.landOn.value = 0; continue; } o.hills.value = q.fine.texture; o.litMap.value = q.lit.texture; o.glowMap.value = q.glow?.texture ?? this.clear; o.fineSize.value.set(q.n, EDGE, q.lit.width - 2 * RIM, q.glow ? q.glow.width - 2 * RIM : 1);
-      o.landOn.value = Math.min(1, (now - q.since) / 300); o.trust.value = veiled ? 0 : Math.min(1, Math.max(0, 1.5 - q.off / 5)); if (o.landOn.value < 1) left++;                  // when time runs so fast that shadows cannot keep up, they fade; veiled: thick clouds leave none at all
+    let fades = false; for (const p of shown) {
+      const q = p.land, o = p.own; if (!q?.sun) { o.landOn.value = 0; p.bare = true; continue; } o.hills.value = q.fine.texture; o.litMap.value = q.lit.texture; o.glowMap.value = q.glow?.texture ?? this.clear; o.fineSize.value.set(q.n, EDGE, q.lit.width - 2 * RIM, q.glow ? q.glow.width - 2 * RIM : 1);
+      o.landOn.value = Math.min(1, (now - q.since) / 300); o.trust.value = veiled ? 0 : Math.min(1, Math.max(0, 1.5 - q.off / 5)); if (o.landOn.value < 1) fades = true;                  // when time runs so fast that shadows cannot keep up, they fade; veiled: thick clouds leave none at all
     }
-    this.renderer.setRenderTarget(old); return left > 0;
+    this.renderer.setRenderTarget(old); return waits || fades || !!this.job || needs.length > 0;
   }
   drop(p) { const q = p.land; if (q) { q.fine?.dispose(); q.lit?.dispose(); q.glow?.dispose(); p.land = null; const o = p.own; o.landOn.value = 0; o.hills.value = this.tiles.blank; o.litMap.value = o.glowMap.value = this.clear; } }
-  dispose() { this.map?.dispose(); for (const t of this.spare.values()) t.dispose(); for (const m of [this.settle, this.keep, this.copy, this.tell, this.light, this.glow]) m.dispose(); this.clear.dispose(); }
+  dispose() { this.map?.dispose(); for (const t of this.spare.values()) t.dispose(); for (const m of [this.settle, this.climb, this.push, this.keep, this.copy, this.tell, this.light, this.glow]) m.dispose(); this.clear.dispose(); }
 }
