@@ -24,17 +24,17 @@ const two = n => String(n).padStart(2, '0'), SPANS = [.02, 400000];             
 
 export class Ruler {
   constructor(canvas, clock, { onscrub, onpick, onspan }) {
-    Object.assign(this, { canvas, clock, onscrub, onpick, onspan }); this.g = canvas.getContext('2d'); this.base = 2; this.span = 2; this.pointers = new Map(); this.speed = 0; this.marks = []; this.key = '';
-    canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); this.pointers.set(e.pointerId, e.clientX); this.speed = 0; this.travel = 0; this.clock.held = true; this.stamp = performance.now(); });
+    Object.assign(this, { canvas, clock, onscrub, onpick, onspan }); this.g = canvas.getContext('2d'); this.base = 2; this.span = 2; this.pointers = new Map(); this.speed = 0; this.aim = null; this.marks = []; this.key = '';
+    canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); this.pointers.set(e.pointerId, e.clientX); this.speed = 0; this.aim = null; this.travel = 0; this.trail = []; this.clock.held = true; });
     canvas.addEventListener('pointermove', e => {
       if (!this.pointers.has(e.pointerId)) return; const was = this.pointers.get(e.pointerId), dx = e.clientX - was;
       if (this.pointers.size === 2) { const [a, b] = [...this.pointers.values()], before = Math.abs(a - b); this.pointers.set(e.pointerId, e.clientX); const [c, d] = [...this.pointers.values()], after = Math.abs(c - d); if (before > 12 && after > 12) this.zoom(before / after); this.travel += 20; return; }
-      this.pointers.set(e.pointerId, e.clientX); this.travel += Math.abs(dx); if (this.travel < 4) return; const move = -dx / this.width * this.span, t = performance.now(), dt = Math.max(1, t - this.stamp); this.stamp = t; this.speed = this.speed * .6 + move / dt * 400; this.shift(move);
+      this.pointers.set(e.pointerId, e.clientX); this.travel += Math.abs(dx); if (this.travel < 4) return; const move = -dx / this.width * this.span, { trail } = this; trail.push([e.timeStamp, (trail.at(-1)?.[1] ?? 0) + move]); while (e.timeStamp - trail[0][0] > 100) trail.shift(); this.shift(move);
     });
-    const up = e => { if (!this.pointers.delete(e.pointerId)) return; if (this.pointers.size) return; this.clock.held = false; if (this.travel < 6) { this.speed = 0; this.#tap(e); } else if (performance.now() - this.stamp > 90) this.speed = 0; };
+    const up = e => { if (!this.pointers.delete(e.pointerId)) return; if (this.pointers.size) return; this.clock.held = false; if (this.travel < 6) { this.speed = 0; this.#tap(e); } else { const { trail } = this, a = trail[0], b = trail.at(-1), n = trail.length; this.speed = n > 1 && e.timeStamp - b[0] < Math.max(50, 2.5 * (b[0] - a[0]) / (n - 1)) ? (b[1] - a[1]) / Math.max(.012, (b[0] - a[0]) / 1000) : 0; } };                    // days a second over the last moments, or none if the hand had come to rest
     canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
     canvas.addEventListener('wheel', e => { e.preventDefault(); if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) this.shift(e.deltaX / this.width * this.span); else this.zoom(Math.exp(e.deltaY * .0016)); }, { passive: false });
-    canvas.addEventListener('keydown', e => { const k = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: -1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[e.key]; if (!k) return; e.preventDefault(); this.shift(k * this.tick); });
+    canvas.addEventListener('keydown', e => { const k = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: -1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[e.key]; if (!k) return; e.preventDefault(); this.speed = 0; this.glide((this.aim ?? this.clock.t) + k * this.tick * (e.repeat ? .35 : 1)); });
   }
 
   zoom(k) { this.base = Math.min(SPANS[1], Math.max(SPANS[0], this.base * k)); this.span = this.base; this.key = ''; this.onspan?.(); }
@@ -49,11 +49,17 @@ export class Ruler {
 
   #tap(e) {
     const x = e.clientX - this.canvas.getBoundingClientRect().left; let best = null, near = 22; for (const m of this.marks) { const d = Math.min(Math.abs(m.x - x), m.box && x > m.box[0] && x < m.box[1] ? 0 : 1e9); if (d < near) { near = d; best = m; } }
-    if (best) this.onpick(best.event); else this.shift((x / this.width - .5) * this.span);
+    if (best) this.onpick(best.event); else this.glide(this.clock.t + (x / this.width - .5) * this.span);
   }
 
+  /** Move smoothly to another time. */
+  glide(t) { this.aim = Math.min(this.clock.last, Math.max(this.clock.first, t)); this.put = this.clock.t; this.onscrub?.(); }
+  /** Is time being moved by hand, or still gliding on? */
+  get busy() { return this.pointers.size > 0 || this.speed !== 0 || this.aim !== null || this.span !== this.base; }
+
   update(dt) {
-    if (this.speed && !this.pointers.size) { this.shift(this.speed * dt * 2.5); this.speed *= Math.exp(-dt * 4); if (Math.abs(this.speed) * this.width / this.span < 2) this.speed = 0; }
+    if (this.speed && !this.pointers.size) { const k = Math.exp(-dt * 1.7); this.shift(this.speed * (1 - k) / 1.7); this.speed *= k; if (Math.abs(this.speed) * this.width / this.span < 4) this.speed = 0; }                    // let go, it glides on at the speed it had
+    if (this.aim !== null) { const { clock } = this, left = this.aim - clock.t, near = Math.abs(left) * this.width / this.span < .4; if (Math.abs(clock.t - this.put) > Math.abs(clock.rate) * .6 + 1e-9) this.aim = null; else { this.shift(near ? left : left * (1 - Math.exp(-dt * 10))); this.put = clock.t; if (near) this.aim = null; } }                    // unless something else has set the time meanwhile
     const left = Math.log(this.base / this.span); this.span = Math.abs(left) < .002 ? this.base : this.span * Math.exp(left * Math.min(1, dt * 9));
   }
 
