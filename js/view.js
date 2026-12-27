@@ -143,7 +143,7 @@ export class View {
   /** That spot as a place on the globe. */
   #place({ p }) { const { r, v, c } = this.#axes(); return add(add(mul(r, p[0]), v, p[1]), c, p[2]); }
   /** Up to where, from the middle of the disc, the ground is held exactly. Further out it would race away under the finger, so there the globe just keeps turning, at the same speed. */
-  #rim(near) { const { far, D } = this.#rig, s = 3 * far, most = 1 - .1 * smooth(0, .1, D - 1), k = (D * D + 1 - s * s) / (2 * D); return .65 + ((s * s < D * D - 1 ? Math.min(most, D * Math.sqrt(Math.max(0, 1 - k * k)) / s) : most) - .65) * near; }
+  #rim(near) { const { far, D } = this.#rig, s = 3 * far, most = 1 - .1 * smooth(0, .1, D - 1), k = (D * D + 1 - s * s) / (2 * D); return .65 + (Math.min(.998, s * s < D * D - 1 ? Math.min(most, D * Math.sqrt(Math.max(0, 1 - k * k)) / s) : most) - .65) * near; }
 
   /** The upright of this view: the axis about which a sideways drag turns the globe. That is its own pole, as long as this points up or down on the screen; or straight up from the planets' plane for a world with rings, which is first shown that way; or, after the picture was turned by hand, the upright of the screen. */
   #upright() {
@@ -163,14 +163,14 @@ export class View {
 
   /** Turn the globe: the ground moves right, and the camera climbs up, both as angles. This never comes to an end. A sideways turn goes about the upright axis, so nothing climbs or sinks by itself. Close to a pole the ground just follows the hand. The globe may lean after that, and straightens up while it is turned further on. p: the spot in the hand; a globe held closer to its pole has to turn more to keep up. firm: that spot must not slip. */
   #roll(right, up, p = null, firm = false) {
-    const all = Math.hypot(right, up); if (!all) return; const Z = this.#upright(), [x, y] = beside(Z), steps = Math.ceil(all / .06), size = all / steps, { cos, sin, sign, abs, PI } = Math, plate = this.#plate; right /= steps; up /= steps; let a = this.#axes(); this.gone ??= [0, 0];
+    let all = Math.hypot(right, up); if (!(all > 0 && all < Infinity)) return; if (all > 1.5) { right *= 1.5 / all; up *= 1.5 / all; all = 1.5; } const Z = this.#upright(), [x, y] = beside(Z), steps = Math.ceil(all / .06), size = all / steps, { cos, sin, sign, abs, PI } = Math, plate = this.#plate; right /= steps; up /= steps; let a = this.#axes(); this.gone ??= [0, 0];
     for (let i = 0; i < steps; i++) {
       const { r, c, v } = a, w = this.#firm(a, Z), roll = turned(unit(cross(c, add(mul(r, -right), v, up))), size); let n = roll(a.n), h = roll(a.h), went = right, straight = 0;                    // rolling freely
       if (w) {                                                                                                             // turning about the axis, as far as it stands upright
-        let [lat, lon, H] = placed(a.n, a.h, x, y, Z); const k = plate ? 1 : w * this.#stands(a, Z), cH = cos(H), sH = sin(H), { lead, use } = this.#lever(a, Z, p), spin = plate ? right : right / use, turn = plate ? right : spin * dot(Z, a.h), H1 = k < 1 ? placed(n, h, x, y, Z)[2] : H;
-        lat += up * cH + turn * sH; lon += (up * sH - turn * cH) / (plate ? 1 : Math.max(1e-6, cos(lat))); H += (1 - k) * wrap(H1 - H); if (!plate) went = k * spin * lead + (1 - k) * right;
+        let [lat, lon, H] = placed(a.n, a.h, x, y, Z); const k = plate ? 1 : w * this.#stands(a, Z), cH = cos(H), sH = sin(H), { lead, use } = this.#lever(a, Z, p), spin = plate ? right : right / use, turn = plate ? right : clamp(spin * dot(Z, a.h), -2 * size, 2 * size), H1 = k < 1 ? placed(n, h, x, y, Z)[2] : H;
+        lat += up * cH + turn * sH; lon += (up * sH - turn * cH) / (plate ? 1 : Math.max(1e-6, cos(lat))); if (!plate) went = k * spin * lead + (1 - k) * right;
         if (abs(lat) > PI / 2) { lat = sign(lat) * PI - lat; lon += PI; H += PI; if (plate) { this.side = -this.side; if (this.spin) this.spin[0] = -this.spin[0]; right = -right; } }          // over the top: the half of the plate that was held is now on the other side
-        const lean = H - Math.round(H / PI) * PI; if (lean) { straight = sign(lean) * Math.min(abs(lean), w * size * (1.4 * sin(2 * abs(lean)) + .04)); this.poise.loose = abs(lean - straight) > .07; }
+        H = H1 + k * wrap(H - H1); const lean = H - Math.round(H / PI) * PI; if (lean) { straight = sign(lean) * Math.min(abs(lean), w * size * (1.4 * sin(2 * abs(lean)) + .04)); this.poise.loose = abs(lean - straight) > .07; }
         const e = add(mul(x, -sin(lon)), y, cos(lon)), n2 = add(mul(cross(e, Z), cos(lat)), Z, sin(lat)); n = k < 1 ? unit(add(mul(n2, k), n, 1 - k)) : n2; const east = k < 1 ? unit(cross(Z, n)) : e; h = add(mul(cross(n, east), cos(H)), east, sin(H));
       } else this.poise.loose = true;
       this.gone[0] += went; this.gone[1] += up; a = this.#axes(n, h);
