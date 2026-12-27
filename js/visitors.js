@@ -58,14 +58,20 @@ export function build(key, half) {
 
 // ---------------------------------------------------------------- tails
 const STEPS = 26, MOST = 8, glow = {
-  vertex: `in vec4 look; in vec3 hue; out vec3 vL; out vec4 vC; void main() { gl_Position = vec4(position.xy, 0., 1.); vL = look.xyz; vC = vec4(hue, look.w); }`,
-  fragment: `in vec3 vL; in vec4 vC; out vec4 result;
-void main() { float a = vL.z > .5 ? pow(max(0., 1. - length(vL.xy)), 2.6) : exp(-vL.y * vL.y * 3.4) * smoothstep(1., .72, abs(vL.y)) * pow(max(0., 1. - vL.x), 1.35); if (a < .002) discard; result = vec4(vC.rgb * a * vC.a, 0.); }` };
+  vertex: `in vec4 look; in vec3 hue; out vec3 vL, vD; out vec4 vC; uniform vec2 lens, shift; void main() { gl_Position = vec4(position.xy, 0., 1.); vD = vec3((position.xy - shift) * lens, position.z); vL = look.xyz; vC = vec4(hue, look.w); }`,
+  fragment: `in vec3 vL, vD; in vec4 vC; out vec4 result; uniform int hiders; uniform vec4 hider[8]; uniform float hiderFar[8];      // worlds that can stand in front: direction, sine of angular radius, distance
+void main() { float a = vL.z > .5 ? pow(max(0., 1. - length(vL.xy)), 2.6) : exp(-vL.y * vL.y * 3.4) * smoothstep(1., .72, abs(vL.y)) * pow(max(0., 1. - vL.x), 1.35); vec3 d = normalize(vec3(vD.xy, -1.));
+  for (int i = 0; i < 8; i++) {
+    if (i >= hiders) break; float along = dot(d, hider[i].xyz), off = length(cross(d, hider[i].xyz)); if (along <= 0. || off >= hider[i].w) continue;
+    if (vD.z > (along - sqrt(hider[i].w * hider[i].w - off * off)) * hiderFar[i]) discard;
+  }
+  if (a < .002) discard; result = vec4(vC.rgb * a * vC.a, 0.); }` };
 export class Tails {
-  constructor(scene) {
+  /** screen: the stage's lens and shift; worlds: those that can stand in front, as for the orbit lines. */
+  constructor(scene, { lens, shift }, { hiders, hider, hiderFar }) {
     const n = MOST * (2 * (STEPS + 1) * 2 + 4), g = new THREE.BufferGeometry(); this.at = new THREE.BufferAttribute(new Float32Array(n * 3), 3); this.look = new THREE.BufferAttribute(new Float32Array(n * 4), 4); this.hue = new THREE.BufferAttribute(new Float32Array(n * 3), 3); this.index = new THREE.BufferAttribute(new Uint16Array(MOST * (2 * STEPS + 1) * 6), 1);
     for (const a of [this.at, this.look, this.hue, this.index]) a.setUsage(THREE.DynamicDrawUsage); g.setAttribute('position', this.at); g.setAttribute('look', this.look); g.setAttribute('hue', this.hue); g.setIndex(this.index);
-    this.mesh = new THREE.Mesh(g, material(glow, {}, { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, side: THREE.DoubleSide })); this.mesh.frustumCulled = false; this.mesh.renderOrder = 89990; scene.add(this.mesh);
+    this.mesh = new THREE.Mesh(g, material(glow, { lens, shift, hiders, hider, hiderFar }, { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, side: THREE.DoubleSide })); this.mesh.frustumCulled = false; this.mesh.renderOrder = 89990; scene.add(this.mesh);
   }
   /** How awake a comet is at this distance from the Sun (0 to 1), and how long its two tails are (km): dust, gas. */
   static of(b) { const [dust, gas, wakes] = b.c.tail, r = b.sunFar / AU, on = 1 - smooth(wakes * .3, wakes, r), grow = Math.min(3, 1 / r) * on; return { on, dust: dust * AU * grow, gas: gas * AU * grow }; }
@@ -73,17 +79,17 @@ export class Tails {
   /** fleet: the comets on show. shown(p): where a place round the Sun (km) appears, relative to the camera, while distances may be squeezed. */
   dress(fleet, cam, ex, shown) {
     let v = 0, i = 0; const P = this.at.array, L = this.look.array, H = this.hue.array, I = this.index.array, { width: W, height: T, f, right, up, back } = cam, near = 1e-3, see = o => { const z = -dot(o, back); return z > near ? [W / 2 + cam.shift[0] + f * dot(o, right) / z, T / 2 + cam.shift[1] - f * dot(o, up) / z, z] : null; };
-    const put = (x, y, a, b, kind, alpha, hue) => { P.set([2 * x / W - 1, 1 - 2 * y / T, 0], v * 3); L.set([a, b, kind, alpha], v * 4); H.set(hue, v * 3); return v++; };
+    let own = 0; const put = (x, y, a, b, kind, alpha, hue, far) => { P.set([2 * x / W - 1, 1 - 2 * y / T, far - own], v * 3); L.set([a, b, kind, alpha], v * 4); H.set(hue, v * 3); return v++; };
     for (const { b, strength } of fleet.slice(0, MOST)) {
-      const t = Tails.of(b); if (t.on < .01) continue; const out = b.sun.map(x => -x), S = b.S, V = [S[3], S[4], S[5]], along = dot(V, out), w = V.map((x, k) => x - along * out[k]), across = len(w), lag = unit(w), d = b.sunFar, place = out.map(x => x * d), pull = SUN / (d * d) * .5, turn = across / d, base = shown(place), close = smooth(2e3, 9e4, b.dist);
+      const t = Tails.of(b); if (t.on < .01) continue; own = b.R * b.E * 1.05; const out = b.sun.map(x => -x), S = b.S, V = [S[3], S[4], S[5]], along = dot(V, out), w = V.map((x, k) => x - along * out[k]), across = len(w), lag = unit(w), d = b.sunFar, place = out.map(x => x * d), pull = SUN / (d * d) * .5, turn = across / d, base = shown(place), close = smooth(2e3, 9e4, b.dist);
       for (const [length, hue, bright, wide, dusty] of [[t.dust, [1, .93, .80], .62, .15, true], [t.gas, [.42, .62, 1], .40, .045, false]]) {
         const pts = []; for (let k = 0; k <= STEPS; k++) {
-          const u = k / STEPS, q = length * u ** 1.6, y = dusty ? 2 / 3 * turn * Math.sqrt(2 * q / pull) * q : q * across / 400, p = place.map((x, j) => x + out[j] * q - lag[j] * Math.min(y, q * 1.2)), o = shown(p).map((x, j) => b.off[j] + x - base[j]), s = see(o); if (!s) break; const e = shown(p.map((x, j) => x + lag[j] * length * .01)), scale = len(e.map((x, j) => x - (o[j] - b.off[j] + base[j]))) / (length * .01); pts.push([s[0], s[1], Math.max(1.1, f * (wide * q + .012 * length) * scale / s[2]), u]);
+          const u = k / STEPS, q = length * u ** 1.6, y = dusty ? 2 / 3 * turn * Math.sqrt(2 * q / pull) * q : q * across / 400, p = place.map((x, j) => x + out[j] * q - lag[j] * Math.min(y, q * 1.2)), o = shown(p).map((x, j) => b.off[j] + x - base[j]), s = see(o); if (!s) break; const e = shown(p.map((x, j) => x + lag[j] * length * .01)), scale = len(e.map((x, j) => x - (o[j] - b.off[j] + base[j]))) / (length * .01); pts.push([s[0], s[1], Math.max(1.1, f * (wide * q + .012 * length) * scale / s[2]), u, len(o)]);
         }
         if (pts.length < 3) continue; const dim = bright * t.on * strength * close * clamp(Math.hypot(pts.at(-1)[0] - pts[0][0], pts.at(-1)[1] - pts[0][1]) / 9, 0, 1) / ex; let last = null;
-        for (let k = 0; k < pts.length; k++) { const a = pts[Math.max(0, k - 1)], c = pts[Math.min(pts.length - 1, k + 1)], l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, nx = -(c[1] - a[1]) / l, ny = (c[0] - a[0]) / l, [x, y, r, u] = pts[k], one = put(x + nx * r, y + ny * r, u, 1, 0, dim, hue), two = put(x - nx * r, y - ny * r, u, -1, 0, dim, hue); if (last) { I.set([last[0], last[1], one, last[1], two, one], i); i += 6; } last = [one, two]; }
+        for (let k = 0; k < pts.length; k++) { const a = pts[Math.max(0, k - 1)], c = pts[Math.min(pts.length - 1, k + 1)], l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, nx = -(c[1] - a[1]) / l, ny = (c[0] - a[0]) / l, [x, y, r, u, far] = pts[k], one = put(x + nx * r, y + ny * r, u, 1, 0, dim, hue, far), two = put(x - nx * r, y - ny * r, u, -1, 0, dim, hue, far); if (last) { I.set([last[0], last[1], one, last[1], two, one], i); i += 6; } last = [one, two]; }
       }
-      const s = see(b.off); if (!s) continue; const o2 = shown(place.map((x, j) => x + lag[j] * 1e5)), r = clamp(f * 1.6e5 * t.on * len(o2.map((x, j) => x - base[j])) / 1e5 / s[2], 5 + 7 * t.on, Math.min(W, T) * .45), q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => put(s[0] + x * r, s[1] + y * r, x, y, 1, .75 * t.on * strength * (.12 + .88 * close) / ex, [.80, 1, .90])); I.set([q[0], q[1], q[2], q[0], q[2], q[3]], i); i += 6;                                   // the head: gas glowing round it
+      const s = see(b.off); if (!s) continue; const o2 = shown(place.map((x, j) => x + lag[j] * 1e5)), r = clamp(f * 1.6e5 * t.on * len(o2.map((x, j) => x - base[j])) / 1e5 / s[2], 5 + 7 * t.on, Math.min(W, T) * .45), q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => put(s[0] + x * r, s[1] + y * r, x, y, 1, .75 * t.on * strength * (.12 + .88 * close) / ex, [.80, 1, .90], b.dist)); I.set([q[0], q[1], q[2], q[0], q[2], q[3]], i); i += 6;                                   // the head: gas glowing round it
     }
     for (const a of [this.at, this.look, this.hue, this.index]) a.needsUpdate = true; this.mesh.geometry.setDrawRange(0, i); this.mesh.visible = i > 0;
   }

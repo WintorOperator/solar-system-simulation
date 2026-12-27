@@ -136,7 +136,7 @@ export class Missions {
     for (const [id, w] of Object.entries(RESIDENTS)) { const sat = sats.rows.find(r => r.id === w.number); if (!sat || this.of[id]) continue; const flight = new Circling(sats, sat), b = new Craft({ ...w, id, name: sat.name, model: id, launch: flight.from, known: flight.from, best: null, flight }); b.sat = sat; b.track = new Lap(flight); b.level = new Float64Array(9); this.fleet.push(b); this.of[id] = b; this.stage.bodies[id] = b; this.stage.scene.add(b.group); }
   }
   /** Comets and asteroids join them. kit: their bodies and tails (visitors.js). */
-  enlist(record, kit) { this.wild = kit; this.tails = new kit.Tails(this.stage.scene); for (const c of unpack(record)) { const b = new Craft(c); b.visitor = true; this.fleet.push(b); this.of[c.id] = b; this.stage.bodies[c.id] = b; this.stage.scene.add(b.group); } }
+  enlist(record, kit) { this.wild = kit; this.tails = new kit.Tails(this.stage.scene, this.stage, this.stage.trailShared); for (const c of unpack(record)) { const b = new Craft(c); b.visitor = true; this.fleet.push(b); this.of[c.id] = b; this.stage.bodies[c.id] = b; this.stage.scene.add(b.group); } }
   /** Is it worth showing on its own? Comets when they have a tail, asteroids around the days when they pass close by, and always the two largest. */
   awake(b) { const { c } = b, r = b.sunFar / AU; return !!c.always || !!c.tail && r < c.tail[2] || c.sort === 'star' && r < 6 || !!c.near?.some(d => Math.abs(d - this.t) < 40); }
   /** How much of the sky a comet and its tail take up as seen from Earth, in degrees, or 0 while it has none. */

@@ -491,6 +491,7 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 - A picture that has been handed to the graphics chip and closed reports a width of 0. Remember the width yourself.
 - In GLSL, `cast` and `out` are reserved words, `smoothstep` needs its edges in rising order, and a uniform must have the same type in the vertex and the fragment part.
 - Each of two fingers reports its own move. Wait for both before deciding whether they lean or pinch the view.
+- Glows are added on top of the finished picture, so they shine through everything unless they are told what stands in front. A comet's glow and tails check the same list of worlds as the orbit lines (`trailShared` in `js/stage.js`).
 - What nobody sees can still cost everything. Clouds that faded by a share of what was left never reached 0, so 3D clouds were worked out for every dot all the way down to the ground, forty times the work of the rest.
 - A function that hands back a small list for every point of a mesh is slow: 13,000 lists per square. Fill the whole mesh in one go.
 - Changing the size of the drawing wipes the screen. Done after a picture, it shows as a black flash, and it happened whenever the page changed its sharpness to keep movement smooth. `picture.resize` therefore only notes the new size, and `picture.fit` applies it right before the next picture. Since then sharpness changes without any change of size.
