@@ -144,9 +144,6 @@ export class Globe {
   /** Change the maps this globe wears; patches in view fade over as the new ones arrive. */
   setLayers(layers) { this.layers = layers; this.sharp = Math.max(...layers.map(l => l.top)); this.dressing++; }
 
-  /** Draw with a longer program from now on. */
-  redefine(more) { this.defines = { ...this.defines, ...more }; for (const { mesh } of [...this.built, ...this.free.flat()]) { mesh.material.defines = this.defines; mesh.material.needsUpdate = true; } }
-
   /** Start over with other settings; the group and everything else that hangs on it stay. */
   redo({ layers, ...settings }) {
     for (const p of this.built) this.#release(p); for (const x of this.free.flat()) { this.group.remove(x.mesh); x.mesh.geometry.setIndex(null); x.mesh.geometry.deleteAttribute('uv'); x.mesh.geometry.dispose(); x.mesh.material.dispose(); }                    // the parts they share stay

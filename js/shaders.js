@@ -58,9 +58,13 @@ float forward(float mu, float g) { float g2 = g * g; return .0795775 * (1. - g2)
 // Light added by the air between distances a and b along a line of sight, and the share of light T that gets through.
 #ifdef BEAMS
 float beam(vec3 p, float h, float up);             // share of the sunlight that clouds let through to a spot in the air
+vec3 dimmed;                                       // the light of the air that is missing because of that
 #endif
 vec3 airAlong(vec3 o, vec3 d, float a, float b, vec3 s, bool ground, int steps, out vec3 T) {
   T = vec3(1.); vec3 L = vec3(0.);
+#ifdef BEAMS
+  dimmed = vec3(0.);
+#endif
   float mu = dot(d, s), gasPhase = .0596831 * (1. + mu * mu), hazePhase = forward(mu, airLimit.y), t = a;
   for (int i = 1; i <= steps; i++) {
     float x = float(i) / float(steps), k;
@@ -70,11 +74,12 @@ vec3 airAlong(vec3 o, vec3 d, float a, float b, vec3 s, bool ground, int steps, 
     float r = length(p), h = max(0., r - 1.), up = dot(p, s) / r;
     vec3 gas, haze, lost; airAt(h, gas, haze, lost);
     vec3 direct = sunAt(h, up);
-#ifdef BEAMS
-    direct *= beam(p, h, up);
-#endif
     vec3 S = direct * (gas * gasPhase + haze * hazePhase) + manyAt(h, up) * (gas + haze), through = exp(-lost * dt);
-    L += T * (S - S * through) / max(lost, vec3(1e-6)); T *= through;
+    L += T * (S - S * through) / max(lost, vec3(1e-6));
+#ifdef BEAMS
+    dimmed += T * direct * (1. - beam(p, h, up)) * (gas * gasPhase + haze * hazePhase) * (1. - through) / max(lost, vec3(1e-6)) * PI;
+#endif
+    T *= through;
   }
   return L * PI;
 }
@@ -247,20 +252,21 @@ float thickAt(vec2 g, vec3 d, float up, float lod, bool all) {
   if (all) { float q = .55 * fluffAt(d + up * .0004, 43., lod + 3.1).r + .45 * fluffAt(d.yzx - up * .0003, 19.7, lod + 2.).r; top -= (.25 + .95 * smoothstep(1., 4., top) * (1. - .55 * smoothstep(6., 11., top))) * (.35 + 1.5 * q - .6 * r.x); }           // smaller puffs on the tops
   if (up > top) return 0.; return -3. * log(1. - min(k, .96)) / max(top - .7, .5) * smoothstep(0., .45, top - up) * smoothstep(.55, .95, up) * 1.2;
 }
-vec3 banks(vec3 n, vec3 v, vec3 s, float nv, float height, vec3 east, vec3 north, out float hides, out float dims) {
-  vec2 toMap = vec2(1. / (max(length(n.xy), .02) * 2. * PI), -1. / PI); float flat1 = sqrt(max(0., 1. - nv * nv)); vec3 side = (v - n * nv) / max(flat1, 1e-4), sideS = s - n * height; float lod = log2(max(length(fwidth(n)) * .7 * 5. * float(textureSize(fluff, 0).x), 1e-3)); hides = dims = 0.;
+vec3 banks(vec3 n, vec3 v, vec3 s, float nv, float height, vec3 east, vec3 north, float lod, out float hides, out float dims) {
+  vec2 toMap = vec2(1. / (max(length(n.xy), .02) * 2. * PI), -1. / PI); float flat1 = sqrt(max(0., 1. - nv * nv)); vec3 side = (v - n * nv) / max(flat1, 1e-4), sideS = s - n * height; hides = dims = 0.;
   // no need to look higher than the highest clouds along the way
   float hi = 0.; for (int i = 0; i < 4; i++) { float H = 13. / km * float(i) / 3., t = -nv + sqrt(nv * nv + H * (2. + H)); vec3 w = side * atan(t * flat1, 1. + t * nv); hi = max(hi, coverAt(vGeo + vec2(dot(w, east), dot(w, north)) * toMap).r); }
   vec3 sum = vec3(0.); float T = 1., day = smoothstep(-.12, .02, height); if (hi < .02) return sum; float H1 = min(13., topOf(hi) + 1.) / km, H0 = .5 / km, t1 = -nv + sqrt(nv * nv + H1 * (2. + H1)), t0 = -nv + sqrt(nv * nv + H0 * (2. + H0)), dt = (t1 - t0) / float(BANKSTEPS), jog = grit();
   vec3 sky = dayAt(height); float ahead = max(-dot(v, s), 0.), rim = 1. + .8 * ahead * ahead * ahead * ahead;
-  float t = t1 - jog * dt, h = dt; bool inside = false;
+  float t = t1 - jog * dt, h = dt, sunny = 0.; bool inside = false; int turn = 0;
   for (int i = 0; i < BANKSTEPS + 12; i++) {
     if (t < t0 || T < .02) break; float up; vec3 w, d; vec2 g;
     #define ALONG(t) up = (sqrt(1. + (t) * (2. * nv + (t))) - 1.) * km; w = side * atan((t) * flat1, 1. + (t) * nv); g = vGeo + vec2(dot(w, east), dot(w, north)) * toMap; d = normalize(n + w);
     ALONG(t) float k = thickAt(g, d, up, lod, true); if (k <= 0.) { inside = false; h = dt; t -= h; continue; }
-    if (!inside) { float a = min(t + h, t1), b = t; for (int j = 0; j < 3; j++) { float m = .5 * (a + b); ALONG(m) if (thickAt(g, d, up, lod, true) > 0.) b = m; else a = m; } inside = true; h = dt * .28; t = b - h * jog; ALONG(t) k = max(thickAt(g, d, up, lod, true), .05); }          // where exactly the cloud begins, and shorter steps from there
-    float soak = 0., far = .35; for (int j = 0; j < 5; j++) { float L = far * (j == 0 ? 1. : 1.5), u2 = up + L * height + L * L / (2. * km); if (u2 > 13.) break; vec3 w2 = w + sideS * L / km; soak += thickAt(vGeo + vec2(dot(w2, east), dot(w2, north)) * toMap, normalize(n + w2), u2, lod + 1., j < 2) * far * (j == 0 ? 1. : 1.1); far *= 2.1; }
-    float sunny = .34 * exp(-1.5 * soak) + .46 * exp(-.35 * soak) + .36 * exp(-.08 * soak), step1 = 1. - exp(-k * h * km);                           // the last two parts: light that has been passed on from droplet to droplet
+    if (!inside) { float a = min(t + h, t1), b = t; for (int j = 0; j < 3; j++) { float m = .5 * (a + b); ALONG(m) if (thickAt(g, d, up, lod, true) > 0.) b = m; else a = m; } inside = true; turn = 0; h = dt * .28; t = b - h * jog; ALONG(t) k = max(thickAt(g, d, up, lod, true), .05); }          // where exactly the cloud begins, and shorter steps from there
+    if (height > -.12 && turn++ % 2 == 0) { float soak = 0., far = .35; for (int j = 0; j < 5; j++) {          // the way to the Sun, for every second step
+       float L = far * (j == 0 ? 1. : 1.5), u2 = up + L * height + L * L / (2. * km); if (u2 > 13.) break; vec3 w2 = w + sideS * L / km; soak += thickAt(vGeo + vec2(dot(w2, east), dot(w2, north)) * toMap, normalize(n + w2), u2, lod + 1., j < 1) * far * (j == 0 ? 1. : 1.1); far *= 2.1; }
+      sunny = .34 * exp(-1.5 * soak) + .46 * exp(-.35 * soak) + .36 * exp(-.08 * soak); } float step1 = 1. - exp(-k * h * km);                           // the last two parts: light that has been passed on from droplet to droplet
     vec3 glow1 = sunAt(up / km, height) * max((height + .10) / 1.10, 0.) * sunny * rim + sky * (.45 + .45 * min(up / 6., 1.)); sum += T * step1 * glow1 * .92; T *= 1. - step1; t -= h;
   }
   hides = 1. - T;
@@ -369,12 +375,6 @@ float dustAt(vec2 at) {
 uniform sampler2D airDay;
 ${AIR}
 vec3 dayAt(float mu) { return texture(airDay, vec2((clamp((mu + .4) / 1.4, 0., 1.) * 63. + .5) / 64., .5)).rgb; }
-#endif
-#ifdef THICK
-${BANKS}
-#define STEPS_NOW (deep > 0. ? 20 : STEPS)
-#else
-#define STEPS_NOW STEPS
 #endif
 
 void main() {
@@ -489,12 +489,6 @@ void main() {
     float sunUp = max((height + .10) / 1.10, 0.);
     vec3 top = (sunAt(cloudHeight, height) * sunUp * relief + dayAt(height) * .8) * lit;
     cloud = top * mix(.66, .88, cover);
-#ifdef THICK
-    if (deep > 0. && film > .5) {
-      float hides, dims; vec3 bank = banks(n, v, s, nv, height, east, north, hides, dims) * lit * mix(1., relief, .75);
-      cloud = mix(cloud * cover, bank, deep) / max(mix(cover, hides, deep), 1e-3); cover = mix(cover, hides, deep); over = mix(over, dims, deep);
-    }
-#endif
     cover *= cloudsOn; over *= cloudsOn;
     seen *= 1. - .62 * over;
   }
@@ -506,12 +500,43 @@ void main() {
   // the air between the eye and the ground
   vec3 d = q - o; float far = length(d), T0; d /= far;
   float b = dot(o, d), top = airLimit.x; vec3 side = o - d * b; float reachIn = (1. + top) * (1. + top) - dot(side, side);
-  vec3 T, L = airAlong(o, d, max(0., -b - sqrt(max(0., reachIn))), far, sb, true, STEPS_NOW, T);
+  vec3 T, L = airAlong(o, d, max(0., -b - sqrt(max(0., reachIn))), far, sb, true, STEPS, T);
   L *= mix(.04, 1., lit) * mix(CLEAR, 1., pow(1. - nv, 3.)); T = pow(T, vec3(mix(CLEAR, 1., 1. - nv)));   // haze thinned below us, as in astronauts' photos
   float hide = cover * .97;                                  // cloud tops stand above the thickest air
   result = vec4(mix(seen * T + L, cloud * pow(T, vec3(.42)) + L * (1. - pow(T, vec3(.45))) / max(1. - T, vec3(1e-4)), hide), 1.);
 #endif
 }` };
+
+/** Clouds with real depth in a picture of their own: what they add in red, green and blue, and how much of the ground they take away. jog: which part of its dot each line of sight goes through. */
+export const banksPass = { vertex: QUAD, fragment: `
+in vec2 vUv; out vec4 result; uniform vec3 eye, sun, right, up, back; uniform vec2 lens, shift, jog; uniform float squash, sunSize, cloudHeight, cloudsOn, film, fine; uniform sampler2D weather, fluff, airDay;
+vec2 vGeo;
+${PI}${SHADE}${CLOUDS}${AIR}
+vec3 dayAt(float mu) { return texture(airDay, vec2((clamp((mu + .4) / 1.4, 0., 1.) * 63. + .5) / 64., .5)).rgb; }
+${BANKS}
+void main() {
+  vec2 at = (vUv * 2. - 1. + jog - shift) * lens; vec3 d = normalize(right * at.x + up * at.y - back), toBall = vec3(1., 1., 1. / squash), o = eye * toBall, e = d * toBall; float a0 = dot(e, e), b0 = dot(o, e), in0 = b0 * b0 - a0 * (dot(o, o) - 1.);
+  bool misses = in0 <= 0. || b0 >= 0.; vec3 p = eye + d * (-b0 - sqrt(max(in0, 0.))) / a0, n = normalize(vec3(p.xy, p.z / (squash * squash))); vGeo = vec2(atan(n.y, n.x) / (2. * PI) + .5, .5 - asin(clamp(n.z, -1., 1.)) / PI);
+  vec3 gx = dFdx(n), gy = dFdy(n); geoX = dFdx(vGeo); geoY = dFdy(vGeo); geoX.x -= round(geoX.x); geoY.x -= round(geoY.x); rough = .5 * log2(max(dot(gx, gx), dot(gy, gy)) * 6.5536e6 + 1e-9) - .6; float lod = log2(max(length(abs(gx) + abs(gy)) * .7 * 5. * float(textureSize(fluff, 0).x), 1e-3)) - .6; if (misses) { result = vec4(0.); return; }
+  vec3 v = -d, s = sun, east = normalize(vec3(-n.y, n.x + 1e-6, 0.)), north = cross(n, east), glow, sb = normalize(s * toBall); float height = dot(n, s), nv = max(dot(n, v), .02), lit = sunlight(p, s, sunSize, glow);
+  // the flat layer that these clouds grow out of on the way down
+  vec2 toUv = vec2(1. / (max(length(n.xy), .02) * 2. * PI), -1. / PI); vec3 a = v * cloudHeight / max(nv, .12), b = s * cloudHeight / max(height, .10); vec2 da = vec2(dot(a, east), dot(a, north)) * toUv, db = vec2(dot(b, east), dot(b, north)) * toUv;
+  vec3 along = s - n * height; float flat1 = length(along); along *= mix(.0055, .0012, fine) / max(flat1, .001); vec2 dc = vec2(dot(along, east), dot(along, north)) * toUv;
+  float c0 = cloudAt(vGeo + da, normalize(n + a), gx, gy), c1 = c0, c2 = c0; if (height > -.12) { if (c0 > 0.) c1 = cloudAt(vGeo + da + dc, normalize(n + a + along), gx, gy); if (deep < 1.) c2 = cloudAt(vGeo + db, normalize(n + b), gx, gy); }
+  if (fine > 0.) { vec2 g = vGeo + da, q = dc * 5.; c1 -= .8 * (textureLod(weather, g - q * .5, 0.).r - textureLod(weather, g + q * .5, 0.).r); }
+  float cover = veil(c0), over = veil(c2), relief = clamp(1. + (c0 - c1) * mix(1.6, .85, fine) * flat1 / max(height, .16), .42, 1.40) * (.70 + .30 * smoothstep(.2, 1., c0));
+  vec3 cloud = (sunAt(cloudHeight, height) * max((height + .10) / 1.10, 0.) * relief + dayAt(height) * .8) * lit * mix(.66, .88, cover);
+  float hides, dims; vec3 bank = banks(n, v, s, nv, height, east, north, lod, hides, dims) * lit * mix(1., relief, .75); cloud = mix(cloud * cover, bank, deep) / max(mix(cover, hides, deep), 1e-3); cover = mix(cover, hides, deep) * cloudsOn; over = mix(over, dims, deep) * cloudsOn;
+  // the air in front of them, and the sunbeams between them
+  vec3 q = p * toBall; q *= max(1., 1.00001 / length(q)); vec3 w = q - o; float far = length(w); w /= far; float bb = dot(o, w); vec3 side = o - w * bb; float reachIn = (1. + airLimit.x) * (1. + airLimit.x) - dot(side, side);
+  vec3 T, L = airAlong(o, w, max(0., -bb - sqrt(max(0., reachIn))), far, sb, true, BEAMSTEPS, T); float thin = mix(.04, 1., lit) * mix(CLEAR, 1., pow(1. - nv, 3.)); L *= thin; dimmed *= thin; T = pow(T, vec3(mix(CLEAR, 1., 1. - nv)));
+  float hide = cover * .97; vec3 lost = max(1. - T, vec3(1e-4)); cloud = cloud * pow(T, vec3(.42)) + (L - dimmed) * (1. - pow(T, vec3(.45))) / lost;
+  result = vec4((.62 * over * L - dimmed) * (1. - hide) + cloud * hide, 1. - (1. - .62 * over) * (1. - hide));
+}` };
+/** Lays them over the ground. */
+export const banksOver = { vertex: QUAD, fragment: `
+in vec2 vUv; out vec4 result; uniform sampler2D sheet; uniform vec4 part; uniform vec2 jog;
+void main() { result = texture(sheet, clamp((vUv - jog * .5) * part.xy, vec2(0.), part.zw)); }` };
 
 /** The glow of air standing up past the edge of the ground. */
 export const shell = {
