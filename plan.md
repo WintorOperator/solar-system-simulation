@@ -135,6 +135,7 @@ The owner compared five designs and chose the first one, called "Today's look". 
 - Letters: Newsreader (bookish) for names and dates, Hanken Grotesk for everything else. Both are free on Google Fonts.
 - On a phone, panels slide up from the bottom. From 720 px wide they are a 370 px card at the side.
 - Top left: the name of the world, the ×, one line saying where it is, and the buttons Facts and Swap. Top right: Events, Layers, Graphics & sound, About, and a loudspeaker that turns all sound off and on. On a phone these are a row of their own above the name. Right edge: compass, plus and minus, and a button for sharing the view. Bottom: a strip of round portraits of the worlds, the timeline, the date, play, faster, slower, the speed and the zoom slider.
+- **Moons in the row along the bottom** share a box with their planet, and words centred on its top edge say whose they are: "Saturn’s moons". On a phone the words stay in the middle of the part that shows while the row is swiped. Neptune and Pluto have more moons than the one shown, so there it says "A moon of Neptune". The owner chose this from pictures of a box, an orbit line, a bracket and a row of their own.
 - Nothing smaller than 13 px, buttons at least 44 px, no sideways scrolling from 360 px up, and calmer movement for people who ask their device for that.
 - Avoid: purple gradients, neon, emoji as icons, capitals spread wide apart.
 
