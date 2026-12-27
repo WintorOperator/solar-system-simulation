@@ -34,10 +34,10 @@ Run `python -m http.server 8000` in this folder and open `http://localhost:8000`
 The owner looks at these on a website of their own before they reach the real one.
 
 1. Get a yes to build it, then work on a branch named after it, and push that branch.
-2. Put a preview online at `/preview/`: on `main`, run `python build/preview.py name-of-the-branch`. GitHub Pages builds one website per project, from `main`, so the preview is a folder in `main` that holds only what the branch changes and borrows the rest. It can show changes to `index.html`, `style.css` and `js/`. New maps or records need more than that.
+2. Put a preview online at `/preview/name-of-the-branch/`: on `main`, run `python build/preview.py name-of-the-branch`. GitHub Pages builds one website per project, from `main`, so the preview is a folder in `main` that holds only what the branch changes and borrows the rest. It can show changes to `index.html`, `style.css` and `js/`. New maps or records need more than that.
 3. Check that the real page's own files have not changed, test both, and send the owner both links.
 4. After their yes, merge the branch into `main`. After a no, leave `main` as it is. Then tell them the branch can go.
-5. **The preview stays up until the owner says to take it down.** A yes to merging is not a yes to that. There is one address for previews, so ask before a new one takes the place of the old one.
+5. **The preview stays up until the owner says to take it down.** A yes to merging is not a yes to that. Every branch has its own address, so a new preview never takes the place of another.
 
 ## Easy to get wrong
 
