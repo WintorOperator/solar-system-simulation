@@ -161,29 +161,31 @@ export class Land {
     if (fancy) { q.glow ??= plate(half + 2 * RIM, half + 2 * RIM, THREE.UnsignedByteType, THREE.RGFormat); u.sunMap.value = q.lit.texture; u.size.value.set(half + 2 * RIM, half + 2 * RIM); yield* this.#draw(this.glow, q.glow, 115); u.sunMap.value = null; } q.sun = at; q.off = 0;
   }
 
-  /** How high the corners of a patch are, roughly. */
-  #lift(p) { const { lat1, lon0, dLat, dLon } = p.at; p.own.rise.value.set(this.at(lat1, lon0), this.at(lat1, lon0 + dLon), this.at(lat1 - dLat, lon0), this.at(lat1 - dLat, lon0 + dLon)); }
+  /** How high the corners of a patch are, roughly, for as long as its real heights are not there. All from the same small map, or there would be cliffs between neighbours. */
+  #lift(p) { const { lat1, lon0, dLat, dLon } = p.at; p.own.rise.value.set(this.#coarse(lat1, lon0), this.#coarse(lat1, lon0 + dLon), this.#coarse(lat1 - dLat, lon0), this.#coarse(lat1 - dLat, lon0 + dLon)); }
 
   /** What to work on next: first what the view is waiting for, then ground that is shown without its heights, then sharper relief that has come in, and last shadows that the Sun has left behind. */
   #next(shown, needs, sun, now, fine, slack, fancy, sunSize) {
     if (!this.ready) return this.job ?? null; const can = p => p.mesh && p.own.slopes.value?.userData.wide, make = p => ({ p, run: this.#make(p, fine, fancy, sun, sunSize) });
-    for (const p of shown) if (!p.land?.sun && p.L && can(p)) return make(p); for (const p of needs) if (!p.land?.sun && can(p) && (p.sharpest || now - p.born > 450)) return make(p);
+    for (const p of shown) if (!p.land?.sun && p.L && can(p)) return make(p); for (const p of needs) if (!p.land?.sun && can(p) && (p.sharpest || p.gap > 2 || now - p.born > 450)) return make(p);
     let best = null, most = slack; for (const p of shown) { const q = p.land; if (!p.L || !q?.sun) continue; if ((p.sharpest || q.from?.userData.gone) && (q.from !== p.own.slopes.value || q.deep !== (this.#around(p)?.texture ?? null)) && can(p)) return make(p); q.off = Math.hypot(q.sun[0] - sun[0], q.sun[1] - sun[1], q.sun[2] - sun[2]) / RAD; if (q.off > most) { most = q.off; best = p; } }
     return best && { p: best, run: this.#shine(best, sun, sunSize, best.land.n, fancy) };
   }
 
   /** Work on the ground for a moment. budget: how many looks at a map this picture may take. shown: what is on show; needs: what the view is waiting for. Returns whether something is left to do. */
   serve(shown, needs, sun, sunSize, now, { fine = 512, slack = .25, budget = 1e7, fancy = false, veiled = false }) {
-    for (const list of [shown, needs]) for (const p of list) if (p.mesh && p.L > 4 && (p.spot || p.away)) { if (p.spot && !p.spot.asked) this.bring(p.spot); const by = p.spot ? p.spot.texture : p.own.slopes.value.userData?.high ?? this.known.get(p.key) ?? this.low; if (by && p.lifted !== by) { this.#lift(p); p.lifted = by; } }
+    for (const list of [shown, needs]) for (const p of list) if (p.mesh && p.L) { if (p.L > 4 && p.spot && !p.spot.asked) this.bring(p.spot); if (this.low && !p.lifted) { this.#lift(p); p.lifted = true; } }
     const old = this.renderer.getRenderTarget(); let left = budget, waits = false; this.slice = Math.max(4e6, budget);
     while (left > 0) {
       this.job ??= this.#next(shown, needs, sun, now, fine, slack, fancy, sunSize); if (!this.job) break; const { p, run } = this.job;
       if (p && (!p.mesh || p.used < now - 300 || p.own.slopes.value?.userData.gone || p.land?.from?.userData.gone)) { if (p.land) p.land.from = null; this.job = null; continue; }                    // nobody waits for this one any more
-      const { value, done } = run.next(); if (value === 'wait') { waits = true; break; } if (!done) { left -= value; continue; } if (p) p.land.since ??= p.bare ? now : now - 1e3; this.job = null;
+      const { value, done } = run.next(); if (value === 'wait') { waits = true; break; } if (!done) { left -= value; continue; } if (p && !p.bare) p.land.since ??= now - 1e3; this.job = null;
     }
-    let fades = false; for (const p of shown) {
-      const q = p.land, o = p.own; if (!q?.sun) { o.landOn.value = 0; p.bare = true; continue; } o.hills.value = q.fine.texture; o.litMap.value = q.lit.texture; o.glowMap.value = q.glow?.texture ?? this.clear; o.fineSize.value.set(q.n, EDGE, q.lit.width - 2 * RIM, q.glow ? q.glow.width - 2 * RIM : 1);
-      o.landOn.value = Math.min(1, (now - q.since) / 300); o.trust.value = veiled ? 0 : Math.min(1, Math.max(0, 1.5 - q.off / 5)); if (o.landOn.value < 1) fades = true;                  // when time runs so fast that shadows cannot keep up, they fade; veiled: thick clouds leave none at all
+    // ground that is on show before its heights are there rises all at once, when the last of it is ready
+    let fades = false, flat = false; for (const p of shown) if (p.L && !p.land?.sun) { p.bare = true; if (p.own.slopes.value?.userData.wide) flat = true; }
+    for (const p of shown) {
+      const q = p.land, o = p.own; if (q?.sun && !flat) q.since ??= now; if (!q?.sun || q.since === undefined) { o.landOn.value = 0; continue; } o.hills.value = q.fine.texture; o.litMap.value = q.lit.texture; o.glowMap.value = q.glow?.texture ?? this.clear; o.fineSize.value.set(q.n, EDGE, q.lit.width - 2 * RIM, q.glow ? q.glow.width - 2 * RIM : 1);
+      o.landOn.value = Math.min(1, (now - q.since) / 300); o.trust.value = veiled ? 0 : Math.min(1, Math.max(0, 1.5 - q.off / 5)); if (o.landOn.value < 1) fades = true; else p.bare = false;                  // when time runs so fast that shadows cannot keep up, they fade; veiled: thick clouds leave none at all
     }
     this.renderer.setRenderTarget(old); return waits || fades || !!this.job || needs.length > 0;
   }

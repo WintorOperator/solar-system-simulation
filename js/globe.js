@@ -172,7 +172,7 @@ export class Globe {
     }
     const { own, mesh } = x, { position, normal } = mesh.geometry.attributes; fillPatch(this.shape, grid, position.array, normal.array, at, p.L > 6 && (land?.places || this.far) ? 5e-4 : 0); position.needsUpdate = normal.needsUpdate = true; mesh.visible = false;
     if (own.slopeMax) own.slopeMax.value = this.shared.slopeMax.value; own.mapFade.value = 1; own.mapOld.value = null; own.detail.value = 0; own.patchSpan.value.set(1 / across(p.L), 1 / down(p.L)); own.geoRect.value.set((at.lon0 + 180) / 360, (90 - at.lat1) / 180, at.dLon / 360, at.dLat / 180); if (land) land.reset(own);
-    for (const l of this.layers) { own[l.slot].value = l.blank ?? this.tiles.blank; own[l.slot + 'Rect'].value.set(0, 0, 1, 1); } Object.assign(p, { mesh, own, grid, step: 1, first: true, state: '', asks: [], born: performance.now(), lifted: null, sharpest: false, bare: false }); this.built.add(p);
+    for (const l of this.layers) { own[l.slot].value = l.blank ?? this.tiles.blank; own[l.slot + 'Rect'].value.set(0, 0, 1, 1); } Object.assign(p, { mesh, own, grid, step: 1, first: true, state: '', asks: [], born: performance.now(), lifted: false, sharpest: false, bare: false }); this.built.add(p);
   }
   /** Its mesh is free for another square. */
   #release(p) { if (!p.mesh) return; this.land?.drop(p); p.mesh.visible = false; this.free[p.L ? 1 : 0].push({ mesh: p.mesh, own: p.own }); p.mesh = p.own = null; this.built.delete(p); }
@@ -199,12 +199,12 @@ export class Globe {
     /** gap: how many levels up the nearest complete square is. */
     const choose = (p, gap) => {
       if (!seen(p)) return true; p.used = now; const whole = this.#whole(p);
-      if (splits(p)) { const mark = out.length; let all = true; for (const q of quarters(p)) if (!choose(q, whole ? 1 : gap + 1)) all = false; if (all) return true; out.length = mark; if (whole) { out.push(p); return true; } return false; }
-      if (whole) { out.push(p); return true; } needs.push(p); p.gap = gap; if (leftovers(p, 0)) return true; if (p.mesh && !p.first && gap > 2) { out.push(p); return true; } return false;                    // better flat for a moment than far too coarse
+      if (splits(p)) { const mark = out.length; let all = true; for (const q of quarters(p)) if (!choose(q, whole ? 1 : gap + 1)) all = false; if (all) return true; out.length = mark; if (whole) { out.push(p); return true; } if (land && gap > 0 && gap % 3 === 0) { needs.push(p); p.gap = gap; } return false; }          // nothing complete is near: this one first, as a stepping stone, so that the ground sharpens in a few steps instead of lying there in flat slabs
+      if (whole) { out.push(p); return true; } needs.push(p); p.gap = gap; return leftovers(p, 0);
     };
     const root = this.#node(0, 0, 0); if (!root.mesh) this.#build(root); if (!choose(root, 0)) out.push(root);
     // make what is missing, the nearest first, a little at a time: more when nothing moves, and when there is next to nothing to show yet
-    needs.sort((a, b) => b.need / (1 + b.near) - a.need / (1 + a.near)); let room = calm ? 6 : needs.some(p => p.gap > 2) ? 5 : 2; for (const p of needs) if (!p.mesh && room-- > 0) this.#build(p); this.needs = needs;
+    needs.sort((a, b) => b.need / (1 + b.near) - a.need / (1 + a.near)); this.behind = needs.some(p => p.gap > 2); let room = calm ? 6 : this.behind ? 5 : 2; for (const p of needs) if (!p.mesh && room-- > 0) this.#build(p); this.needs = needs;
     const next = new Set(), dark = p => !p.L || p.dir[0] * sun[0] + p.dir[1] * sun[1] + p.dir[2] * sun[2] < Math.sin(p.turn) + .04; out.sort((a, b) => a.near - b.near); let rank = 0; for (const p of out) { next.add(p); p.rank = rank++; p.mesh.visible = true; this.#join(p, focal); this.#dress(p, p.need / (1 + p.near), now, small, dark(p)); }
     for (const p of needs) if (p.mesh && !next.has(p)) this.#dress(p, p.need / (1 + p.near) * .7, now, small, dark(p)); for (const p of this.shown) if (!next.has(p) && p.mesh) p.mesh.visible = false; this.shown = next;
     const most = land ? 84 : 60; if (this.built.size > most) { const old = [...this.built].filter(p => p.L && p.used < now - 1200).sort((a, b) => a.used - b.used); for (const p of old) { if (this.built.size <= most * .8) break; this.#release(p); } } else if (land && frame % 30 === 0) for (const p of this.built) if (p.land && p.used < now - 6000) this.land.drop(p); if (this.nodes.size > 6000) for (const [k, p] of this.nodes) { p.kids = null; if (!p.mesh && p.used < now - 20000) this.nodes.delete(k); }
@@ -242,7 +242,7 @@ export class Globe {
         const t = L === want || L === 0 ? this.tiles.get(path, (L === 0 ? 50 : 1) * urgency * (l.weight ?? 1), { colour: l.colour !== false, single: l.single, wrap: L === 0, keep: small && l.slot === 'map' && L === 0 }) : this.tiles.has(path) ? this.tiles.get(path, urgency) : null;
         if (t) { got = { t, L, c, r }; break; }
       }
-      if (away && want > far.first && (!got || got.L < want - 3)) { const L = Math.max(far.first, want - 3), k = p.L - L; this.tiles.get(name(L, p.c >> k, p.r >> k), urgency * 8, { colour: l.colour !== false, single: l.single }); }      // something in between first, for many patches at once
+      if (own2 && want > (away ? far.first : 3) && (!got || got.L < want - 3)) { const L = away ? Math.max(far.first, want - 3) : want - 3, k = p.L - L; this.tiles.get(name(L, p.c >> k, p.r >> k), urgency * 8, { colour: l.colour !== false, single: l.single }); }      // something in between first, for many patches at once
       if (l.slot === 'slopes') p.sharpest = got?.L === want;
       const u = p.own; if (!got) { if (l.slot === 'map' && !small && p.first) { const t = this.tiles.get(`${l.folder}/s.webp`, 100 * urgency, { wrap: true, keep: true }); if (t) got = { t, L: 0, c: 0, r: 0 }; } if (!got) continue; }
       if (u[l.slot].value === got.t) continue;
