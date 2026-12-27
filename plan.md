@@ -135,7 +135,7 @@ The owner compared five designs and chose the first one, called "Today's look". 
 - Letters: Newsreader (bookish) for names and dates, Hanken Grotesk for everything else. Both are free on Google Fonts.
 - On a phone, panels slide up from the bottom. From 720 px wide they are a 370 px card at the side.
 - Top left: the name of the world, the ×, one line saying where it is, and the buttons Facts and Swap. Top right: Events, Layers, Graphics & sound, About, and a loudspeaker that turns all sound off and on. On a phone these are a row of their own above the name. Right edge: compass, plus and minus, and a button for sharing the view. Bottom: a strip of round portraits of the worlds, the timeline, the date, play, faster, slower, the speed and the zoom slider.
-- **Moons in the row along the bottom** share a box with their planet, and words centred on its top edge say whose they are: "Saturn’s moons". On a phone the words stay in the middle of the part that shows while the row is swiped. Neptune and Pluto have more moons than the one shown, so there it says "A moon of Neptune". The owner chose this from pictures of a box, an orbit line, a bracket and a row of their own.
+- **Moons in the row along the bottom** share a see-through box beside their planet. A soft, rounded tip of the box points at the planet, and words centred on its top edge say whose moons they are: "Saturn’s moons". Planets are drawn 44 dots wide there, moons 24. On a phone the words stay in the middle of the part that shows while the row is swiped. Neptune and Pluto have more moons than the one shown, so there it says "A moon of Neptune". The owner chose this from pictures.
 - Nothing smaller than 13 px, buttons at least 44 px, no sideways scrolling from 360 px up, and calmer movement for people who ask their device for that.
 - Avoid: purple gradients, neon, emoji as icons, capitals spread wide apart.
 
@@ -492,6 +492,7 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 - A picture that has been handed to the graphics chip and closed reports a width of 0. Remember the width yourself.
 - In GLSL, `cast` and `out` are reserved words, `smoothstep` needs its edges in rising order, and a uniform must have the same type in the vertex and the fragment part.
 - Each of two fingers reports its own move. Wait for both before deciding whether they lean or pinch the view.
+- Glows are added on top of the finished picture, so they shine through everything unless they are told what stands in front. A comet's glow and tails check the same list of worlds as the orbit lines (`trailShared` in `js/stage.js`).
 - What nobody sees can still cost everything. Clouds that faded by a share of what was left never reached 0, so 3D clouds were worked out for every dot all the way down to the ground, forty times the work of the rest.
 - A function that hands back a small list for every point of a mesh is slow: 13,000 lists per square. Fill the whole mesh in one go.
 - Changing the size of the drawing wipes the screen. Done after a picture, it shows as a black flash, and it happened whenever the page changed its sharpness to keep movement smooth. `picture.resize` therefore only notes the new size, and `picture.fit` applies it right before the next picture. Since then sharpness changes without any change of size.
