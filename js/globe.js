@@ -26,6 +26,8 @@ export class Tiles {
   #ask(t, urgency) { if (t.asked !== this.frame) { t.asked = this.frame; t.urgency = urgency; } else if (urgency > t.urgency) t.urgency = urgency; }
   /** Ask for the same ones as last time. list: tile, urgency, tile, urgency ... */
   again(list) { for (let i = 0; i < list.length; i += 2) this.#ask(list[i], list[i + 1]); }
+  /** Keep what is here of that list, without asking for what is not. Not when memory is short. */
+  hold(list) { if (this.bytes < this.budget * 1.12) for (let i = 0; i < list.length; i += 2) if (list[i].state === 'ready') this.#ask(list[i], 0); }
   has(path) { return this.all.get(path)?.state === 'ready'; }
   /** Still in use, though nobody asked for it this frame. */
   touch(path) { const t = this.all.get(path); if (t) { this.#ask(t, 0); this.log?.push(t, 0); } }
@@ -115,6 +117,17 @@ function joined(q, step) {
   for (let j = 0; j < Y.length - 1; j++) for (let i = 0; i < X.length - 1; i++) { const a = Y[j] * q.w + X[i], b = Y[j] * q.w + X[i + 1], c = Y[j + 1] * q.w + X[i], d = Y[j + 1] * q.w + X[i + 1]; list[o++] = a; list[o++] = c; list[o++] = b; list[o++] = b; list[o++] = c; list[o++] = d; }
   return q.by[step] = new THREE.BufferAttribute(list, 1);
 }
+/** The triangles of only those parts of a patch whose finer squares are missing. Each part reaches one cell further, so that no crack opens beside a finer neighbour. Written into the patch's own list; hands back how long it is. */
+const marks = new Uint8Array(130 * 130);
+function patched(q, step, p, gaps, list) {
+  const nx = q.nx / step, ny = q.ny / step, W = nx + 2, line = (i, n) => i <= 0 ? 0 : i > n + 1 ? n * step + 2 : 1 + (i - 1) * step; marks.fill(0, 0, W * (ny + 2));
+  for (const g of gaps) {
+    const x = (g.at.lon0 - p.at.lon0) / p.at.dLon, y = (p.at.lat1 - g.at.lat1) / p.at.dLat, w = g.at.dLon / p.at.dLon, h = g.at.dLat / p.at.dLat, a = Math.floor(x * nx + 1e-6), b = Math.ceil((x + w) * nx - 1e-6), c = Math.floor(y * ny + 1e-6), d = Math.ceil((y + h) * ny - 1e-6);
+    for (let j = c; j < d + 2; j++) for (let i = a; i < b + 2; i++) marks[j * W + i] = 1;
+  }
+  let o = 0; for (let j = 0; j < ny + 2; j++) for (let i = 0; i < W; i++) if (marks[j * W + i]) { const X = line(i, nx), X1 = line(i + 1, nx), Y = line(j, ny) * q.w, Y1 = line(j + 1, ny) * q.w; list[o++] = Y + X; list[o++] = Y1 + X; list[o++] = Y + X1; list[o++] = Y + X1; list[o++] = Y1 + X; list[o++] = Y1 + X1; }
+  return o;
+}
 const cosines = new Float64Array(256), sines = new Float64Array(256);
 /** Put the points of a patch, p, and their straight-up directions, n, in place. hem: longer skirts where the ground is steep. */
 function fillPatch(shape, { nx, ny, w, h }, p, n, { lat1, lon0, dLat, dLon }, hem) {
@@ -133,7 +146,7 @@ function fillPatch(shape, { nx, ny, w, h }, p, n, { lat1, lon0, dLat, dLon }, he
 
 // ---------------------------------------------------------------- globe
 // Patch levels: 0 = the whole map; 1 = 4 x 2 patches of 90 degrees; each further level halves them.
-const across = level => level ? 2 << level : 1, down = level => level ? 1 << level : 1;
+const NONE = [], across = level => level ? 2 << level : 1, down = level => level ? 1 << level : 1;
 
 export class Globe {
   /** layers: [{slot, folder, kind, top, colour, single, coarser, blank}], the first being the colour map, which fades in as it sharpens. land: raises the ground (land.js); grid: cells along each side of a patch; far: sharper squares from elsewhere (far.js). */
@@ -146,7 +159,7 @@ export class Globe {
 
   /** Start over with other settings; the group and everything else that hangs on it stay. */
   redo({ layers, ...settings }) {
-    for (const p of this.built) this.#release(p); for (const x of this.free.flat()) { this.group.remove(x.mesh); x.mesh.geometry.setIndex(null); x.mesh.geometry.deleteAttribute('uv'); x.mesh.geometry.dispose(); x.mesh.material.dispose(); }                    // the parts they share stay
+    for (const p of this.built) this.#release(p); for (const x of this.free.flat()) { this.group.remove(x.mesh); x.mesh.geometry.setIndex(x.mesh.userData.part ?? null); x.mesh.geometry.deleteAttribute('uv'); x.mesh.geometry.dispose(); x.mesh.material.dispose(); }                    // the parts they share stay
     this.free = [[], []]; this.nodes.clear(); this.shown = new Set(); this.needs = []; Object.assign(this, settings); this.setLayers(layers);
   }
 
@@ -156,7 +169,7 @@ export class Globe {
     const dLon = 360 / across(L), dLat = 180 / down(L), lon0 = -180 + c * dLon, lat1 = 90 - r * dLat, high = this.land ? this.land.peak(lat1, lon0, dLat, dLon) : 0;
     const pts = []; for (let j = 0; j <= 2; j++) for (let i = 0; i <= 2; i++) pts.push(this.shape(lat1 - j / 2 * dLat, lon0 + i / 2 * dLon));
     const mid = L ? pts[4].slice(0, 3) : [0, 0, 0], size = L ? Math.max(...pts.map(q => Math.hypot(q[0] - mid[0], q[1] - mid[1], q[2] - mid[2]))) * 1.02 + high : 1.05, len = Math.hypot(...mid) || 1;
-    p = { id, key: `${L}/${c}/${r}`, L, c, r, mid, size, flat: { mid: mid.slice(), size: size - high }, tall: high, dir: mid.map(v => v / len), turn: L ? Math.min(Math.PI, 2 * Math.asin(Math.min(1, size / 2 / len)) * 1.05) + Math.sqrt(2 * high) : Math.PI, at: { lat1, lon0, dLat, dLon }, kids: null, mesh: null, own: null, first: true, used: 0, seen: 0, near: 1, need: 0, split: false, asks: [], state: '' }; this.nodes.set(id, p); return p;
+    p = { id, key: `${L}/${c}/${r}`, L, c, r, mid, size, flat: { mid: mid.slice(), size: size - high }, tall: high, dir: mid.map(v => v / len), turn: L ? Math.min(Math.PI, 2 * Math.asin(Math.min(1, size / 2 / len)) * 1.05) + Math.sqrt(2 * high) : Math.PI, at: { lat1, lon0, dLat, dLon }, kids: null, over: null, gaps: null, mesh: null, own: null, first: true, used: 0, seen: 0, near: 1, need: 0, split: false, asks: [], state: '' }; this.nodes.set(id, p); return p;
   }
 
   /** Give a square its mesh. Meshes are made once and then used for one square after another. */
@@ -165,20 +178,23 @@ export class Globe {
     if (!x) {
       const v4 = (...q) => ({ value: new THREE.Vector4(...q) }), own = { ...(this.shared.slopeMax ? { slopeMax: { value: this.shared.slopeMax.value } } : {}), mapFade: { value: 1 }, mapOld: { value: null }, mapOldRect: v4(), patchSpan: { value: new THREE.Vector2() }, geoRect: v4(), detail: { value: 0 }, ...(land ? land.slots() : {}) }; for (const l of this.layers) { own[l.slot] = { value: null }; own[l.slot + 'Rect'] = v4(0, 0, 1, 1); }
       const g = new THREE.BufferGeometry(), points = () => new THREE.BufferAttribute(new Float32Array(grid.points * 3), 3).setUsage(THREE.DynamicDrawUsage); g.setAttribute('position', points()); g.setAttribute('normal', points()); g.setAttribute('uv', grid.uv); g.setIndex(joined(grid, 1));
-      const mesh = new THREE.Mesh(g, material(surface, { ...this.shared, ...own }, { defines: this.defines, depthTest: true, depthWrite: true })); mesh.frustumCulled = false; mesh.matrixAutoUpdate = false; this.group.add(mesh); x = { mesh, own };
+      const mesh = new THREE.Mesh(g, material(surface, { ...this.shared, ...own }, { defines: this.defines, depthTest: true, depthWrite: true, polygonOffset: true })); mesh.frustumCulled = false; mesh.matrixAutoUpdate = false; this.group.add(mesh); x = { mesh, own };
     }
-    const { own, mesh } = x, { position, normal } = mesh.geometry.attributes; fillPatch(this.shape, grid, position.array, normal.array, at, p.L > 6 && (land?.places || this.far) ? 5e-4 : 0); position.needsUpdate = normal.needsUpdate = true; mesh.visible = false;
+    const { own, mesh } = x; mesh.userData.key = null; const { position, normal } = mesh.geometry.attributes; fillPatch(this.shape, grid, position.array, normal.array, at, p.L > 6 && (land?.places || this.far) ? 5e-4 : 0); position.needsUpdate = normal.needsUpdate = true; mesh.visible = false;
     if (own.slopeMax) own.slopeMax.value = this.shared.slopeMax.value; own.mapFade.value = 1; own.mapOld.value = null; own.detail.value = 0; own.patchSpan.value.set(1 / across(p.L), 1 / down(p.L)); own.geoRect.value.set((at.lon0 + 180) / 360, (90 - at.lat1) / 180, at.dLon / 360, at.dLat / 180); if (land) land.reset(own);
     for (const l of this.layers) { own[l.slot].value = l.blank ?? this.tiles.blank; own[l.slot + 'Rect'].value.set(0, 0, 1, 1); } Object.assign(p, { mesh, own, grid, step: 1, first: true, state: '', asks: [], born: performance.now(), lifted: false, sharpest: false, bare: false }); this.built.add(p);
   }
   /** Its mesh is free for another square. */
-  #release(p) { if (!p.mesh) return; this.land?.drop(p); p.mesh.visible = false; this.free[p.L ? 1 : 0].push({ mesh: p.mesh, own: p.own }); p.mesh = p.own = null; this.built.delete(p); }
+  #release(p) { if (!p.mesh) return; this.land?.drop(p); p.mesh.visible = false; this.free[p.L ? 1 : 0].push({ mesh: p.mesh, own: p.own }); p.mesh = p.own = p.over = p.gaps = null; this.built.delete(p); }
 
   /** Is it complete: colours, and heights and shadows where the ground is raised? One that is on show without them already stays, and they come up in place. */
   #whole(p) { return !!p.mesh && !p.first && (!p.L || !this.land || !this.land.ready || !!p.land?.sun || p.bare); }
 
+  /** Can it be shown just as it is? Its map may have been dropped while it was out of sight. */
+  #here(p) { return this.#whole(p) && !p.own.map.value?.userData.gone; }
+
   /** Choose squares for this view. eye: camera in radii, planes: view edges in the same frame, focal: screen pixels per radian. calm: nothing moves, so there is time.
-   *  A square only gives way to its four quarters once all of those that show are complete, and the other way round. Until then the old ones stay, so nothing pops, goes flat or has to be made in a hurry. */
+   *  Every complete square is shown at once. Where one is missing, the nearest complete one above it fills in, but only that part of it (p.gaps). So ground that is sharp stays sharp while more of it comes into view. */
   update(eye, planes, focal, now, small, sun, calm = false) {
     const frame = ++this.frame, { land } = this, d = Math.hypot(eye[0], eye[1], eye[2]), up = [eye[0] / d, eye[1] / d, eye[2] / d], over = Math.acos(Math.min(1, 1 / d)), out = [], needs = []; let fits = calm ? 6 : 2;
     const seen = p => {
@@ -191,25 +207,37 @@ export class Globe {
       const near = p.near = Math.max(d - 1.002, Math.sqrt(x * x + y * y + z * z) - p.size, 1e-4), pixels = focal / near * (p.split ? 1.08 : 1), map = (2048 << L) / (2 * Math.PI); p.need = focal / near / map; return p.split = L < deepest && (land && !L ? pixels > 30 : L < sharp ? pixels > map * 1.15 : pixels > map * (land ? 2.6 : 5));
     };
     const quarters = p => { if (p.kids) return p.kids; const C = p.L ? p.c * 2 : 0, R = p.L ? p.r * 2 : 0; p.kids = []; for (let j = 0; j < 2; j++) for (let i = 0; i < (p.L ? 2 : 4); i++) p.kids.push(this.#node(p.L + 1, C + i, R + j)); return p.kids; };
-    /** Finer squares that are still here from a moment ago, when they cover all of it. */
-    const leftovers = (p, depth) => { if (!p.kids) return false; const mark = out.length; for (const q of p.kids) { if (!seen(q)) continue; if (this.#whole(q)) { q.used = now; q.near = p.near; q.need = p.need / 2; out.push(q); } else if (depth > 1 || !leftovers(q, depth + 1)) { out.length = mark; return false; } } return true; };
-    /** gap: how many levels up the nearest complete square is. */
-    const choose = (p, gap) => {
-      if (!seen(p)) return true; p.used = now; const whole = this.#whole(p);
-      if (splits(p)) { const mark = out.length; let all = true; for (const q of quarters(p)) if (!choose(q, whole ? 1 : gap + 1)) all = false; if (all) return true; out.length = mark; if (whole) { out.push(p); return true; } if (land && gap > 0 && gap % 3 === 0) { needs.push(p); p.gap = gap; } return false; }          // nothing complete is near: this one first, as a stepping stone, so that the ground sharpens in a few steps instead of lying there in flat slabs
-      if (whole) { out.push(p); return true; } needs.push(p); p.gap = gap; return leftovers(p, 0);
+    const show = (p, over, gaps) => { p.over = over; p.gaps = gaps; out.push(p); }, merged = (p, kids, gone) => gone.length && gone.length === kids.length && gone.every((q, i) => q === kids[i]) ? [p] : gone;
+    /** Finer squares that are still here from a moment ago fill in for one that is not complete. Hands back what they leave open. */
+    const leftovers = (p, over, depth) => { if (!p.kids) return [p]; const kids = p.kids.filter(seen), gone = []; for (const q of kids) if (this.#here(q)) { q.used = now; q.near = p.near; q.need = p.need / 2; show(q, over, null); } else gone.push(...(depth ? [q] : leftovers(q, over, 1))); return merged(p, kids, gone); };
+    /** gap: how many levels up the nearest complete square is, over: which one. Hands back the squares that are still missing. */
+    const choose = (p, gap, over) => {
+      if (!seen(p)) return NONE; p.used = now; const whole = this.#here(p);
+      if (splits(p)) {
+        const kids = quarters(p).filter(seen), gone = []; for (const q of kids) gone.push(...choose(q, whole ? 1 : gap + 1, whole ? p : over)); if (whole) this.tiles.hold(p.asks); if (!gone.length) return NONE;
+        const left = merged(p, kids, gone); if (whole) { show(p, over, left[0] === p ? null : left); return NONE; } if (land && gap > 0 && gap % 3 === 0) { needs.push(p); p.gap = gap; } return left;          // nothing complete is near: this one first, as a stepping stone, so that the ground sharpens in a few steps instead of lying there in flat slabs
+      }
+      if (whole) { show(p, over, null); return NONE; } needs.push(p); p.gap = gap; return leftovers(p, over, 0);
     };
-    const root = this.#node(0, 0, 0); if (!root.mesh) this.#build(root); if (!choose(root, 0)) out.push(root);
+    const root = this.#node(0, 0, 0); if (!root.mesh) this.#build(root); const open = choose(root, 0, null); if (open.length) show(root, null, open[0] === root ? null : open);
     // make what is missing, the nearest first, a little at a time: more when nothing moves, and when there is next to nothing to show yet
     needs.sort((a, b) => b.need / (1 + b.near) - a.need / (1 + a.near)); this.behind = needs.some(p => p.gap > 2); let room = calm ? 6 : this.behind ? 5 : 2; for (const p of needs) if (!p.mesh && room-- > 0) this.#build(p); this.needs = needs;
-    const next = new Set(), dark = p => !p.L || p.dir[0] * sun[0] + p.dir[1] * sun[1] + p.dir[2] * sun[2] < Math.sin(p.turn) + .04; out.sort((a, b) => a.near - b.near); let rank = 0; for (const p of out) { next.add(p); p.rank = rank++; p.mesh.visible = true; this.#join(p, focal); this.#dress(p, p.need / (1 + p.near), now, small, dark(p)); }
+    const next = new Set(), dark = p => !p.L || p.dir[0] * sun[0] + p.dir[1] * sun[1] + p.dir[2] * sun[2] < Math.sin(p.turn) + .04; out.sort((a, b) => a.near - b.near); let rank = 0; for (const p of out) { next.add(p); p.rank = rank++; p.mesh.visible = true; this.#join(p, focal); if (!this.shown.has(p)) this.#emerge(p, now); this.#dress(p, p.need / (1 + p.near) * (p.gaps ? .1 : 1), now, small, dark(p)); }                    // one that only fills in lets the finer ones go first
     for (const p of needs) if (p.mesh && !next.has(p)) this.#dress(p, p.need / (1 + p.near) * .7, now, small, dark(p)); for (const p of this.shown) if (!next.has(p) && p.mesh) p.mesh.visible = false; this.shown = next;
     const most = land ? 84 : 60; if (this.built.size > most) { const old = [...this.built].filter(p => p.L && p.used < now - 1200).sort((a, b) => a.used - b.used); for (const p of old) { if (this.built.size <= most * .8) break; this.#release(p); } } else if (land && frame % 30 === 0) for (const p of this.built) if (p.land && p.used < now - 6000) this.land.drop(p); if (this.nodes.size > 6000) for (const [k, p] of this.nodes) { p.kids = null; if (!p.mesh && p.used < now - 20000) this.nodes.delete(k); }
   }
 
   /** Fewer, larger triangles where nobody can tell: neither from the curve of the ground, within half a dot, nor from its hills. */
   #join(p, focal) {
-    const { grid } = p, cell = p.at.dLat / grid.ny * RAD, dots = focal / p.near, fits = k => (cell * k) ** 2 / 4 * dots < .4 && p.tall * dots < 6 / k; const step = fits(4) ? 4 : fits(2) ? 2 : 1; if (step !== p.step) { p.step = step; p.mesh.geometry.setIndex(joined(grid, step)); }
+    const { grid, mesh, gaps } = p, { geometry: g, material: m, userData: own } = mesh, cell = p.at.dLat / grid.ny * RAD, dots = focal / p.near, fits = k => (cell * k) ** 2 / 4 * dots < .4 && p.tall * dots < 6 / k, step = fits(4) ? 4 : fits(2) ? 2 : 1, key = gaps ? `${p.id}/${step}/${gaps.map(q => q.id).join()}` : step; if (own.key === key) return; own.key = key; m.polygonOffset = true; m.polygonOffsetFactor = gaps ? 1 : 0; m.polygonOffsetUnits = gaps ? 2 : 0;                    // where both are drawn, the finer one wins. Always on, or some graphics drivers prepare the whole program twice
+    if (!gaps) { g.setIndex(joined(grid, step)); g.setDrawRange(0, Infinity); return; }
+    const part = own.part ??= new THREE.BufferAttribute(new (grid.points > 65535 ? Uint32Array : Uint16Array)((grid.nx + 2) * (grid.ny + 2) * 6), 1).setUsage(THREE.DynamicDrawUsage), n = patched(grid, step, p, gaps, part.array); part.clearUpdateRanges(); part.addUpdateRange(0, n); part.needsUpdate = true; g.setIndex(part); g.setDrawRange(0, n);
+  }
+
+  /** A square that comes up over a coarser one fades in from its colours, instead of popping up. */
+  #emerge(p, now) {
+    const a = p.over, o = p.own, from = a?.own; if (!from || !this.shown.has(a) || o.mapFade.value < 1 || !from.map.value || from.map.value.userData.gone || from.map.value === o.map.value) return;
+    const r = from.mapRect.value; o.mapOld.value = from.map.value; o.mapOldRect.value.set(r.x + (p.at.lon0 - a.at.lon0) / a.at.dLon * r.z, r.y + (a.at.lat1 - p.at.lat1) / a.at.dLat * r.w, p.at.dLon / a.at.dLon * r.z, p.at.dLat / a.at.dLat * r.w); p.fadeFrom = now; o.mapFade.value = 0;
   }
 
   /** Bound a patch of a famous place by the lowest and highest ground in it, or it would seem nearer than it is and split for nothing. */
@@ -222,7 +250,7 @@ export class Globe {
 
   /** Give a patch the sharpest tiles that have arrived, and ask for better ones. As long as no map comes or goes, it only repeats what it asked for last time. */
   #dress(p, urgency, now, small, dark) {
-    const own = p.own, { tiles } = this, state = `${tiles.changes}/${this.dressing}/${this.still ?? ''}/${small ? 1 : 0}${dark ? 1 : 0}${p.away ? 1 : 0}${p.photo ? 1 : 0}${p.spot ? 1 : 0}`;
+    const own = p.own, { tiles } = this, state = `${tiles.changes}/${this.dressing}/${this.still ?? ''}/${small ? 1 : 0}${dark ? 1 : 0}${p.away ? 1 : 0}${p.photo ? 1 : 0}${p.spot ? 1 : 0}${p.gaps ? 1 : 0}`;
     if (p.state === state) tiles.again(p.asks); else { p.state = state; tiles.log = p.asks = []; this.#wear(p, urgency, now, small, dark); tiles.log = null; }
     if (own.mapFade.value < 1) own.mapFade.value = Math.min(1, (now - p.fadeFrom) / 350); else own.mapOld.value = own.map.value;
   }

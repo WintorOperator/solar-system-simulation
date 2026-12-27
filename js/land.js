@@ -175,6 +175,7 @@ export class Land {
   /** Work on the ground for a moment. budget: how many looks at a map this picture may take. shown: what is on show; needs: what the view is waiting for. Returns whether something is left to do. */
   serve(shown, needs, sun, sunSize, now, { fine = 512, slack = .25, budget = 1e7, fancy = false, veiled = false }) {
     for (const list of [shown, needs]) for (const p of list) if (p.mesh && p.L) { if (p.L > 4 && p.spot && !p.spot.asked) this.bring(p.spot); if (this.low && !p.lifted) { this.#lift(p); p.lifted = true; } }
+    if (!this.ready) { this.tiles.touch(`${this.name}/h.webp`); for (let i = 0; i < 8; i++) this.tiles.touch(`${this.name}/n1-${i & 3}-${i >> 2}.webp`); }                    // the whole world takes a while to work out: its maps must stay until then
     const old = this.renderer.getRenderTarget(); let left = budget, waits = false; this.slice = Math.max(4e6, budget);
     while (left > 0) {
       this.job ??= this.#next(shown, needs, sun, now, fine, slack, fancy, sunSize); if (!this.job) break; const { p, run } = this.job;

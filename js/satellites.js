@@ -68,11 +68,11 @@ export class Satellites {
 
   /** b: Earth. swarm: show the swarms too. mark: the one being followed. */
   /** busy(c): is this one drawn elsewhere, as a craft of its own? */
-  update(b, t, rate, { on, swarm, order, ex, dpr, mark, busy }) {
+  update(b, t, rate, { on, swarm, trails, order, ex, dpr, mark, busy }) {
     if (!this.mesh) this.attach(b); const u = uOf(t), g = turn(u), s = Math.sin(g), k = Math.cos(g), fast = Math.abs(rate) > .3; this.here = []; this.share.level.value = 1 / ex; this.share.size.value = dpr; let n = 0, m = 0;
     if (on) for (const c of this.rows) {
       if (!this.up(c, u) || busy?.(c)) continue; const p = this.fixed(c, u, g), sure = this.sure(c, u), i = n * 3; this.at.array.set(p, i); this.look.array.set([(c.rank >= 7 || c.id === mark ? 2.5 : 1.7) + (c.id === mark ? .8 : 0), sure ? 1 : .55], n * 2); n++; this.here.push({ c, p, sure });
-      if (fast || (c.rank < 7 && c.id !== mark)) continue; const span = (c.id === mark ? 1 : .3) * TAU / c.el.n, glow = (c.id === mark ? .95 : .7) * (sure ? 1 : .6); let last = p;
+      if (fast || !trails || (c.rank < 7 && c.id !== mark)) continue; const span = (c.id === mark ? 1 : .3) * TAU / c.el.n, glow = (c.id === mark ? .95 : .7) * (sure ? 1 : .6); let last = p;
       for (let j = 1; j <= STEPS; j++) { const q = this.place(c, u - span * j / STEPS), v = [(q[0] * k + q[1] * s) / RE, (q[1] * k - q[0] * s) / RE, q[2] / RE], o = m * 6; this.path.array.set(last, o); this.path.array.set(v, o + 3); this.pathLook.array[m * 2] = glow * (1 - (j - 1) / STEPS); this.pathLook.array[m * 2 + 1] = glow * (1 - j / STEPS); last = v; m++; }
     }
     this.mesh.geometry.setDrawRange(0, n); this.trails.geometry.setDrawRange(0, m * 2); for (const a of [this.at, this.look, this.path, this.pathLook]) a.needsUpdate = true; this.mesh.visible = n > 0; this.trails.visible = m > 0; this.mesh.renderOrder = order + 1; this.trails.renderOrder = order;
