@@ -487,6 +487,7 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 
 - Every map has its own starting longitude and direction. Check each against known landmarks, and check heights against colours. Charon's heights were half a turn off at first.
 - Relief maps hold the lean of the ground, which points down the slope.
+- Count what a list ought to hold. Every fifth full or new Moon was missing for days, because the mean new Moon was half a day off and the search looked too close around it. A year has 24 or 25.
 - Cities far apart may share a name. Keeping only the first of each once left Los Angeles in Chile and Sydney in Canada.
 - Pluto's great ice plain is flat, but its height map shows 100 to 200 m of noise there. Smooth the plain and keep the ice mountains.
 - Under Venus' clouds light comes from all sides, so nothing casts a shadow.

@@ -101,9 +101,9 @@ function yearSeasons(y) {
   seasons.set(y, out); return out;
 }
 function elongation(t) { const e = position('earth', t); let s = sub(position('sun', t), e), m = sub(position('moon', t), e); const a = Math.atan2(m[1], m[0]) - Math.atan2(s[1], s[0]) + .0001; return Math.atan2(Math.sin(a), Math.cos(a)); }
-function phasesIn(k) {                             // k counts new Moons from January 2000
-  if (phases.has(k)) return phases.get(k); const mean = 5.597661 + 29.530588861 * k, half = mean + 14.765294; if (!ready(mean - 1) || !ready(half + 1)) return [];
-  const a = root(elongation, mean - .8, mean + .8), b = root(t => { const x = elongation(t) + Math.PI; return Math.atan2(Math.sin(x), Math.cos(x)); }, half - .8, half + .8), out = []; if (a !== null) out.push({ t: a, kind: 'phase', group: 'phase', title: 'New Moon', detail: 'The Moon passes between us and the Sun', weight: .8 }); if (b !== null) out.push({ t: b, kind: 'phase', group: 'phase', title: 'Full Moon', detail: 'We see the whole sunlit side', weight: 1 }); phases.set(k, out); return out;
+function phasesIn(k) {                             // k counts new Moons from January 2000. The mean ones are from Meeus, Astronomical Algorithms; the true ones lie up to 0.65 days away
+  if (phases.has(k)) return phases.get(k); const mean = 5.097661 + 29.530588861 * k, half = mean + 14.765294; if (!ready(mean - 1) || !ready(half + 1)) return [];
+  const a = root(elongation, mean - .9, mean + .9), b = root(t => { const x = elongation(t) + Math.PI; return Math.atan2(Math.sin(x), Math.cos(x)); }, half - .9, half + .9), out = []; if (a !== null) out.push({ t: a, kind: 'phase', group: 'phase', title: 'New Moon', detail: 'The Moon passes between us and the Sun', weight: .8 }); if (b !== null) out.push({ t: b, kind: 'phase', group: 'phase', title: 'Full Moon', detail: 'We see the whole sunlit side', weight: 1 }); phases.set(k, out); return out;
 }
 
 /** Events between two times, soonest first. group: one of KINDS. */
