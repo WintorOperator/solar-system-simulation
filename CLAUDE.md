@@ -36,6 +36,7 @@ The owner looks at these on a website of their own before they reach the real on
 1. Get a yes to build it, then work on a branch named after it, and push that branch.
 2. Put a preview online at `/preview/name-of-the-branch/`: on `main`, run `python build/preview.py name-of-the-branch`. GitHub Pages builds one website per project, from `main`, so the preview is a folder in `main` that holds only what the branch changes and borrows the rest. It can show changes to `index.html`, `style.css` and `js/`. New maps or records need more than that.
 3. Check that the real page's own files have not changed, test both, and send the owner both links.
+   **A performance analysis is part of every major update.** Compare the branch with `main`: the processor's time per picture (typical and slowest) and the work for the graphics chip, in the views the update touches, while zooming onto Earth, the Moon and Mars, and in the whole solar system, on High and on Best. Look at the time to start and the size of downloads too. Tell the owner what got slower or faster, and which parts of the project could be made faster. "Testing" and "Keeping it fast" in `plan.md` say how.
 4. After their yes, merge the branch into `main`. After a no, leave `main` as it is. Then tell them the branch can go.
 5. **The preview stays up until the owner says to take it down.** A yes to merging is not a yes to that. Every branch has its own address, so a new preview never takes the place of another.
 
