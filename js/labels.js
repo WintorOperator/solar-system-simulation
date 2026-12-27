@@ -44,7 +44,7 @@ export class Labels {
     const inside = (x, y) => x > l + 4 && x < W - r - 4 && y > t - 6 && y < H - b - 4;
     const ship = stage.missions?.of[cam.focus]; if (ship?.px > 20 && ship.z > 0) taken.push([ship.x - ship.px * .8, ship.y - ship.px * .7, ship.x + ship.px * .8, ship.y + ship.px * .7]);                    // no names of craters across a spacecraft
     const add = (c, w, h, centred) => { const p = c.where(); if (!p || !inside(p[0], p[1])) return false; const y = p[1] - h / 2 + (c.dy ?? 0), was = this.sides?.get(c.id);
-      for (const left of centred ? [false] : was ? [true, false] : [false, true]) { const x = centred ? p[0] - w / 2 : left ? p[0] - c.dx - w - 3 : p[0] + c.dx - 3, box = [x - 4, y - 2, x + w + 8, y + h + 2]; if (x < l + 5 || x + w > W - r - 5 || !fits(box)) continue; taken.push(box); picks.push({ ...c, centred, left, box }); return true; } return false; };
+      for (const tidy of c.dots ? [true, false] : [false]) for (const lift of c.dots ? [was?.lift ?? 0, 0, -12, 12] : [0]) for (const left of centred ? [false] : was?.left ? [true, false] : [false, true]) { const x = centred ? p[0] - w / 2 : left ? p[0] - c.dx - w - 3 : p[0] + c.dx - 3, box = [x - 4, y + lift - 2, x + w + 8, y + lift + h + 2]; if (x < l + 5 || x + w > W - r - 5 || !fits(box) || tidy && c.dots.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) > 1 && q[0] > box[0] - 1 && q[0] < box[2] - 3 && q[1] > box[1] && q[1] < box[3])) continue; taken.push(box); picks.push({ ...c, centred, left, lift, dy: (c.dy ?? 0) + lift, box }); return true; } return false; };
     const drawn = stage.drawn ?? [];
 
     // the size of what was swapped out
@@ -71,11 +71,11 @@ export class Labels {
     // what is happening on Earth
     if (!cam.sky && !earth.guest && earth.px > 60 && drawn.includes(earth)) this.#happenings(earth, add, W < 640 ? 5 : 9);
     if (!cam.sky && stage.elsewhere) for (const w of drawn) if (w.px > 80 && w.shape && !w.guest && stage.elsewhere.now[w.name]?.length && !(w.info.under && !w.under)) this.#afar(w, add, W < 640 ? 5 : 9);
-    if (!cam.sky && stage.craft?.here.length && !earth.guest && earth.px > (stage.marked ? 3 : 40) && drawn.includes(earth)) this.#craft(earth, add, W < 640 ? 4 : 8);
+    this.bare = []; if (!cam.sky && stage.craft?.here.length && !earth.guest && drawn.includes(earth)) this.#craft(earth, add);
     // places on whichever worlds are close
     if (show.places && !cam.sky) for (const w of drawn) if (w.px > 105 && w.type === 'world') { if (!FEATURES[w.as]?.bands && w.as !== 'uranus' && w.as !== 'neptune' && (w.under || !w.info.under)) { const d = this.places.get(w.as); if (w.shape && (!d || d.high !== !!w.globe?.land?.low)) this.#load(w); if (d) this.#features(w, d, cam, add, old, Math.round(clamp(w.px * w.px / 2400, 4, most))); } if (FEATURES[w.as]) this.#specials(w, FEATURES[w.as], cam, add); }
     if (show.stars || cam.sky) this.#stars(cam, add, cam.sky ? 12 : W < 640 ? 14 : 30);
-    this.chosen = picks; this.sides = new Map(picks.map(c => [c.id, c.left]));
+    this.chosen = picks; this.sides = new Map(picks.map(c => [c.id, c]));
   }
 
   /** What to draw to scale beside or inside the stand-in in the middle of the picture: the world it replaced, and an orbit if it is as big as that. */
@@ -103,11 +103,12 @@ export class Labels {
     const e = w.uniforms.eye.value, d = [p[0] - e.x, p[1] - e.y, p[2] - e.z], a = d[0] ** 2 + d[1] ** 2 + d[2] ** 2, b = e.x * d[0] + e.y * d[1] + e.z * d[2], c = e.x ** 2 + e.y ** 2 + e.z ** 2 - 1, h = b * b - a * c; if (h > 0 && b < 0 && -b - Math.sqrt(h) < a) return null;
     const M = w.M, k = w.R * w.E, v = p.map(x => x * k); return this.stage.project(w, [M[0] * v[0] + M[3] * v[1] + M[6] * v[2], M[1] * v[0] + M[4] * v[1] + M[7] * v[2], M[2] * v[0] + M[5] * v[1] + M[8] * v[2]]);
   }
-  #craft(w, add, most) {
-    const { stage } = this, { craft } = stage; if (Math.abs(stage.rate) > .3) return; const close = w.px > 260; let n = 0;
-    for (const { c } of [...craft.here].sort((a, b) => (b.c.id === stage.marked ? 99 : b.c.rank) - (a.c.id === stage.marked ? 99 : a.c.rank))) {
-      if (n >= most || c.id !== stage.marked && (w.px <= 40 || c.rank < 3 && !close)) break; const here = () => { const q = craft.here.find(h => h.c === c); return q && this.#inSpace(w, q.p); };
-      if (add({ id: 'craft-' + c.id, text: c.name, cls: 'craft', dx: 9, where: here, place: { world: 'earth', row: [c.name, 0, 0, 0, 'craft', ''], craft: c, tell: () => craft.tell(c, uOf(stage.t), day) } }, widthOf(c.name, 'city'), 15, false)) n++;
+  /** Every satellite that is drawn gets its name, the best known first. Where there is no room for one, pointing at the dot or tapping it brings it up. */
+  #craft(w, add) {
+    const { stage } = this, { craft } = stage; if (Math.abs(stage.rate) > .3) return; const rank = c => c.id === stage.marked ? 99 : c.id === this.wanted ? 98 : c.rank, dots = craft.here.map(h => this.#inSpace(w, h.p)).filter(Boolean);
+    for (const { c } of [...craft.here].sort((a, b) => rank(b.c) - rank(a.c))) {
+      const here = () => { const q = craft.here.find(h => h.c === c); return q && this.#inSpace(w, q.p); }, tag = { id: 'craft-' + c.id, craft: c.id, text: c.name, cls: 'craft', dx: 9, dots, where: here, place: { world: 'earth', row: [c.name, 0, 0, 0, 'craft', ''], craft: c, tell: () => craft.tell(c, uOf(stage.t), day) } };
+      if (!add(tag, widthOf(c.name, 'city'), 15, false)) this.bare.push(tag);
     }
   }
 
@@ -217,6 +218,10 @@ export class Labels {
     for (const [id, s] of this.live) if (!keep.has(id)) { if (!s.leaving) { s.leaving = now; s.style.opacity = 0; } else if (now - s.leaving > 320) { s.remove(); this.live.delete(id); } }
   }
 
-  /** The name under a tap, if any. */
-  hit(x, y) { let best = null, near = 14; for (const c of this.chosen) { if (!c.hit) continue; const d = Math.hypot(Math.max(c.hit[0] - x, 0, x - c.hit[2]), Math.max(c.hit[1] - y, 0, y - c.hit[3])); if (d < near) { near = d; best = c; } } return best; }
+  /** What is under a tap: a satellite's own dot first, then a name, then a dot close by. A dot that had no room for its name gets one now. */
+  hit(x, y) {
+    let best = null, near = 14, dot = null, off = 12; for (const c of [...this.chosen, ...this.bare ?? []]) if (c.craft !== undefined) { const p = c.where(), d = p ? Math.hypot(p[0] - x, p[1] - y) : 99; if (d < off) { off = d; dot = c; } }
+    if (off > 5) for (const c of this.chosen) { if (!c.hit) continue; const d = Math.hypot(Math.max(c.hit[0] - x, 0, x - c.hit[2]), Math.max(c.hit[1] - y, 0, y - c.hit[3])); if (d < near) { near = d; best = c; } }
+    if (dot && (!best || off < near)) best = dot; if (best?.craft !== undefined && this.bare?.includes(best) && this.wanted !== best.craft) { this.wanted = best.craft; this.at = 0; } return best;
+  }
 }

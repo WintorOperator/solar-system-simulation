@@ -6,6 +6,7 @@
 import { AU, PARENT } from './ephemeris.js';
 import { FAR } from './far.js';
 import { stand, lift } from './horizon.js';
+import { brake } from './brake.js';
 
 const RAD = Math.PI / 180, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], len = a => Math.hypot(a[0], a[1], a[2]);
@@ -393,8 +394,8 @@ export class View {
     if (this.goal && !this.flight && !this.sky) { const { range, at } = this.goal, left = Math.log(range / this.range), done = Math.abs(left) < .0015; if (done) this.goal = null; this.#closeIn(done ? range : this.range * Math.exp(left * (1 - Math.exp(-dt * 10))), at); this.moved = 1; }
     const frame = { focus: this.focus, f: this.f, width: this.width, height: this.height, shift: this.shift, sky: null, skip: null };
     if (this.spin) {
-      const k = Math.exp(-dt * 2.7), far = (1 - k) / 2.7, [a, b] = this.spin, on = () => this.#roll(a * far, b * far); if (this.sky) this.#glance(a * far, b * far); else if (this.flight) this.#steer(on); else on();
-      if (this.spin) this.spin = Math.hypot(a, b) * (this.sky ? 1 : Math.max(this.#big, 100)) > 5 ? this.spin.map(v => v * k) : null; this.moved = 1;
+      const [a, b] = this.spin, fast = Math.hypot(a, b), unit = this.sky ? 1 : this.#plate ? 250 : Math.max(192, this.#big), { v, went } = brake(fast * unit, dt), far = fast ? went / unit / fast : 0, k = fast ? v / unit / fast : 0, on = () => this.#roll(a * far, b * far); if (this.sky) this.#glance(a * far, b * far); else if (this.flight) this.#steer(on); else on();
+      if (this.spin) this.spin = k > 0 ? this.spin.map(q => q * k) : null; this.moved = 1;
     }
     if (this.sky) { const p = this.#skyPose(dt); Object.assign(frame, p, { focus: 'earth', skip: 'earth', sky: this.sky, f: this.f * this.zoom }); this.wide = 0; this.C = p.C; return frame; }
     if (!this.flight) {

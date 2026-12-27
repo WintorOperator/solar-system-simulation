@@ -50,7 +50,7 @@ It is for families, curious people and anyone learning about space.
 ### Getting around, like Google Earth
 
 - The ground follows your finger or the mouse. A sideways drag only turns the globe, and dragging up or down only tips it. It never turns the other way.
-- **Turning never comes to an end,** in any direction, over the poles too, and it keeps one even speed. Let go while moving, and it glides on and slows down softly.
+- **Turning never comes to an end,** in any direction, over the poles too, and it keeps one even speed. Let go while moving, and it glides on and comes to rest like a limousine, with the brake eased off at the end (`js/brake.js`, for the timeline too). It used to be cut off at 5 to 22 pixels a second, which felt like a jolt.
 - Seen from straight above a pole, the globe simply rolls under the hand. It may lean after that, and straightens up by itself while it is turned further on.
 - Over mountains the camera keeps its height during a drag, like an aeroplane, and the very slope you take hold of stays under the finger.
 - Dragging and zooming also work while the camera is flying somewhere.
@@ -147,7 +147,7 @@ Plain JavaScript modules, no build step, so the files in the folder are the page
 | Where | What |
 |---|---|
 | `index.html`, `style.css` | The page, the About text and the design |
-| `js/` | 40 modules: `time` `ephemeris` `events` `timeline` (when and where), `stage` `worlds` `globe` `land` `banks` `air` `ground` `shaders` `render` `graphics` (drawing), `view` `horizon` `labels` `panels` `link` `main` (handling), `weather` `storms` `nature` `aurora` `satellites` (Earth), `sunlife` `elsewhere` (Sun and other worlds), `flights` `missions` `models` `edges` `visitors` (spacecraft, comets and the far edge), `keep` (use without internet), `swaps` `hole` `portraits` (stand-ins), `sound` |
+| `js/` | 41 modules: `time` `ephemeris` `events` `timeline` (when and where), `stage` `worlds` `globe` `land` `banks` `air` `ground` `shaders` `render` `graphics` (drawing), `view` `horizon` `labels` `panels` `link` `main` (handling), `weather` `storms` `nature` `aurora` `satellites` (Earth), `sunlife` `elsewhere` (Sun and other worlds), `flights` `missions` `models` `edges` `visitors` (spacecraft, comets and the far edge), `keep` (use without internet), `swaps` `hole` `portraits` (stand-ins), `sound` |
 | `data/` | Orbits, spins, names, stars, spacecraft paths, events and records, 15 MB |
 | `maps/` | Pictures of the worlds and the cloud films, 231 MB |
 | `places/` | Close-ups of twelve famous places, for High and Best. `places/index.json` lists them |
@@ -470,6 +470,7 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 - **A drag that comes to a stop, wobbles or runs away breaks the spell.** Turning has to go on for ever in every direction. Sideways must never climb or sink, up and down must never drift.
 - Pictures that come slower the closer you zoom in are jarring. Speed up close matters more than the last bit of sharpness while moving.
 - A swipe must never invert. The same swipe has to turn the view the same way wherever it begins. For a while a swipe that began on the far half of the orbits turned the wide view the other way, to follow the half under the finger. That felt broken: "Rotation is also sometimes inverted." Opening a panel moves the Sun on the screen, so the same spot could change halves.
+- Every satellite that is drawn has a name, for as long as there is room. Where there is none, pointing at the dot or tapping it brings the name up. A limit on the number of names leaves dots that nobody can explain.
 - Clouds that never move look wrong. Better none than made-up ones.
 - A telescope that floats in black space is not immersive. It has to stand somewhere, under a sky.
 - Auroras every single night look wrong, even if a faint ring is really there. Keep quiet nights faint, and as eyes see them, not cameras.
