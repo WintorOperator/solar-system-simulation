@@ -107,7 +107,7 @@ It is for families, curious people and anyone learning about space.
 
 ### Swaps
 
-- **Swap** is among the buttons of the world that is selected, and on the card that one tap on any other world opens. With nothing selected, as in the view of the whole solar system, there is no Swap, but **Put everything back** as soon as something is swapped.
+- **Swap** is on the card of facts of every world, and nowhere else. Once something is swapped, the card also has **Put Neptune back**, with the name of the world that was there. In the view of the whole solar system, **Put everything back** stands at the top as soon as something is swapped.
 - A swap never takes the camera or the selection along: they stay where they are. Only when the world in the middle is swapped is it framed anew, as the newcomer may be far bigger or smaller.
 
 - Any world can be replaced by another world, a star, a far-off planet or a black hole, to compare sizes. A circle shows the size of what was there. Orbits and sunlight stay as they were.
@@ -137,7 +137,7 @@ The owner compared five designs and chose the first one, called "Today's look". 
 - Colours: words `#f3f0ea`, small text `#aeaaa1`, faint text `#7d7a73`, lines `rgba(255,255,255,.13)`, see-through panels `rgba(15,15,17,.74)`, solid panels `#161618`, accent `#ff7d61`.
 - Letters: Newsreader (bookish) for names and dates, Hanken Grotesk for everything else. Both are free on Google Fonts.
 - On a phone, panels slide up from the bottom. From 720 px wide they are a 370 px card at the side.
-- Top left: the name of the world, the ×, one line saying where it is, and the buttons Facts and Swap. Top right: Events, Layers, Graphics & sound, About, and a loudspeaker that turns all sound off and on. On a phone these are a row of their own above the name. Right edge: compass, plus and minus, and a button for sharing the view. Bottom: a strip of round portraits of the worlds, the timeline, the date, play, faster, slower, the speed and the zoom slider.
+- Top left: the name of the world, the ×, one line saying where it is, and the buttons for this world, such as Facts. Top right: Events, Layers, Graphics & sound, About, and a loudspeaker that turns all sound off and on. On a phone these are a row of their own above the name. Right edge: compass, plus and minus, and a button for sharing the view. Bottom: a strip of round portraits of the worlds, the timeline, the date, play, faster, slower, the speed and the zoom slider.
 - **Moons in the row along the bottom** share a see-through box beside their planet. A soft, rounded tip of the box points at the planet, and words centred on its top edge say whose moons they are: "Saturn’s moons". Planets are drawn 44 dots wide there, moons 24. On a phone the words stay in the middle of the part that shows while the row is swiped. Neptune and Pluto have more moons than the one shown, so there it says "A moon of Neptune". The owner chose this from pictures.
 - Nothing smaller than 13 px, buttons at least 44 px, no sideways scrolling from 360 px up, and calmer movement for people who ask their device for that.
 - Avoid: purple gradients, neon, emoji as icons, capitals spread wide apart.
@@ -441,7 +441,8 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 
 ### Later
 
-- **Live data, live and forecast weather, and projections.** Next, once a plan is approved (26 December 2026). Nothing of it is built before they have approved that plan. A first version was built without their approval and taken out again the same day. It can still be found in the history of the repository (commit `1802042` and before).
+- **Night city lights that fit their time.** To be planned again with the owner before the plan for live weather (their wish, 27 December 2026). What bothers them: the lights are inaccurate for the past, when cities were far less developed, and they are coarse close up. How it is now: one map of today's lights (`maps/earth_night`, about 5 km a dot at best), which is simply dimmed for earlier years and off before 1880, so every city of today is there from the start. To look into: yearly satellite pictures since 1992, maps of how cities and towns grew for the centuries before, when gas and electric light reached them, and sharper pictures of today.
+- **Live data, live and forecast weather, and projections.** After the city lights, once a plan is approved (26 December 2026). Nothing of it is built before they have approved that plan. A first version was built without their approval and taken out again the same day. It can still be found in the history of the repository (commit `1802042` and before).
   - Part of that plan: **new cloud pictures every month**, as history. A scheduled GitHub Actions job early in each month fetches the month before from NOAA (`noaa-gmgsi-pds`, about 2 GB, not kept), makes one film of about 5 MB, checks it, commits it and updates the website. Free for a public repository. To solve first: `js/weather.js` expects the films to be exactly one year; commits made by such a job do not start a Pages build by themselves; and GitHub switches a schedule off after 60 days without any activity. About 57 MB a year, so there is room for about four years.
 - **Measured shapes** for Ceres, Vesta, Eros, Bennu, Ryugu and comet 67P. Wanted. The archive that holds them refuses automatic downloads, so another source is needed.
 - **Guided tours**, such as Apollo 11, Voyager 2, the comet that struck Jupiter, or the 2024 eclipse. After the live weather.

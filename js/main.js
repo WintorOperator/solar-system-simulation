@@ -82,7 +82,7 @@ async function start(saved = {}) {
   /** Room for panels beside the picture? On a phone they cover it. */
   const roomy = () => innerWidth >= 720 && innerHeight > 520;
   /** The facts about something. Away from where the camera is they come as a preview, with a button to go there. */
-  let picked = null; const facts = name => { const b = stage.chosen(name), sky = !!view.sky, here = sky ? view.sky.target : view.focus; picked = name !== here || name === 'sun' && wide && !sky ? name : null; labels.picked = picked; card.offer = picked ? { text: sky ? 'Turn to it' : 'Fly there', go: () => travel(name), swap: b.type === 'craft' ? null : () => panels.swap.open(name) } : null; if (!roomy()) panels.layers.show(false); if (b.type === 'craft') card.board(b, stage, (q, t) => stage.missions.sure(q, t), showEvent); else card.open(name, b.guest); wake(); };
+  let picked = null; const facts = name => { const b = stage.chosen(name), sky = !!view.sky, here = sky ? view.sky.target : view.focus; picked = name !== here || name === 'sun' && wide && !sky ? name : null; labels.picked = picked; card.offer = picked ? { text: sky ? 'Turn to it' : 'Fly there', go: () => travel(name) } : null; card.swap = b.type === 'craft' ? null : { go: () => panels.swap.open(name), back: b.guest && { text: `Put ${the(nameOf(name))} back`, go: () => swapIn(name, null) } }; if (!roomy()) panels.layers.show(false); if (b.type === 'craft') card.board(b, stage, (q, t) => stage.missions.sure(q, t), showEvent); else card.open(name, b.guest); wake(); };
   /** Go to what was selected: fly there, or turn to it while looking from Earth. */
   const travel = name => { if (view.sky) { fromEarth(name, { at: view.sky.place, scope: !view.sky.naked }); if (!$('card').hidden) { if (roomy()) facts(name); else card.close(); } } else visit(name); };
   /** Go to a spacecraft: now if it is flying, or else at the best moment of its journey. */
@@ -279,9 +279,9 @@ async function start(saved = {}) {
       if (w.under && !view.sky && !whole) pills.push(el('button', { type: 'button', 'aria-pressed': String(!!b.under), text: w.under.off, onclick: () => { stage.setUnder(home, !b.under); if (b.under) note(w.under.note, 8000); refresh(); wake(60); } }));
       if (g?.key === 'gargantua' && !whole) pills.push(el('button', { type: 'button', 'aria-pressed': String(options.film), text: 'As in the film', onclick: () => { setOption('film', !options.film); note(options.film ? 'As in the film: it spins more slowly, and its light is even all round.' : 'As it would really look: gas coming towards you is brighter and bluer, and gas going away is dimmer and redder.', 8000); refresh(); } }));
       if (close !== null) pills.push(el('button', { type: 'button', text: close ? 'Compare sizes' : 'Go closer', onclick: () => { if (near(home)) visit(home); else visit(home, { range: view.framing(home, .66, true) - b.R }); } }));
-      if (b.type === 'craft') pills.push(el('button', { type: 'button', text: 'See its path', onclick: () => path(home) })); else if (!whole && (!sky || how === 'fine' || how === 'faint')) pills.push(el('button', { type: 'button', text: 'Swap', onclick: () => panels.swap.open(home) }));
-      if (free) pills.length = 0; if (g && !whole && !free) pills.push(el('button', { type: 'button', text: `Put ${the(nameOf(home))} back`, onclick: () => swapIn(home, null) }));
-      if (many.length && (whole || free)) pills.push(el('button', { type: 'button', text: 'Put everything back', onclick: () => { const had = !!stage.guests.sun; note(null); if (whole) dress([]); else view.stay(() => dress([])); if (whole) visit('system', {}, { anew: had }); } }));                    // with nothing selected
+      if (b.type === 'craft') pills.push(el('button', { type: 'button', text: 'See its path', onclick: () => path(home) }));
+      if (free) pills.length = 0;
+      if (many.length && whole) pills.push(el('button', { type: 'button', text: 'Put everything back', onclick: () => { const had = !!stage.guests.sun; note(null); dress([]); visit('system', {}, { anew: had }); } }));                    // swapping itself is a matter of the card of facts
       $('acts').replaceChildren(...pills); mind();
     }
   }
