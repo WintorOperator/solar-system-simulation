@@ -370,6 +370,8 @@ async function start(saved = {}) {
     e.preventDefault(); const d = e.deltaY * [1, 34, 400][e.deltaMode], size = Math.abs(d), first = e.timeStamp - wheelAt > 160; wheelAt = e.timeStamp; if (!size) return; if (first) click = size >= 40 ? size : 0; const n = click && size / click; if (n && Math.abs(n - Math.round(n)) > .03) click = 0;
     const step = click ? Math.min(3, n) * .56 : e.ctrlKey ? Math.min(60, size) * .013 : Math.max(Math.min(200, size) * .0042, first && size >= 4 ? .16 : 0); zoom(Math.exp(Math.sign(d) * step), { x: e.clientX, y: e.clientY });
   }, { passive: false });
+  // The view fills the window, so its outline runs round the whole page. Only whoever comes to it with the Tab key gets to see that, not whoever clicked it and then pressed any key.
+  let tabbing = false; addEventListener('keydown', e => { tabbing = e.key === 'Tab'; }, true); addEventListener('pointerdown', () => { tabbing = false; canvas.classList.remove('tabbed'); }, true); canvas.addEventListener('focus', () => canvas.classList.toggle('tabbed', tabbing));
   let pinched = 1; for (const kind of ['gesturestart', 'gesturechange']) canvas.addEventListener(kind, e => { e.preventDefault(); if (fingers.size) return; if (kind === 'gesturechange' && e.scale > 0) zoom(pinched / e.scale, { x: e.clientX, y: e.clientY }); pinched = e.scale; });           // pinching on a touchpad in Safari
   addEventListener('keydown', e => {
     const k = e.key, on = e.target.closest?.bind(e.target) ?? (() => null); if (e.ctrlKey || e.metaKey || e.altKey || on('dialog, input, select, #ruler') || document.querySelector('dialog[open]')) return;
