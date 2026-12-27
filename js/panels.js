@@ -1,8 +1,8 @@
 // The cards and dialogs: facts about a world, dates, events, view options, sources.
 import { WORLDS } from './worlds.js';
 import { PARENT, PLANETS, MOONS_OF, AU, position, orientation, radii, gm, orbitPeriod, isEstimate, LIGHT } from './ephemeris.js';
-import { describe, julianDate, fromCivilJD, daysInMonth, zoneOffset, firstTime, lastTime, MONTHS, FIRST_YEAR, LAST_YEAR } from './time.js';
-import { KINDS, upcoming, loadEvents, flightsOf } from './events.js';
+import { describe, calendar, civilJD, julianDate, fromCivilJD, daysInMonth, zoneOffset, MONTHS, FIRST_YEAR, LAST_YEAR } from './time.js';
+import { KINDS, between, loadEvents, flightsOf } from './events.js';
 import { LEVELS, SAID } from './graphics.js';
 import { reader } from './speech.js';
 import { GROUPS, choices, guestOf, meanRadius, widthWords, the, start } from './swaps.js';
@@ -95,19 +95,37 @@ export function dialogs({ go, showEvent, clock, options, setOption, sound, graph
     body.replaceChildren(form);
   });
 
-  let group = 'all', from = 0;
+  // what the list of events shows: which kinds (none ticked: everything), and between which two days
+  const asked = new Set(), SHELVES = [['In the sky', ['solar', 'lunar', 'meet', 'transit', 'rings', 'phase', 'season']], ['On Earth', ['storm', 'quake', 'volcano', 'meteor', 'notable']], ['In space', ['visitor', 'sunstorm', 'flight', 'worlds']]], LENGTHS = [[1, '1 month'], [3, '3 months'], [12, '1 year'], [60, '5 years'], [120, '10 years'], [600, '50 years'], [1200, '100 years']], MOST = 400;
+  let since = null, until = null, monthsLong = 12;                    // days as [year, month, day]
+  const later = ([y, m, d], n) => { const k = y * 12 + m - 1 + n, Y = Math.floor(k / 12), M = k - Y * 12 + 1; return [Y, M, Math.min(d, daysInMonth(Y, M))]; }, dayOf = q => fromCivilJD(julianDate(...q)), startOf = q => { const t = dayOf(q); return t - (zoneOffset(t) ?? 0) / 24; }, plus = (q, days) => { const w = calendar(civilJD(dayOf(q) + .5 + days)); return [w.year, w.month, w.day]; }, FIRST = [FIRST_YEAR, 1, 1], LAST = [LAST_YEAR - 1, 12, 31], before = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2], within = q => before(q, FIRST) < 0 ? FIRST : before(q, LAST) > 0 ? LAST : q;
+  const typed = q => `${String(q[0]).padStart(4, '0')}-${String(q[1]).padStart(2, '0')}-${String(q[2]).padStart(2, '0')}`, read = s => { const q = s.split('-').map(Number); return q.length === 3 && q.every(n => n > 0) ? q : null; };
   const events = sheet('events', 'Events', body => {
-    from = clock.t; const list = el('ul', { id: 'list' }), chips = el('div', { class: 'chips', role: 'group', 'aria-label': 'Kinds of event' }), ends = el('div', { class: 'ends' });
-    const fill = async (back = false) => {
-      chips.replaceChildren(...KINDS.map(([k, label]) => el('button', { type: 'button', class: 'pill', 'aria-pressed': String(k === group), text: label, onclick: () => { group = k; fill(); } }))); list.replaceChildren(el('li', { class: 'fine', text: 'Looking…' })); try { await loadEvents(); } catch (e) { list.replaceChildren(el('li', { class: 'fine', text: 'The event list did not load. Check your connection and try again.' })); return; }
-      let found = upcoming(from, group, 14, back), word = null; if (!found.length) { word = back ? 'Nothing earlier. These are the first ones.' : 'Nothing later. These are the latest ones.'; found = upcoming(back ? firstTime() : lastTime(), group, 14, !back); back = !back; if (!found.length) { list.replaceChildren(el('li', { class: 'fine', text: 'Nothing in this list between 1550 and 2650.' })); return; } } const last = found.at(-1).t;
-      list.replaceChildren(...(word ? [el('li', { class: 'fine', text: word })] : []), ...found.map(e => { const w = describe(e.t, !e.loose); return el('li', {}, el('button', { type: 'button', onclick: () => { events.d.close(); showEvent(e); } }, el('time', { text: e.loose === 3 ? String(w.year) : e.loose === 2 ? `${MONTHS[w.month - 1].slice(0, 3)} ${w.year}` : w.short }), el('span', {}, el('b', { text: e.title }), el('small', { text: e.detail })))); }));
-      ends.replaceChildren(el('button', { type: 'button', class: 'quiet', text: 'Earlier', onclick: () => fill(true) }), el('button', { type: 'button', class: 'quiet', text: 'Later', onclick: () => { from = last; fill(); } }), el('button', { type: 'button', class: 'quiet', text: 'From today', onclick: () => { from = null; from = upcomingStart(); fill(); } })); if (back) from = found[0].t;
-      events.d.scrollTop = 0;
+    const c = describe(clock.t); since = within([c.year, c.month, c.day]); until = within(later(since, monthsLong || 12)); if (!before(since, until)) since = within(later(until, -(monthsLong || 12)));
+    const list = el('ul', { id: 'list' }), said = el('p', { class: 'found', role: 'status' }), arrow = (way, words) => { const b = el('button', { type: 'button', class: 'round step', 'aria-label': words, title: words, onclick: () => move(way) }); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${way < 0 ? 'M14.500 5.500L8 12l6.500 6.500' : 'M9.500 5.500L16 12l-6.500 6.500'}"/></svg>`; return b; };
+    const field = (words, set) => { const box = el('input', { type: 'date', min: typed(FIRST), max: typed(LAST), 'aria-label': words, onclick: () => { try { box.showPicker(); } catch {} } }); box.addEventListener('change', () => { const q = read(box.value); if (q && !before(within(q), q)) set(q); fill(); }); return box; };
+    const back = arrow(-1, 'Earlier'), on = arrow(1, 'Later'), a = field('From', q => { since = q; if (before(q, until) >= 0) until = within(later(q, monthsLong || 12)); else monthsLong = 0; }), b = field('To', q => { until = q; if (before(since, q) >= 0) since = within(later(q, -(monthsLong || 12))); else monthsLong = 0; });
+    const long = el('select', { 'aria-label': 'How long', onchange: () => { monthsLong = +long.value; until = within(later(since, monthsLong)); fill(); } }, ...LENGTHS.map(([n, words]) => el('option', { value: n, text: words })), el('option', { value: 0, text: 'Own dates', hidden: true }));
+    /** Move both days by as much as lies between them. */
+    const move = way => {
+      const n = monthsLong || 0, days = Math.max(1, Math.round(dayOf(until) - dayOf(since))), by = (q, way) => n ? later(q, way * n) : plus(q, way * days); let p = by(since, way), q = by(until, way);
+      if (before(p, FIRST) < 0) { p = FIRST; q = by(p, 1); } if (before(q, LAST) > 0) { q = LAST; p = within(by(q, -1)); } since = p; until = q; fill();
     };
-    body.replaceChildren(chips, list, ends); fill();
+    const ticks = new Map(), tick = (k, words) => { const box = el('input', { type: 'checkbox', onchange: () => { if (k === 'all') asked.clear(); else if (box.checked) asked.add(k); else asked.delete(k); fill(); } }), n = el('small'); ticks.set(k, { box, n }); return el('label', {}, box, el('span', { text: words }), n); }, named = Object.fromEntries(KINDS);
+    const drawer = el('div', { class: 'kinds', hidden: true, id: 'kinds' }, tick('all', 'Everything'), ...SHELVES.map(([title, kinds]) => el('fieldset', {}, el('legend', { text: title }), ...kinds.map(k => tick(k, named[k]))))), what = el('span'), open = (yes = drawer.hidden) => { drawer.hidden = !yes; which.setAttribute('aria-expanded', String(yes)); };
+    const which = el('button', { type: 'button', class: 'drop', 'aria-expanded': 'false', 'aria-controls': 'kinds', onclick: () => open() }, what); which.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg>');
+    list.addEventListener('pointerdown', () => { if (!drawer.hidden) open(false); }); body.onkeydown = e => { if (e.key === 'Escape' && !drawer.hidden) { e.preventDefault(); e.stopPropagation(); open(false); which.focus(); } };
+    const fill = async () => {
+      a.value = typed(since); b.value = typed(until); long.value = monthsLong; back.disabled = !before(since, FIRST); on.disabled = !before(until, LAST); what.textContent = !asked.size ? 'Everything' : [...asked].map(k => named[k]).join(', ');
+      if (!list.children.length) list.replaceChildren(el('li', { class: 'fine', text: 'Looking…' })); try { await loadEvents(); } catch { said.textContent = ''; list.replaceChildren(el('li', { class: 'fine', text: 'The event list did not load. Check your connection and try again.' })); return; }
+      const t0 = startOf(since), t1 = startOf(until) + 1 - 1e-6, by = new Map(); for (const e of between(t0, t1)) by.set(e.group, [...(by.get(e.group) ?? []), e]); by.set('phase', between(t0, t1, 'phase')); let all = 0; for (const [k, l] of by) if (k !== 'phase') all += l.length;
+      for (const [k, { box, n }] of ticks) { box.checked = k === 'all' ? !asked.size : asked.has(k); const m = k === 'all' ? all : by.get(k)?.length ?? 0; n.textContent = m.toLocaleString('en-AU'); n.parentElement.classList.toggle('none', !m); }
+      const found = (asked.size ? [...asked] : [...by.keys()].filter(k => k !== 'phase')).flatMap(k => by.get(k) ?? []).sort((p, q) => p.t - q.t), years = (t1 - t0) / 365.25, short = [years > 88 && (!asked.size || asked.has('season')) ? 'Seasons are listed for up to 88 years at a time.' : '', years > 10.9 && asked.has('phase') ? 'Moons are listed for up to 10 years at a time.' : ''].filter(Boolean).join(' ');
+      said.textContent = [found.length > MOST ? `The first ${MOST} of ${found.length.toLocaleString('en-AU')} events. Choose fewer kinds or a shorter time to see the rest.` : found.length ? `${found.length} event${found.length === 1 ? '' : 's'}${asked.size ? '' : ', without full and new Moons'}` : 'Nothing between these days. The arrows take you to earlier or later ones.', short].filter(Boolean).join('. ').replace('..', '.');
+      list.replaceChildren(...found.slice(0, MOST).map(e => { const w = describe(e.t, !e.loose); return el('li', {}, el('button', { type: 'button', onclick: () => { events.d.close(); showEvent(e); } }, el('time', { text: e.loose === 3 ? String(w.year) : e.loose === 2 ? `${MONTHS[w.month - 1].slice(0, 3)} ${w.year}` : w.short }), el('span', {}, el('b', { text: e.title }), el('small', { text: e.detail })))); })); list.scrollTop = 0;
+    };
+    body.replaceChildren(el('div', { class: 'sift' }, el('div', { class: 'one' }, el('div', { class: 'label', text: 'Show' }), which), el('div', { class: 'one' }, el('div', { class: 'label', text: 'For' }), long), drawer), el('div', { class: 'dates' }, back, a, el('span', { text: 'to' }), b, on), said, list); fill();
   });
-  const upcomingStart = () => fromCivilJD(Date.now() / 864e5 + 2440587.5);
 
   const pick = (key, values) => { const box = el('div', { class: 'pick', role: 'group' }); const draw = () => box.replaceChildren(...values.map(([v, label]) => el('button', { type: 'button', 'aria-pressed': String(options[key] === v), text: label, onclick: () => { setOption(key, v); draw(); } }))); draw(); return box; };
   const toggle = (label, small, on, set) => el('label', { class: 'row' }, el('span', {}, label, small ? el('small', { text: small }) : null), el('input', { type: 'checkbox', class: 'switch', role: 'switch', checked: on, onchange: e => set(e.target.checked) }));
