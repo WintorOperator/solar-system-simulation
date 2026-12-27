@@ -394,7 +394,7 @@ export class View {
     if (this.goal && !this.flight && !this.sky) { const { range, at } = this.goal, left = Math.log(range / this.range), done = Math.abs(left) < .0015; if (done) this.goal = null; this.#closeIn(done ? range : this.range * Math.exp(left * (1 - Math.exp(-dt * 10))), at); this.moved = 1; }
     const frame = { focus: this.focus, f: this.f, width: this.width, height: this.height, shift: this.shift, sky: null, skip: null };
     if (this.spin) {
-      const [a, b] = this.spin, fast = Math.hypot(a, b), unit = this.sky ? 1 : this.#plate ? 250 : Math.max(192, this.#big), { v, went } = brake(fast * unit, dt), far = fast ? went / unit / fast : 0, k = fast ? v / unit / fast : 0, on = () => this.#roll(a * far, b * far); if (this.sky) this.#glance(a * far, b * far); else if (this.flight) this.#steer(on); else on();
+      const [a, b] = this.spin, fast = Math.hypot(a, b), unit = this.sky ? 1 : this.#plate ? 250 : Math.max(192, this.#big), { v, went } = brake(fast * unit, dt, this.sky ? 2.4 : 2.88), far = fast ? went / unit / fast : 0, k = fast ? v / unit / fast : 0, on = () => this.#roll(a * far, b * far); if (this.sky) this.#glance(a * far, b * far); else if (this.flight) this.#steer(on); else on();
       if (this.spin) this.spin = k > 0 ? this.spin.map(q => q * k) : null; this.moved = 1;
     }
     if (this.sky) { const p = this.#skyPose(dt); Object.assign(frame, p, { focus: 'earth', skip: 'earth', sky: this.sky, f: this.f * this.zoom }); this.wide = 0; this.C = p.C; return frame; }
