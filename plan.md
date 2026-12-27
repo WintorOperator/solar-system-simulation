@@ -66,6 +66,7 @@ It is for families, curious people and anyone learning about space.
 - **From the ground:** "See from Earth" puts you in the main city of your time zone, or anywhere else you pick from the list, under the sky of that moment: blue, orange or full of stars. Hills on the horizon and the points of the compass show which way you look. Drag to look around.
 - First you see with bare eyes. "Telescope" zooms in, with a round eyepiece. If daylight or the horizon hides what you want to see, a button takes you to when it can be seen. Eclipses and planets meeting are shown from a place where they can be seen, and the sky goes dark in a total eclipse.
 - Links that reopen an exact date, place and angle, from the share button: through the phone's own menu, or copied.
+- A link for donations, on Ko-fi. The address is a placeholder until the owner gives the final one. It stands in `index.html` (About), `README.md` and `.github/FUNDING.yml` (the Sponsor button on GitHub).
 
 ### Panels
 
