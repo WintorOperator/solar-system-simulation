@@ -20,6 +20,7 @@ import { FAR, Far } from './far.js';
 import { HOW } from './graphics.js';
 import { lift, covered } from './horizon.js';
 import { Ground } from './ground.js';
+import { Banks } from './banks.js';
 
 export const NAMES = ['sun', ...PLANETS.flatMap(p => [p, ...(MOONS_OF[p] ?? [])])];
 const TAU = Math.PI * 2, RAD = Math.PI / 180, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
@@ -105,7 +106,7 @@ export class Stage {
   constructor(picture, tiles, { index, rings, stars, shapes, redspot }) {
     Object.assign(this, { picture, tiles, index, ringData: rings, shapes, redspot, renderer: picture.renderer });
     this.scene = new THREE.Scene(); this.scene.matrixAutoUpdate = false; this.t = 0; this.wide = 1; this.rate = 0; this.guests = {}; this.wardrobe = new Map(); this.huge = false; this.real = this.flat = 0; this.whirl = 200; this.restless = false; this.how = HOW.medium; this.lands = {}; this.fars = Object.fromEntries(Object.keys(FAR).map(w => [w, new Far(w)])); tiles.fars = this.fars; for (const f of Object.values(this.fars)) f.onback = () => { this.restless = true; };
-    this.options = { squeezed: true, enlarged: true, orbits: true, clouds: 'real', lamps: true, moons: true, fill: false, film: false };
+    this.options = { squeezed: false, enlarged: false, orbits: true, clouds: 'real', lamps: true, moons: true, fill: false, film: false };
     this.bodies = {}; for (const n of NAMES) { const b = this.bodies[n] = new Body(n); this.scene.add(b.group); } this.order = NAMES.map(n => this.bodies[n]);
     this.lens = { value: new THREE.Vector2(1, 1) }; this.shift = { value: new THREE.Vector2() }; this.exposure = 1;
     this.#sky(stars); this.#sunParts(); this.#dots();
@@ -374,7 +375,7 @@ export class Stage {
     const su = this.starry.material.uniforms; su.view.value.set(...right, ...up, ...back); su.years.value = this.t / 365.25; su.level.value = (eyes?.dark ?? 1) / ex; su.dpr.value = dpr; su.limit.value = eyes ? Math.min(6.7, eyes.limit) : 6.7;
 
     // which worlds are drawn as globes, far to near
-    const list = []; for (const n of NAMES) { const b = bodies[n]; const on = b === pit || b.type !== 'hole' && b.seen > .02 && !b.within && b.px > .75 && n !== cam.skip && (b.dist < b.R * b.E * b.outer * 1.6 || (b.z > 0 && Math.abs(b.x - W / 2) < W / 2 + b.px * b.outer * 1.3 + 4 && Math.abs(b.y - H / 2) < H / 2 + b.px * b.outer * 1.3 + 4)); b.group.visible = on; if (on) list.push(b); else if (b.globe) b.globe.hide(); }
+    this.sheet?.hide(); const list = []; for (const n of NAMES) { const b = bodies[n]; const on = b === pit || b.type !== 'hole' && b.seen > .02 && !b.within && b.px > .75 && n !== cam.skip && (b.dist < b.R * b.E * b.outer * 1.6 || (b.z > 0 && Math.abs(b.x - W / 2) < W / 2 + b.px * b.outer * 1.3 + 4 && Math.abs(b.y - H / 2) < H / 2 + b.px * b.outer * 1.3 + 4)); b.group.visible = on; if (on) list.push(b); else if (b.globe) b.globe.hide(); }
     if (this.missions) list.push(...this.missions.close()); list.sort((p, q) => q.near - p.near); list.forEach((b, i) => this.#dressBody(b, i, list.length, now, F, ex)); this.drawn = list;
     this.#dressSun(ex); this.#dressDots(ex, dpr); this.#dressTrails(dpr, ex); this.missions?.dress(ex, dpr); this.edges?.dress(ex, dpr);
     if (this.sunlife?.spotMesh) { const s = bodies.sun.shown, o = bodies[cam.focus].shown; this.sunlife.space(this.t, this.rate, { on: options.sunstorms !== false && !bodies.sun.guest && !cam.sky && (cam.focus === 'sun' || this.wide > .02), order: 94000, ex, centre: [0, 1, 2].map(k => s[k] - o[k] - cam.C[k]), pull: r => this.pull(r), near: cam.focus === 'sun' ? 1 : this.wide }); } scene.updateMatrixWorld(true);
@@ -420,6 +421,7 @@ export class Stage {
     const planes = [edge(right, (W / 2 + shift[0]) / f, 1), edge(right, (W / 2 - shift[0]) / f, -1), edge(up, (H / 2 - shift[1]) / f, 1), edge(up, (H / 2 + shift[1]) / f, -1)];
     b.globe.update(eye, planes, f * this.picture.full * (this.sharpness ?? 1), now, b.px < 90, sun, this.resting); for (const p of b.globe.shown) p.mesh.renderOrder = i * 10 + 2 + p.rank * .01;          // the nearest first, so that nothing behind it has to be coloured in
     if (b.globe.land) { const p = [...b.globe.shown].filter(q => q.L); if ((p.length || b.globe.needs.length) && b.globe.land.serve(p, b.globe.needs, sun, size0, now, { fine: this.how.land, budget: this.how.work * (this.resting ? 4 : (b.globe.behind ? 2 : 1) * Math.min(1, this.picture.quality)), fancy: this.how.glow, veiled: b.as === 'venus' })) this.restless = true; }
+    if (b.globe.banks && u.deep.value) { this.sheet = b.globe.banks; this.sheet.update(this.picture, [right, up, back].map(v => [0, 3, 6].map(k => M[k] * v[0] + M[k + 1] * v[1] + M[k + 2] * v[2])), this.nudge, i * 10 + 2.97, this.weather?.shown); }
     if (b.shell) { b.shell.renderOrder = i * 10 + 2.95; b.shell.visible = !b.under && b.px > 14 && !this.#covers(eye, b); }                    // after the ground, so that only what stands up past its edge is worked out
     if (b.name === 'earth' && !b.guest && this.storms) { if (!u.whirlMap.value) { const map = this.tiles.get('clouds/storms.webp', 20, { colour: false, keep: true, single: true }); if (map) u.whirlMap.value = map; } this.storms.update(b, this.t, this.rate, { on: this.options.storms !== false && b.px > 60, film: this.weather?.real && u.film.value > 0 && this.cloudy, order: i * 10 + 3, high: Math.max(100, b.dist - b.R), ex, dpr: this.picture.dpr }); }
     if (b.name === 'earth' && !b.guest && this.nature) this.nature.update(b, this.t, this.rate, now / 1000, { on: this.options.nature !== false && b.px > 40, order: i * 10 + 3, ex, f: F, blend: TRAIL_BLEND });
@@ -452,21 +454,14 @@ export class Stage {
       for (const k of [[0, 0, 0], e, w, e.map(x => -x), w.map(x => -x)]) { let l = 1; for (let i = 0; i < n; i++) { const [, c, v] = found[i], p = [v[0] - k[0], v[1] - k[1], v[2] - k[2]], d = len(p); l *= 1 - covered(size, c.mean / d, Math.acos(clamp(dot(p, b.sun) / d, -1, 1))); } sum += l / 5; } b.light = sum; }
   }
 
-  /** Clouds with real depth are a long program, so it is only made when clouds stay on the way down, and in the background. */
-  #thicken(globe) {
-    if (globe.defines.THICK || globe.thickening) return; const more = { THICK: 1, BEAMS: 1, BANKSTEPS: 22 }, first = [...globe.built][0]; if (!first || !this.picture.main) return; globe.thickening = true;
-    const { mesh } = first, trial = new THREE.Mesh(mesh.geometry, material(glsl.surface, mesh.material.uniforms, { defines: { ...globe.defines, ...more }, depthTest: true, depthWrite: true })), stand = new THREE.Scene().add(trial), was = this.renderer.getRenderTarget(); this.renderer.setRenderTarget(this.picture.main); const done = this.renderer.compileAsync(stand, this.picture.camera); this.renderer.setRenderTarget(was);
-    done.catch(() => {}).then(() => { globe.thickening = false; if (this.how.thick && globe.built.size) globe.redefine(more); setTimeout(() => trial.material.dispose(), 3e3); this.onlife?.(); });
-  }
-
   #seasons(q, u) {
     const T = this.tiles, year = 2000 + this.t / 365.2425, m = ((((year % 1) + 1) % 1) * 12 - .5 + 12) % 12, i = Math.floor(m), file = k => { k = (k % 12) + 1; return k === 7 ? 'earth/c0.webp' : `earth/m${String(k).padStart(2, '0')}.webp`; }, get = (p, w) => T.get(p, w, { wrap: true });
     const j = get('earth/c0.webp', 40), a = get(file(i), 20), b = get(file(i + 1), 12); u.monthMix.value = b ? m - i : 0; if (j && (a || b)) { u.july.value = j; u.monthA.value = a ?? b; u.monthB.value = b ?? a; u.seasons.value = 1; } else { u.seasons.value = 0; u.july.value = u.monthA.value = u.monthB.value = T.blank; }
     const high = q.dist - q.R, mode = this.options.clouds, on = this.cloudy = mode === 'always' || mode === 'real' && !!this.weather?.covers(this.t);         // real: only on dates with satellite pictures
-    const near = this.how.thick && (this.options.stay || this.keepClouds); if (near) this.#thicken(q.globe); const deep = near && q.globe.defines.THICK ? 1 - smooth(4500, 9000, high) : 0, thin = this.options.stay || this.keepClouds && deep > .9 ? 1 : this.keepClouds ? .22 + .78 * smooth(Math.log(1100), Math.log(5200), Math.log(Math.max(high, 1))) : smooth(Math.log(5200), Math.log(17000), Math.log(Math.max(high, 1)));   // clouds clear on the way down, to show the ground, unless you are following a storm or want them to stay
+    const near = this.how.thick && (this.options.stay || this.keepClouds); if (near && u.film.value > .99) { q.globe.banks ??= new Banks(this.renderer, this.scene, u, q.globe.defines, this); if (!q.globe.banks.coming) q.globe.banks.prepare().then(() => this.onlife?.()); } const deep = near && q.globe.banks?.ready ? 1 - smooth(4500, 9000, high) : 0, thin = this.options.stay || this.keepClouds && deep > .9 ? 1 : this.keepClouds ? .22 + .78 * smooth(Math.log(1100), Math.log(5200), Math.log(Math.max(high, 1))) : smooth(Math.log(5200), Math.log(17000), Math.log(Math.max(high, 1)));   // clouds clear on the way down, to show the ground, unless you are following a storm or want them to stay
     if (this.weather && on) { this.weather.update(this.t, this.rate); if (this.weather.on) { u.weather.value = this.weather.target.texture; u.fluff.value = this.fluff; u.film.value = Math.min(1, u.film.value + .06); u.fine.value = 1 - smooth(7000, 22000, high); u.deep.value = deep; } }
-    q.globe.still = u.film.value > .99 || !on && u.cloudsOn.value < .01 ? 'clouds' : null;               // the still picture of clouds is only for browsers that cannot play the film
-    { const aim = on ? thin : 0, gap = aim - u.cloudsOn.value; u.cloudsOn.value = Math.abs(gap) < .004 ? aim : u.cloudsOn.value + gap * .18; if (!u.cloudsOn.value) u.deep.value = 0; }                    // clouds that have faded away cost nothing any more
+    q.globe.still = u.film.value > .99 || !on && !(q.veiled >= .01) ? 'clouds' : null;               // the still picture of clouds is only for browsers that cannot play the film
+    { const aim = on ? thin : 0, was = q.veiled ?? u.cloudsOn.value, gap = aim - was, now = q.veiled = Math.abs(gap) < .004 ? aim : was + gap * .18; if (!now) u.deep.value = 0; u.cloudsOn.value = u.deep.value ? 0 : now; if (q.globe.banks) q.globe.banks.cloudsOn.value = now; }                    // clouds that have faded away cost nothing any more
      const lit = clamp((year - 1880) / 136, 0, 1); u.lampsOn.value = this.options.lamps ? lit ** 1.7 * .9 : 0;   // street lighting spreads after 1880
   }
 
@@ -517,7 +512,7 @@ export class Stage {
   /** How a camera would be set for this world, opened right up for a Moon lit only by Earth's sunsets. */
   // Land and sea are much darker than clouds, so eyes open up when there are none. They also do close above airless ground while the Sun is low.
   // Over bright ice close by, a camera closes its aperture.
-  exposeFor(name) { const b = this.bodies[name]; if (b.type === 'craft') return this.missions.expose(b); let k = (b.under && b.info.under ? b.info.under : b.info).expose; if (b.info.ground === 'dust' && b.info.p > .4 && !b.under) k *= 1 - .42 * smooth(.4, .75, b.info.p) * (1 - smooth(1.12, 2.2, b.dist / b.R)); if (b.as === 'earth') return k * (1 + .5 * (1 - (b.uniforms?.cloudsOn?.value ?? 1))); if (name === 'moon' && !b.guest && b.light < .14) return k * (1 + 11 * (1 - smooth(0, .14, b.light))); const { cam } = this; if (!cam || cam.sky || cam.focus !== name || b.info.ground !== 'dust') return k; const d = Math.hypot(...cam.C), high = (cam.C[0] * b.sun[0] + cam.C[1] * b.sun[1] + cam.C[2] * b.sun[2]) / d; return k * (1 + 1.3 * smooth(-.04, .1, high) * (1 - smooth(.1, .6, high)) * (1 - smooth(1.15, 2.2, d / b.R))); }
+  exposeFor(name) { const b = this.bodies[name]; if (b.type === 'craft') return this.missions.expose(b); let k = (b.under && b.info.under ? b.info.under : b.info).expose; if (b.info.ground === 'dust' && b.info.p > .4 && !b.under) k *= 1 - .42 * smooth(.4, .75, b.info.p) * (1 - smooth(1.12, 2.2, b.dist / b.R)); if (b.as === 'earth') return k * (1 + .5 * (1 - (b.veiled ?? b.uniforms?.cloudsOn?.value ?? 1))); if (name === 'moon' && !b.guest && b.light < .14) return k * (1 + 11 * (1 - smooth(0, .14, b.light))); const { cam } = this; if (!cam || cam.sky || cam.focus !== name || b.info.ground !== 'dust') return k; const d = Math.hypot(...cam.C), high = (cam.C[0] * b.sun[0] + cam.C[1] * b.sun[1] + cam.C[2] * b.sun[2]) / d; return k * (1 + 1.3 * smooth(-.04, .1, high) * (1 - smooth(.1, .6, high)) * (1 - smooth(1.15, 2.2, d / b.R))); }
 
   /** Worlds too small to show a disc shine as points, as bright as they would really look from here. */
   #dressDots(ex, dpr) {

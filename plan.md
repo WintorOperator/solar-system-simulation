@@ -45,7 +45,7 @@ It is for families, curious people and anyone learning about space.
 - Orbit trails, brightest where a world has just been. 25,791 real stars that move over the centuries, and the Milky Way.
 - Names of about 11,000 places, which appear as you come closer, the most important first. Tap one to read its story.
 - A card of facts for every world.
-- Distances can be squeezed or real, and sizes enlarged or real. It opens squeezed and enlarged, so the whole system fits the screen.
+- Distances can be squeezed or real, and sizes enlarged or real. It opens with both real, as the owner decided on 27 December 2026.
 
 ### Getting around, like Google Earth
 
@@ -59,7 +59,7 @@ It is for families, curious people and anyone learning about space.
 - With one thumb: tap twice, keep the thumb down and slide, to zoom.
 - Keys: arrows turn, with Shift they lean and twist. + and − (or Page Up and Page Down) zoom, one step a press or steadily while held. N puts north at the top, the space bar pauses, M mutes, Esc goes back. They work whatever was clicked last.
 - The compass is always there, and puts north back at the top.
-- Buttons for zooming in and out. A small × beside the name of the world goes back to the whole solar system.
+- Buttons for zooming in and out. A small × beside the name of the world lets go of it: name, facts and buttons go, and the camera stays where it is. A tap on the world selects it again. All, in the row at the bottom, or zooming far out leads to the whole solar system. Esc closes what is open, then lets go.
 - Zooming in with the pointer on another world makes that the one the camera circles. Zooming far out hands a moon back to its planet, and a planet back to the Sun.
 - One click or tap selects a world, a spacecraft or a comet: a ring marks it and its facts come up, but the camera stays where it is. Two clicks, or the button Fly there, go to it. On the ground of the world in the middle, two clicks zoom in. The pictures along the bottom and the lists go straight there.
 - Flights pull back, sweep across and close in.
@@ -148,7 +148,7 @@ Plain JavaScript modules, no build step, so the files in the folder are the page
 | Where | What |
 |---|---|
 | `index.html`, `style.css` | The page, the About text and the design |
-| `js/` | 36 modules: `time` `ephemeris` `events` `timeline` (when and where), `stage` `worlds` `globe` `land` `air` `ground` `shaders` `render` `graphics` (drawing), `view` `horizon` `labels` `panels` `link` `main` (handling), `weather` `storms` `nature` `aurora` `satellites` (Earth), `sunlife` `elsewhere` (Sun and other worlds), `flights` `missions` `models` `edges` `visitors` (spacecraft, comets and the far edge), `keep` (use without internet), `swaps` `hole` `portraits` (stand-ins), `sound` |
+| `js/` | 40 modules: `time` `ephemeris` `events` `timeline` (when and where), `stage` `worlds` `globe` `land` `banks` `air` `ground` `shaders` `render` `graphics` (drawing), `view` `horizon` `labels` `panels` `link` `main` (handling), `weather` `storms` `nature` `aurora` `satellites` (Earth), `sunlife` `elsewhere` (Sun and other worlds), `flights` `missions` `models` `edges` `visitors` (spacecraft, comets and the far edge), `keep` (use without internet), `swaps` `hole` `portraits` (stand-ins), `sound` |
 | `data/` | Orbits, spins, names, stars, spacecraft paths, events and records, 15 MB |
 | `maps/` | Pictures of the worlds and the cloud films, 231 MB |
 | `places/` | Close-ups of twelve famous places, for High and Best. `places/index.json` lists them |
@@ -197,7 +197,7 @@ Civil clocks follow Earth's uneven spin. The gap (delta T) comes from Stephenson
 - **Air** follows Hillaire 2020, with three small tables per world (sunlight left at each height, light scattered many times, daylight from the whole sky). Earth, Mars, Venus, Titan and Pluto have it. It gives blue days, orange sunsets and a glowing edge.
 - **Eclipses and ring shadows** are worked out exactly: for each spot, how much of the Sun's disc is covered.
 - **Raised ground** (High and Best): relief maps say how steep the ground is, and a small measured map (1024 × 512) says how high it is. The graphics chip combines both into heights, once for the world and again, finer, for each patch in view. The same heights decide where sunlight reaches, how much sky each spot sees, and how much light the slopes around it throw back. Shadows have soft edges that match the Sun's real width in that sky.
-- **Clouds close up** (Best): the line of sight is followed down through the cloud, and from each step another towards the Sun. Tops stand as high as their temperature says.
+- **Clouds close up** (Best): the line of sight is followed down through the cloud, and from each step another towards the Sun. Tops stand as high as their temperature says. This happens in a picture of its own (`js/banks.js`) with half as many dots each way and never more than 900,000, which is then laid over the ground together with the clouds' shadows and the sunbeams between them.
 - **Sharpening at rest** (Best): up to 64 pictures, each shifted by part of a dot, are averaged.
 - **Finishing:** lens glow from six ever smaller copies of the picture mixed in at 5%, a touch more contrast, and highlights rolled off so that colours stay true.
 
@@ -286,7 +286,8 @@ Everything here serves one aim: the closer you come, the less may be wasted, and
 
 - **Squares of ground** (`js/globe.js`): a square gives way to its four quarters only when all of those in view are complete, with colours, hills and shadows. Until then it stays, so nothing pops up flat. After a sudden jump, coarser squares at every third level come first, as stepping stones, and the ground sharpens in a few steps. At most two new ones are made per picture while moving, the nearest first. Meshes are used again for one square after another, and all squares share their triangles. Where triangles would be tiny, every second or fourth point is enough, because each dot on an edge between two triangles is coloured in twice.
 - **Heights and shadows** (`js/land.js`) are worked out in steps with a fixed budget per picture (`work` in `js/graphics.js`): 10 million looks at a map on High, 40 million on Best, four times that at rest. On the first visit to a world its ground shows before any heights are ready. Its corners then come from one small map, or there would be cliffs between squares, and all of it rises at the same moment.
-- **Clouds and air** cost nothing where they can't be seen. Clouds that fade away end at exactly 0. The rim of air is drawn after the ground, only where it stands out past it. Six steps through the air down to the ground are within 1 of 255 of six hundred. 3D clouds are a program of their own, made in the background when somebody keeps clouds on close up or follows a storm.
+- **Clouds and air** cost nothing where they can't be seen. Clouds that fade away end at exactly 0. The rim of air is drawn after the ground, only where it stands out past it. Six steps through the air down to the ground are within 1 of 255 of six hundred. 3D clouds are a program of their own, made in the background when somebody keeps clouds on close up or follows a storm. Drawn for every dot of the screen, they were 10 to 20 times the work of everything else and drove a strong desktop card to its limit. In a picture of their own, with the way to the Sun looked up at every second step, a view of Earth takes a fifth to a sixth of that, and less still on large screens. It is only drawn again when something has changed.
+- **Fast screens:** one that shows 200 pictures a second or more gets every second one.
 - **Maps** go to the graphics chip in pieces, about a million dots per picture. What has been passed on the way is dropped.
 - **Fewer dots while moving** (`Picture.fit` and `pace` in `js/render.js`): there is always room for every screen dot, but a picture may use only a corner of it, and the last step stretches it. That costs nothing, so it follows the device within a third of a second. If fewer dots don't help, it goes back. At rest every dot is drawn again.
 - **FPS** counts how often per second the picture is brought up to date. At rest nothing is drawn again when nothing has changed, and that counts as being on time.
