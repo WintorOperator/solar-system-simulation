@@ -432,7 +432,7 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 
 16. **Facts read aloud.** Done. Read aloud on the card of facts uses the device's own voice (`js/speech.js`), sentence by sentence, because some browsers fall silent after 15 seconds. Units are written out before they are spoken, the music goes far down meanwhile, and closing the card, muting or leaving the page stops it. Browsers inside other apps may have no voice: then there is no button, or the card says so.
 17. **Controls without walls.** Done. Turning is endless and even, close-ups fly level over mountains, and every gesture and key was measured and smoothed.
-18. **Fast close-ups.** Zooming onto Earth, the Moon, Mars and the others no longer stutters: see "Keeping it fast". A switch shows FPS. On the way down to the Alps on High the processor needed 82 ms for a typical picture and up to 217 before, and 5 and about 20 after. Drawing Earth from 1,500 km takes a sixth of the work on High, and a fortieth on Best.
+18. **Fast close-ups.** Zooming onto Earth, the Moon, Mars and the others no longer stutters: see "Keeping it fast". A switch shows FPS. On the way down to the Alps on High the processor needed 82 ms for a typical picture and up to 217 before, and 5 and up to 27 after. Drawing Earth from 1,500 km takes a sixth of the work on High, and a fortieth on Best.
 
 ### Later
 
