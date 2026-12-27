@@ -234,8 +234,9 @@ async function start(saved = {}) {
     try { await navigator.clipboard.writeText(link); note('Link copied. It opens this date, place and angle.'); } catch { panels.link.text = link; panels.link.open(); }
   };
   $('slower').onclick = () => { clock.slower(); ruler.fit(); refresh(); wake(); }; $('faster').onclick = () => { clock.faster(); ruler.fit(); refresh(); wake(); }; $('toggle').onclick = () => { clock.playing = !clock.playing; refresh(); wake(); }; $('now').onclick = () => { clock.goNow(); if (view.sky && ready(clock.t)) { settle(); view.lookAgain(); } refresh(); wake(); }; $('compass').onclick = () => { view.level(); wake(); }; $('leave').onclick = home;
+  const closing = dt => view.zoomBy(Math.exp(-2.3 * dt)), opening = dt => view.zoomBy(Math.exp(2.3 * dt));                    // while a button or key is held down
   let spanWords = 0; const zoomTime = level => { ruler.level = level; $('speed').textContent = `${ruler.words} across`; clearTimeout(spanWords); spanWords = setTimeout(() => { spanWords = 0; refresh(); }, 1400); wake(); };
-  for (const [id, step, hold] of [['closer', () => zoom(.5), dt => view.zoomBy(Math.exp(-2.3 * dt))], ['further', () => zoom(2), dt => view.zoomBy(Math.exp(2.3 * dt))], ['finer', () => zoomTime(ruler.level + .04), dt => zoomTime(ruler.level + .2 * dt)], ['wider', () => zoomTime(ruler.level - .04), dt => zoomTime(ruler.level - .2 * dt)]]) {           // a click zooms one step, holding it down keeps going
+  for (const [id, step, hold] of [['closer', () => zoom(.5), closing], ['further', () => zoom(2), opening], ['finer', () => zoomTime(ruler.level + .04), dt => zoomTime(ruler.level + .2 * dt)], ['wider', () => zoomTime(ruler.level - .04), dt => zoomTime(ruler.level - .2 * dt)]]) {           // a click zooms one step, holding it down keeps going
     const b = $(id); let timer = 0, long = false; const stop = () => { clearTimeout(timer); if (steady === hold) steady = null; }; b.addEventListener('pointerdown', e => { b.setPointerCapture(e.pointerId); long = false; clearTimeout(timer); timer = setTimeout(() => { long = true; steady = hold; wake(); }, 260); });
     for (const kind of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(kind, stop); b.addEventListener('contextmenu', e => e.preventDefault()); b.addEventListener('click', () => { if (long) long = false; else step(); });
   }
@@ -319,8 +320,12 @@ async function start(saved = {}) {
   }
 
   // ---- fingers, mouse and keys on the picture, handled the way Google Earth does
-  const fingers = new Map(), keys = new Set(), ARROWS = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }; let moved = 0, gesture = null, lastTap = { at: -1e9 }, lastRight = 0, leaning = false, handed = null, later = 0;
-  const pair = () => { const [a, b] = [...fingers.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y), a: Math.atan2(b.y - a.y, b.x - a.x) }; };
+  const fingers = new Map(), keys = new Set(), ARROWS = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }, ZOOMS = { '+': 1, '=': 1, PageUp: 1, '-': -1, _: -1, PageDown: -1 }, push = [0, 0]; let start = null, going = false, several = false, gesture = null, duo = [], lastTap = { at: -1e9 }, lastRight = 0, leaning = false, handed = null, later = 0, pace = [];
+  const hands = () => duo.map(id => fingers.get(id)), pair = () => { const [a, b] = hands(); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y), a: Math.atan2(b.y - a.y, b.x - a.x) }; };
+  /** Two fingers begin something new. Any others, or a palm that rests on the glass, are left out of it. */
+  const paired = (...ids) => { duo = ids; gesture = pair(); pace = []; for (const f of fingers.values()) { f.x0 = f.x; f.y0 = f.y; f.fresh = false; } several = true; view.grab(gesture.x, gesture.y); };
+  /** Fingers that were still zooming when they let go: the view eases to a stop. */
+  const paced = (k, at) => { pace.push([at, Math.log(k)]); while (at - pace[0][0] > 100) pace.shift(); }, coast = (now, at) => { const n = pace.length, dt = n > 2 ? (pace[n - 1][0] - pace[0][0]) / 1000 : 0; if (dt && now - pace[n - 1][0] < Math.max(50, 2500 * dt / (n - 1))) view.coast(pace.slice(1).reduce((sum, q) => sum + q[1], 0) / Math.max(.016, dt), at); pace = []; };
   /** The world under a point of the screen, by its name or its disc. */
   const worldAt = (x, y, reach = 22, names = true) => { const all = view.sky || !stage.missions ? stage.order : [...stage.order, ...stage.missions.here]; let small = null, off = 1e9; for (const b of all) { if (b.seen < .4 || b.z <= 0 || b.hid || b.px > 40 || b.name === stage.cam?.skip) continue; const d = Math.hypot(b.x - x, b.y - y); if (d <= Math.max(b.px, 4) + 1 && d < off) { off = d; small = b.name; } } if (small) return small;                    // right on a small disc: that one, whatever name is close by
     const c = names && labels.hit(x, y); if (c?.world) return c.world; let best = null, near = 1e9; for (const b of stage.order) { if (b.seen < .4 || b.z <= 0 || b.name === stage.cam?.skip) continue; const d = Math.hypot(b.x - x, b.y - y) - b.px * (b.type === 'hole' ? b.outer : 1), rank = d >= 0 ? d : b.type === 'hole' || b.holds ? 5 : b.dist * 1e-12; if (d < reach && rank < near) { near = rank; best = b.name; } } if (!view.sky && stage.missions?.on) for (const b of stage.missions.here) { if (b.seen < .4 || b.hid || b.z <= 0) continue; const d = Math.hypot(b.x - x, b.y - y) - b.px, rank = Math.max(d, 0) + .5; if (d < reach && rank < near && (d < 12 || !best)) { near = rank; best = b.name; } } return best; };        // a giant is the backdrop for the worlds in front of it or inside it
@@ -333,35 +338,39 @@ async function start(saved = {}) {
   const handOver = (x, y, reach) => { const f = stage.bodies[view.focus], w = worldAt(x, y, reach, Math.hypot(f.x - x, f.y - y) > f.px); if (!w || w === view.focus) return false; unchase(); labels.mark = null; if (!view.takeOver(w)) visit(w); return true; };
   const soon = e => e.pointerType === 'mouse' ? 480 : 330, twoTaps = e => e.timeStamp - lastTap.at < soon(e) && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 36;
   canvas.addEventListener('pointerdown', e => {
-    canvas.setPointerCapture(e.pointerId); fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (fingers.size === 1) { moved = 0; gesture = e.pointerType === 'touch' && twoTaps(e) ? { mode: 'slide' } : null; view.grab(e.clientX, e.clientY); canvas.classList.add('held'); }
-    if (fingers.size === 2) { gesture = pair(); for (const f of fingers.values()) { f.x0 = f.x; f.y0 = f.y; } moved = 99; } closeSpot(); wake();
+    canvas.setPointerCapture(e.pointerId); fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); closeSpot(); wake();
+    if (fingers.size === 1) { start = { x: e.clientX, y: e.clientY }; going = several = false; pace = []; gesture = e.pointerType === 'touch' && twoTaps(e) ? { mode: 'slide' } : null; view.grab(e.clientX, e.clientY); canvas.classList.add('held'); } else if (fingers.size === 2) paired(...fingers.keys());
   });
   canvas.addEventListener('pointermove', e => {
     const f = fingers.get(e.pointerId), x = e.clientX, y = e.clientY; if (!f) { if (e.pointerType === 'mouse') { const c = labels.hit(x, y), w = c?.place ? null : worldAt(x, y, 6); canvas.style.cursor = c?.place || w && w !== (view.sky ? view.sky.target : wide ? '' : view.focus) ? 'pointer' : ''; } return; }
     const dx = x - f.x, dy = y - f.y; f.x = x; f.y = y; wake();
     if (fingers.size === 1) {
-      moved += Math.abs(dx) + Math.abs(dy); if (moved < 6) return; if (gesture?.mode === 'slide') { view.zoomBy(Math.exp(-dy * .009), null, true); return; }      // tap twice, hold and slide: zooming with one thumb
-      if (e.buttons & 6 || e.ctrlKey || e.shiftKey) { view.twist(-dx * .006); view.lean(-dy * .006); } else { unchase(); view.drag(dx, dy, x, y); } return;
+      if (!going) { if (Math.hypot(x - start.x, y - start.y) < (several ? 12 : e.pointerType === 'mouse' ? 3 : 6) || several && e.timeStamp - start.at < 130) return; going = true; if (several) view.grab(x, y); }                    // a trembling hand still taps, and the last finger of two doesn't drag the view along as it lifts
+      if (gesture?.mode === 'slide') { const k = Math.exp(-dy * .009); view.zoomBy(k, null, true); paced(k, e.timeStamp); return; }      // tap twice, hold and slide: zooming with one thumb
+      if (e.buttons & 6 || e.ctrlKey || e.shiftKey) { view.twist(-dx * .006); view.lean(-dy * .006); } else { unchase(); view.drag(dx, dy, x, y, e.timeStamp); } return;
     }
-    if (fingers.size !== 2 || !gesture) return; f.fresh = true; if ([...fingers.values()].every(q => q.fresh)) both(); else later ||= requestAnimationFrame(both);
+    if (!duo.includes(e.pointerId)) { f.far = (f.far ?? 0) + Math.hypot(dx, dy); const idle = duo.find(id => e.timeStamp - (fingers.get(id).at ?? 0) > 120); if (f.far > 10 && idle !== undefined) paired(...duo.filter(id => id !== idle), e.pointerId); return; }                    // the two that move are the ones that count
+    f.at = e.timeStamp; f.far = 0; f.fresh = true; if (!gesture) return; if (hands().every(q => q.fresh)) both(e.timeStamp); else later ||= requestAnimationFrame(() => both());
   });
   /** What two fingers are doing. Each reports its own move, so this waits for the second one: judged by one finger alone, a quick slide of both looks like a pinch. */
-  const both = () => {
-    cancelAnimationFrame(later); later = 0; if (fingers.size !== 2 || !gesture) return; for (const q of fingers.values()) q.fresh = false; const p = pair(); wake();
+  const both = (at = performance.now()) => {
+    cancelAnimationFrame(later); later = 0; if (fingers.size < 2 || !gesture) return; for (const q of hands()) q.fresh = false; const p = pair(); wake();
     if (!gesture.mode) {                           // wait until it is clear what the two fingers are doing: sliding up or down together leans the view, anything else zooms and turns it
-      const [a, b] = [...fingers.values()].map(q => [q.x - q.x0, q.y - q.y0]), far = Math.max(Math.hypot(...a), Math.hypot(...b)), near = Math.min(Math.hypot(...a), Math.hypot(...b)); if (far < 8 || (near < 4 && far < 16)) return;
+      const [a, b] = hands().map(q => [q.x - q.x0, q.y - q.y0]), far = Math.max(Math.hypot(...a), Math.hypot(...b)), near = Math.min(Math.hypot(...a), Math.hypot(...b)); if (far < 8 || (near < 4 && far < 16)) return;
       const upright = ([x, y]) => Math.abs(y) > 1.2 * Math.abs(x); gesture.mode = upright(a) && upright(b) && a[1] * b[1] > 0 && Math.min(Math.abs(a[1]), Math.abs(b[1])) > .4 * Math.max(Math.abs(a[1]), Math.abs(b[1])) ? 'lean' : 'zoom'; gesture.turned = 0; if (gesture.mode === 'lean') { Object.assign(gesture, p); return; }
     }
     if (gesture.mode === 'lean') view.lean((p.y - gesture.y) * -.006);
     else {
       const turn = Math.atan2(Math.sin(p.a - gesture.a), Math.cos(p.a - gesture.a)); let k = gesture.d / Math.max(p.d, 1); if (view.wide > .9 && !view.sky) k **= 1.7;                  // between the planets there is a lot of empty space to cross
-      if (k < 1 && !gesture.handed && !view.flight && !view.sky) gesture.handed = handOver(p.x, p.y, 34); gesture.turned += turn; view.pinch(gesture, p, k, Math.abs(gesture.turned) > .16 ? turn : 0);
+      if (k < 1 && !gesture.handed && !view.flight && !view.sky) gesture.handed = handOver(p.x, p.y, 34); gesture.turned += turn; view.pinch(gesture, p, k, Math.abs(gesture.turned) > .16 ? turn : 0); paced(k, at);
     }
     Object.assign(gesture, p);
   };
   const lift = e => {
-    if (later) both(); if (!fingers.delete(e.pointerId)) return; if (fingers.size) { gesture = null; moved = 99; if (fingers.size === 1) { const [f] = fingers.values(); view.grab(f.x, f.y); } return; } const slid = gesture?.mode === 'slide'; gesture = null; canvas.classList.remove('held');
-    if (moved >= 6 || e.type !== 'pointerup') { if (!slid) view.fling(); return; } if (e.button === 2) { const n = e.timeStamp; if (n - lastRight < 380) zoom(2.4, { x: e.clientX, y: e.clientY }); lastRight = n; return; } tap(e);
+    if (later) both(); if (!fingers.has(e.pointerId)) return; const was = gesture; fingers.delete(e.pointerId); if (fingers.size > 1) { if (duo.includes(e.pointerId)) paired(...[...duo.filter(id => fingers.has(id)), ...[...fingers.keys()].filter(id => !duo.includes(id))].slice(0, 2)); return; }
+    if (fingers.size) { gesture = null; going = false; [start] = [...fingers.values()].map(f => ({ x: f.x, y: f.y, at: e.timeStamp })); view.grab(start.x, start.y); if (was?.mode === 'zoom') { coast(e.timeStamp, view.sky || view.wide > .9 ? null : { x: was.x, y: was.y }); if (Math.abs(was.turned) > .16) view.settle(); } return; }
+    gesture = null; canvas.classList.remove('held'); if (was?.mode === 'slide' && going) { coast(e.timeStamp); return; }
+    if (going || several || e.type !== 'pointerup') { if (going) view.fling(e.timeStamp); return; } if (e.button === 2) { const n = e.timeStamp; if (n - lastRight < 380) zoom(2.4, { x: e.clientX, y: e.clientY }); lastRight = n; return; } tap(e);
   };
   canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift); canvas.addEventListener('contextmenu', e => e.preventDefault());
   // Mouse wheels that click move in equal, big steps; touchpads and smooth wheels send streams of small ones; pinching on a touchpad arrives as the wheel with Ctrl held down.
@@ -373,9 +382,16 @@ async function start(saved = {}) {
   let pinched = 1; for (const kind of ['gesturestart', 'gesturechange']) canvas.addEventListener(kind, e => { e.preventDefault(); if (fingers.size) return; if (kind === 'gesturechange' && e.scale > 0) zoom(pinched / e.scale, { x: e.clientX, y: e.clientY }); pinched = e.scale; });           // pinching on a touchpad in Safari
   addEventListener('keydown', e => {
     const k = e.key, on = e.target.closest?.bind(e.target) ?? (() => null); if (e.ctrlKey || e.metaKey || e.altKey || on('dialog, input, select, #ruler') || document.querySelector('dialog[open]')) return;
-    if (ARROWS[k]) { if (!keys.size) view.loosen(); keys.add(k); leaning = e.shiftKey; } else if (k === '+' || k === '=' || k === 'PageUp') zoom(.62); else if (k === '-' || k === '_' || k === 'PageDown') zoom(1.6); else if (/^[nru]$/i.test(k)) view.level(); else if (/^m$/i.test(k) && !e.repeat) mute(); else if (k === 'Escape') { if (panels.layers.shown) panels.layers.show(false); else if (!$('card').hidden) card.close(); else home(); } else if (k === ' ' && !on('button')) $('toggle').click(); else return; e.preventDefault(); wake();
+    if (ARROWS[k]) { if (!keys.size && !push[0] && !push[1]) view.loosen(); keys.add(k); if (leaning !== e.shiftKey) { leaning = e.shiftKey; push.fill(0); } } else if (ZOOMS[k]) { if (e.repeat) steady = ZOOMS[k] > 0 ? closing : opening; else { steady = null; zoom(ZOOMS[k] > 0 ? .62 : 1.6); } } else if (/^[nru]$/i.test(k)) view.level(); else if (/^m$/i.test(k) && !e.repeat) mute(); else if (k === 'Escape') { if (panels.layers.shown) panels.layers.show(false); else if (!$('card').hidden) card.close(); else home(); } else if (k === ' ' && !on('button')) $('toggle').click(); else return; e.preventDefault(); wake();
   });
-  addEventListener('keyup', e => { if (keys.delete(e.key) && !keys.size && !leaning) view.fling(); if (e.key === 'Shift') leaning = false; }); addEventListener('blur', () => { keys.clear(); steady = null; });
+  addEventListener('keyup', e => { keys.delete(e.key); if (ZOOMS[e.key] && (steady === closing || steady === opening)) steady = null; if (e.key === 'Shift' && leaning) { leaning = false; push.fill(0); } }); addEventListener('blur', () => { keys.clear(); steady = null; });
+  // a button or slider that was clicked lets go of the keyboard again, so that the space bar pauses and the arrows turn the view. Whoever moves through the page with the Tab key keeps their place.
+  addEventListener('click', e => { const a = document.activeElement; if (e.detail && a?.matches('button, input[type=range], input[type=checkbox], #ruler') && !a.closest('dialog')) a.blur(); });
+  /** The arrow keys push the view along. It starts and stops softly. */
+  const pushing = dt => {
+    let x = 0, y = 0; for (const k of keys) { x += ARROWS[k][0]; y += ARROWS[k][1]; } const k = 1 - Math.exp(-Math.min(dt, .034) * 9); push[0] += (x - push[0]) * k; push[1] += (y - push[1]) * k; wake(2); if (!keys.size && Math.hypot(...push) < .015) { push.fill(0); return; }
+    if (leaning) { view.twist(-push[0] * dt * 1.2); view.lean(push[1] * dt * .9); } else { unchase(); view.drag(push[0] * dt * 420, push[1] * dt * 420); }
+  };
   /** A tap selects what is under it and shows its facts, or the story of a place. Two taps go there; on the ground of the world the camera circles they zoom in. */
   let reading = 0; canvas.addEventListener('pointerdown', () => clearTimeout(reading)); function tap(e) {
     const x = e.clientX, y = e.clientY, twice = twoTaps(e), { name: before } = lastTap, c = labels.hit(x, y); lastTap = { at: twice ? -1e9 : e.timeStamp, x, y, name: null }; if (twice && before) { travel(before); return; }
@@ -407,13 +423,13 @@ async function start(saved = {}) {
   /** The round edge of what a telescope shows. */
   const glass = $('eyepiece'); let shut = 0; const eyepiece = cam => { const k = view.scoped; if (!k && !shut) return; shut = k; glass.hidden = !k; if (!k) return; const r = Math.min(...view.room) / 2 * (1.55 - .57 * k); glass.style.opacity = k.toFixed(3); for (const [n, v] of [['x', cam.width / 2 + cam.shift[0]], ['y', cam.height / 2 + cam.shift[1]], ['r', r]]) glass.style.setProperty(`--${n}`, `${v.toFixed(1)}px`); };
   function frame(ms) {
-    requestAnimationFrame(frame); const cap = graphics.how.rate ? 1000 / graphics.how.rate : 0; if (cap && ms - last < cap - 4) return; const real = Math.max(0, (ms - last) / 1000), dt = Math.min(.1, real); last = ms; const before = clock.t;
+    requestAnimationFrame(frame); const busy = fingers.size || keys.size || push[0] || push[1] || steady || ruler.busy || view.busy, cap = graphics.how.rate && !busy ? 1000 / graphics.how.rate : 0; if (cap && ms - last < cap - 4) return; const real = Math.max(0, (ms - last) / 1000), dt = Math.min(.1, real); last = ms; const before = clock.t;
     if (waiting && !view.flight) waiting = false; if (!waiting) clock.step(Math.min(.5, real)); if (!ready(clock.t)) { const to = clock.t; clock.t = before; if (!fetching) { fetching = true; clock.held = true; note('Loading that century…', 0); loadCentury(to).then(() => { clock.t = to; note(null); }, () => note('That century did not load. Check your connection and try again.')).finally(() => { fetching = false; clock.held = false; wake(); }); } if (!ready(before)) return; }
     ruler.update(dt); const running = Math.abs(clock.rate) * 86400 > 1.5; if (running || clock.t !== before && Math.abs(clock.t - before) * 86400 > .5) wake(2);
     if (dirty <= 0 && !(still && still < STILL) && ms - lastDraw < (stage.aurora?.mesh?.visible || stage.nature?.mesh?.visible || stage.elsewhere?.worlds.get(view.focus)?.mesh.visible ? 80 : 240) && !view.moved && !view.flight) return; lastDraw = ms; dirty--;
     if (chase !== null && view.focus === 'earth' && !view.sky) { const s = chase.launch ? climbing(chase.launch) : typeof chase === 'object' ? stage.craft.up(chase, uOf(clock.t)) ? stage.craft.below(chase, uOf(clock.t)) : null : stage.storms.state(chase, uOf(clock.t)); if (s) view.hold(s.lat * RAD, s.lon * RAD, s.high); else unchase(); }
     if (steady) { steady(dt); wake(2); }
-    if (keys.size) { let x = 0, y = 0; for (const k of keys) { x += ARROWS[k][0]; y += ARROWS[k][1]; } if (leaning) { view.twist(-x * dt * 1.2); view.lean(y * dt * .9); } else { unchase(); view.drag(x * dt * 520, y * dt * 520); } wake(2); }
+    if (keys.size || push[0] || push[1]) pushing(dt);
     picture.fit(); stage.keepClouds = typeof chase === 'number'; stage.locate(clock.t, clock.rate, dt, view.wide); { const f = stage.bodies[view.focus]; if (f.type === 'craft' && !f.here && !view.sky) adrift(f); } const cam = view.update(dt), moving = view.moved || view.flight; if (view.moved) wake(8); view.moved = 0;
     if (!view.flight && !view.sky) { const line = stage.guests.sun ? Math.max(.36 * AU, Math.sqrt(view.framing('sun') * view.welcome('sun').range)) : .36 * AU, far = view.focus === 'sun' && view.range > (wide ? .83 : 1.17) * line, now = `${view.focus}/${far}/${near(view.focus)}`; if (now !== standing) { standing = now; wide = far; if (!$('card').hidden && (!picked || picked === view.focus)) { if (!wide) { if (picked || card.name !== view.focus) facts(view.focus); } else if (!picked) card.close(); } refresh(); } }     // zooming can hand the camera from one world to another
     const aim = view.sky ? 1 : stage.exposeFor(view.focus) ** (1 - view.wide); exposure += (aim - exposure) * Math.min(1, dt * 5); if (Math.abs(aim - exposure) > .004) wake(3); stage.exposure = exposure;

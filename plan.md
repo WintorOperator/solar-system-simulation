@@ -50,8 +50,14 @@ It is for families, curious people and anyone learning about space.
 ### Getting around, like Google Earth
 
 - The ground follows your finger or the mouse. A sideways drag only turns the globe, and dragging up or down only tips it. It never turns the other way.
+- **Turning never comes to an end,** in any direction, over the poles too, and it keeps one even speed. Let go while moving, and it glides on and slows down softly.
+- Seen from straight above a pole, the globe simply rolls under the hand. It may lean after that, and straightens up by itself while it is turned further on.
+- Over mountains the camera keeps its height during a drag, like an aeroplane, and the very slope you take hold of stays under the finger.
+- Dragging and zooming also work while the camera is flying somewhere.
 - Zooming goes towards the pointer, or to the spot between two fingers. One click of a mouse wheel is a clear step.
-- The camera never leans by itself. Slide two fingers up or down together, or hold Shift and drag, to lean it.
+- The camera never leans by itself. Slide two fingers up or down together, or hold Shift and drag, or drag with the right mouse button, to lean it.
+- With one thumb: tap twice, keep the thumb down and slide, to zoom.
+- Keys: arrows turn, with Shift they lean and twist. + and − (or Page Up and Page Down) zoom, one step a press or steadily while held. N puts north at the top, the space bar pauses, M mutes, Esc goes back. They work whatever was clicked last.
 - The compass is always there, and puts north back at the top.
 - Buttons for zooming in and out. A small × beside the name of the world goes back to the whole solar system.
 - Zooming in with the pointer on another world makes that the one the camera circles. Zooming far out hands a moon back to its planet, and a planet back to the Sun.
@@ -230,6 +236,9 @@ Civil clocks follow Earth's uneven spin. The gap (delta T) comes from Stephenson
 - One wheel click changes the distance by a factor of 1.75. Touchpads and pinches are followed directly.
 - Zooming in: a world within 28 px of the pointer, or 34 px of the middle of two fingers, takes over. Zooming out: a planet gives way to the Sun at 1.3 times its distance from the Sun, a moon to its planet at 2.6 times the size of its orbit.
 - Flights use the smooth path of van Wijk and Nuij 2003.
+- **Turning.** Every drag, glide and key ends in `#roll(right, up)` in `view.js`: a real rotation, so it has no end and no special places. Sideways goes about the upright axis (`#upright`): the world's own pole; for a world with rings straight up from the planets' plane, as it is first shown; or the upright of the screen after the picture was twisted by hand. Within about 24 degrees of a pole that hands over smoothly to rolling freely (`#firm`), closer still to the pole when near the ground. `#follow` turns pixels into angles: exact up to .65 of the disc's radius, and the same speed from there on, off the globe too.
+- **Over rugged ground** (`#level`, `#sight`) the height of the camera is frozen during a drag. A moment after it ends, the spot it looks at is found anew along the line of sight, without moving the camera.
+- What starts or stops by itself does so softly: arrow keys, the compass, the end of a pinch, the timeline. On Low, which draws 30 pictures a second to save battery, the limit is lifted while anything moves by hand.
 
 ### The view from the ground
 
@@ -411,6 +420,7 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 15. **Sharper big moons and Pluto.** Io, Europa, Ganymede, Callisto, Triton and Pluto at 16,384 dots round, 0.5 to 1 km a dot, in `finest/`. Done. Their photos allow no more, except in a few small areas.
 
 16. **Facts read aloud.** Done. Read aloud on the card of facts uses the device's own voice (`js/speech.js`), sentence by sentence, because some browsers fall silent after 15 seconds. Units are written out before they are spoken, the music goes far down meanwhile, and closing the card, muting or leaving the page stops it. Browsers inside other apps may have no voice: then there is no button, or the card says so.
+17. **Controls without walls.** Done. Turning is endless and even, close-ups fly level over mountains, and every gesture and key was measured and smoothed.
 
 ### Later
 
@@ -444,6 +454,7 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 - A click that flies off at once is too much. Select first, travel on a second click.
 - One panel for everything is too much, too. Sound has to be one click away, layers beside the picture, and graphics on their own.
 - Zooming that is too gentle feels broken. So does a camera that leans by itself while zooming in.
+- **A drag that comes to a stop, wobbles or runs away breaks the spell.** Turning has to go on for ever in every direction. Sideways must never climb or sink, up and down must never drift.
 - A swipe must never invert. In the wide view the far half of the plate of orbits moves the other way, so sideways drags there have to follow the half that was grabbed. Up and down stay the same everywhere.
 - Clouds that never move look wrong. Better none than made-up ones.
 - A telescope that floats in black space is not immersive. It has to stand somewhere, under a sky.
@@ -469,6 +480,10 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 - Each of two fingers reports its own move. Wait for both before deciding whether they lean or pinch the view.
 - Changing the size of the drawing wipes the screen. Done after a picture, it shows as a black flash, and it happened whenever the page changed its sharpness to keep movement smooth. `picture.resize` therefore only notes the new size, and `picture.fit` applies it right before the next picture.
 - Keeping the grabbed spot exactly under the pointer throws the view about near the edge of the globe and near the poles. So a sideways drag only turns the globe and an upright one only tips it.
+- Working out a turn from where the pointer is, instead of how far it moved, runs into a wall past the edge of the globe. So does counting in latitude, at the poles.
+- A camera whose height follows the ground under the middle of the picture bobs up and down over every ridge.
+- A key that repeats must not repeat a step: 30 zoom steps a second went from 60,000 km to the ground in one second.
+- A button keeps the keyboard after a click. Without letting go of it (`blur`), the space bar presses it again and the arrow keys do nothing.
 - Mouse wheels with clicks send equal big steps, and touchpads send streams of small ones. Tell them apart.
 - Long lines are fine, but a comment before code on the same line swallows the code.
 - Flying to a launch takes the camera a few seconds. Hold the clock until it is there, or the rocket has gone.
@@ -477,6 +492,7 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 
 ### Testing
 
+- Controls can be tested at full speed without a graphics card: put `solar.picture.draw = () => {}` in the page first. Measure what a hand would feel: does it go on, at an even speed, only the way it is dragged, and does the ground stay under the pointer? Old faults only showed in long drags, at the poles, on worlds with rings and over mountains.
 - Use it as a person would: taps, drags, pinches, wheel, keys, dates, events and links, at 360, 412 and 1280 px wide, on every graphics setting.
 - Look at pictures of every world, near and far, by day and by night, and on dates with famous events (28 August 2005 for Katrina, 24 October 2014 for sunspots, 2 August 2027 for a total eclipse).
 - Compare numbers with JPL's own after every change to the astronomy.

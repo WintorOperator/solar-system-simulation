@@ -18,9 +18,11 @@ const frameOf = (b, frame) => frame === 'ground' ? b.M : still(b);
 const headingOf = (F, n, h) => { const v = into(F, n), w = into(F, h), l = Math.hypot(v[0], v[1]) || 1, e = [-v[1] / l, v[0] / l, 0]; return Math.atan2(dot(w, e), dot(w, cross(v, e))); };
 const out = (M, v) => [M[0] * v[0] + M[3] * v[1] + M[6] * v[2], M[1] * v[0] + M[4] * v[1] + M[7] * v[2], M[2] * v[0] + M[5] * v[1] + M[8] * v[2]], into = (M, v) => [M[0] * v[0] + M[1] * v[1] + M[2] * v[2], M[3] * v[0] + M[4] * v[1] + M[5] * v[2], M[6] * v[0] + M[7] * v[1] + M[8] * v[2]];
 
-const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), mul2 = (a, k) => [a[0] * k, a[1] * k];
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 /** Latitude, longitude and heading of a camera that hangs in direction n with h upwards on the screen, about the pole z. Good right up to the poles, and over them. */
 function placed(n, h, x = [1, 0, 0], y = [0, 1, 0], z = [0, 0, 1]) { const a = dot(n, x), b = dot(n, y), lon = Math.atan2(b, a), e = add(mul(x, -Math.sin(lon)), y, Math.cos(lon)); return [Math.atan2(dot(n, z), Math.hypot(a, b)), lon, Math.atan2(dot(h, e), dot(h, cross(n, e)))]; }
+/** From 1 to 0 with a soft start and a soft end. */
+const settling = (t, pace) => (1 + pace * t) * Math.exp(-pace * t);
 /** Two directions square to z. */
 const beside = z => { const x = unit(cross(Math.abs(z[0]) < .9 ? [1, 0, 0] : [0, 1, 0], z)); return [x, cross(z, x)]; };
 /** An axis that points up on the screen: ahead along h, and as steep over the ground as another axis with this sine. */
@@ -49,7 +51,7 @@ function glide(w0, w1, D, rho = 1.25) {
 export class View {
   constructor(stage) {
     this.stage = stage; this.focus = 'sun'; this.frame = 'space'; this.lon = -60 * RAD; this.lat = 38 * RAD; this.range = 14 * AU; this.heading = 0; this.tilt = 0; this.spin = null; this.past = []; this.held = null; this.goal = null; this.swing = null; this.flight = null; this.sky = null; this.wide = 1;
-    this.width = 400; this.height = 800; this.inset = [0, 0, 0, 0]; this.shift = [0, 0]; this.C = [0, 0, 1]; this.moved = 0; this.drift = 0; this.side = 1;
+    this.width = 400; this.height = 800; this.inset = [0, 0, 0, 0]; this.shift = [0, 0]; this.C = [0, 0, 1]; this.moved = 0; this.drift = 0; this.side = 1; this.high = null; this.lift = 0; this.tread = 0; this.climb = 0; this.quiet = 0; this.landed = false;
   }
 
   resize(width, height, inset) { this.width = width; this.height = height; this.inset = inset; this.moved = 1; }
@@ -72,10 +74,12 @@ export class View {
   #over(b, n = null) { const d = n ? into(b.M, n) : (() => { const F = frameOf(b, this.frame), c = Math.cos(this.lat); return into(b.M, out(F, [c * Math.cos(this.lon), c * Math.sin(this.lon), Math.sin(this.lat)])); })(), flat = b.info.level ? (b.radii[2] / b.R) ** 2 : 1; return [Math.atan2(d[2] / flat, Math.hypot(d[0], d[1])) / RAD, Math.atan2(d[1], d[0]) / RAD]; }
   /** Latitude on the maps to the one the camera counts in, which is measured at the centre of the world (back: the other way). Both in radians. */
   latFrom(name, lat, back = false) { const b = this.body(name); return b.info.level ? Math.atan(Math.tan(lat) * (b.radii[2] / b.R) ** (back ? -2 : 2)) : lat; }
-  /** How far the ground is from the centre in this direction. Close to a famous place its real height counts. */
-  #foot(b, n, range) {
-    const d = into(b.M, n), r = 1 / Math.hypot(d[0] / b.radii[0], d[1] / b.radii[1], d[2] / b.radii[2]), k = 1 - smooth(40, 150, range); const { land } = b.globe ?? {}; if (k <= 0 || !(land?.far || !b.under && land?.places)) return r; const e = land.exact(...this.#over(b, n)); return e ? r + e[0] * e[1] * k : r;
-  }
+  /** Distance from the centre to the smooth shape of a world in this direction. */
+  #shape(b, n) { const d = into(b.M, n); return 1 / Math.hypot(d[0] / b.radii[0], d[1] / b.radii[1], d[2] / b.radii[2]); }
+  /** How far the real ground rises above that, in km. Close by it counts in full, from far away not at all. */
+  #tall(b, n, range = 0) { const k = 1 - smooth(40, 150, range); if (k <= 0 || !this.#rugged(b)) return 0; const e = b.globe.land.exact(...this.#over(b, n)); return e ? e[0] * e[1] * k : 0; }
+  #rugged(b) { const { land } = b.globe ?? {}; return !!(land?.far || !b.under && land?.places); }
+  #foot(b, n, range) { return this.#shape(b, n) + this.#tall(b, n, range); }
   #nearest(name) {
     const b = this.body(name); if (b.type !== 'world') return b.R * (b.type === 'star' ? b.guest ? 1.2 : .045 : { planet: .8, hole: .35, craft: b.visitor ? 1.25 : .55 }[b.type]); const i = this.stage.index[(b.under && b.info.under ? b.info.under : b.info).layers[0].folder], texel = 2 * Math.PI * b.R / (2048 << Math.max(i.c, i.best && (this.stage.how.finest || this.stage.how.far) ? i.best.c ?? 0 : 0)), land = this.stage.raised(b);
     return clamp(texel * this.f / 3.4, b.R * (i.best?.c > 4 && this.stage.how.far ? .035 : i.best?.c && (this.stage.how.finest || this.stage.how.far) ? land ? .055 : .08 : land ? .11 : .14), b.R * 1.6);
@@ -94,8 +98,8 @@ export class View {
   /** Camera place and attitude for a resting state. */
   pose(s) {
     const b = this.body(s.focus), F = frameOf(b, s.frame), cl = Math.cos(s.lat), sl = Math.sin(s.lat), co = Math.cos(s.lon), so = Math.sin(s.lon), n = out(F, [cl * co, cl * so, sl]), e = out(F, [-so, co, 0]), u = out(F, [-sl * co, -sl * so, cl]);
-    const h = add(mul(u, Math.cos(s.heading)), e, Math.sin(s.heading)), tilt = this.leaning(s), r = this.#foot(b, n, s.range);
-    const back = add(mul(n, Math.cos(tilt)), h, -Math.sin(tilt)), upward = add(mul(h, Math.cos(tilt)), n, Math.sin(tilt)); let C = add(mul(n, r), back, s.range); if (s.range < 150 && (b.globe?.land?.places || b.globe?.land?.far)) { const l = len(C), q = mul(C, 1 / l), over = l - this.#foot(b, q, s.range), least = Math.min(.5, s.range * .2); this.clear = Math.max(over, least); if (over < least) C = mul(q, l + least - over); } else this.clear = 0;          // never inside a mountain
+    const h = add(mul(u, Math.cos(s.heading)), e, Math.sin(s.heading)), tilt = this.leaning(s), own = s === this && !this.flight && this.high !== null, r = own ? this.#shape(b, n) + this.#floor : this.#foot(b, n, s.range);
+    const back = add(mul(n, Math.cos(tilt)), h, -Math.sin(tilt)), upward = add(mul(h, Math.cos(tilt)), n, Math.sin(tilt)); let C = add(mul(n, r), back, s.range); if (own && this.lift) C = mul(C, 1 + this.lift / len(C)); if (s.range < 150 && this.#rugged(b)) { const l = len(C), q = mul(C, 1 / l), over = l - this.#foot(b, q, s.range), least = Math.min(.5, s.range * .2); this.clear = Math.max(over, least * .3); if (over < least && !own) C = mul(q, l + least - over); } else this.clear = 0;          // never inside a mountain
     return { C, back, up: upward, right: cross(upward, back), n, h };
   }
 
@@ -116,6 +120,31 @@ export class View {
     if (frame === this.frame) return; const b = this.body(), n = into(frameOf(b, frame), this.pose(this).n), lon = Math.atan2(n[1], n[0]); this.#along(lon - this.lon); this.lon = lon; this.frame = frame;     // both share the same pole
   }
 
+  // ---- height over rugged ground
+  /** How high the ground in the middle of the picture lies above the smooth shape, as far as the camera reckons with it. */
+  get #floor() { return this.high ? this.high * (1 - smooth(40, 150, this.range)) : 0; }
+  /** While the view is dragged the camera keeps its height, like an aeroplane, instead of hopping over every ridge. Once that is over, it is worked out anew what it looks at, without moving it. Right after arriving it rises along with the ground, whose heights may still be coming in. */
+  #level(dt) {
+    const b = this.body(); if (this.range >= 150 || !this.#rugged(b)) { this.high = null; this.lift = this.tread = 0; return; } const fresh = this.high === null, here = this.#tall(b, this.pose(this).n); if (fresh) { this.high = here; this.lift = this.climb = 0; }
+    this.quiet = this.spin || this.goal ? 0 : this.quiet + dt; if (!this.landed) { this.climb += ((here - this.high) * 36 - this.climb * 12) * dt; this.high += this.climb * dt; if (Math.abs(this.climb) > 1e-5 * this.range) this.moved = 1; } else if (this.quiet > .12 && Math.abs(here - this.high) > Math.max(.0005, this.range * 2e-5)) this.#sight(b);
+    const { C } = this.pose(this), l = len(C), need = Math.max(0, Math.min(.5, this.range * .2) - (l - this.lift - this.#foot(b, mul(C, 1 / l), this.range))), was = this.lift; this.lift += (need - was) * (1 - Math.exp(-dt * (fresh ? 1e3 : need > was ? 10 : 2))); this.lift = this.lift < 1e-5 ? 0 : Math.max(this.lift, need - Math.min(.35, this.range * .14)); if (Math.abs(this.lift - was) > 1e-5 * this.range) this.moved = 1;          // over a ridge it rises, and comes down slowly
+  }
+  /** Where a line of sight from the camera meets the real ground: [direction, distance], or null. */
+  #meets(b, C, d, range, counts) {
+    const over = s => { const P = add(C, d, s), l = len(P); return l - this.#shape(b, mul(P, 1 / l)) - this.#tall(b, mul(P, 1 / l), counts ? s : 0); }; let a = range * .05, z = a; if (over(a) <= 0) return null;
+    for (let i = 0; i < 70; i++) { z = a * 1.08; if (over(z) <= 0) break; if (i === 69) return null; a = z; } for (let i = 0; i < 24; i++) { const m = (a + z) / 2; if (over(m) > 0) a = m; else z = m; } return [unit(add(C, d, z)), z];
+  }
+  /** Take the spot of ground in the middle of the picture as the one the camera looks at. The camera itself stays exactly where it is. */
+  #sight(b) {
+    const { C, back } = this.pose(this), hit = this.#meets(b, C, mul(back, -1), this.range, true); if (!hit) { this.quiet = -1e9; return; }                    // it looks past the horizon: nothing to find until it is moved again
+     const [n, range] = hit, tilt = Math.acos(clamp(dot(back, n), -1, 1)), F = frameOf(b, this.frame), h = tilt > 1e-4 ? unit(add(mul(n, Math.cos(tilt)), back, -1)) : this.pose(this).h;
+    [this.lat, this.lon, this.heading] = placed(into(F, n), into(F, unit(add(h, n, -dot(h, n))))); this.range = range; this.high = this.#tall(b, n); this.lift = 0; if (this.tilt > 1e-4) this.tilt = tilt;
+  }
+  /** Take hold of the ground at a pixel, at the height where it really is there. */
+  #tread(x, y) {
+    const b = this.body(); this.tread = this.#floor; if (this.range >= 150 || !this.#rugged(b) || this.flight) return; const { C, back, up, right } = this.pose(this), X = x - this.width / 2 - this.shift[0], Y = this.height / 2 + this.shift[1] - y, hit = this.#meets(b, C, unit([0, 1, 2].map(i => right[i] * X + up[i] * Y - back[i] * this.f)), this.range, false); if (hit) this.tread = this.#tall(b, hit[0]);
+  }
+
   // ---- hands on the globe (pixels)
   /** Radius of the ground below the camera. */
   get #ground() { const b = this.body(), F = frameOf(b, this.frame), c = Math.cos(this.lat), d = into(b.M, out(F, [c * Math.cos(this.lon), c * Math.sin(this.lon), Math.sin(this.lat)])); return 1 / Math.hypot(d[0] / b.radii[0], d[1] / b.radii[1], d[2] / b.radii[2]); }
@@ -124,8 +153,8 @@ export class View {
   /** So far out it is not a globe that the hand turns, but the flat plate of orbits. */
   get #plate() { return this.focus === 'sun' && this.#big < 150; }
 
-  /** How the camera hangs over the globe, in radii: D from its middle, leaning by a from looking straight at that middle. The spot in the middle of the picture lies d ahead of the one right below the camera. */
-  get #rig() { const far = this.range / this.#ground, T = this.leaning(), x = Math.sin(T) * far, y = 1 + Math.cos(T) * far, d = Math.atan2(x, y); return { far, D: Math.hypot(x, y), d, a: T - d }; }
+  /** How the camera hangs over the globe, in radii of the ground that is held: D from its middle, leaning by a from looking straight at that middle. The spot in the middle of the picture lies d ahead of the one right below the camera. */
+  get #rig() { const g = this.#ground, T = this.leaning(), x = Math.sin(T) * this.range, y = g + this.#floor + Math.cos(T) * this.range, d = Math.atan2(x, y), R = g + this.tread; return { far: this.range / R, D: Math.max(1 + 1e-9, (Math.hypot(x, y) + this.lift) / R), d, a: T - d }; }
   /** The camera's own directions in the frame of its world. Seen from the spot in the middle of the picture: n straight up, h ahead along the ground. Seen from below the camera: c straight up, v ahead. r is to the right for both. */
   #axes(n, h) {
     const { d } = this.#rig, cd = Math.cos(d), sd = Math.sin(d); if (!n) { const cl = Math.cos(this.lat), sl = Math.sin(this.lat), co = Math.cos(this.lon), so = Math.sin(this.lon), cH = Math.cos(this.heading), sH = Math.sin(this.heading); n = [cl * co, cl * so, sl]; h = [-sl * co * cH - so * sH, -sl * so * cH + co * sH, cl * cH]; }
@@ -163,7 +192,7 @@ export class View {
 
   /** Turn the globe: the ground moves right, and the camera climbs up, both as angles. This never comes to an end. A sideways turn goes about the upright axis, so nothing climbs or sinks by itself. Close to a pole the ground just follows the hand. The globe may lean after that, and straightens up while it is turned further on. p: the spot in the hand; a globe held closer to its pole has to turn more to keep up. firm: that spot must not slip. */
   #roll(right, up, p = null, firm = false) {
-    const all = Math.hypot(right, up); if (!all) return; const Z = this.#upright(), [x, y] = beside(Z), steps = Math.ceil(all / .06), size = all / steps, { cos, sin, sign, abs, PI } = Math, plate = this.#plate; right /= steps; up /= steps; let a = this.#axes(); this.gone ??= [0, 0];
+    const all = Math.hypot(right, up); if (!all) return; this.quiet = 0; this.landed = true; const Z = this.#upright(), [x, y] = beside(Z), steps = Math.ceil(all / .06), size = all / steps, { cos, sin, sign, abs, PI } = Math, plate = this.#plate; right /= steps; up /= steps; let a = this.#axes(); this.gone ??= [0, 0];
     for (let i = 0; i < steps; i++) {
       const { r, c, v } = a, w = this.#firm(a, Z), roll = turned(unit(cross(c, add(mul(r, -right), v, up))), size); let n = roll(a.n), h = roll(a.h), went = right, straight = 0;                    // rolling freely
       if (w) {                                                                                                             // turning about the axis, as far as it stands upright
@@ -197,35 +226,42 @@ export class View {
 
   /** A finger or the mouse takes hold here. On a globe it holds that spot of ground. In the wide view it holds the flat plate of orbits: its far half moves the other way when the plate turns, so there a sideways drag turns it the other way round. Up and down always mean the same. */
   grab(x, y) {
-    this.spin = null; this.goal = null; this.drift = 0; this.rise = 0; this.past = []; this.held = null; this.side = 1; this.rate = .004; if (this.sky || this.flight) return; if (!this.#plate) { const u = this.#under(x, y); if (u.b < .92) this.held = this.#place(u); return; }
+    this.spin = null; this.goal = null; this.drift = 0; this.rise = 0; this.past = []; this.held = null; this.side = 1; this.rate = .004; if (this.sky || this.flight) return; this.#tread(x, y); if (!this.#plate) { const u = this.#under(x, y); if (u.b < .92) this.held = this.#place(u); return; }
     const Z = this.#upright(), { C, back, up, right } = this.pose(this), X = x - this.width / 2 - this.shift[0], Y = this.height / 2 + this.shift[1] - y, d = [0, 1, 2].map(i => right[i] * X + up[i] * Y - back[i] * this.f), k = -C[2] / d[2]; if (Math.abs(C[2]) < .156 * len(C) || Math.hypot(X, Y) < this.#big * 1.3 || !(k > 0)) return;
     const h = add(C, d, k), edge = this.stage.bodies.neptune, rim = len(edge.shown.map((v, i) => v - this.body().shown[i])) * 1.15; if (Math.hypot(h[0], h[1]) > rim) return;
     const lever = dot(cross(Z, h), add(right, back, X / this.f)) / k; if (lever < -40) this.side = -1; this.rate = 1 / clamp(Math.abs(lever), 200, 1600);                       // turn just fast enough to keep up with the finger
   }
   /** Forget what was held: for the arrow keys, which push the view along. */
   loosen() { this.held = null; this.side = 1; this.rate = .004; this.spin = null; this.rise = 0; }
-  /** Move by dx, dy; x, y: where the pointer is now. */
-  drag(dx, dy, x, y) {
-    this.drift = 0; this.moved = 1; if (this.sky) { this.#glance(dx, dy); return; }
-    const k = 1 / Math.max(192, this.#big); if (this.#plate) this.#roll(dx * this.side * this.rate, dy * k); else if (x !== undefined && !this.flight) this.#follow(dx, dy, x, y); else this.#roll(dx * k, dy * k);
-    const now = performance.now(); this.past.push([now, ...this.gone ?? [0, 0]]); while (now - this.past[0][0] > 160) this.past.shift();
+  /** Move by dx, dy; x, y: where the pointer is now; at: when that was. */
+  drag(dx, dy, x, y, at = performance.now()) {
+    this.drift = 0; this.moved = 1; this.gone ??= [0, 0]; const k = 1 / Math.max(192, this.#big);
+    if (this.sky) { this.#glance(dx, dy); this.gone[0] += dx; this.gone[1] += dy; } else if (this.flight) this.#steer(() => this.#roll(dx / 300, dy / 300)); else if (this.#plate) this.#roll(dx * this.side * this.rate, dy * k); else if (x !== undefined) this.#follow(dx, dy, x, y); else this.#roll(dx * k, dy * k);
+    this.past.push([at, ...this.gone]); while (at - this.past[0][0] > 160) this.past.shift();
   }
-  /** Let go: a globe that was still moving glides on. */
-  fling() {
-    const p = this.past, a = p[0], b = p.at(-1); this.past = []; this.held = null; if (this.sky || p.length < 2) return; const rest = performance.now() - b[0]; if (rest > Math.max(50, 2.5 * (b[0] - a[0]) / (p.length - 1))) return;                         // it had come to rest under the finger
-    const dt = Math.max(.012, (b[0] - a[0]) / 1000), v = [(b[1] - a[1]) / dt, (b[2] - a[2]) / dt], fast = Math.hypot(...v); this.spin = fast > 5 ? v.map(q => q * 5 / fast) : v;
+  /** Let go: what was still moving glides on, at the speed it had. */
+  fling(at = performance.now()) {
+    const p = this.past, a = p[0], b = p.at(-1), most = this.sky ? 2600 : 5; this.past = []; this.held = null; if (p.length < 2 || at - b[0] > Math.max(50, 2.5 * (b[0] - a[0]) / (p.length - 1))) return;                         // it had come to rest under the finger
+    const dt = Math.max(.012, (b[0] - a[0]) / 1000), v = [(b[1] - a[1]) / dt, (b[2] - a[2]) / dt], fast = Math.hypot(...v); this.spin = fast > most ? v.map(q => q * most / fast) : v;
   }
+  /** On the way to another place the hand turns the whole way: where it leads as well as where it came from, so the picture follows at once. */
+  #steer(turn) { const f = this.flight, a = this.pose(this); turn(); this.landed = false; const b = this.pose(this), too = v => add(add(mul(b.n, dot(v, a.n)), b.h, dot(v, a.h)), b.right, dot(v, a.right)); f.from = Object.fromEntries(Object.entries(f.from).map(([k, v]) => [k, Array.isArray(v) ? too(v) : v])); }
 
   /** Zoom by a factor (below 1: closer), eased in over a few frames. at: a pixel whose spot of ground should stay where it is; without it the middle stays. now: at once, for fingers. */
   zoomBy(k, at = null, now = false) {
     this.drift = 0; this.moved = 1; if (this.sky) { const s = this.sky; if (!s.fov) return; s.move = null; s.goal = clamp((s.goal ?? s.fov) * k, .004, this.widest * 1.2); return; }
-    const range = clamp((now || !this.goal ? this.range : this.goal.range) * k, this.closest(this.focus), this.farthest); if (now || this.flight) { this.goal = null; if (this.flight) this.range = range; else this.#closeIn(range, at); } else this.goal = { range, at };
+    const range = clamp((now || !this.goal ? this.range : this.goal.range) * k, this.closest(this.focus), this.farthest); if (!now && !this.flight) { if (at && !this.goal?.at) this.#tread(at.x, at.y); this.goal = { range, at }; return; } this.goal = null; if (!this.flight) { this.#closeIn(range, at); return; }
+    const f = this.flight, C = f.from.C, q = Math.max(range / this.range, Math.min(1, 1.2 * this.body(f.start).R / len(C))); f.w0 *= q; f.from = { ...f.from, C: mul(C, q) }; this.range = range;                    // in flight the start of the way changes along with its end, so that this too is felt at once
   }
   /** By how much a whole globe may turn to keep a spot in place while the picture grows by k and moves by some pixels. Close to its edge it would take a wild swing, so there the spot may slip a little. */
   #swing(k, px = 0) { const big = this.#big; return big > 2600 ? Infinity : 1.4 * Math.abs(Math.log(k)) + 2 * px / Math.max(192, big); }
   #closeIn(range, at) {
     const u = at && !this.swing && this.#big > 40 ? this.#under(at.x, at.y) : null, g = u && u.b < .99 ? this.#place(u) : null, k = range / this.range; this.range = range; if (g) this.#carry(g, at.x, at.y, this.#swing(k));
     if (this.rise && k > 1 && Math.abs(this.lat) < this.rise) this.lat += (this.rise * (this.lat < 0 ? -1 : 1) - this.lat) * (1 - k ** -.9); if (k > 1) this.#letGo();
+  }
+  /** Let go while zooming: it eases to a stop. rate: how fast it went, as the logarithm of the distance, per second. */
+  coast(rate, at = null) {
+    if (this.flight || Math.abs(rate) < .15) return; const k = Math.exp(clamp(rate, -7, 7) / 10), s = this.sky; this.moved = 1; if (s) { if (s.fov) s.goal = clamp(s.fov * k, .004, this.widest * 1.2); } else this.goal = { range: clamp(this.range * k, this.closest(this.focus), this.farthest), at };
   }
   /** As close, or as far out, as it goes? */
   get limits() { if (this.sky) return [this.sky.fov <= .0041, this.sky.fov >= this.widest * 1.19]; const r = this.goal?.range ?? this.range; return [r <= this.closest(this.focus) * 1.002, this.focus === 'sun' && r >= this.farthest * .998]; }
@@ -237,16 +273,18 @@ export class View {
   twist(a) { const s = dot(this.#upright(), this.#axes().n); this.heading -= a; this.straighten = 0; this.moved = 1; const { n, h } = this.#axes(); this.poise = { axis: raised(h, n, s), loose: false }; }
   lean(a) { this.tilt = clamp(clamp(this.tilt, 0, this.steepest()) + a, 0, this.steepest()); this.straighten = 0; this.moved = 1; }
   /** Upright again: north up, straight down. */
-  level() { if (this.sky) { this.lookAgain(); return; } this.straighten = 1; this.moved = 1; }
+  level() { if (this.sky) { this.lookAgain(); return; } this.straighten = { t: 0, tilt: true, pace: 7 - 2.5 * Math.abs(wrap(this.heading)) / Math.PI }; this.moved = 1; }
+  /** After turning the picture by hand to almost north up: exactly north up. */
+  settle() { const w = Math.abs(wrap(this.heading)); if (!this.sky && w && w < .1) this.straighten = { t: 0, tilt: false, pace: 7 }; this.moved = 1; }
 
   // ---- which world the camera circles
   /** Make another world the one the camera circles, from where the camera is now; the picture then swings round to it. False if the scene would jump. */
   takeOver(name) {
     if (this.sky || this.flight || name === this.focus) return false; const p = this.swing ? this.now : this.pose(this), a = this.body().shown, b = this.body(name), C = [0, 1, 2].map(i => p.C[i] + a[i] - b.shown[i]), d = len(C), range = d - b.R;
-    if (range < this.closest(name) || Math.abs(wideness(range) - wideness(this.range)) > .05) return false; const F = still(b), n = mul(C, 1 / d), v = into(F, n), roll = headingOf(F, n, p.up);
-    Object.assign(this, { focus: name, frame: 'space', lat: Math.asin(clamp(v[2], -1, 1)), lon: Math.atan2(v[1], v[0]), range, heading: b.outer > 1 || Math.abs(roll) > 45 * RAD ? roll : 0, tilt: 0, goal: null, spin: null, held: null, poise: null, straighten: 0, rise: name === 'sun' ? 34 * RAD : 0 });      // north goes up, unless that would be a big turn
+    if (range < this.closest(name) || Math.abs(wideness(range) - wideness(this.range)) > .05) return false; const F = still(b), n = mul(C, 1 / d), v = into(F, n), roll = headingOf(F, n, p.up), up = b.outer > 1 && b.type !== 'hole' ? headingOf(F, n, [0, 0, 1]) : 0, off = Math.abs(wrap(roll - up)) / RAD;
+    Object.assign(this, { focus: name, frame: 'space', lat: Math.asin(clamp(v[2], -1, 1)), lon: Math.atan2(v[1], v[0]), range, heading: off < 45 ? up : off > 135 ? up + Math.PI : roll, tilt: 0, goal: null, spin: null, held: null, poise: null, high: null, landed: false, lift: 0, tread: 0, straighten: 0, rise: name === 'sun' ? 34 * RAD : 0 });      // upright, or upside down, unless that would be a big turn
     const q = this.pose(this), sets = [[p.right, q.right], [p.up, q.up], [p.back, q.back]], m = (r, c) => sets.reduce((t, [o, n]) => t + o[r] * n[c], 0), w = [m(2, 1) - m(1, 2), m(0, 2) - m(2, 0), m(1, 0) - m(0, 1)], s = len(w) / 2, angle = Math.atan2(s, (m(0, 0) + m(1, 1) + m(2, 2) - 1) / 2);
-    this.swing = s > 1e-7 ? { axis: mul(w, .5 / s), angle } : null; this.moved = 1; return true;
+    this.swing = s > 1e-7 ? { axis: mul(w, .5 / s), from: angle, t: 0 } : null; this.moved = 1; return true;
   }
   /** Zooming out past the size of its orbit, a moon or a spacecraft gives way to its planet, and a planet to the Sun. */
   #letGo() {
@@ -285,7 +323,7 @@ export class View {
     this.leaveSky(); const to = { fixed: false, ...this.welcome(target.focus), ...(target.lat === undefined ? {} : { heading: 0 }), ...target }, busy = anew || this.flight || this.swing, from = busy && this.now ? this.now : this.pose(this), same = to.focus === this.focus && !anew, w0 = Math.max(same ? this.flight ? this.away : this.range : len(from.C), 1); this.drift = 0; this.spin = this.goal = this.held = this.swing = null; this.rise = this.straighten = 0;
     this.flight = { to, from, start: this.focus, same, w0, s: 0, t: 0, quick }; if (matchMedia('(prefers-reduced-motion: reduce)').matches) this.flight.t = 1e9; this.#adopt(to);
   }
-  #adopt(s) { Object.assign(this, s); this.tilt = s.tilt ?? 0; this.poise = null; }
+  #adopt(s) { Object.assign(this, s); this.tilt = s.tilt ?? 0; this.poise = this.high = null; this.landed = false; this.lift = this.tread = 0; }
 
   #fly(dt) {
     const f = this.flight, end = this.pose(this), here = this.body().shown, there = this.body(f.start).shown, gap = [there[0] - here[0], there[1] - here[1], there[2] - here[2]]; let path, d0 = unit(f.from.C), d1 = unit(end.C);
@@ -304,17 +342,17 @@ export class View {
   get widest() { const r = Math.min(...this.room) / 2; return 2 * Math.atan(r / Math.max(r / Math.tan(32 * RAD), this.width / 2 / Math.tan(50 * RAD))) / RAD; }
   /** Stand at a place and look at something. place: { name, lat, lon }. fov: how much sky the telescope takes in, in degrees. scope: use it straight away. az, alt: look that way with bare eyes instead. slip: how far beside the target the telescope points. */
   lookFromEarth(target, { place, fov = null, scope = false, az = null, alt = null, slip = null } = {}) {
-    const was = this.sky, b = this.body(target), here = was && was.lat === place.lat && was.lon === place.lon; this.flight = this.goal = this.swing = null; this.drift = 0; this.moved = 1;
+    const was = this.sky, b = this.body(target), here = was && was.lat === place.lat && was.lon === place.lon; this.flight = this.goal = this.swing = this.spin = null; this.drift = 0; this.moved = 1;
     this.sky = { target, place, lat: place.lat, lon: place.lon, narrow: fov, fit: 3.2 * (b.outer > 1 ? 1.9 : 1), naked: !scope, az, alt, slip, off: [0, 0, 0], follow: az === null, fov: here ? was.fov : null, goal: null, gaze: here ? was.gaze : null, move: null, back: was?.back ?? this.state() }; if (here && was.gaze) this.#turn();
   }
-  leaveSky() { if (!this.sky) return; const s = this.sky.back; this.sky = null; this.#adopt(s); this.moved = 1; }
+  leaveSky() { if (!this.sky) return; const s = this.sky.back; this.sky = this.spin = null; this.#adopt(s); this.moved = 1; }
   /** How far beside its target the telescope points, sideways and upwards. */
   get slip() { const s = this.sky; return s?.right ? [dot(s.off, s.right), dot(s.off, cross(mul(s.gaze, -1), s.right))] : [0, 0]; }
   /** Pick up the telescope, or put it down again. */
   telescope(on) { const s = this.sky; if (!s || s.naked === !on) return; s.naked = !on; s.goal = null; if (on) s.off = [0, 0, 0]; else { s.az = s.alt = null; s.follow = true; } this.#turn(); }
   /** Look at the target again from wherever it now is: after a jump in time, or when the view was turned away. */
   lookAgain() { const s = this.sky; if (!s) return; s.off = [0, 0, 0]; s.az = s.alt = null; s.follow = true; s.goal = null; if (s.gaze) this.#turn(); }
-  #turn() { const s = this.sky; s.move = { from: s.gaze.slice(), w0: s.fov, t: 0, path: null }; this.moved = 1; }
+  #turn() { const s = this.sky; this.spin = null; s.move = { from: s.gaze.slice(), w0: s.fov, t: 0, path: null }; this.moved = 1; }
   get zoom() { return this.sky?.fov ? Math.min(...this.room) / 2 / Math.tan(this.sky.fov / 2 * RAD) / this.f : 1; }
   /** Is the eyepiece in front of the eye? 0 to 1. */
   get scoped() { const s = this.sky; return s?.fov && !(s.naked && !s.move) ? smooth(.44, .2, s.fov / this.widest) : 0; }
@@ -347,23 +385,30 @@ export class View {
     const back = mul(g, -1), side = cross(up, back), l = len(side), right = l > 1e-3 ? mul(side, 1 / l) : s.right ?? east; s.right = right; return { C, back, right, up: cross(back, right) };
   }
   /** Turn the eyes, or push the telescope, by some pixels. */
-  #glance(dx, dy) { const s = this.sky, k = 1 / this.f / this.zoom; if (!s.right) return; s.follow = false; s.move = null; if (s.naked) { s.az -= dx * k / Math.max(.15, Math.cos(s.alt)); s.alt = clamp(s.alt + dy * k, -.35, 1.553); } else s.off = add(add(s.off, s.right, -dx * k), cross(mul(s.gaze, -1), s.right), dy * k); }
+  #glance(dx, dy) { const s = this.sky, k = 1 / this.f / this.zoom; if (!s.right) return; s.follow = false; s.move = null; if (s.naked) { s.az -= dx * k / Math.max(.34, Math.cos(s.alt)); s.alt = clamp(s.alt + dy * k, -.35, 1.553); } else s.off = add(add(s.off, s.right, -dx * k), cross(mul(s.gaze, -1), s.right), dy * k); }
+
+  /** Is the camera on the move? */
+  get busy() { return !!(this.flight || this.goal || this.spin || this.swing || this.straighten || this.sky?.move || this.sky?.goal); }
 
   /** Advance one frame and return the camera for the stage. */
   update(dt) {
     const [t, r, b, l] = this.inset, goal = [(l - r) / 2, (t - b) / 2]; for (let i = 0; i < 2; i++) { const g = goal[i] - this.shift[i]; this.shift[i] += Math.abs(g) < .3 ? g : g * Math.min(1, dt * 9); if (Math.abs(g) >= .3) this.moved = 1; }
     if (this.goal && !this.flight && !this.sky) { const { range, at } = this.goal, left = Math.log(range / this.range), done = Math.abs(left) < .0015; if (done) this.goal = null; this.#closeIn(done ? range : this.range * Math.exp(left * (1 - Math.exp(-dt * 10))), at); this.moved = 1; }
     const frame = { focus: this.focus, f: this.f, width: this.width, height: this.height, shift: this.shift, sky: null, skip: null };
+    if (this.spin) {
+      const k = Math.exp(-dt * 2.7), far = (1 - k) / 2.7, [a, b] = this.spin, on = () => this.#roll(a * far, b * far); if (this.sky) this.#glance(a * far, b * far); else if (this.flight) this.#steer(on); else on();
+      if (this.spin) this.spin = Math.hypot(a, b) * (this.sky ? 1 : Math.max(this.#big, 100)) > 5 ? this.spin.map(v => v * k) : null; this.moved = 1;
+    }
     if (this.sky) { const p = this.#skyPose(dt); Object.assign(frame, p, { focus: 'earth', skip: 'earth', sky: this.sky, f: this.f * this.zoom }); this.wide = 0; this.C = p.C; return frame; }
     if (!this.flight) {
-      if (this.spin) { const k = Math.exp(-dt * 2.7), far = (1 - k) / 2.7; this.#roll(this.spin[0] * far, this.spin[1] * far); this.spin = Math.hypot(...this.spin) * Math.max(this.#big, 100) > 5 ? mul2(this.spin, k) : null; this.moved = 1; }
       if (this.drift) { this.lon += this.drift * dt; this.moved = 1; }
       const R = this.body().R; if (this.body().type === 'craft') this.#ride(dt); else if (this.focus !== 'sun') { if (this.range < R * 2.4) this.#reframe('ground'); else if (this.range > R * 3.2) this.#reframe('space'); }
-      if (this.straighten) { const w = Math.atan2(Math.sin(this.heading), Math.cos(this.heading)), k = Math.exp(-dt * 5); this.heading = Math.abs(w) < 1e-4 ? 0 : w * k; this.tilt = clamp(this.tilt, 0, this.steepest()); this.tilt = this.tilt < 1e-3 ? 0 : this.tilt * k; this.moved = 1; if (!this.heading && !this.tilt) this.straighten = 0; }
+      if (this.straighten) { const q = this.straighten, w = wrap(this.heading), was = settling(q.t, q.pace), now = settling(q.t += dt, q.pace), k = now / was, end = now < 2e-3; this.heading = end ? 0 : w * k; if (q.tilt) this.tilt = end ? 0 : clamp(this.tilt, 0, this.steepest()) * k; this.moved = 1; if (end) { this.straighten = 0; this.poise = null; } }
     }
-    if (!this.flight && this.focus !== 'sun') { const least = this.closest(this.focus); if (this.range < least * .999) { this.range = least; this.goal = null; this.moved = 1; } }            // on leaving a famous place the maps get coarser, so the camera rises
+    if (!this.flight && this.focus !== 'sun') { const least = this.closest(this.focus); if (this.range < least * .999) { this.range = Math.min(least, this.range + (least - this.range) * (1 - Math.exp(-dt * 9)) + least * 1e-4); if (this.goal?.range < least) this.goal = null; this.moved = 1; } }            // on leaving a famous place the maps get coarser, so the camera rises
+    if (!this.flight) this.#level(dt);
     const p = this.flight ? this.#fly(dt) : this.pose(this); if (this.flight) this.moved = 1; else this.away = this.range;
-    if (this.swing) { const { axis, angle } = this.swing, c = Math.cos(angle), s = Math.sin(angle), turn = v => add(add(mul(v, c), cross(axis, v), s), axis, dot(axis, v) * (1 - c)); for (const k of ['right', 'up', 'back']) p[k] = turn(p[k]); this.swing.angle = angle * Math.exp(-dt * 3.6); if (this.swing.angle < 2e-4) this.swing = null; this.moved = 1; }
+    if (this.swing) { const { axis, from } = this.swing, angle = from * settling(this.swing.t += dt, 5.5), c = Math.cos(angle), s = Math.sin(angle), turn = v => add(add(mul(v, c), cross(axis, v), s), axis, dot(axis, v) * (1 - c)); for (const k of ['right', 'up', 'back']) p[k] = turn(p[k]); if (angle < 2e-4) this.swing = null; this.moved = 1; }
     this.now = p; this.C = p.C; this.wide = wideness(this.away ?? this.range); return Object.assign(frame, { clear: this.clear, C: p.C, back: p.back, right: p.right, up: p.up });
   }
 }
