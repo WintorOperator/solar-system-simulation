@@ -55,10 +55,10 @@ It is for families, curious people and anyone learning about space.
 - Over mountains the camera keeps its height during a drag, like an aeroplane, and the very slope you take hold of stays under the finger.
 - Dragging and zooming also work while the camera is flying somewhere.
 - Zooming goes towards the pointer, or to the spot between two fingers. One click of a mouse wheel is a clear step.
-- The camera never leans by itself. Slide two fingers up or down together, or hold Shift and drag, or drag with the right mouse button, to lean it.
+- The camera never leans by itself. Slide two fingers up or down together, or hold Shift and drag, or drag with the right mouse button, to lean it. That never comes to an end: past the horizon the camera turns its head on, up to the stars and all the way round. Once the world it circles is out of sight, a drag looks around instead, and the sky follows the pointer.
 - With one thumb: tap twice, keep the thumb down and slide, to zoom.
 - Keys: arrows turn, with Shift they lean and twist. + and − (or Page Up and Page Down) zoom, one step a press or steadily while held. N puts north at the top, the space bar pauses, M mutes, Esc goes back. They work whatever was clicked last.
-- The compass is always there, and puts north back at the top.
+- The compass is always there. It brings the camera back to the world it circles, in the middle of the picture, with north at the top.
 - Buttons for zooming in and out. A small × beside the name of the world lets go of it: name, facts and buttons go, and the camera stays where it is. A tap on the world selects it again. All, in the row at the bottom, or zooming far out leads to the whole solar system. Esc closes what is open, then lets go.
 - Zooming in with the pointer on another world makes that the one the camera circles. Zooming far out hands a moon back to its planet, and a planet back to the Sun.
 - One click or tap selects a world, a spacecraft or a comet: a ring marks it and its facts come up, but the camera stays where it is. Two clicks, or the button Fly there, go to it. On the ground of the world in the middle, two clicks zoom in. The pictures along the bottom and the lists go straight there.
@@ -106,6 +106,8 @@ It is for families, curious people and anyone learning about space.
 - The button Comets opens the list. Each one goes to the days when it is worth seeing, or stays at the present if it has a tail right now. "See from Earth" shows a comet with its tail among the stars.
 
 ### Swaps
+
+- **Swap** is among the buttons of the world that is selected, and on the card that one tap on any other world opens. With nothing selected, as in the view of the whole solar system, there is no Swap, but **Put everything back** as soon as something is swapped.
 
 - Any world can be replaced by another world, a star, a far-off planet or a black hole, to compare sizes. A circle shows the size of what was there. Orbits and sunlight stay as they were.
 - Black holes, including Gargantua from the film Interstellar, are drawn with the equations its makers published.
@@ -233,7 +235,7 @@ Civil clocks follow Earth's uneven spin. The gap (delta T) comes from Stephenson
 ### The camera
 
 - Closest approach depends on how sharp the maps are, about 100 km above the Moon on Best. It goes by the maps a world will get, not by what has loaded: links to close-ups once opened too far away because of that.
-- It may lean up to 80 degrees close to the ground, less from farther out, and not at all from beyond about 12 radii.
+- It moves round the spot it looks at up to 80 degrees close to the ground, less from farther out, and not at all from beyond about 12 radii. Whatever is leant beyond that turns the camera itself (`pitch` in `js/view.js`), without an end.
 - One wheel click changes the distance by a factor of 1.75. Touchpads and pinches are followed directly.
 - Zooming in: a world within 28 px of the pointer, or 34 px of the middle of two fingers, takes over. Zooming out: a planet gives way to the Sun at 1.3 times its distance from the Sun, a moon to its planet at 2.6 times the size of its orbit.
 - Flights use the smooth path of van Wijk and Nuij 2003.
@@ -287,7 +289,7 @@ Everything here serves one aim: the closer you come, the less may be wasted, and
 - **Squares of ground** (`js/globe.js`): every square that is complete, with colours, hills and shadows, is shown at once. Where one is still missing, the nearest complete one above it fills in, but only that part of it, and the new one fades in over it. Before, a square stayed until all four of its quarters were ready, so one new quarter at the edge of the view turned sharp ground coarse again: 251 times in one short move over the Grand Canyon, by up to 8 levels. Now it never does. The maps of the squares above are kept, so what fills in is only a little coarser. After a sudden jump, coarser squares at every third level come first, as stepping stones, and the ground sharpens in a few steps. At most two new ones are made per picture while moving, the nearest first. Meshes are used again for one square after another, and all squares share their triangles. Where triangles would be tiny, every second or fourth point is enough, because each dot on an edge between two triangles is coloured in twice.
 - **Heights and shadows** (`js/land.js`) are worked out in steps with a fixed budget per picture (`work` in `js/graphics.js`): 10 million looks at a map on High, 40 million on Best, four times that at rest. On the first visit to a world its ground shows before any heights are ready. Its corners then come from one small map, or there would be cliffs between squares, and all of it rises at the same moment.
 - **Clouds and air** cost nothing where they can't be seen. Clouds that fade away end at exactly 0. The rim of air is drawn after the ground, only where it stands out past it. Six steps through the air down to the ground are within 1 of 255 of six hundred. 3D clouds are a program of their own, made in the background when somebody keeps clouds on close up or follows a storm. Drawn for every dot of the screen, they were 10 to 20 times the work of everything else and drove a strong desktop card to its limit. In a picture of their own, with the way to the Sun looked up at every second step, a view of Earth takes a fifth to a sixth of that, and less still on large screens. It is only drawn again when something has changed.
-- **Fast screens:** one that shows 200 pictures a second or more gets every second one.
+- **Fast screens:** every picture the screen can show is drawn. A browser never shows more than that. For one day screens of 200 a second or more got only every second one, to spare the graphics card; the owner saw 120 FPS and wanted it unlocked.
 - **Maps** go to the graphics chip in pieces, about a million dots per picture. What has been passed on the way is dropped.
 - **Fewer dots while moving** (`Picture.fit` and `pace` in `js/render.js`): there is always room for every screen dot, but a picture may use only a corner of it, and the last step stretches it. That costs nothing, so it follows the device within a third of a second. If fewer dots don't help, it goes back. At rest every dot is drawn again.
 - **FPS** counts how often per second the picture is brought up to date. At rest nothing is drawn again when nothing has changed, and that counts as being on time.

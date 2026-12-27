@@ -27,7 +27,7 @@ export function whereCraft(b, stage) { const q = stage.missions.beside(b), w = q
 export function whereabouts(name, t, taken = () => false) { const from = name === 'sun' ? 'earth' : PARENT[name] ?? 'sun', w = the(WORLDS[from].name); return `${distance(gap(name, from, t))} from ${taken(from) ? `${w}’s place` : w}`; }
 
 export class Card {
-  /** offer: a button for going there, while the card describes something the camera is not at: { text, go }. */
+  /** offer: buttons for going there and for swapping it, while the card describes something the camera is not at: { text, go, swap }. */
   constructor(root) { this.root = root; this.name = this.guest = this.craft = this.offer = null; }
   /** A button that reads the card aloud, or stops. aloud: what the page lends it: { muted, starts, ends }. */
   #loud() {
@@ -38,8 +38,8 @@ export class Card {
     }); return [b, word];
   }
   #fill(w, lines, ...rest) {
-    reader.stop(); const loud = this.#loud(), go = this.offer ? el('button', { type: 'button', class: 'main', text: this.offer.text, onclick: this.offer.go }) : null, close = cross(); close.addEventListener('click', () => this.close());
-    this.root.replaceChildren(el('div', { class: 'bar' }, el('div', {}, el('h2', { text: w.name }), el('p', { class: 'kind', text: w.kind })), close), el('p', { class: 'about', text: w.about }), ...[go || loud ? el('div', { class: 'ends' }, go, loud?.[0]) : null, loud?.[1], el('dl', {}, ...lines.map(([k, v]) => el('div', {}, el('dt', { text: k }), typeof v === 'string' ? el('dd', { text: glue(v) }) : v))), ...rest].filter(x => x)); this.root.classList.toggle('peek', !!this.offer); this.root.hidden = false; this.root.scrollTop = 0; this.key = null; this.onchange?.(true);
+    reader.stop(); const loud = this.#loud(), go = this.offer ? el('button', { type: 'button', class: 'main', text: this.offer.text, onclick: this.offer.go }) : null, swap = this.offer?.swap ? el('button', { type: 'button', class: 'pill', text: 'Swap', onclick: this.offer.swap }) : null, close = cross(); close.addEventListener('click', () => this.close());
+    this.root.replaceChildren(el('div', { class: 'bar' }, el('div', {}, el('h2', { text: w.name }), el('p', { class: 'kind', text: w.kind })), close), el('p', { class: 'about', text: w.about }), ...[go || loud ? el('div', { class: 'ends' }, ...[go, swap, loud?.[0]].filter(Boolean)) : null, loud?.[1], el('dl', {}, ...lines.map(([k, v]) => el('div', {}, el('dt', { text: k }), typeof v === 'string' ? el('dd', { text: glue(v) }) : v))), ...rest].filter(x => x)); this.root.classList.toggle('peek', !!this.offer); this.root.hidden = false; this.root.scrollTop = 0; this.key = null; this.onchange?.(true);
   }
   /** The card of a stand-in: its own facts, and how big it is beside the world it replaces. */
   #guest(name, g) {
