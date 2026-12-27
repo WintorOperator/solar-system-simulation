@@ -65,7 +65,7 @@ It is for families, curious people and anyone learning about space.
 - Flights pull back, sweep across and close in.
 - **From the ground:** "See from Earth" puts you in the main city of your time zone, or anywhere else you pick from the list, under the sky of that moment: blue, orange or full of stars. Hills on the horizon and the points of the compass show which way you look. Drag to look around.
 - First you see with bare eyes. "Telescope" zooms in, with a round eyepiece. If daylight or the horizon hides what you want to see, a button takes you to when it can be seen. Eclipses and planets meeting are shown from a place where they can be seen, and the sky goes dark in a total eclipse.
-- Links that reopen an exact date, place and angle, from the share button: through the phone's own menu, or copied.
+- Links that reopen an exact date, place and angle, from the share button at the right end of the bottom bar. A small window above it shows the link, with a button that copies it and then shows a tick. On a phone it can also be sent with an app.
 
 ### Panels
 
@@ -130,8 +130,8 @@ Dates, places, sizes and names are the same on all of them. A slider under Graph
 
 The owner compared five designs and chose the first one, called "Today's look". The others (clear glass, smoked glass, tinted glass and bare sky) were turned down.
 
-- Black space, warm white words, soft grey for small text, and coral as the only bright colour. Panels are nearly solid black.
-- Colours: words `#f3f0ea`, small text `#aeaaa1`, faint text `#7d7a73`, lines `rgba(255,255,255,.13)`, see-through panels `rgba(15,15,17,.74)`, solid panels `#161618`, accent `#ff7d61`.
+- Black space, warm white words, soft grey for small text, and coral as the only bright colour. Everything that opens (facts, layers, events, graphics, dates, messages) is a dark, see-through sheet: the picture behind it shows through, a little blurred and dimmed, so that words stay easy to read even over bright Venus. On Low there is no blur, to save work, and the sheets are darker.
+- Colours: words `#f3f0ea`, small text `#aeaaa1`, faint text `#7d7a73`, lines `rgba(255,255,255,.13)`, round buttons `rgba(15,15,17,.74)`, sheets `rgba(15,15,18,.46)` over a blur of 9 px at 70 % brightness, small text on them `#c4c0b7`, accent `#ff7d61`.
 - Letters: Newsreader (bookish) for names and dates, Hanken Grotesk for everything else. Both are free on Google Fonts.
 - On a phone, panels slide up from the bottom. From 720 px wide they are a 370 px card at the side.
 - Top left: the name of the world, the ×, one line saying where it is, and the buttons Facts and Swap. Top right: Events, Layers, Graphics & sound, About, and a loudspeaker that turns all sound off and on. On a phone these are a row of their own above the name. Right edge: compass, plus and minus, and a button for sharing the view. Bottom: a strip of round portraits of the worlds, the timeline, the date, play, faster, slower, the speed and the zoom slider.

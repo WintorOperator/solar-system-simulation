@@ -140,14 +140,22 @@ export function dialogs({ go, showEvent, clock, options, setOption, sound, graph
           ...part('Names and lines', flip('labels', 'World names'), flip('places', 'Place names', 'They appear as you get close.'), flip('stars', 'Star names'), flip('orbits', 'Orbit trails')),
           ...part('Earth', stack('Clouds', 'Real shows satellite pictures, on dates that have them. Always fills the other dates with typical clouds.', pick('clouds', [[false, 'Off'], ['real', 'Real'], ['always', 'Always']])), flip('stay', 'Clouds close up', 'Otherwise they clear away on the way down.'), flip('lamps', 'City lights'), flip('auroras', 'Northern and southern lights'), flip('storms', 'Storm tracks', 'Hurricanes, typhoons and cyclones since 1842.'), flip('craft', 'Satellites', 'Space stations, telescopes and other famous ones, from Sputnik on.'), flip('swarms', 'Satellite swarms', 'About 12,500 more, such as Starlink.')),
           ...part('Space', flip('moons', 'Moons'), flip('probes', 'Spacecraft and launches'), flip('visitors', 'Comets and asteroids'), flip('sunstorms', 'Solar storms', 'Sunspots, flares, and the clouds they throw into space.'), flip('nature', 'Natural events', 'Quakes, eruptions, comet impacts and dust storms, on Earth and other worlds.'), flip('edge', 'Edge of the Sun’s bubble', 'Where the wind from the Sun ends.'), flip('oort', 'Oort cloud', 'Icy bodies far beyond the planets. Nobody has seen it yet.'), flip('fill', 'Light up night sides', 'A soft lamp for exploring. Real nights are black.'))));
-        side.scrollTop = 0;
+        side.lastChild.scrollTop = 0;
       }
       side.classList.toggle('out', !on); side.inert = !on; this.onchange?.(on);
     },
   }; side.inert = true;
 
   /** For browsers that don't let a page copy: the link, ready to be copied by hand. */
-  const link = sheet('link', 'Link to this view', body => { const box = el('input', { type: 'text', readonly: true, value: link.text ?? '', 'aria-label': 'Link to this view' }); body.replaceChildren(el('div', { class: 'fields one' }, el('label', {}, 'Press and hold, or right-click, to copy it.', box))); requestAnimationFrame(() => { box.focus(); box.select(); }); });
+  const link = sheet('link', 'Share this view', body => {
+    const url = link.text ?? '', box = el('input', { type: 'text', readonly: true, value: url, 'aria-label': 'Link to this view', onclick: () => box.select() }), word = el('span', { text: 'Copy' }), copy = el('button', { type: 'button', class: 'main copy' }), said = el('p', { class: 'fine', role: 'status', text: 'It opens this date, place and angle.' });
+    copy.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><g class="two"><rect x="8.500" y="8.500" width="11" height="11" rx="2.500"/><path d="M15.500 5.500a2 2 0 0 0-2-1h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 1 2"/></g><path class="tick" d="M5 12.500l4.700 4.700L19.500 7.300"/></svg>'; copy.append(word);
+    copy.onclick = async () => {
+      copy.classList.remove('done'); try { await navigator.clipboard.writeText(url); copy.offsetWidth; copy.classList.add('done'); word.textContent = 'Copied'; said.textContent = 'Copied. It opens this date, place and angle.'; } catch { box.focus(); box.select(); word.textContent = 'Copy'; said.textContent = 'This browser doesn’t let the page copy. The link is selected: press and hold it, or press Ctrl and C.'; }
+    };
+    const send = navigator.share && matchMedia('(pointer: coarse)').matches ? el('button', { type: 'button', class: 'quiet', text: 'Send with an app', onclick: () => navigator.share({ title: document.title, url }).catch(() => {}) }) : null;
+    body.replaceChildren(...[el('div', { class: 'url' }, box, copy), said, send && el('div', { class: 'ends' }, send)].filter(Boolean)); requestAnimationFrame(() => copy.focus({ focusVisible: false }));
+  });
 
   // which place to fill, and which shelf of stand-ins is open
   let place = 'sun', shelf = 'holes';
