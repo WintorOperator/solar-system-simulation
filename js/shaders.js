@@ -197,11 +197,12 @@ vec3 fromRings(vec3 p, vec3 n, vec3 s) {
 // ---------------------------------------------------------------- clouds
 /** Cloud cover from the film, with ragged edges added close up: the satellites saw how much of each 25 km was covered, not the shape of every cloud. */
 const CLOUDS = `
-vec2 ragged(vec3 d, vec3 gx, vec3 gy, float k) {          // a tile of puffs and wisps laid over the six sides of a cube, blended where they meet
-  vec3 a = abs(d), w = pow(a, vec3(12.)); w /= w.x + w.y + w.z; vec2 s = vec2(0.);
-  if (w.x > .02) s += w.x * textureGrad(fluff, d.yz / a.x * k + .37, gx.yz / a.x * k, gy.yz / a.x * k).rg;
-  if (w.y > .02) s += w.y * textureGrad(fluff, d.zx / a.y * k + .71, gx.zx / a.y * k, gy.zx / a.y * k).rg;
-  if (w.z > .02) s += w.z * textureGrad(fluff, d.xy / a.z * k, gx.xy / a.z * k, gy.xy / a.z * k).rg;
+float rough;                                               // how coarse the fluff may be, seen from here
+vec2 ragged(vec3 d, float k) {                             // a tile of puffs and wisps laid over the six sides of a cube, blended where they meet
+  vec3 a = abs(d), w = a * a; w *= w; w *= w * w; w /= w.x + w.y + w.z; vec2 s = vec2(0.);
+  if (w.x > .02) s += w.x * textureLod(fluff, d.yz / a.x * k + .37, rough - log2(a.x)).rg;
+  if (w.y > .02) s += w.y * textureLod(fluff, d.zx / a.y * k + .71, rough - log2(a.y)).rg;
+  if (w.z > .02) s += w.z * textureLod(fluff, d.xy / a.z * k, rough - log2(a.z)).rg;
   return s;
 }
 vec2 smoothCover(vec2 p) {                                 // cubic, so close up the grid of the film does not show
@@ -221,9 +222,11 @@ float whirled(float c, vec3 d, vec3 gx, vec3 gy) {
   return c;
 }
 /** How thick the cloud is here, 0 to 1: about .4 is a solid low deck, 1 the top of a great storm. */
+vec2 geoX, geoY;                                           // from this dot to the next one on the map
 float cloudAt(vec2 geo, vec3 d, vec3 gx, vec3 gy) {
-  if (fine <= 0.) return whirled(texture(weather, geo).r, d, gx, gy);
-  vec2 c = mix(texture(weather, geo).rg, smoothCover(geo), fine); if (whirls > 0) { c.x = whirled(c.x, d, gx, gy); c.y = max(c.y, smoothstep(.4, .8, c.x) * .6); } vec2 r = ragged(d, gx, gy, 5.); float n = mix(r.x, r.y, smoothstep(.25, .6, c.y)), low = min(c.x, .45);
+  if (fine <= 0.) return whirled(textureGrad(weather, geo, geoX, geoY).r, d, gx, gy);
+  vec2 c = smoothCover(geo); if (fine < 1.) c = mix(textureGrad(weather, geo, geoX, geoY).rg, c, fine); if (whirls > 0) { c.x = whirled(c.x, d, gx, gy); c.y = max(c.y, smoothstep(.4, .8, c.x) * .6); } if (c.x < .004) return 0.;                    // clear sky
+  vec2 r = ragged(d, 5.); float n = mix(r.x, r.y, smoothstep(.25, .6, c.y)), low = min(c.x, .45);
   float m = smoothstep(-.16, .30, low / .45 * 1.16 - .08 - n) * (.18 + .82 * low / .45) * .45;           // low cloud breaks into puffs
   return mix(c.x, m + (c.x - low) * (1. + (.5 - r.y) * .55), fine * .85);
 }
@@ -307,14 +310,14 @@ void main() {
 // ---------------------------------------------------------------- the ground, seen through any air
 export const surface = {
   vertex: `
-in vec2 geo;                                       // place on the whole map, 0 to 1
+uniform vec4 geoRect;                              // place on the whole map, 0 to 1: of the corner, and how wide and high
 out vec3 vP, vN; out vec2 vUv, vGeo;
 #ifdef LAND
 uniform sampler2D hills; uniform vec4 fineSize, rise; uniform float landOn, km;        // rise: roughly how high the four corners are, until the real heights are there
 #endif
 ${PLACE}
 void main() {
-  vP = position; vN = normal; vUv = uv; vGeo = geo;
+  vP = position; vN = normal; vUv = uv; vGeo = geoRect.xy + uv * geoRect.zw;
 #ifdef LAND
   float h = mix(mix(rise.x, rise.y, uv.x), mix(rise.z, rise.w, uv.x), uv.y); if (landOn > 0.) h = mix(h, textureLod(hills, (uv * fineSize.x + fineSize.y) / (fineSize.x + 2. * fineSize.y), 0.).r, landOn);
   vP += normal * h / km;
@@ -369,6 +372,9 @@ vec3 dayAt(float mu) { return texture(airDay, vec2((clamp((mu + .4) / 1.4, 0., 1
 #endif
 #ifdef THICK
 ${BANKS}
+#define STEPS_NOW (deep > 0. ? 20 : STEPS)
+#else
+#define STEPS_NOW STEPS
 #endif
 
 void main() {
@@ -465,14 +471,15 @@ void main() {
       beside = smoothstep(.05, .80, texture(clouds, cloudsRect.xy + (vUv + da + db * 1.7) * cloudsRect.zw).r); relief = clamp(1. + (cover - beside) * .55, .55, 1.25);
 #endif
     }
-    vec3 gx = dFdx(n), gy = dFdy(n);
+    vec3 gx = dFdx(n), gy = dFdy(n); geoX = dFdx(vGeo); geoY = dFdy(vGeo); rough = .5 * log2(max(dot(gx, gx), dot(gy, gy)) * 6.5536e6 + 1e-9);          // 5 tiles of 512 dots
     if (film < 1. && whirls > 0) { cover = veil(whirled(1. - pow(1. - cover, 1. / 3.), normalize(n + a), gx, gy)); over = veil(whirled(1. - pow(1. - over, 1. / 3.), normalize(n + b), gx, gy)); }
 #ifdef PLAIN
     if (film > 0.) cover = mix(cover, veil(cloudAt(vGeo + da * patchSpan, normalize(n + a), gx, gy)), film);
 #else
     if (film > 0.) {                                         // the moving film
       vec3 along = s - n * height; float flat1 = length(along), reachOut = mix(.0055, .0012, fine); along *= reachOut / max(flat1, .001); vec2 dc = vec2(dot(along, east), dot(along, north)) * toUv;
-      float c0 = cloudAt(vGeo + da * patchSpan, normalize(n + a), gx, gy), c1 = cloudAt(vGeo + (da + dc) * patchSpan, normalize(n + a + along), gx, gy), c2 = cloudAt(vGeo + db * patchSpan, normalize(n + b), gx, gy);
+      float c0 = cloudAt(vGeo + da * patchSpan, normalize(n + a), gx, gy), c1 = c0, c2 = c0;                    // the cloud in view, how it leans, and the one that shades the ground: by night only the first
+      if (height > -.12) { if (c0 > 0.) c1 = cloudAt(vGeo + (da + dc) * patchSpan, normalize(n + a + along), gx, gy); c2 = cloudAt(vGeo + db * patchSpan, normalize(n + b), gx, gy); }
       cover = mix(cover, veil(c0), film); over = mix(over, veil(c2), film);
       if (fine > 0.) { vec2 g = vGeo + da * patchSpan, e = dc * patchSpan * 5.; c1 -= .8 * (textureLod(weather, g - e * .5, 0.).r - textureLod(weather, g + e * .5, 0.).r); }      // the slopes of whole storms as well as of single puffs
       float face = (c0 - c1) * mix(1.6, .85, fine) * flat1 / max(height, .16);          // cloud tops lean into the Sun or away from it
@@ -499,7 +506,7 @@ void main() {
   // the air between the eye and the ground
   vec3 d = q - o; float far = length(d), T0; d /= far;
   float b = dot(o, d), top = airLimit.x; vec3 side = o - d * b; float reachIn = (1. + top) * (1. + top) - dot(side, side);
-  vec3 T, L = airAlong(o, d, max(0., -b - sqrt(max(0., reachIn))), far, sb, true, STEPS, T);
+  vec3 T, L = airAlong(o, d, max(0., -b - sqrt(max(0., reachIn))), far, sb, true, STEPS_NOW, T);
   L *= mix(.04, 1., lit) * mix(CLEAR, 1., pow(1. - nv, 3.)); T = pow(T, vec3(mix(CLEAR, 1., 1. - nv)));   // haze thinned below us, as in astronauts' photos
   float hide = cover * .97;                                  // cloud tops stand above the thickest air
   result = vec4(mix(seen * T + L, cloud * pow(T, vec3(.42)) + L * (1. - pow(T, vec3(.45))) / max(1. - T, vec3(1e-4)), hide), 1.);
@@ -617,10 +624,28 @@ float mixNear(float h, vec2 at) {
   vec2 e = smoothstep(vec2(0.), vec2(nearEdge), min(q, 1. - q)); return mix(h, textureLod(near, q, 0.).r, e.x * e.y);
 }
 `;
+/** How much the ground rises from each point to the next one, towards east and towards south, km. */
+export const landClimb = { vertex: QUAD, fragment: `
+out vec4 result; uniform sampler2D lean; uniform vec4 leanRect, span; uniform vec2 size; uniform float strips, lod, km, most;
+void main() {
+  vec2 uv = gl_FragCoord.xy / size, p = leanRect.xy + uv * leanRect.zw, t; if (strips < .5) t = textureLod(lean, p, lod).rg; else { p.y = clamp(p.y, .0005, .9995); t = vec2(textureLod(lean, vec2(p.x, p.y / strips), lod).r, textureLod(lean, vec2(p.x, (p.y + 1.) / strips), lod).r); }
+  t = (t * 255. - 128.) / 127. * most; result = vec4(vec2(-t.x * span.z / size.x * max(cos(span.y - uv.y * span.w), .02), t.y * span.w / size.y) * km, 0., 1.);
+}` };
+/** What those slopes add when a point takes the average of what its four neighbours say. It stays the same from round to round. */
+export const landPush = { vertex: QUAD, fragment: `
+out vec4 result; uniform sampler2D climb; uniform float around;
+void main() {
+  ivec2 i = ivec2(gl_FragCoord.xy), s = textureSize(climb, 0), top = s - 1; bool turn = around > .5; vec2 g = texelFetch(climb, i, 0).rg; float b = 0.;
+  if (turn || i.x > 0) b += texelFetch(climb, ivec2((i.x + s.x - 1) % s.x, i.y), 0).r + g.x;
+  if (turn || i.x < top.x) b -= texelFetch(climb, ivec2((i.x + 1) % s.x, i.y), 0).r + g.x;
+  if (i.y > 0) b += texelFetch(climb, i - ivec2(0, 1), 0).g + g.y;
+  if (i.y < top.y) b -= texelFetch(climb, i + ivec2(0, 1), 0).g + g.y;
+  result = vec4(b * .125, 0., 0., 1.);
+}` };
 /** One step of fitting heights to slopes: each point moves to the average of where its four neighbours say it should be. */
 export const landSettle = { vertex: QUAD, fragment: `
-out vec4 result; uniform sampler2D from, start; uniform vec4 startAs, span; uniform vec2 size; uniform float km, most, around, mode;
-${PI}${LEAN}${NEAR}
+out vec4 result; uniform sampler2D from, start, push; uniform vec4 startAs, span; uniform vec2 size; uniform float around, mode;
+${PI}${NEAR}
 ivec2 within(ivec2 p, ivec2 s, bool turn) { return ivec2(turn ? (p.x + s.x) % s.x : clamp(p.x, 0, s.x - 1), clamp(p.y, 0, s.y - 1)); }
 float at(ivec2 p) { return texelFetch(from, within(p, textureSize(from, 0), around > .5), 0).r; }
 float base(ivec2 p) { vec2 c = floor(texelFetch(start, within(p, textureSize(start, 0), true), 0).rg * 255. + .5); return startAs.x + startAs.y * (c.r * 256. + c.g); }
@@ -628,22 +653,13 @@ float smoothly(vec2 p) {                             // the map of the whole wor
   vec2 s = vec2(textureSize(start, 0)), q = p * s - .5, i = floor(q), f = q - i, f2 = f * f, f3 = f2 * f, w0 = (1. - f) * (1. - f) * (1. - f) / 6., w1 = (4. - 6. * f2 + 3. * f3) / 6., w3 = f3 / 6., w2 = 1. - w0 - w1 - w3, g0 = w0 + w1, g1 = w2 + w3, a = (i - .5 + w1 / g0) / s, b = (i + 1.5 + w3 / g1) / s;
   return g0.y * (g0.x * textureLod(start, a, 0.).r + g1.x * textureLod(start, vec2(b.x, a.y), 0.).r) + g1.y * (g0.x * textureLod(start, vec2(a.x, b.y), 0.).r + g1.x * textureLod(start, b, 0.).r);
 }
-vec2 climb(vec2 px) {                                // how much the ground rises from this point to the next one, towards east and towards south, km
-  vec2 uv = px / size, t = (leanAt(uv).rg * 255. - 128.) / 127. * most; return vec2(-t.x * span.z / size.x * max(cos(span.y - uv.y * span.w), .02), t.y * span.w / size.y) * km;
-}
 void main() {
-  ivec2 i = ivec2(gl_FragCoord.xy), top = ivec2(size) - 1; vec2 px = gl_FragCoord.xy; float h;
+  ivec2 i = ivec2(gl_FragCoord.xy); vec2 px = gl_FragCoord.xy; float h;
   if (mode > 1.5) {
     vec2 uv = px / size, q = vec2((span.x + uv.x * span.z) / (2. * PI) + .5, .5 - (span.y - uv.y * span.w) / PI);
     if (startAs.z > .5) { vec2 p = q * vec2(textureSize(start, 0)) - .5, f = fract(p); ivec2 c = ivec2(floor(p)); h = mix(mix(base(c), base(c + ivec2(1, 0)), f.x), mix(base(c + ivec2(0, 1)), base(c + 1), f.x), f.y); } else h = mixNear(smoothly(q), vec2(span.x + uv.x * span.z, span.y - uv.y * span.w));
   } else if (mode > .5) { ivec2 c = i / 2, s = (i & 1) * 2 - 1; h = (9. * at(c) + 3. * at(c + ivec2(s.x, 0)) + 3. * at(c + ivec2(0, s.y)) + at(c + s)) / 16.; }
-  else {
-    float here = at(i); bool turn = around > .5; vec2 g = climb(px);
-    h = turn || i.x > 0 ? at(i - ivec2(1, 0)) + .5 * (climb(px - vec2(1., 0.)).x + g.x) : here;
-    h += turn || i.x < top.x ? at(i + ivec2(1, 0)) - .5 * (climb(px + vec2(1., 0.)).x + g.x) : here;
-    h += i.y > 0 ? at(i - ivec2(0, 1)) + .5 * (climb(px - vec2(0., 1.)).y + g.y) : here;
-    h += i.y < top.y ? at(i + ivec2(0, 1)) - .5 * (climb(px + vec2(0., 1.)).y + g.y) : here; h *= .25;
-  }
+  else h = .25 * (at(i - ivec2(1, 0)) + at(i + ivec2(1, 0)) + at(i - ivec2(0, 1)) + at(i + ivec2(0, 1))) + texelFetch(push, i, 0).r;
   result = vec4(h, 0., 0., 1.);
 }` };
 
@@ -1254,24 +1270,24 @@ void main() {
 
 // ---------------------------------------------------------------- lens and film
 export const shrink = { vertex: QUAD, fragment: `
-in vec2 vUv; out vec4 result; uniform sampler2D from; uniform vec2 texel; uniform float cap;
-vec3 at(float x, float y) { vec3 c = texture(from, vUv + vec2(x, y) * texel).rgb; return mix(vec3(0.), min(c, cap), greaterThan(c, vec3(0.))); }          // a dot that is not a number would spread, and turn a large part of the picture black
+in vec2 vUv; out vec4 result; uniform sampler2D from; uniform vec2 texel; uniform vec4 part; uniform float cap;
+vec3 at(float x, float y) { vec3 c = texture(from, min(vUv * part.xy + vec2(x, y) * texel, part.zw)).rgb; return mix(vec3(0.), min(c, cap), greaterThan(c, vec3(0.))); }          // a dot that is not a number would spread, and turn a large part of the picture black
 void main() {
   result = vec4((at(0., 0.) * 4. + (at(-1., -1.) + at(1., -1.) + at(-1., 1.) + at(1., 1.)) * 2. + at(-2., 0.) + at(2., 0.) + at(0., -2.) + at(0., 2.)) / 16., 1.);
 }` };
 export const spread = { vertex: QUAD, fragment: `
-in vec2 vUv; out vec4 result; uniform sampler2D from, under; uniform vec2 texel; uniform float mixIn;
-vec3 at(float x, float y) { return texture(from, vUv + vec2(x, y) * texel).rgb; }
+in vec2 vUv; out vec4 result; uniform sampler2D from, under; uniform vec2 texel; uniform vec4 part, underPart; uniform float mixIn;
+vec3 at(float x, float y) { return texture(from, min(vUv * part.xy + vec2(x, y) * texel, part.zw)).rgb; }
 void main() {
   vec3 wide = (at(0., 0.) * 4. + (at(-1., 0.) + at(1., 0.) + at(0., -1.) + at(0., 1.)) * 2. + at(-1., -1.) + at(1., -1.) + at(-1., 1.) + at(1., 1.)) / 16.;
-  result = vec4(mix(texture(under, vUv).rgb, wide, mixIn), 1.);
+  result = vec4(mix(texture(under, min(vUv * underPart.xy, underPart.zw)).rgb, wide, mixIn), 1.);
 }` };
 export const develop = { vertex: QUAD, fragment: `
-in vec2 vUv; out vec4 result; uniform sampler2D scene, bloom; uniform float exposure, bloomMix, seed;
+in vec2 vUv; out vec4 result; uniform sampler2D scene, bloom; uniform float exposure, bloomMix, seed; uniform vec4 part, bloomPart;
 ${PI}
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 void main() {
-  vec3 c = mix(texture(scene, vUv).rgb, texture(bloom, vUv).rgb, bloomMix) * exposure;
+  vec3 c = mix(texture(scene, min(vUv * part.xy, part.zw)).rgb, texture(bloom, min(vUv * bloomPart.xy, bloomPart.zw)).rgb, bloomMix) * exposure;
   c = mix(vec3(0.), c, greaterThan(c, vec3(0.))); float l = lum(c); c *= pow(max(l, 1e-5) / .42, .16);          // a touch more contrast, as pictures on black need
   float peak = max(c.r, max(c.g, c.b)), start = .72;                            // keep colours true, roll the brightest off gently
   if (peak > start) { float d = 1. - start, now = 1. - d * d / (peak + d - start); c *= now / peak; c = mix(vec3(now), c, 1. / (.12 * (peak - now) + 1.)); }

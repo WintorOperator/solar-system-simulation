@@ -125,7 +125,7 @@ export function dialogs({ go, showEvent, clock, options, setOption, sound, graph
   const settings = sheet('settings', 'Graphics & sound', body => {
     const piece = tune(), music = toggle('Music', 'Three quiet pieces by Kevin MacLeod.', sound.music, v => sound.setMusic(v)), effects = toggle('Sound effects', 'For eclipses, storms, quakes and buttons.', sound.effects, v => sound.setEffects(v)), mute = toggle('Mute everything', null, sound.muted, v => sound.setMuted(v)), named = sound.onchange;
     sound.onchange = () => { named(); music.querySelector('input').checked = sound.music; effects.querySelector('input').checked = sound.effects; mute.querySelector('input').checked = sound.muted; piece.hidden = !sound.music; }; const away = offline();
-    body.replaceChildren(finely(), el('h3', { text: 'Sound' }), mute, music, piece, effects, ...(away.length ? [el('h3', { text: 'Without internet' }), ...away] : []));
+    body.replaceChildren(finely(), toggle('Show FPS', 'Pictures drawn per second, in the top left corner.', graphics.fps, v => graphics.count(v)), el('h3', { text: 'Sound' }), mute, music, piece, effects, ...(away.length ? [el('h3', { text: 'Without internet' }), ...away] : []));
   });
 
   // the layers slide in from the side and stay while you look around, so that every change can be seen at once

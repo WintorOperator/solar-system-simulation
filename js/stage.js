@@ -295,7 +295,7 @@ export class Stage {
   /** Whatever the graphics level changes about a globe. */
   #finish(b, look, base) {
     const { how } = this, layers = this.#layers(look.layers), id = layers.find(l => l.slot === 'slopes')?.folder, facts = this.index[id], defines = { ...base }; let land = null;
-    if (defines.AIR) defines.STEPS = how.air; if (how.plain) defines.PLAIN = 1; if (how.near && defines.RINGS) defines.RINGLIGHT = 1; if (how.thick && defines.EARTH) Object.assign(defines, { THICK: 1, BEAMS: 1, BANKSTEPS: 22 }); if (how.still) defines.KEEN = 1;
+    if (defines.AIR) defines.STEPS = how.air; if (how.plain) defines.PLAIN = 1; if (how.near && defines.RINGS) defines.RINGLIGHT = 1; if (how.still) defines.KEEN = 1;
     if (how.land && facts?.h) { defines.LAND = 1; land = this.lands[id] ??= new Land(this.renderer, this.tiles, id, facts, { km: b.R, polar: b.radii[2] / b.R, level: !!b.info.level, strips: strips(facts), onheights: () => this.onlife?.() }); if (!land.places && this.index[id].deep) land.setPlaces(this.places[id], this.index[id].deep); }
     const far = how.far && this.fars[b.as] && look.layers[0].folder === b.as ? this.fars[b.as] : null; far?.begin(); if (land) land.far = far;
     return { layers, defines, land, far, grid: how.grid, deepest: (b.R > 2000 ? 6 : 5) + (land && how.finest ? 1 : 0), thrifty: this.thrifty && !land };
@@ -338,7 +338,7 @@ export class Stage {
     b.uniforms = u; b.globe = new Globe({ tiles: this.tiles, shape: b.shape, shared: u, ...this.#finish(b, look, defines) }); b.group.add(b.globe.group);
     b.shell = null; if ((airy || b.info.haze) && hasAir(b.as)) {
       const s = { ...b.air, reach: u.reach, slice: u.slice, eye: u.eye, sun: u.sun, squash: u.squash, airGlow: { value: b.info.haze ? 5 : 1 } }, g = new THREE.SphereGeometry(1, 96, 48); g.rotateX(Math.PI / 2); g.scale(1, 1, b.radii[2] / b.R); const k = (1 + airTop(b.as)) * 1.004; g.scale(k, k, k);
-      b.shell = new THREE.Mesh(g, material(glsl.shell, s, { ...TRAIL_BLEND, side: THREE.BackSide, defines: { STEPS: this.how.shell } })); b.shell.frustumCulled = false; b.shell.matrixAutoUpdate = false; b.globe.group.add(b.shell);
+      b.shell = new THREE.Mesh(g, material(glsl.shell, s, { ...TRAIL_BLEND, side: THREE.BackSide, depthTest: true, defines: { STEPS: this.how.shell } })); b.shell.frustumCulled = false; b.shell.matrixAutoUpdate = false; b.globe.group.add(b.shell);
     }
     (b.kept ??= {})[look.layers[0].folder] = { uniforms: u, globe: b.globe, shell: b.shell, built: look, defines };
   }
@@ -418,9 +418,9 @@ export class Stage {
     // the edges of the view, in the globe's own frame, decide which patches are worth drawing
     const { f, width: W, height: H, shift, right, up, back } = cam, edge = (v, q, sign) => { const w = [sign * v[0] - back[0] * q, sign * v[1] - back[1] * q, sign * v[2] - back[2] * q], l = len(w), p = [(M[0] * w[0] + M[1] * w[1] + M[2] * w[2]) / l, (M[3] * w[0] + M[4] * w[1] + M[5] * w[2]) / l, (M[6] * w[0] + M[7] * w[1] + M[8] * w[2]) / l]; return [...p, -(p[0] * eye[0] + p[1] * eye[1] + p[2] * eye[2])]; };
     const planes = [edge(right, (W / 2 + shift[0]) / f, 1), edge(right, (W / 2 - shift[0]) / f, -1), edge(up, (H / 2 - shift[1]) / f, 1), edge(up, (H / 2 + shift[1]) / f, -1)];
-    b.globe.update(eye, planes, F * (this.sharpness ?? 1), now, b.px < 90, sun); for (const p of b.globe.shown) p.mesh.renderOrder = i * 10 + 2;
-    if (b.globe.land) { const p = [...b.globe.shown].filter(q => q.L); if (p.length && b.globe.land.serve(p, sun, size0, now, { fine: this.how.land, most: this.how.pace, fancy: this.how.glow, veiled: b.as === 'venus' })) this.restless = true; }
-    if (b.shell) { b.shell.renderOrder = i * 10; b.shell.visible = !b.under && b.px > 14; }
+    b.globe.update(eye, planes, f * this.picture.full * (this.sharpness ?? 1), now, b.px < 90, sun, this.resting); for (const p of b.globe.shown) p.mesh.renderOrder = i * 10 + 2 + p.rank * .01;          // the nearest first, so that nothing behind it has to be coloured in
+    if (b.globe.land) { const p = [...b.globe.shown].filter(q => q.L); if ((p.length || b.globe.needs.length) && b.globe.land.serve(p, b.globe.needs, sun, size0, now, { fine: this.how.land, budget: this.how.work * (this.resting ? 4 : (b.globe.behind ? 2 : 1) * Math.min(1, this.picture.quality)), fancy: this.how.glow, veiled: b.as === 'venus' })) this.restless = true; }
+    if (b.shell) { b.shell.renderOrder = i * 10 + 2.95; b.shell.visible = !b.under && b.px > 14 && !this.#covers(eye, b); }                    // after the ground, so that only what stands up past its edge is worked out
     if (b.name === 'earth' && !b.guest && this.storms) { if (!u.whirlMap.value) { const map = this.tiles.get('clouds/storms.webp', 20, { colour: false, keep: true, single: true }); if (map) u.whirlMap.value = map; } this.storms.update(b, this.t, this.rate, { on: this.options.storms !== false && b.px > 60, film: this.weather?.real && u.film.value > 0 && this.cloudy, order: i * 10 + 3, high: Math.max(100, b.dist - b.R), ex, dpr: this.picture.dpr }); }
     if (b.name === 'earth' && !b.guest && this.nature) this.nature.update(b, this.t, this.rate, now / 1000, { on: this.options.nature !== false && b.px > 40, order: i * 10 + 3, ex, f: F, blend: TRAIL_BLEND });
     if (b.name !== 'earth' && !b.guest && this.elsewhere) this.elsewhere.update(b, this.t, this.rate, now / 1000, { on: this.options.nature !== false && b.px > 40, order: i * 10 + 3, ex, f: F, blend: TRAIL_BLEND, add: ADD, fluff: this.fluff ?? this.tiles.blank });
@@ -430,6 +430,12 @@ export class Stage {
       if (!b.ringMesh) { const r = b.rings.uniforms; b.ringMesh = new THREE.Mesh(b.rings.geometry, material(glsl.ring, { ...r, reach: u.reach, slice: u.slice, eye: u.eye, sun: u.sun, squash: u.squash, sunSize: u.sunSize, shades: u.shades, shade: u.shade, shadeAir: u.shadeAir }, { ...TRAIL_BLEND, side: THREE.DoubleSide, depthTest: true })); b.ringMesh.frustumCulled = false; b.ringMesh.matrixAutoUpdate = false; b.group.add(b.ringMesh); b.ringBase = r.ringGain.value; }
       b.rings.uniforms.ringGain.value = b.ringBase * auto; b.ringMesh.renderOrder = i * 10 + 5;
     }
+  }
+
+  /** Does the ground of this world fill the whole view, right into the corners? */
+  #covers(eye, b) {
+    const { f, width: W, height: H, shift, right, up, back } = this.cam, M = b.M, far = eye[0] ** 2 + eye[1] ** 2 + eye[2] ** 2; if (far > 9) return false;
+    for (const x of [-W / 2 - shift[0], W / 2 - shift[0]]) for (const y of [-H / 2 + shift[1], H / 2 + shift[1]]) { const d = [0, 1, 2].map(k => right[k] * x + up[k] * y - back[k] * f), l = len(d), q = [0, 3, 6].map(k => (M[k] * d[0] + M[k + 1] * d[1] + M[k + 2] * d[2]) / l), t = dot(q, eye); if (t >= 0 || far - t * t > .975) return false; } return true;
   }
 
   /** Other worlds standing between this one and the Sun. */
@@ -446,14 +452,22 @@ export class Stage {
       for (const k of [[0, 0, 0], e, w, e.map(x => -x), w.map(x => -x)]) { let l = 1; for (let i = 0; i < n; i++) { const [, c, v] = found[i], p = [v[0] - k[0], v[1] - k[1], v[2] - k[2]], d = len(p); l *= 1 - covered(size, c.mean / d, Math.acos(clamp(dot(p, b.sun) / d, -1, 1))); } sum += l / 5; } b.light = sum; }
   }
 
+  /** Clouds with real depth are a long program, so it is only made when clouds stay on the way down, and in the background. */
+  #thicken(globe) {
+    if (globe.defines.THICK || globe.thickening) return; const more = { THICK: 1, BEAMS: 1, BANKSTEPS: 22 }, first = [...globe.built][0]; if (!first || !this.picture.main) return; globe.thickening = true;
+    const { mesh } = first, trial = new THREE.Mesh(mesh.geometry, material(glsl.surface, mesh.material.uniforms, { defines: { ...globe.defines, ...more }, depthTest: true, depthWrite: true })), stand = new THREE.Scene().add(trial), was = this.renderer.getRenderTarget(); this.renderer.setRenderTarget(this.picture.main); const done = this.renderer.compileAsync(stand, this.picture.camera); this.renderer.setRenderTarget(was);
+    done.catch(() => {}).then(() => { globe.thickening = false; if (this.how.thick && globe.built.size) globe.redefine(more); setTimeout(() => trial.material.dispose(), 3e3); this.onlife?.(); });
+  }
+
   #seasons(q, u) {
     const T = this.tiles, year = 2000 + this.t / 365.2425, m = ((((year % 1) + 1) % 1) * 12 - .5 + 12) % 12, i = Math.floor(m), file = k => { k = (k % 12) + 1; return k === 7 ? 'earth/c0.webp' : `earth/m${String(k).padStart(2, '0')}.webp`; }, get = (p, w) => T.get(p, w, { wrap: true });
     const j = get('earth/c0.webp', 40), a = get(file(i), 20), b = get(file(i + 1), 12); u.monthMix.value = b ? m - i : 0; if (j && (a || b)) { u.july.value = j; u.monthA.value = a ?? b; u.monthB.value = b ?? a; u.seasons.value = 1; } else { u.seasons.value = 0; u.july.value = u.monthA.value = u.monthB.value = T.blank; }
     const high = q.dist - q.R, mode = this.options.clouds, on = this.cloudy = mode === 'always' || mode === 'real' && !!this.weather?.covers(this.t);         // real: only on dates with satellite pictures
-    const deep = this.how.thick ? 1 - smooth(4500, 9000, high) : 0, thin = this.options.stay || this.keepClouds && deep > .9 ? 1 : this.keepClouds ? .22 + .78 * smooth(Math.log(1100), Math.log(5200), Math.log(Math.max(high, 1))) : smooth(Math.log(5200), Math.log(17000), Math.log(Math.max(high, 1)));   // clouds clear on the way down, to show the ground, unless you are following a storm or want them to stay
+    const near = this.how.thick && (this.options.stay || this.keepClouds); if (near) this.#thicken(q.globe); const deep = near && q.globe.defines.THICK ? 1 - smooth(4500, 9000, high) : 0, thin = this.options.stay || this.keepClouds && deep > .9 ? 1 : this.keepClouds ? .22 + .78 * smooth(Math.log(1100), Math.log(5200), Math.log(Math.max(high, 1))) : smooth(Math.log(5200), Math.log(17000), Math.log(Math.max(high, 1)));   // clouds clear on the way down, to show the ground, unless you are following a storm or want them to stay
     if (this.weather && on) { this.weather.update(this.t, this.rate); if (this.weather.on) { u.weather.value = this.weather.target.texture; u.fluff.value = this.fluff; u.film.value = Math.min(1, u.film.value + .06); u.fine.value = 1 - smooth(7000, 22000, high); u.deep.value = deep; } }
     q.globe.still = u.film.value > .99 || !on && u.cloudsOn.value < .01 ? 'clouds' : null;               // the still picture of clouds is only for browsers that cannot play the film
-    u.cloudsOn.value += ((on ? thin : 0) - u.cloudsOn.value) * .18; const lit = clamp((year - 1880) / 136, 0, 1); u.lampsOn.value = this.options.lamps ? lit ** 1.7 * .9 : 0;   // street lighting spreads after 1880
+    { const aim = on ? thin : 0, gap = aim - u.cloudsOn.value; u.cloudsOn.value = Math.abs(gap) < .004 ? aim : u.cloudsOn.value + gap * .18; if (!u.cloudsOn.value) u.deep.value = 0; }                    // clouds that have faded away cost nothing any more
+     const lit = clamp((year - 1880) / 136, 0, 1); u.lampsOn.value = this.options.lamps ? lit ** 1.7 * .9 : 0;   // street lighting spreads after 1880
   }
 
   /** Jupiter wears the Hubble map taken nearest to the date: one a year or so from 2015. */

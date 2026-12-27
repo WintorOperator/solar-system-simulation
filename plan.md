@@ -70,7 +70,7 @@ It is for families, curious people and anyone learning about space.
 ### Panels
 
 - **Layers** slides in from the side and stays while you look around, so every change shows at once: distances and sizes, names and lines, everything about the Earth, and everything in space.
-- **Graphics & sound** holds the graphics slider, music, sound effects and the switch for use without internet.
+- **Graphics & sound** holds the graphics slider, a switch that shows FPS (pictures drawn per second) in the top left corner, music, sound effects and the switch for use without internet.
 - **The loudspeaker** at the top right turns all sound off and on, and so does the M key.
 - On a phone the facts and the layers take turns. On a computer they can be open side by side.
 
@@ -279,9 +279,20 @@ Civil clocks follow Earth's uneven spin. The gap (delta T) comes from Stephenson
   - The curtains are drawn, because nobody records their shapes. They are thin folded sheets, added up exactly along each line of sight, so that they stay sharp with few steps.
   - They sway, ripple and shimmer on the page's clock, at the speed of real ones: folds drift at some hundred metres a second, rays run along at a few kilometres a second, faster in storms. When time runs faster they speed up too, to 40 times at most. For people who ask their device for calm movement they hold still.
 
+### Keeping it fast
+
+Everything here serves one aim: the closer you come, the less may be wasted, and no single picture may have much more to do than the others.
+
+- **Squares of ground** (`js/globe.js`): a square gives way to its four quarters only when all of those in view are complete, with colours, hills and shadows. Until then it stays, so nothing pops up flat. After a sudden jump, coarser squares at every third level come first, as stepping stones, and the ground sharpens in a few steps. At most two new ones are made per picture while moving, the nearest first. Meshes are used again for one square after another, and all squares share their triangles. Where triangles would be tiny, every second or fourth point is enough, because each dot on an edge between two triangles is coloured in twice.
+- **Heights and shadows** (`js/land.js`) are worked out in steps with a fixed budget per picture (`work` in `js/graphics.js`): 10 million looks at a map on High, 40 million on Best, four times that at rest. On the first visit to a world its ground shows before any heights are ready. Its corners then come from one small map, or there would be cliffs between squares, and all of it rises at the same moment.
+- **Clouds and air** cost nothing where they can't be seen. Clouds that fade away end at exactly 0. The rim of air is drawn after the ground, only where it stands out past it. Six steps through the air down to the ground are within 1 of 255 of six hundred. 3D clouds are a program of their own, made in the background when somebody keeps clouds on close up or follows a storm.
+- **Maps** go to the graphics chip in pieces, about a million dots per picture. What has been passed on the way is dropped.
+- **Fewer dots while moving** (`Picture.fit` and `pace` in `js/render.js`): there is always room for every screen dot, but a picture may use only a corner of it, and the last step stretches it. That costs nothing, so it follows the device within a third of a second. If fewer dots don't help, it goes back. At rest every dot is drawn again.
+- **FPS** counts how often per second the picture is brought up to date. At rest nothing is drawn again when nothing has changed, and that counts as being on time.
+
 ### Automatic graphics
 
-The page gives the graphics chip a fixed piece of work, half a billion looks at a picture, and times it. Over 260 ms means Low. Over 60 ms (45 on a phone or tablet) means Medium. Over 9 ms, or any phone or tablet, means High. Anything faster means Best. If movement is still jerky after lowering the number of dots, it goes down one setting.
+The page gives the graphics chip a fixed piece of work, half a billion looks at a picture, and times it. Over 260 ms means Low. Over 60 ms (45 on a phone or tablet) means Medium. Over 9 ms, or any phone or tablet, means High. Anything faster means Best. If movement is still jerky after lowering the number of dots, it goes down one setting. After a change that makes drawing much faster or slower, raise `TRIED` in `js/graphics.js`, so that every device is measured once more.
 
 ### Black holes
 
@@ -421,6 +432,7 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 
 16. **Facts read aloud.** Done. Read aloud on the card of facts uses the device's own voice (`js/speech.js`), sentence by sentence, because some browsers fall silent after 15 seconds. Units are written out before they are spoken, the music goes far down meanwhile, and closing the card, muting or leaving the page stops it. Browsers inside other apps may have no voice: then there is no button, or the card says so.
 17. **Controls without walls.** Done. Turning is endless and even, close-ups fly level over mountains, and every gesture and key was measured and smoothed.
+18. **Fast close-ups.** Zooming onto Earth, the Moon, Mars and the others no longer stutters: see "Keeping it fast". A switch shows FPS. On the way down to the Alps on High the processor needed 82 ms for a typical picture and up to 217 before, and 5 and up to 27 after. Drawing Earth from 1,500 km takes a sixth of the work on High, and a fortieth on Best.
 
 ### Later
 
@@ -455,6 +467,7 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 - One panel for everything is too much, too. Sound has to be one click away, layers beside the picture, and graphics on their own.
 - Zooming that is too gentle feels broken. So does a camera that leans by itself while zooming in.
 - **A drag that comes to a stop, wobbles or runs away breaks the spell.** Turning has to go on for ever in every direction. Sideways must never climb or sink, up and down must never drift.
+- Pictures that come slower the closer you zoom in are jarring. Speed up close matters more than the last bit of sharpness while moving.
 - A swipe must never invert. In the wide view the far half of the plate of orbits moves the other way, so sideways drags there have to follow the half that was grabbed. Up and down stay the same everywhere.
 - Clouds that never move look wrong. Better none than made-up ones.
 - A telescope that floats in black space is not immersive. It has to stand somewhere, under a sky.
@@ -478,7 +491,9 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 - A picture that has been handed to the graphics chip and closed reports a width of 0. Remember the width yourself.
 - In GLSL, `cast` and `out` are reserved words, `smoothstep` needs its edges in rising order, and a uniform must have the same type in the vertex and the fragment part.
 - Each of two fingers reports its own move. Wait for both before deciding whether they lean or pinch the view.
-- Changing the size of the drawing wipes the screen. Done after a picture, it shows as a black flash, and it happened whenever the page changed its sharpness to keep movement smooth. `picture.resize` therefore only notes the new size, and `picture.fit` applies it right before the next picture.
+- What nobody sees can still cost everything. Clouds that faded by a share of what was left never reached 0, so 3D clouds were worked out for every dot all the way down to the ground, forty times the work of the rest.
+- A function that hands back a small list for every point of a mesh is slow: 13,000 lists per square. Fill the whole mesh in one go.
+- Changing the size of the drawing wipes the screen. Done after a picture, it shows as a black flash, and it happened whenever the page changed its sharpness to keep movement smooth. `picture.resize` therefore only notes the new size, and `picture.fit` applies it right before the next picture. Since then sharpness changes without any change of size.
 - Keeping the grabbed spot exactly under the pointer throws the view about near the edge of the globe and near the poles. So a sideways drag only turns the globe and an upright one only tips it.
 - Working out a turn from where the pointer is, instead of how far it moved, runs into a wall past the edge of the globe. So does counting in latitude, at the poles.
 - A camera whose height follows the ground under the middle of the picture bobs up and down over every ridge.
@@ -493,6 +508,7 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 ### Testing
 
 - Controls can be tested at full speed without a graphics card: put `solar.picture.draw = () => {}` in the page first. Measure what a hand would feel: does it go on, at an even speed, only the way it is dragged, and does the ground stay under the pointer? Old faults only showed in long drags, at the poles, on worlds with rings and over mountains.
+- Speed without a graphics card: time the processor's work per picture during a zoom, and count how many looks at a map each picture asks of the graphics chip. Times of drawing in software only serve to compare before and after. Paint the ground white and count dots that aren't, to find gaps while moving.
 - Use it as a person would: taps, drags, pinches, wheel, keys, dates, events and links, at 360, 412 and 1280 px wide, on every graphics setting.
 - Look at pictures of every world, near and far, by day and by night, and on dates with famous events (28 August 2005 for Katrina, 24 October 2014 for sunspots, 2 August 2027 for a total eclipse).
 - Compare numbers with JPL's own after every change to the astronomy.
