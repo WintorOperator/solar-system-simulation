@@ -274,8 +274,8 @@ export class View {
   /** Turn the picture clockwise by this angle. What is upright on the screen turns with it. */
   twist(a) { const s = dot(this.#upright(), this.#axes().n); this.heading -= a; this.straighten = 0; this.moved = 1; const { n, h } = this.#axes(); this.poise = { axis: raised(h, n, s), loose: false }; }
   lean(a) {
-    if (this.sky) return; const top = this.steepest(); this.tilt = clamp(this.tilt, 0, top); this.straighten = 0; this.moved = 1; if (a < 0) { const p = Math.max(0, this.pitch + a); a += this.pitch - p; this.pitch = p; if (p) return; }
-    const t = this.pitch ? this.tilt : clamp(this.tilt + a, 0, top); a += this.tilt - t; this.tilt = t; if (a > 0) { this.pitch += a; this.pitch -= Math.max(0, this.#rig.a - Math.PI); }                    // first round the spot in the middle, as far as that goes, then the head turns on, until it looks straight up
+    if (this.sky) return; const top = this.steepest(); this.tilt = clamp(this.tilt, 0, top); this.straighten = 0; this.moved = 1; if (a < 0) { const p = this.pitch + a > 1e-9 ? this.pitch + a : 0; a += this.pitch - p; this.pitch = p; if (p) return; }
+    const t = this.pitch ? this.tilt : clamp(this.tilt + a, 0, top); a += this.tilt - t; this.tilt = t; if (a > 1e-9) { this.pitch += a; this.pitch -= Math.max(0, this.#rig.a - Math.PI); }                    // first round the spot in the middle, as far as that goes, then the head turns on, until it looks straight up
   }
   /** Upright again: north up, straight down. */
   level() { if (this.sky) { this.lookAgain(); return; } this.spin = null; this.looking = false; if (this.goal) this.goal.at = null; this.straighten = { t: 0, to: 0, left: wrap(this.heading), tilt: true, pace: 7 - 2.5 * Math.max(Math.abs(wrap(this.heading)), Math.abs(this.pitch)) / Math.PI }; this.moved = 1; }
