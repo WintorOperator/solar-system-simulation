@@ -469,7 +469,7 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 - Zooming that is too gentle feels broken. So does a camera that leans by itself while zooming in.
 - **A drag that comes to a stop, wobbles or runs away breaks the spell.** Turning has to go on for ever in every direction. Sideways must never climb or sink, up and down must never drift.
 - Pictures that come slower the closer you zoom in are jarring. Speed up close matters more than the last bit of sharpness while moving.
-- A swipe must never invert. In the wide view the far half of the plate of orbits moves the other way, so sideways drags there have to follow the half that was grabbed. Up and down stay the same everywhere.
+- A swipe must never invert. The same swipe has to turn the view the same way wherever it begins. For a while a swipe that began on the far half of the orbits turned the wide view the other way, to follow the half under the finger. That felt broken: "Rotation is also sometimes inverted." Opening a panel moves the Sun on the screen, so the same spot could change halves.
 - Clouds that never move look wrong. Better none than made-up ones.
 - A telescope that floats in black space is not immersive. It has to stand somewhere, under a sky.
 - Auroras every single night look wrong, even if a faint ring is really there. Keep quiet nights faint, and as eyes see them, not cameras.
