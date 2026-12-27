@@ -6,9 +6,9 @@ html, body { height: 100%; background: #000; overflow: hidden; overscroll-behavi
 body { color: var(--ink); font: 400 15px/1.45 var(--ui); font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }
 button, input, select { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; min-height: 44px; }
-button:focus-visible, a:focus-visible, input:focus-visible, canvas:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:focus-visible, a:focus-visible, input:focus-visible, #ruler:focus-visible, #sky.tabbed:focus, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 a { color: inherit; text-underline-offset: 3px; }
-#sky { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline-offset: -3px; cursor: grab; } #sky.held { cursor: grabbing !important; }
+#sky { outline: none; position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline-offset: -3px; cursor: grab; } #sky.held { cursor: grabbing !important; }
 #outlines { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; } #outlines .under { stroke: rgba(0, 0, 0, .5); stroke-width: 4; } #outlines .over { stroke: var(--ink); stroke-width: 1.500; } #outlines .orbit .over { stroke-dasharray: 5 5; } #outlines .dot .over { fill: var(--ink); stroke: none; }
 #labels { position: fixed; inset: 0; overflow: hidden; pointer-events: none; contain: strict; }
 #labels span { position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform, opacity; opacity: 0; transition: opacity .28s; text-shadow: 0 0 1px #000, 0 0 3px #000, 0 0 4px #000, 0 0 10px rgba(0, 0, 0, .9); font: italic 500 15px/1.1 var(--book); }
