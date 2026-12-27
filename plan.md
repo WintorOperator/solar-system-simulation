@@ -470,7 +470,8 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 - Zooming that is too gentle feels broken. So does a camera that leans by itself while zooming in.
 - **A drag that comes to a stop, wobbles or runs away breaks the spell.** Turning has to go on for ever in every direction. Sideways must never climb or sink, up and down must never drift.
 - Pictures that come slower the closer you zoom in are jarring. Speed up close matters more than the last bit of sharpness while moving.
-- A swipe must never invert. The same swipe has to turn the view the same way wherever it begins. For a while a swipe that began on the far half of the orbits turned the wide view the other way, to follow the half under the finger. That felt broken: "Rotation is also sometimes inverted." Opening a panel moves the Sun on the screen, so the same spot could change halves.
+- A swipe must never invert. The same swipe has to turn the view the same way wherever it begins. For a while a swipe that began on the far half of the orbits turned the wide view the other way, to follow the half under the finger. That felt broken: "Rotation is also sometimes inverted."
+- Opening facts, layers or any other panel never moves the picture. They lie on top of it, and only names keep clear of them. The picture used to slide into the space that was left; the owner did not want that. So on a phone a tall card can cover the world it is about.
 - Every satellite that is drawn has a name, for as long as there is room. Where there is none, pointing at the dot or tapping it brings the name up. A limit on the number of names leaves dots that nobody can explain.
 - Clouds that never move look wrong. Better none than made-up ones.
 - A telescope that floats in black space is not immersive. It has to stand somewhere, under a sky.
