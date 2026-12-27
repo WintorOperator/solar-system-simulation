@@ -92,7 +92,7 @@ export class View {
     return b.own && !alone ? Math.max(need(b), need(b.own)) : need(b);
   }
 
-  /** How far the camera leans from straight above, by moving round the spot it looks at. It never leans by itself, and from far out there is no horizon to lean towards. Beyond that it turns its head (pitch): over the horizon, up to the stars and all the way round, without an end. */
+  /** How far the camera leans from straight above, by moving round the spot it looks at. It never leans by itself, and from far out there is no horizon to lean towards. Beyond that it turns its head (pitch), over the horizon and on to straight up, away from the world. The other end is looking straight down on it. */
   steepest(s = this) { return this.body(s.focus).type === 'craft' ? 0 : 80 * RAD * (1 - smooth(2, 12, s.range / this.body(s.focus).R)); }
   leaning(s = this) { return clamp(s.tilt, 0, this.steepest(s)); }
 
@@ -274,8 +274,8 @@ export class View {
   /** Turn the picture clockwise by this angle. What is upright on the screen turns with it. */
   twist(a) { const s = dot(this.#upright(), this.#axes().n); this.heading -= a; this.straighten = 0; this.moved = 1; const { n, h } = this.#axes(); this.poise = { axis: raised(h, n, s), loose: false }; }
   lean(a) {
-    if (this.sky) return; const top = this.steepest(); this.tilt = clamp(this.tilt, 0, top); this.straighten = 0; this.moved = 1; if (this.pitch * a < 0) { if (Math.abs(a) < Math.abs(this.pitch)) { this.pitch += a; return; } a += this.pitch; this.pitch = 0; }
-    if (!this.pitch) { const t = clamp(this.tilt + a, 0, top); a += this.tilt - t; this.tilt = t; } this.pitch = Math.abs(this.pitch + a) < 1e-9 ? 0 : wrap(this.pitch + a);                    // first round the spot in the middle, as far as that goes, then the head turns on
+    if (this.sky) return; const top = this.steepest(); this.tilt = clamp(this.tilt, 0, top); this.straighten = 0; this.moved = 1; if (a < 0) { const p = Math.max(0, this.pitch + a); a += this.pitch - p; this.pitch = p; if (p) return; }
+    const t = this.pitch ? this.tilt : clamp(this.tilt + a, 0, top); a += this.tilt - t; this.tilt = t; if (a > 0) { this.pitch += a; this.pitch -= Math.max(0, this.#rig.a - Math.PI); }                    // first round the spot in the middle, as far as that goes, then the head turns on, until it looks straight up
   }
   /** Upright again: north up, straight down. */
   level() { if (this.sky) { this.lookAgain(); return; } this.spin = null; this.looking = false; if (this.goal) this.goal.at = null; this.straighten = { t: 0, to: 0, left: wrap(this.heading), tilt: true, pace: 7 - 2.5 * Math.max(Math.abs(wrap(this.heading)), Math.abs(this.pitch)) / Math.PI }; this.moved = 1; }
@@ -294,7 +294,7 @@ export class View {
   /** Something else takes the place of the world in the middle: the camera stays at the same spot in space and keeps looking the same way, whatever the size and the axis of the newcomer. */
   stay(change) {
     if (this.sky || this.flight) { change(); return; } const { C, right, back } = this.pose(this); change(); const b = this.body(), l = len(C), n = mul(C, 1 / l), h = cross(n, right), F = still(b), turned1 = Math.atan2(-dot(back, h), dot(back, n));
-    [this.lat, this.lon, this.heading] = placed(into(F, n), into(F, h)); Object.assign(this, { frame: 'space', range: Math.max(l - this.#shape(b, n), this.closest(this.focus)), tilt: 0, pitch: Math.abs(turned1) < 1e-6 ? 0 : turned1, goal: null, spin: null, held: null, poise: null, high: null, landed: false, lift: 0, tread: 0, straighten: 0, drift: 0, moved: 1 });
+    [this.lat, this.lon, this.heading] = placed(into(F, n), into(F, h)); Object.assign(this, { frame: 'space', range: Math.max(l - this.#shape(b, n), this.closest(this.focus)), tilt: 0, pitch: turned1 > 1e-6 ? turned1 : 0, goal: null, spin: null, held: null, poise: null, high: null, landed: false, lift: 0, tread: 0, straighten: 0, drift: 0, moved: 1 });
   }
   /** Zooming out past the size of its orbit, a moon or a spacecraft gives way to its planet, and a planet to the Sun. */
   #letGo() {

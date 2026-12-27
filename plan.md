@@ -55,7 +55,7 @@ It is for families, curious people and anyone learning about space.
 - Over mountains the camera keeps its height during a drag, like an aeroplane, and the very slope you take hold of stays under the finger.
 - Dragging and zooming also work while the camera is flying somewhere.
 - Zooming goes towards the pointer, or to the spot between two fingers. One click of a mouse wheel is a clear step.
-- The camera never leans by itself. Slide two fingers up or down together, or hold Shift and drag, or drag with the right mouse button, to lean it. That never comes to an end: past the horizon the camera turns its head on, up to the stars and all the way round. Once the world it circles is out of sight, a drag looks around instead, and the sky follows the pointer.
+- The camera never leans by itself. Slide two fingers up or down together, or hold Shift and drag, or drag with the right mouse button, to lean it. It goes from looking straight down on the world, past the horizon, to looking straight up. There it stops at both ends: without them (tried for a day) people lose which way is up. Once the world it circles is out of sight, a drag looks around instead, and the sky follows the pointer.
 - With one thumb: tap twice, keep the thumb down and slide, to zoom.
 - Keys: arrows turn, with Shift they lean and twist. + and − (or Page Up and Page Down) zoom, one step a press or steadily while held. N puts north at the top, the space bar pauses, M mutes, Esc goes back. They work whatever was clicked last.
 - The compass is always there. It brings the camera back to the world it circles, in the middle of the picture, with north at the top.
@@ -236,7 +236,7 @@ Civil clocks follow Earth's uneven spin. The gap (delta T) comes from Stephenson
 ### The camera
 
 - Closest approach depends on how sharp the maps are, about 100 km above the Moon on Best. It goes by the maps a world will get, not by what has loaded: links to close-ups once opened too far away because of that.
-- It moves round the spot it looks at up to 80 degrees close to the ground, less from farther out, and not at all from beyond about 12 radii. Whatever is leant beyond that turns the camera itself (`pitch` in `js/view.js`), without an end.
+- It moves round the spot it looks at up to 80 degrees close to the ground, less from farther out, and not at all from beyond about 12 radii. Whatever is leant beyond that turns the camera itself (`pitch` in `js/view.js`), up to straight up.
 - One wheel click changes the distance by a factor of 1.75. Touchpads and pinches are followed directly.
 - Zooming in: a world within 28 px of the pointer, or 34 px of the middle of two fingers, takes over. Zooming out: a planet gives way to the Sun at 1.3 times its distance from the Sun, a moon to its planet at 2.6 times the size of its orbit.
 - Flights use the smooth path of van Wijk and Nuij 2003.
