@@ -1,8 +1,8 @@
 // The cards and dialogs: facts about a world, dates, events, view options, sources.
 import { WORLDS } from './worlds.js';
-import { PARENT, PLANETS, MOONS_OF, AU, position, orientation, radii, gm, orbitPeriod, isEstimate, LIGHT } from './ephemeris.js';
-import { describe, julianDate, fromCivilJD, daysInMonth, zoneOffset, firstTime, lastTime, MONTHS, FIRST_YEAR, LAST_YEAR } from './time.js';
-import { KINDS, upcoming, loadEvents, flightsOf } from './events.js';
+import { loadCentury, ready, PARENT, PLANETS, MOONS_OF, AU, position, orientation, radii, gm, orbitPeriod, isEstimate, LIGHT } from './ephemeris.js';
+import { describe, calendar, civilJD, julianDate, fromCivilJD, daysInMonth, zoneOffset, firstTime, lastTime, MONTHS, FIRST_YEAR, LAST_YEAR } from './time.js';
+import { KINDS, between, loadEvents, flightsOf } from './events.js';
 import { LEVELS, SAID } from './graphics.js';
 import { reader } from './speech.js';
 import { GROUPS, choices, guestOf, meanRadius, widthWords, the, start } from './swaps.js';
@@ -95,19 +95,38 @@ export function dialogs({ go, showEvent, clock, options, setOption, sound, graph
     body.replaceChildren(form);
   });
 
-  let group = 'all', from = 0;
+  // what the list of events shows: which kinds (none ticked: everything), and between which two days
+  const asked = new Set(), SHELVES = [['In the sky', ['solar', 'lunar', 'meet', 'transit', 'rings', 'phase', 'season']], ['On Earth', ['storm', 'quake', 'volcano', 'meteor', 'notable']], ['In space', ['visitor', 'sunstorm', 'flight', 'worlds']]], LENGTHS = [[1, '1 month'], [3, '3 months'], [12, '1 year'], [60, '5 years'], [120, '10 years'], [600, '50 years'], [1200, '100 years']], MOST = 400;
+  let since = null, until = null, monthsLong = 12, latest = 0;                    // days as [year, month, day]
+  const later = ([y, m, d], n) => { const k = y * 12 + m - 1 + n, Y = Math.floor(k / 12), M = k - Y * 12 + 1; return [Y, M, Math.min(d, daysInMonth(Y, M))]; }, dayOf = q => fromCivilJD(julianDate(...q)), startOf = q => { const t = dayOf(q); return t - (zoneOffset(t) ?? 0) / 24; }, plus = (q, days) => { const w = calendar(civilJD(dayOf(q) + .5 + days)); return [w.year, w.month, w.day]; }, FAR = [firstTime(), lastTime()], FIRST = [FIRST_YEAR, 1, 1], LAST = [LAST_YEAR - 1, 12, 31], before = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2], within = q => before(q, FIRST) < 0 ? FIRST : before(q, LAST) > 0 ? LAST : q;
+  const typed = q => `${String(q[0]).padStart(4, '0')}-${String(q[1]).padStart(2, '0')}-${String(q[2]).padStart(2, '0')}`, read = s => { const q = s.split('-').map(Number); return q.length === 3 && q.every(n => n > 0) ? q : null; };
   const events = sheet('events', 'Events', body => {
-    from = clock.t; const list = el('ul', { id: 'list' }), chips = el('div', { class: 'chips', role: 'group', 'aria-label': 'Kinds of event' }), ends = el('div', { class: 'ends' });
-    const fill = async (back = false) => {
-      chips.replaceChildren(...KINDS.map(([k, label]) => el('button', { type: 'button', class: 'pill', 'aria-pressed': String(k === group), text: label, onclick: () => { group = k; fill(); } }))); list.replaceChildren(el('li', { class: 'fine', text: 'Looking…' })); try { await loadEvents(); } catch (e) { list.replaceChildren(el('li', { class: 'fine', text: 'The event list did not load. Check your connection and try again.' })); return; }
-      let found = upcoming(from, group, 14, back), word = null; if (!found.length) { word = back ? 'Nothing earlier. These are the first ones.' : 'Nothing later. These are the latest ones.'; found = upcoming(back ? firstTime() : lastTime(), group, 14, !back); back = !back; if (!found.length) { list.replaceChildren(el('li', { class: 'fine', text: 'Nothing in this list between 1550 and 2650.' })); return; } } const last = found.at(-1).t;
-      list.replaceChildren(...(word ? [el('li', { class: 'fine', text: word })] : []), ...found.map(e => { const w = describe(e.t, !e.loose); return el('li', {}, el('button', { type: 'button', onclick: () => { events.d.close(); showEvent(e); } }, el('time', { text: e.loose === 3 ? String(w.year) : e.loose === 2 ? `${MONTHS[w.month - 1].slice(0, 3)} ${w.year}` : w.short }), el('span', {}, el('b', { text: e.title }), el('small', { text: e.detail })))); }));
-      ends.replaceChildren(el('button', { type: 'button', class: 'quiet', text: 'Earlier', onclick: () => fill(true) }), el('button', { type: 'button', class: 'quiet', text: 'Later', onclick: () => { from = last; fill(); } }), el('button', { type: 'button', class: 'quiet', text: 'From today', onclick: () => { from = null; from = upcomingStart(); fill(); } })); if (back) from = found[0].t;
-      events.d.scrollTop = 0;
+    const c = describe(clock.t); since = within([c.year, c.month, c.day]); until = within(later(since, monthsLong || 12)); if (!before(since, until)) since = within(later(until, -(monthsLong || 12)));
+    const list = el('ul', { id: 'list' }), said = el('p', { class: 'found', role: 'status' }), arrow = (way, words) => { const b = el('button', { type: 'button', class: 'round step', 'aria-label': words, title: words, onclick: () => move(way) }); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${way < 0 ? 'M14.500 5.500L8 12l6.500 6.500' : 'M9.500 5.500L16 12l-6.500 6.500'}"/></svg>`; return b; };
+    const field = (words, set) => { const box = el('input', { type: 'date', min: typed(FIRST), max: typed(LAST), 'aria-label': words, onclick: () => { try { box.showPicker(); } catch {} } }); box.addEventListener('change', () => { const q = read(box.value); if (q && !before(within(q), q)) set(q); fill(); }); return box; };
+    const back = arrow(-1, 'Earlier'), on = arrow(1, 'Later'), a = field('From', q => { since = q; if (before(q, until) >= 0) until = within(later(q, monthsLong || 12)); else monthsLong = 0; }), b = field('To', q => { until = q; if (before(since, q) >= 0) since = within(later(q, -(monthsLong || 12))); else monthsLong = 0; });
+    const long = el('select', { 'aria-label': 'How long', onchange: () => { monthsLong = +long.value; until = within(later(since, monthsLong)); fill(); } }, ...LENGTHS.map(([n, words]) => el('option', { value: n, text: words })), el('option', { value: 0, text: 'Own dates', hidden: true }));
+    /** Move both days by as much as lies between them. */
+    const move = way => {
+      const n = monthsLong || 0, days = Math.max(1, Math.round(dayOf(until) - dayOf(since))), by = (q, way) => n ? later(q, way * n) : plus(q, way * days); let p = by(since, way), q = by(until, way);
+      if (before(p, FIRST) < 0) { p = FIRST; q = by(p, 1); } if (before(q, LAST) > 0) { q = LAST; p = within(by(q, -1)); } since = p; until = q; fill();
     };
-    body.replaceChildren(chips, list, ends); fill();
+    const ticks = new Map(), tick = (k, words) => { const box = el('input', { type: 'checkbox', onchange: () => { if (k === 'all') asked.clear(); else if (box.checked) asked.add(k); else asked.delete(k); fill(); } }), n = el('small'); ticks.set(k, { box, n }); return el('label', {}, box, el('span', { text: words }), n); }, named = Object.fromEntries(KINDS);
+    const drawer = el('div', { class: 'kinds', hidden: true, id: 'kinds' }, tick('all', 'Everything'), ...SHELVES.map(([title, kinds]) => el('fieldset', {}, el('legend', { text: title }), ...kinds.map(k => tick(k, named[k]))))), what = el('span'), open = (yes = drawer.hidden) => { drawer.hidden = !yes; which.setAttribute('aria-expanded', String(yes)); };
+    const which = el('button', { type: 'button', class: 'drop', 'aria-expanded': 'false', 'aria-controls': 'kinds', onclick: () => open() }, what); which.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg>');
+    list.addEventListener('pointerdown', () => { if (!drawer.hidden) open(false); }); body.onkeydown = e => { if (e.key === 'Escape' && !drawer.hidden) { e.preventDefault(); e.stopPropagation(); open(false); which.focus(); } };
+    const fill = async () => {
+      a.value = typed(since); b.value = typed(until); long.value = monthsLong; back.disabled = !before(since, FIRST); on.disabled = !before(until, LAST); what.textContent = !asked.size ? 'Everything' : [...asked].map(k => named[k]).join(', ');
+      if (!list.children.length) list.replaceChildren(el('li', { class: 'fine', text: 'Looking…' })); try { await loadEvents(); } catch { said.textContent = ''; list.replaceChildren(el('li', { class: 'fine', text: 'The event list did not load. Check your connection and try again.' })); return; }
+      // seasons and Moons are worked out from where the planets are, which comes century by century
+      const t0 = startOf(since), t1 = startOf(until) + 1 - 1e-6, by = new Map(), mine = ++latest; let lost = ''; for (let t = t0 - 20; !lost; t = Math.min(t1 + 20, t + 30000)) { if (t > FAR[0] && t < FAR[1] && !ready(t)) { said.textContent = 'Looking…'; try { await loadCentury(t); } catch { lost = 'Seasons and Moons did not load. Check your connection and try again.'; } if (mine !== latest) return; } if (t >= t1 + 20) break; } for (const e of between(t0, t1)) if (e.group !== 'season') { const l = by.get(e.group); if (l) l.push(e); else by.set(e.group, [e]); } const turns = []; for (let t = t0; t < t1; t += 29000) turns.push(...between(t, Math.min(t1, t + 29000 - 1e-6), 'season')); by.set('season', turns); by.set('phase', between(t0, t1, 'phase')); let all = 0; for (const [k, l] of by) if (k !== 'phase') all += l.length;
+      for (const [k, { box, n }] of ticks) { box.checked = k === 'all' ? !asked.size : asked.has(k); const m = k === 'all' ? all : by.get(k)?.length ?? 0; n.textContent = m.toLocaleString('en-AU'); n.parentElement.classList.toggle('none', !m); }
+      const found = (asked.size ? [...asked] : [...by.keys()].filter(k => k !== 'phase')).flatMap(k => by.get(k) ?? []).sort((p, q) => p.t - q.t), years = (t1 - t0) / 365.25, short = years > 10.9 && asked.has('phase') ? 'Full and new Moons are listed for up to 10 years at a time.' : lost;
+      said.textContent = [found.length > MOST ? `The first ${MOST} of ${found.length.toLocaleString('en-AU')} events. Choose fewer kinds or a shorter time to see the rest.` : found.length ? `${found.length} event${found.length === 1 ? '' : 's'}${asked.size ? '' : ', without full and new Moons'}` : 'Nothing between these days. The arrows take you to earlier or later ones.', short].filter(Boolean).join('. ').replace('..', '.');
+      list.replaceChildren(...found.slice(0, MOST).map(e => { const w = describe(e.t, !e.loose); return el('li', {}, el('button', { type: 'button', onclick: () => { events.d.close(); showEvent(e); } }, el('time', { text: e.loose === 3 ? String(w.year) : e.loose === 2 ? `${MONTHS[w.month - 1].slice(0, 3)} ${w.year}` : w.short }), el('span', {}, el('b', { text: e.title }), el('small', { text: e.detail })))); })); list.scrollTop = 0;
+    };
+    body.replaceChildren(el('div', { class: 'sift' }, el('div', { class: 'one' }, el('div', { class: 'label', text: 'Show' }), which), el('div', { class: 'one' }, el('div', { class: 'label', text: 'For' }), long), drawer), el('div', { class: 'dates' }, back, a, el('span', { text: 'to' }), b, on), said, list); fill();
   });
-  const upcomingStart = () => fromCivilJD(Date.now() / 864e5 + 2440587.5);
 
   const pick = (key, values) => { const box = el('div', { class: 'pick', role: 'group' }); const draw = () => box.replaceChildren(...values.map(([v, label]) => el('button', { type: 'button', 'aria-pressed': String(options[key] === v), text: label, onclick: () => { setOption(key, v); draw(); } }))); draw(); return box; };
   const toggle = (label, small, on, set) => el('label', { class: 'row' }, el('span', {}, label, small ? el('small', { text: small }) : null), el('input', { type: 'checkbox', class: 'switch', role: 'switch', checked: on, onchange: e => set(e.target.checked) }));
@@ -140,14 +159,22 @@ export function dialogs({ go, showEvent, clock, options, setOption, sound, graph
           ...part('Names and lines', flip('labels', 'World names'), flip('places', 'Place names', 'They appear as you get close.'), flip('stars', 'Star names'), flip('orbits', 'Orbit trails')),
           ...part('Earth', stack('Clouds', 'Real shows satellite pictures, on dates that have them. Always fills the other dates with typical clouds.', pick('clouds', [[false, 'Off'], ['real', 'Real'], ['always', 'Always']])), flip('stay', 'Clouds close up', 'Otherwise they clear away on the way down.'), flip('lamps', 'City lights'), flip('auroras', 'Northern and southern lights'), flip('storms', 'Storm tracks', 'Hurricanes, typhoons and cyclones since 1842.'), flip('craft', 'Satellites', 'Space stations, telescopes and other famous ones, from Sputnik on.'), flip('swarms', 'Satellite swarms', 'About 12,500 more, such as Starlink.')),
           ...part('Space', flip('moons', 'Moons'), flip('probes', 'Spacecraft and launches'), flip('visitors', 'Comets and asteroids'), flip('sunstorms', 'Solar storms', 'Sunspots, flares, and the clouds they throw into space.'), flip('nature', 'Natural events', 'Quakes, eruptions, comet impacts and dust storms, on Earth and other worlds.'), flip('edge', 'Edge of the Sun’s bubble', 'Where the wind from the Sun ends.'), flip('oort', 'Oort cloud', 'Icy bodies far beyond the planets. Nobody has seen it yet.'), flip('fill', 'Light up night sides', 'A soft lamp for exploring. Real nights are black.'))));
-        side.scrollTop = 0;
+        side.lastChild.scrollTop = 0;
       }
       side.classList.toggle('out', !on); side.inert = !on; this.onchange?.(on);
     },
   }; side.inert = true;
 
   /** For browsers that don't let a page copy: the link, ready to be copied by hand. */
-  const link = sheet('link', 'Link to this view', body => { const box = el('input', { type: 'text', readonly: true, value: link.text ?? '', 'aria-label': 'Link to this view' }); body.replaceChildren(el('div', { class: 'fields one' }, el('label', {}, 'Press and hold, or right-click, to copy it.', box))); requestAnimationFrame(() => { box.focus(); box.select(); }); });
+  const link = sheet('link', 'Share this view', body => {
+    const url = link.text ?? '', box = el('input', { type: 'text', readonly: true, value: url, 'aria-label': 'Link to this view', onclick: () => box.select() }), word = el('span', { text: 'Copy' }), copy = el('button', { type: 'button', class: 'main copy' }), said = el('p', { class: 'fine', role: 'status', text: 'It opens this date, place and angle.' });
+    copy.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><g class="two"><rect x="8.500" y="8.500" width="11" height="11" rx="2.500"/><path d="M15.500 5.500a2 2 0 0 0-2-1h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 1 2"/></g><path class="tick" d="M5 12.500l4.700 4.700L19.500 7.300"/></svg>'; copy.append(word);
+    copy.onclick = async () => {
+      copy.classList.remove('done'); try { await navigator.clipboard.writeText(url); copy.offsetWidth; copy.classList.add('done'); word.textContent = 'Copied'; said.textContent = 'Copied. It opens this date, place and angle.'; } catch { box.focus(); box.select(); word.textContent = 'Copy'; said.textContent = 'This browser doesn’t let the page copy. The link is selected: press and hold it, or press Ctrl and C.'; }
+    };
+    const send = navigator.share && matchMedia('(pointer: coarse)').matches ? el('button', { type: 'button', class: 'quiet', text: 'Send with an app', onclick: () => navigator.share({ title: document.title, url }).catch(() => {}) }) : null;
+    body.replaceChildren(...[el('div', { class: 'url' }, box, copy), said, send && el('div', { class: 'ends' }, send)].filter(Boolean)); requestAnimationFrame(() => copy.focus({ focusVisible: false }));
+  });
 
   // which place to fill, and which shelf of stand-ins is open
   let place = 'sun', shelf = 'holes';

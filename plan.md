@@ -65,7 +65,7 @@ It is for families, curious people and anyone learning about space.
 - Flights pull back, sweep across and close in.
 - **From the ground:** "See from Earth" puts you in the main city of your time zone, or anywhere else you pick from the list, under the sky of that moment: blue, orange or full of stars. Hills on the horizon and the points of the compass show which way you look. Drag to look around.
 - First you see with bare eyes. "Telescope" zooms in, with a round eyepiece. If daylight or the horizon hides what you want to see, a button takes you to when it can be seen. Eclipses and planets meeting are shown from a place where they can be seen, and the sky goes dark in a total eclipse.
-- Links that reopen an exact date, place and angle, from the share button: through the phone's own menu, or copied.
+- Links that reopen an exact date, place and angle, from the share button at the right end of the bottom bar. A small window above it shows the link, with a button that copies it and then shows a tick. On a phone it can also be sent with an app.
 - A link for donations, on Ko-fi. The address is a placeholder until the owner gives the final one. It stands in `index.html` (About), `README.md` and `.github/FUNDING.yml` (the Sponsor button on GitHub).
 
 ### Panels
@@ -134,11 +134,12 @@ Dates, places, sizes and names are the same on all of them. A slider under Graph
 
 The owner compared five designs and chose the first one, called "Today's look". The others (clear glass, smoked glass, tinted glass and bare sky) were turned down.
 
-- Black space, warm white words, soft grey for small text, and coral as the only bright colour. Panels are nearly solid black.
-- Colours: words `#f3f0ea`, small text `#aeaaa1`, faint text `#7d7a73`, lines `rgba(255,255,255,.13)`, see-through panels `rgba(15,15,17,.74)`, solid panels `#161618`, accent `#ff7d61`.
+- Black space, warm white words, soft grey for small text, and coral as the only bright colour. Everything that opens (facts, layers, events, graphics, dates, messages) is a dark, see-through sheet: the picture behind it shows through, a little blurred and dimmed, so that words stay easy to read even over bright Venus. On Low there is no blur, to save work, and the sheets are darker.
+- Colours: words `#f3f0ea`, small text `#aeaaa1`, faint text `#7d7a73`, lines `rgba(255,255,255,.13)`, round buttons `rgba(15,15,17,.74)`, sheets `rgba(15,15,18,.46)` over a blur of 9 px at 70 % brightness, small text on them `#c4c0b7`, accent `#ff7d61`.
 - Letters: Newsreader (bookish) for names and dates, Hanken Grotesk for everything else. Both are free on Google Fonts.
 - On a phone, panels slide up from the bottom. From 720 px wide they are a 370 px card at the side.
-- Top left: the name of the world, the ×, one line saying where it is, and the buttons for this world, such as Facts. Top right: Events, Layers, Graphics & sound, About, and a loudspeaker that turns all sound off and on. On a phone these are a row of their own above the name. Right edge: compass, plus and minus, and a button for sharing the view. Bottom: a strip of round portraits of the worlds, the timeline, the date, play, faster, slower, the speed and the zoom slider.
+- **Events:** a drop-down says what to show. Any number of kinds can be ticked, and each says how many there are in the chosen time. Below it are two dates, with arrows that move both earlier or later by as much as lies between them, and a choice of lengths from a month to a century. The list scrolls by itself, so these stay in reach. It shows up to 400 events. A row of buttons ran off the side of the screen before.
+- Top left: the name of the world, the ×, one line saying where it is, and the buttons for this world, such as Facts. Top right: Events, Layers, Graphics & sound, About, and a loudspeaker that turns all sound off and on. On a phone these are a row of their own above the name. Right edge: compass, plus and minus. The button for sharing the view is at the right end of the bar at the bottom. Bottom: a strip of round portraits of the worlds, the timeline, the date, play, faster, slower, the speed and the zoom slider.
 - **Moons in the row along the bottom** share a see-through box beside their planet. A soft, rounded tip of the box points at the planet, and words centred on its top edge say whose moons they are: "Saturn’s moons". Planets are drawn 44 dots wide there, moons 24. On a phone the words stay in the middle of the part that shows while the row is swiped. Neptune and Pluto have more moons than the one shown, so there it says "A moon of Neptune". The owner chose this from pictures.
 - Nothing smaller than 13 px, buttons at least 44 px, no sideways scrolling from 360 px up, and calmer movement for people who ask their device for that.
 - Avoid: purple gradients, neon, emoji as icons, capitals spread wide apart.
