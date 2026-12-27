@@ -1,6 +1,7 @@
 // Time: the clock that drives everything, and the ruler you drag to move through it.
 import { now, describe, calendar, civilJD, fromCivilJD, julianDate, zoneOffset, firstTime, lastTime, MONTHS } from './time.js';
 import { between, loaded } from './events.js';
+import { brake } from './brake.js';
 
 export const SPEEDS = [[1, 'Real time'], [60, '1 minute per second'], [600, '10 minutes per second'], [3600, '1 hour per second'], [21600, '6 hours per second'], [86400, '1 day per second'], [604800, '1 week per second'], [2629746, '1 month per second'], [31556952, '1 year per second'], [157784760, '5 years per second']];
 
@@ -58,7 +59,7 @@ export class Ruler {
   get busy() { return this.pointers.size > 0 || this.speed !== 0 || this.aim !== null || this.span !== this.base; }
 
   update(dt) {
-    if (this.speed && !this.pointers.size) { const k = Math.exp(-dt * 1.7); this.shift(this.speed * (1 - k) / 1.7); this.speed *= k; if (Math.abs(this.speed) * this.width / this.span < 4) this.speed = 0; }                    // let go, it glides on at the speed it had
+    if (this.speed && !this.pointers.size) { const day = this.width / this.span, way = Math.sign(this.speed), { v, went } = brake(Math.abs(this.speed) * day, dt, 1.9); this.shift(way * went / day); this.speed = way * v / day; }                    // let go, it glides on at the speed it had and comes to rest softly
     if (this.aim !== null) { const { clock } = this, left = this.aim - clock.t, near = Math.abs(left) * this.width / this.span < .4; if (Math.abs(clock.t - this.put) > Math.abs(clock.rate) * .6 + 1e-9) this.aim = null; else { this.shift(near ? left : left * (1 - Math.exp(-dt * 10))); this.put = clock.t; if (near) this.aim = null; } }                    // unless something else has set the time meanwhile
     const left = Math.log(this.base / this.span); this.span = Math.abs(left) < .002 ? this.base : this.span * Math.exp(left * Math.min(1, dt * 9));
   }

@@ -6,6 +6,7 @@
 import { AU, PARENT } from './ephemeris.js';
 import { FAR } from './far.js';
 import { stand, lift } from './horizon.js';
+import { brake } from './brake.js';
 
 const RAD = Math.PI / 180, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], len = a => Math.hypot(a[0], a[1], a[2]);
@@ -51,7 +52,7 @@ function glide(w0, w1, D, rho = 1.25) {
 export class View {
   constructor(stage) {
     this.stage = stage; this.focus = 'sun'; this.frame = 'space'; this.lon = -60 * RAD; this.lat = 38 * RAD; this.range = 14 * AU; this.heading = 0; this.tilt = 0; this.spin = null; this.past = []; this.held = null; this.goal = null; this.swing = null; this.flight = null; this.sky = null; this.wide = 1;
-    this.width = 400; this.height = 800; this.inset = [0, 0, 0, 0]; this.shift = [0, 0]; this.C = [0, 0, 1]; this.moved = 0; this.drift = 0; this.side = 1; this.high = null; this.lift = 0; this.tread = 0; this.climb = 0; this.quiet = 0; this.landed = false;
+    this.width = 400; this.height = 800; this.inset = [0, 0, 0, 0]; this.shift = [0, 0]; this.C = [0, 0, 1]; this.moved = 0; this.drift = 0; this.high = null; this.lift = 0; this.tread = 0; this.climb = 0; this.quiet = 0; this.landed = false;
   }
 
   resize(width, height, inset) { this.width = width; this.height = height; this.inset = inset; this.moved = 1; }
@@ -198,7 +199,7 @@ export class View {
       if (w) {                                                                                                             // turning about the axis, as far as it stands upright
         let [lat, lon, H] = placed(a.n, a.h, x, y, Z); const k = plate ? 1 : w * this.#stands(a, Z), cH = cos(H), sH = sin(H), { lead, use } = this.#lever(a, Z, p), spin = plate ? right : right / use, turn = plate ? right : clamp(spin * dot(Z, a.h), -2 * size, 2 * size), H1 = k < 1 ? placed(n, h, x, y, Z)[2] : H;
         lat += up * cH + turn * sH; lon += (up * sH - turn * cH) / (plate ? 1 : Math.max(1e-6, cos(lat))); if (!plate) went = k * spin * lead + (1 - k) * right;
-        if (abs(lat) > PI / 2) { lat = sign(lat) * PI - lat; lon += PI; H += PI; if (plate) { this.side = -this.side; if (this.spin) this.spin[0] = -this.spin[0]; right = -right; } }          // over the top: the half of the plate that was held is now on the other side
+        if (abs(lat) > PI / 2) { lat = sign(lat) * PI - lat; lon += PI; H += PI; }          // over the top
         H = H1 + k * wrap(H - H1); const lean = H - Math.round(H / PI) * PI; if (lean) { straight = sign(lean) * Math.min(abs(lean), w * size * (1.4 * sin(2 * abs(lean)) + .04)); this.poise.loose = abs(lean - straight) > .07; }
         const e = add(mul(x, -sin(lon)), y, cos(lon)), n2 = add(mul(cross(e, Z), cos(lat)), Z, sin(lat)); n = k < 1 ? unit(add(mul(n2, k), n, 1 - k)) : n2; const east = k < 1 ? unit(cross(Z, n)) : e; h = add(mul(cross(n, east), cos(H)), east, sin(H));
       } else this.poise.loose = true;
@@ -224,19 +225,16 @@ export class View {
     if (this.held && this.#under(x, y, rim).b >= rim) this.held = null; if (this.held) this.#carry(this.held, x, y, all * Math.max(.6 * near, 1.75 * loose()), rim);
   }
 
-  /** A finger or the mouse takes hold here. On a globe it holds that spot of ground. In the wide view it holds the flat plate of orbits: its far half moves the other way when the plate turns, so there a sideways drag turns it the other way round. Up and down always mean the same. */
+  /** A finger or the mouse takes hold here. On a globe it holds that spot of ground. The flat plate of orbits is only turned: its far half moves the other way, but the same swipe has to do the same thing wherever it begins, or it feels inverted. */
   grab(x, y) {
-    this.spin = null; this.goal = null; this.drift = 0; this.rise = 0; this.past = []; this.held = null; this.side = 1; this.rate = .004; if (this.sky || this.flight) return; this.#tread(x, y); if (!this.#plate) { const u = this.#under(x, y); if (u.b < .92) this.held = this.#place(u); return; }
-    const Z = this.#upright(), { C, back, up, right } = this.pose(this), X = x - this.width / 2 - this.shift[0], Y = this.height / 2 + this.shift[1] - y, d = [0, 1, 2].map(i => right[i] * X + up[i] * Y - back[i] * this.f), k = -C[2] / d[2]; if (Math.abs(C[2]) < .156 * len(C) || Math.hypot(X, Y) < this.#big * 1.3 || !(k > 0)) return;
-    const h = add(C, d, k), edge = this.stage.bodies.neptune, rim = len(edge.shown.map((v, i) => v - this.body().shown[i])) * 1.15; if (Math.hypot(h[0], h[1]) > rim) return;
-    const lever = dot(cross(Z, h), add(right, back, X / this.f)) / k; if (lever < -40) this.side = -1; this.rate = 1 / clamp(Math.abs(lever), 200, 1600);                       // turn just fast enough to keep up with the finger
+    this.spin = null; this.goal = null; this.drift = 0; this.rise = 0; this.past = []; this.held = null; if (this.sky || this.flight) return; this.#tread(x, y); if (this.#plate) return; const u = this.#under(x, y); if (u.b < .92) this.held = this.#place(u);
   }
   /** Forget what was held: for the arrow keys, which push the view along. */
-  loosen() { this.held = null; this.side = 1; this.rate = .004; this.spin = null; this.rise = 0; }
+  loosen() { this.held = null; this.spin = null; this.rise = 0; }
   /** Move by dx, dy; x, y: where the pointer is now; at: when that was. */
   drag(dx, dy, x, y, at = performance.now()) {
     this.drift = 0; this.moved = 1; this.gone ??= [0, 0]; const k = 1 / Math.max(192, this.#big);
-    if (this.sky) { this.#glance(dx, dy); this.gone[0] += dx; this.gone[1] += dy; } else if (this.flight) this.#steer(() => this.#roll(dx / 300, dy / 300)); else if (this.#plate) this.#roll(dx * this.side * this.rate, dy * k); else if (x !== undefined) this.#follow(dx, dy, x, y); else this.#roll(dx * k, dy * k);
+    if (this.sky) { this.#glance(dx, dy); this.gone[0] += dx; this.gone[1] += dy; } else if (this.flight) this.#steer(() => this.#roll(dx / 300, dy / 300)); else if (this.#plate) this.#roll(dx * .004, dy * k); else if (x !== undefined) this.#follow(dx, dy, x, y); else this.#roll(dx * k, dy * k);
     this.past.push([at, ...this.gone]); while (at - this.past[0][0] > 160) this.past.shift();
   }
   /** Let go: what was still moving glides on, at the speed it had. */
@@ -396,8 +394,8 @@ export class View {
     if (this.goal && !this.flight && !this.sky) { const { range, at } = this.goal, left = Math.log(range / this.range), done = Math.abs(left) < .0015; if (done) this.goal = null; this.#closeIn(done ? range : this.range * Math.exp(left * (1 - Math.exp(-dt * 10))), at); this.moved = 1; }
     const frame = { focus: this.focus, f: this.f, width: this.width, height: this.height, shift: this.shift, sky: null, skip: null };
     if (this.spin) {
-      const k = Math.exp(-dt * 2.7), far = (1 - k) / 2.7, [a, b] = this.spin, on = () => this.#roll(a * far, b * far); if (this.sky) this.#glance(a * far, b * far); else if (this.flight) this.#steer(on); else on();
-      if (this.spin) this.spin = Math.hypot(a, b) * (this.sky ? 1 : Math.max(this.#big, 100)) > 5 ? this.spin.map(v => v * k) : null; this.moved = 1;
+      const [a, b] = this.spin, fast = Math.hypot(a, b), unit = this.sky ? 1 : this.#plate ? 250 : Math.max(192, this.#big), { v, went } = brake(fast * unit, dt), far = fast ? went / unit / fast : 0, k = fast ? v / unit / fast : 0, on = () => this.#roll(a * far, b * far); if (this.sky) this.#glance(a * far, b * far); else if (this.flight) this.#steer(on); else on();
+      if (this.spin) this.spin = k > 0 ? this.spin.map(q => q * k) : null; this.moved = 1;
     }
     if (this.sky) { const p = this.#skyPose(dt); Object.assign(frame, p, { focus: 'earth', skip: 'earth', sky: this.sky, f: this.f * this.zoom }); this.wide = 0; this.C = p.C; return frame; }
     if (!this.flight) {
