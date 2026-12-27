@@ -291,6 +291,11 @@ export class View {
     const q = this.pose(this), sets = [[p.right, q.right], [p.up, q.up], [p.back, q.back]], m = (r, c) => sets.reduce((t, [o, n]) => t + o[r] * n[c], 0), w = [m(2, 1) - m(1, 2), m(0, 2) - m(2, 0), m(1, 0) - m(0, 1)], s = len(w) / 2, angle = Math.atan2(s, (m(0, 0) + m(1, 1) + m(2, 2) - 1) / 2);
     this.swing = s > 1e-7 ? { axis: mul(w, .5 / s), from: angle, t: 0 } : null; this.moved = 1; return true;
   }
+  /** Something else takes the place of the world in the middle: the camera stays at the same spot in space and keeps looking the same way, whatever the size and the axis of the newcomer. */
+  stay(change) {
+    if (this.sky || this.flight) { change(); return; } const { C, right, back } = this.pose(this); change(); const b = this.body(), l = len(C), n = mul(C, 1 / l), h = cross(n, right), F = still(b), turned1 = Math.atan2(-dot(back, h), dot(back, n));
+    [this.lat, this.lon, this.heading] = placed(into(F, n), into(F, h)); Object.assign(this, { frame: 'space', range: Math.max(l - this.#shape(b, n), this.closest(this.focus)), tilt: 0, pitch: Math.abs(turned1) < 1e-6 ? 0 : turned1, goal: null, spin: null, held: null, poise: null, high: null, landed: false, lift: 0, tread: 0, straighten: 0, drift: 0, moved: 1 });
+  }
   /** Zooming out past the size of its orbit, a moon or a spacecraft gives way to its planet, and a planet to the Sun. */
   #letGo() {
     if (this.flight || this.focus === 'sun') return; const up = this.body().type === 'craft' ? this.body().ruler : PARENT[this.focus] ?? 'sun', a = this.body().shown, b = this.body(up).shown, orbit = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); if (this.range < Math.max(up === 'sun' ? Math.max(.5 * AU, orbit * 1.3) : orbit * 2.6, this.body().guest ? 1.6 * this.framing(this.focus) : 0)) return;

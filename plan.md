@@ -108,6 +108,7 @@ It is for families, curious people and anyone learning about space.
 ### Swaps
 
 - **Swap** is among the buttons of the world that is selected, and on the card that one tap on any other world opens. With nothing selected, as in the view of the whole solar system, there is no Swap, but **Put everything back** as soon as something is swapped.
+- A swap never takes the camera or the selection along: they stay where they are. Only when the world in the middle is swapped is it framed anew, as the newcomer may be far bigger or smaller.
 
 - Any world can be replaced by another world, a star, a far-off planet or a black hole, to compare sizes. A circle shows the size of what was there. Orbits and sunlight stay as they were.
 - Black holes, including Gargantua from the film Interstellar, are drawn with the equations its makers published.

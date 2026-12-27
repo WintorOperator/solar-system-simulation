@@ -214,12 +214,15 @@ async function start(saved = {}) {
   const swapIn = async (place, key) => {
     const g = key ? guestOf(key) : null, fromHere = view.sky?.target === place, whole = view.focus === 'sun' && wide && !view.sky;
     if (g?.type === 'hole' && !stage.hole) { note('Fetching the black hole…', 0); try { await stage.addHole(); note(null); } catch (e) { console.warn(e); note('The black hole did not load. Check your connection and try again.'); return; } }
-    const here = place === view.focus && !view.sky; stage.swap(place, g, !calm); stripFor = null; settle(); if (fromHere && inSight(place)) fromEarth(place, { at: view.sky.place, scope: !view.sky.naked }); else if (whole && !g) visit('system', {}, { anew: here }); else visit(place, {}, { anew: here }); note(g ? tale(place, g) : null, 9000); words();
+    const here = place === view.focus && !view.sky && !loose, shown = !$('card').hidden && (picked ?? view.focus) === place, swap = () => { stage.swap(place, g, !calm); stage.locate(clock.t, clock.rate, 0, view.wide); }; if (place === view.focus && !here) view.stay(swap); else swap(); stripFor = null; settle();
+    // the camera and what is selected stay as they are. Only what is in the middle is framed anew, as its size may be quite another, and nobody can stand on an Earth that is gone
+    if (fromHere && inSight(place)) fromEarth(place, { at: view.sky.place, scope: !view.sky.naked }); else if (view.sky && (stage.guests.earth || buried('earth') || fromHere)) visit(view.sky.target); else if (here) visit(whole ? 'system' : place, {}, { anew: true }); else { sound.play('arrive', { gain: .5 }); if (shown) facts(place); refresh(); wake(60); }
+    note(g ? tale(place, g, here || fromHere) : null, 9000); words();
   };
   /** What to say when a stand-in arrives. */
-  const tale = (place, g) => {
+  const tale = (place, g, close = true) => {
     const all = ['sun', ...PLANETS].filter(n => n !== place), inside = all.filter(n => covers(g, place, n)).map(n => the(nameOf(n))), rule = 'Only size is compared: orbits and sunlight stay as they were.', name = capital(the(g.name));
-    if (inside.length) return `${name} is so big that ${inside.length === all.length ? place === 'sun' ? 'every planet is' : 'the Sun and every other planet are' : inside.length === 1 ? `${inside[0]} is` : `${inside.slice(0, -1).join(', ')} and ${inside.at(-1)} are`} inside ${g.type === 'hole' ? 'its shadow' : 'it'}. ${rule}`;
+    if (inside.length) return `${name} is so big that ${inside.length === all.length ? place === 'sun' ? 'every planet is' : 'the Sun and every other planet are' : inside.length === 1 ? `${inside[0]} is` : `${inside.slice(0, -1).join(', ')} and ${inside.at(-1)} are`} inside ${g.type === 'hole' ? 'its shadow' : 'it'}. ${rule}`; if (!close) return `${name} is now in ${the(nameOf(place))}’s place. ${rule}`;
     return meanRadius(g.radii) / meanRadius(radii(place)) < .02 ? `Beside ${the(nameOf(place))}, ${the(g.name)} is too small to see. Tap “Go closer” to find it.` : rule;
   };
   /** Is the camera so close to a small stand-in that the world it replaced no longer fits the picture? Null when that makes no difference. */
@@ -278,7 +281,7 @@ async function start(saved = {}) {
       if (close !== null) pills.push(el('button', { type: 'button', text: close ? 'Compare sizes' : 'Go closer', onclick: () => { if (near(home)) visit(home); else visit(home, { range: view.framing(home, .66, true) - b.R }); } }));
       if (b.type === 'craft') pills.push(el('button', { type: 'button', text: 'See its path', onclick: () => path(home) })); else if (!whole && (!sky || how === 'fine' || how === 'faint')) pills.push(el('button', { type: 'button', text: 'Swap', onclick: () => panels.swap.open(home) }));
       if (free) pills.length = 0; if (g && !whole && !free) pills.push(el('button', { type: 'button', text: `Put ${the(nameOf(home))} back`, onclick: () => swapIn(home, null) }));
-      if (many.length && (whole || free)) pills.push(el('button', { type: 'button', text: 'Put everything back', onclick: () => { const had = !!stage.guests.sun; note(null); dress([]); if (whole) visit('system', {}, { anew: had }); } }));                    // with nothing selected
+      if (many.length && (whole || free)) pills.push(el('button', { type: 'button', text: 'Put everything back', onclick: () => { const had = !!stage.guests.sun; note(null); if (whole) dress([]); else view.stay(() => dress([])); if (whole) visit('system', {}, { anew: had }); } }));                    // with nothing selected
       $('acts').replaceChildren(...pills); mind();
     }
   }
