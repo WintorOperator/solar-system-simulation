@@ -52,7 +52,7 @@ function glide(w0, w1, D, rho = 1.25) {
 export class View {
   constructor(stage) {
     this.stage = stage; this.focus = 'sun'; this.frame = 'space'; this.lon = -60 * RAD; this.lat = 38 * RAD; this.range = 14 * AU; this.heading = 0; this.tilt = 0; this.spin = null; this.past = []; this.held = null; this.goal = null; this.swing = null; this.flight = null; this.sky = null; this.wide = 1;
-    this.width = 400; this.height = 800; this.inset = [0, 0, 0, 0]; this.shift = [0, 0]; this.C = [0, 0, 1]; this.moved = 0; this.drift = 0; this.high = null; this.lift = 0; this.tread = 0; this.climb = 0; this.quiet = 0; this.landed = false;
+    this.width = 400; this.height = 800; this.inset = [0, 0, 0, 0]; this.shift = [0, 0]; this.C = [0, 0, 1]; this.pitch = 0; this.looking = false; this.moved = 0; this.drift = 0; this.high = null; this.lift = 0; this.tread = 0; this.climb = 0; this.quiet = 0; this.landed = false;
   }
 
   resize(width, height, inset) { this.width = width; this.height = height; this.inset = inset; this.moved = 1; }
@@ -92,15 +92,15 @@ export class View {
     return b.own && !alone ? Math.max(need(b), need(b.own)) : need(b);
   }
 
-  /** How far the camera leans from straight above. It never leans by itself, and from far out there is no horizon to lean towards. */
+  /** How far the camera leans from straight above, by moving round the spot it looks at. It never leans by itself, and from far out there is no horizon to lean towards. Beyond that it turns its head (pitch): over the horizon, up to the stars and all the way round, without an end. */
   steepest(s = this) { return this.body(s.focus).type === 'craft' ? 0 : 80 * RAD * (1 - smooth(2, 12, s.range / this.body(s.focus).R)); }
   leaning(s = this) { return clamp(s.tilt, 0, this.steepest(s)); }
 
   /** Camera place and attitude for a resting state. */
   pose(s) {
     const b = this.body(s.focus), F = frameOf(b, s.frame), cl = Math.cos(s.lat), sl = Math.sin(s.lat), co = Math.cos(s.lon), so = Math.sin(s.lon), n = out(F, [cl * co, cl * so, sl]), e = out(F, [-so, co, 0]), u = out(F, [-sl * co, -sl * so, cl]);
-    const h = add(mul(u, Math.cos(s.heading)), e, Math.sin(s.heading)), tilt = this.leaning(s), own = s === this && !this.flight && this.high !== null, r = own ? this.#shape(b, n) + this.#floor : this.#foot(b, n, s.range);
-    const back = add(mul(n, Math.cos(tilt)), h, -Math.sin(tilt)), upward = add(mul(h, Math.cos(tilt)), n, Math.sin(tilt)); let C = add(mul(n, r), back, s.range); if (own && this.lift) C = mul(C, 1 + this.lift / len(C)); if (s.range < 150 && this.#rugged(b)) { const l = len(C), q = mul(C, 1 / l), over = l - this.#foot(b, q, s.range), least = Math.min(.5, s.range * .2); this.clear = Math.max(over, least * .3); if (over < least && !own) C = mul(q, l + least - over); } else this.clear = 0;          // never inside a mountain
+    const h = add(mul(u, Math.cos(s.heading)), e, Math.sin(s.heading)), tilt = this.leaning(s), seen = tilt + (s.pitch ?? 0), own = s === this && !this.flight && this.high !== null, r = own ? this.#shape(b, n) + this.#floor : this.#foot(b, n, s.range);
+    const out1 = add(mul(n, Math.cos(tilt)), h, -Math.sin(tilt)), back = add(mul(n, Math.cos(seen)), h, -Math.sin(seen)), upward = add(mul(h, Math.cos(seen)), n, Math.sin(seen)); let C = add(mul(n, r), out1, s.range); if (own && this.lift) C = mul(C, 1 + this.lift / len(C)); if (s.range < 150 && this.#rugged(b)) { const l = len(C), q = mul(C, 1 / l), over = l - this.#foot(b, q, s.range), least = Math.min(.5, s.range * .2); this.clear = Math.max(over, least * .3); if (over < least && !own) C = mul(q, l + least - over); } else this.clear = 0;          // never inside a mountain
     return { C, back, up: upward, right: cross(upward, back), n, h };
   }
 
@@ -111,7 +111,7 @@ export class View {
     this.lat = Math.asin(clamp(Math.sin(lat) * Math.cos(d) + Math.cos(lat) * Math.sin(d) * Math.cos(h), -1, 1)); this.lon = lon + Math.atan2(Math.sin(h) * Math.sin(d) * Math.cos(lat), Math.cos(d) - Math.sin(lat) * Math.sin(this.lat));
   }
 
-  state() { const { focus, frame, lon, lat, range, heading, tilt } = this; return { focus, frame, lon, lat, range, heading, tilt }; }
+  state() { const { focus, frame, lon, lat, range, heading, tilt, pitch } = this; return { focus, frame, lon, lat, range, heading, tilt, pitch }; }
 
   /** The frame has turned by d about its pole: what is held and what counts as upright come along. */
   #along(d) { const c = Math.cos(d), s = Math.sin(d), turn = h => [c * h[0] - s * h[1], s * h[0] + c * h[1], h[2]]; if (this.held) this.held = turn(this.held); if (Array.isArray(this.poise?.axis)) this.poise.axis = turn(this.poise.axis); }
@@ -127,7 +127,7 @@ export class View {
   /** While the view is dragged the camera keeps its height, like an aeroplane, instead of hopping over every ridge. Once that is over, it is worked out anew what it looks at, without moving it. Right after arriving it rises along with the ground, whose heights may still be coming in. */
   #level(dt) {
     const b = this.body(); if (this.range >= 150 || !this.#rugged(b)) { this.high = null; this.lift = this.tread = 0; return; } const fresh = this.high === null, here = this.#tall(b, this.pose(this).n); if (fresh) { this.high = here; this.lift = this.climb = 0; }
-    this.quiet = this.spin || this.goal ? 0 : this.quiet + dt; if (!this.landed) { this.climb += ((here - this.high) * 36 - this.climb * 12) * dt; this.high += this.climb * dt; if (Math.abs(this.climb) > 1e-5 * this.range) this.moved = 1; } else if (this.quiet > .12 && Math.abs(here - this.high) > Math.max(.0005, this.range * 2e-5)) this.#sight(b);
+    this.quiet = this.spin || this.goal ? 0 : this.quiet + dt; if (!this.landed) { this.climb += ((here - this.high) * 36 - this.climb * 12) * dt; this.high += this.climb * dt; if (Math.abs(this.climb) > 1e-5 * this.range) this.moved = 1; } else if (!this.pitch && this.quiet > .12 && Math.abs(here - this.high) > Math.max(.0005, this.range * 2e-5)) this.#sight(b);
     const { C } = this.pose(this), l = len(C), need = Math.max(0, Math.min(.5, this.range * .2) - (l - this.lift - this.#foot(b, mul(C, 1 / l), this.range))), was = this.lift; this.lift += (need - was) * (1 - Math.exp(-dt * (fresh ? 1e3 : need > was ? 10 : 2))); this.lift = this.lift < 1e-5 ? 0 : Math.max(this.lift, need - Math.min(.35, this.range * .14)); if (Math.abs(this.lift - was) > 1e-5 * this.range) this.moved = 1;          // over a ridge it rises, and comes down slowly
   }
   /** Where a line of sight from the camera meets the real ground: [direction, distance], or null. */
@@ -155,7 +155,7 @@ export class View {
   get #plate() { return this.focus === 'sun' && this.#big < 150; }
 
   /** How the camera hangs over the globe, in radii of the ground that is held: D from its middle, leaning by a from looking straight at that middle. The spot in the middle of the picture lies d ahead of the one right below the camera. */
-  get #rig() { const g = this.#ground, T = this.leaning(), x = Math.sin(T) * this.range, y = g + this.#floor + Math.cos(T) * this.range, d = Math.atan2(x, y), R = g + this.tread; return { far: this.range / R, D: Math.max(1 + 1e-9, (Math.hypot(x, y) + this.lift) / R), d, a: T - d }; }
+  get #rig() { const g = this.#ground, T = this.leaning(), x = Math.sin(T) * this.range, y = g + this.#floor + Math.cos(T) * this.range, d = Math.atan2(x, y), R = g + this.tread; return { far: this.range / R, D: Math.max(1 + 1e-9, (Math.hypot(x, y) + this.lift) / R), d, a: T - d + this.pitch }; }
   /** The camera's own directions in the frame of its world. Seen from the spot in the middle of the picture: n straight up, h ahead along the ground. Seen from below the camera: c straight up, v ahead. r is to the right for both. */
   #axes(n, h) {
     const { d } = this.#rig, cd = Math.cos(d), sd = Math.sin(d); if (!n) { const cl = Math.cos(this.lat), sl = Math.sin(this.lat), co = Math.cos(this.lon), so = Math.sin(this.lon), cH = Math.cos(this.heading), sH = Math.sin(this.heading); n = [cl * co, cl * so, sl]; h = [-sl * co * cH - so * sH, -sl * so * cH + co * sH, cl * cH]; }
@@ -227,19 +227,23 @@ export class View {
 
   /** A finger or the mouse takes hold here. On a globe it holds that spot of ground. The flat plate of orbits is only turned: its far half moves the other way, but the same swipe has to do the same thing wherever it begins, or it feels inverted. */
   grab(x, y) {
-    this.spin = null; this.goal = null; this.drift = 0; this.rise = 0; this.past = []; this.held = null; if (this.sky || this.flight) return; this.#tread(x, y); if (this.#plate) return; const u = this.#under(x, y); if (u.b < .92) this.held = this.#place(u);
+    this.spin = null; this.goal = null; this.drift = 0; this.rise = 0; this.past = []; this.held = null; this.looking = false; if (this.sky || this.flight) return; if (this.looking = this.#away(x, y)) return; this.#tread(x, y); if (this.#plate) return; const u = this.#under(x, y); if (u.b < .92) this.held = this.#place(u);
   }
   /** Forget what was held: for the arrow keys, which push the view along. */
-  loosen() { this.held = null; this.spin = null; this.rise = 0; }
+  loosen() { this.held = null; this.spin = null; this.rise = 0; this.looking = !this.sky && !this.flight && this.#away(this.width / 2, this.height / 2); }
+  /** Has the camera turned so far away that what it circles is out of sight? Then a drag looks around instead of turning something nobody sees. */
+  #away(x, y) { if (!this.pitch) return false; const { D, a } = this.#rig, half = Math.atan(Math.hypot(this.width, this.height) / 2 / this.f); return Math.abs(wrap(a)) > half + (this.#plate ? 0 : Math.asin(1 / D)) && this.#under(x, y).b > 1; }
+  /** Look around by some pixels: what is seen comes along with the finger. */
+  #look(dx, dy) { const k = 1 / this.f, s = Math.sin(this.leaning() + this.pitch); this.heading -= dx * k * (s < 0 ? -1 : 1) / Math.max(.34, Math.abs(s)); this.lean(dy * k); this.poise = null; }
   /** Move by dx, dy; x, y: where the pointer is now; at: when that was. */
   drag(dx, dy, x, y, at = performance.now()) {
     this.drift = 0; this.moved = 1; this.gone ??= [0, 0]; const k = 1 / Math.max(192, this.#big);
-    if (this.sky) { this.#glance(dx, dy); this.gone[0] += dx; this.gone[1] += dy; } else if (this.flight) this.#steer(() => this.#roll(dx / 300, dy / 300)); else if (this.#plate) this.#roll(dx * .004, dy * k); else if (x !== undefined) this.#follow(dx, dy, x, y); else this.#roll(dx * k, dy * k);
+    if (this.sky) { this.#glance(dx, dy); this.gone[0] += dx; this.gone[1] += dy; } else if (this.looking && !this.flight) { this.#look(dx, dy); this.gone[0] += dx; this.gone[1] += dy; } else if (this.flight) this.#steer(() => this.#roll(dx / 300, dy / 300)); else if (this.#plate) this.#roll(dx * .004, dy * k); else if (x !== undefined) this.#follow(dx, dy, x, y); else this.#roll(dx * k, dy * k);
     this.past.push([at, ...this.gone]); while (at - this.past[0][0] > 160) this.past.shift();
   }
   /** Let go: what was still moving glides on, at the speed it had. */
   fling(at = performance.now()) {
-    const p = this.past, a = p[0], b = p.at(-1), most = this.sky ? 2600 : 5; this.past = []; this.held = null; if (p.length < 2 || at - b[0] > Math.max(50, 2.5 * (b[0] - a[0]) / (p.length - 1))) return;                         // it had come to rest under the finger
+    const p = this.past, a = p[0], b = p.at(-1), most = this.sky || this.looking ? 2600 : 5; this.past = []; this.held = null; if (p.length < 2 || at - b[0] > Math.max(50, 2.5 * (b[0] - a[0]) / (p.length - 1))) return;                         // it had come to rest under the finger
     const dt = Math.max(.012, (b[0] - a[0]) / 1000), v = [(b[1] - a[1]) / dt, (b[2] - a[2]) / dt], fast = Math.hypot(...v); this.spin = fast > most ? v.map(q => q * most / fast) : v;
   }
   /** On the way to another place the hand turns the whole way: where it leads as well as where it came from, so the picture follows at once. */
@@ -269,9 +273,12 @@ export class View {
   }
   /** Turn the picture clockwise by this angle. What is upright on the screen turns with it. */
   twist(a) { const s = dot(this.#upright(), this.#axes().n); this.heading -= a; this.straighten = 0; this.moved = 1; const { n, h } = this.#axes(); this.poise = { axis: raised(h, n, s), loose: false }; }
-  lean(a) { this.tilt = clamp(clamp(this.tilt, 0, this.steepest()) + a, 0, this.steepest()); this.straighten = 0; this.moved = 1; }
+  lean(a) {
+    if (this.sky) return; const top = this.steepest(); this.tilt = clamp(this.tilt, 0, top); this.straighten = 0; this.moved = 1; if (this.pitch * a < 0) { if (Math.abs(a) < Math.abs(this.pitch)) { this.pitch += a; return; } a += this.pitch; this.pitch = 0; }
+    if (!this.pitch) { const t = clamp(this.tilt + a, 0, top); a += this.tilt - t; this.tilt = t; } this.pitch = Math.abs(this.pitch + a) < 1e-9 ? 0 : wrap(this.pitch + a);                    // first round the spot in the middle, as far as that goes, then the head turns on
+  }
   /** Upright again: north up, straight down. */
-  level() { if (this.sky) { this.lookAgain(); return; } this.spin = null; if (this.goal) this.goal.at = null; this.straighten = { t: 0, to: 0, left: wrap(this.heading), tilt: true, pace: 7 - 2.5 * Math.abs(wrap(this.heading)) / Math.PI }; this.moved = 1; }
+  level() { if (this.sky) { this.lookAgain(); return; } this.spin = null; this.looking = false; if (this.goal) this.goal.at = null; this.straighten = { t: 0, to: 0, left: wrap(this.heading), tilt: true, pace: 7 - 2.5 * Math.max(Math.abs(wrap(this.heading)), Math.abs(this.pitch)) / Math.PI }; this.moved = 1; }
   /** After turning the picture by hand to almost north up: exactly north up. */
   settle() { const w = Math.abs(wrap(this.heading)); if (!this.sky && w && w < .1) this.straighten = { t: 0, to: 0, left: wrap(this.heading), tilt: false, pace: 7 }; this.moved = 1; }
 
@@ -280,7 +287,7 @@ export class View {
   takeOver(name) {
     if (this.sky || this.flight || name === this.focus) return false; const p = this.swing ? this.now : this.pose(this), a = this.body().shown, b = this.body(name), C = [0, 1, 2].map(i => p.C[i] + a[i] - b.shown[i]), d = len(C), range = d - b.R;
     if (range < this.closest(name) || Math.abs(wideness(range) - wideness(this.range)) > .05) return false; const F = still(b), n = mul(C, 1 / d), v = into(F, n), roll = headingOf(F, n, p.up), up = b.outer > 1 && b.type !== 'hole' ? headingOf(F, n, [0, 0, 1]) : 0, off = Math.abs(wrap(roll - up)) / RAD;
-    Object.assign(this, { focus: name, frame: 'space', lat: Math.asin(clamp(v[2], -1, 1)), lon: Math.atan2(v[1], v[0]), range, heading: off < 45 ? up : off > 135 ? up + Math.PI : roll, tilt: 0, goal: null, spin: null, held: null, poise: null, high: null, landed: false, lift: 0, tread: 0, straighten: 0, rise: name === 'sun' ? 34 * RAD : 0 });      // upright, or upside down, unless that would be a big turn
+    Object.assign(this, { focus: name, frame: 'space', lat: Math.asin(clamp(v[2], -1, 1)), lon: Math.atan2(v[1], v[0]), range, heading: off < 45 ? up : off > 135 ? up + Math.PI : roll, tilt: 0, pitch: 0, looking: false, goal: null, spin: null, held: null, poise: null, high: null, landed: false, lift: 0, tread: 0, straighten: 0, rise: name === 'sun' ? 34 * RAD : 0 });      // upright, or upside down, unless that would be a big turn
     const q = this.pose(this), sets = [[p.right, q.right], [p.up, q.up], [p.back, q.back]], m = (r, c) => sets.reduce((t, [o, n]) => t + o[r] * n[c], 0), w = [m(2, 1) - m(1, 2), m(0, 2) - m(2, 0), m(1, 0) - m(0, 1)], s = len(w) / 2, angle = Math.atan2(s, (m(0, 0) + m(1, 1) + m(2, 2) - 1) / 2);
     this.swing = s > 1e-7 ? { axis: mul(w, .5 / s), from: angle, t: 0 } : null; this.moved = 1; return true;
   }
@@ -321,7 +328,7 @@ export class View {
     this.leaveSky(); const to = { fixed: false, ...this.welcome(target.focus), ...(target.lat === undefined ? {} : { heading: 0 }), ...target }, busy = anew || this.flight || this.swing, from = busy && this.now ? this.now : this.pose(this), same = to.focus === this.focus && !anew, w0 = Math.max(same ? this.flight ? this.away : this.range : len(from.C), 1); this.drift = 0; this.spin = this.goal = this.held = this.swing = null; this.rise = this.straighten = 0;
     this.flight = { to, from, start: this.focus, same, w0, s: 0, t: 0, quick }; if (matchMedia('(prefers-reduced-motion: reduce)').matches) this.flight.t = 1e9; this.#adopt(to);
   }
-  #adopt(s) { Object.assign(this, s); this.tilt = s.tilt ?? 0; this.poise = this.high = null; this.landed = false; this.lift = this.tread = 0; }
+  #adopt(s) { Object.assign(this, s); this.tilt = s.tilt ?? 0; this.pitch = s.pitch ?? 0; this.looking = false; this.poise = this.high = null; this.landed = false; this.lift = this.tread = 0; }
 
   #fly(dt) {
     const f = this.flight, end = this.pose(this), here = this.body().shown, there = this.body(f.start).shown, gap = [there[0] - here[0], there[1] - here[1], there[2] - here[2]]; let path, d0 = unit(f.from.C), d1 = unit(end.C);
@@ -394,7 +401,7 @@ export class View {
     if (this.goal && !this.flight && !this.sky) { const { range, at } = this.goal, left = Math.log(range / this.range), done = Math.abs(left) < .0015; if (done) this.goal = null; this.#closeIn(done ? range : this.range * Math.exp(left * (1 - Math.exp(-dt * 10))), at); this.moved = 1; }
     const frame = { focus: this.focus, f: this.f, width: this.width, height: this.height, shift: this.shift, sky: null, skip: null };
     if (this.spin) {
-      const [a, b] = this.spin, fast = Math.hypot(a, b), unit = this.sky ? 1 : this.#plate ? 250 : Math.max(192, this.#big), { v, went } = brake(fast * unit, dt, this.sky ? 2.4 : 2.88), far = fast ? went / unit / fast : 0, k = fast ? v / unit / fast : 0, on = () => this.#roll(a * far, b * far); if (this.sky) this.#glance(a * far, b * far); else if (this.flight) this.#steer(on); else on();
+      const [a, b] = this.spin, fast = Math.hypot(a, b), unit = this.sky || this.looking ? 1 : this.#plate ? 250 : Math.max(192, this.#big), { v, went } = brake(fast * unit, dt, this.sky ? 2.4 : 2.88), far = fast ? went / unit / fast : 0, k = fast ? v / unit / fast : 0, on = () => this.#roll(a * far, b * far); if (this.sky) this.#glance(a * far, b * far); else if (this.flight) this.#steer(on); else if (this.looking) this.#look(a * far, b * far); else on();
       if (this.spin) this.spin = k > 0 ? this.spin.map(q => q * k) : null; this.moved = 1;
     }
     if (this.sky) { const p = this.#skyPose(dt); Object.assign(frame, p, { focus: 'earth', skip: 'earth', sky: this.sky, f: this.f * this.zoom }); this.wide = 0; this.C = p.C; return frame; }
@@ -403,7 +410,7 @@ export class View {
       const R = this.body().R; if (this.body().type === 'craft') this.#ride(dt); else if (this.focus !== 'sun') { if (this.range < R * 2.4) this.#reframe('ground'); else if (this.range > R * 3.2) this.#reframe('space'); }
       if (this.straighten) {
         const q = this.straighten, was = settling(q.t, q.pace), now = settling(q.t += dt, q.pace), k = now / was, end = now < 2e-3; let left = wrap(this.heading - q.to); if (Math.abs(wrap(left - q.left)) > Math.PI / 2) { q.to += Math.PI; left = wrap(this.heading - q.to); }                    // dragged over a pole meanwhile: upright is now the other way up
-        q.left = end && Math.abs(left) < .05 ? 0 : left * k; this.heading = q.to + q.left; if (q.tilt) this.tilt = end ? 0 : clamp(this.tilt, 0, this.steepest()) * k; this.moved = 1; if (end) { this.straighten = 0; this.poise = null; }
+        q.left = end && Math.abs(left) < .05 ? 0 : left * k; this.heading = q.to + q.left; if (q.tilt) { this.tilt = end ? 0 : clamp(this.tilt, 0, this.steepest()) * k; this.pitch = end ? 0 : this.pitch * k; } this.moved = 1; if (end) { this.straighten = 0; this.poise = null; }
       }
     }
     if (!this.flight && this.focus !== 'sun') { const least = this.closest(this.focus); if (this.range < least * .999) { this.range = Math.min(least, this.range + (least - this.range) * (1 - Math.exp(-dt * 9)) + least * 1e-4); if (this.goal?.range < least) this.goal = null; this.moved = 1; } }            // on leaving a famous place the maps get coarser, so the camera rises
