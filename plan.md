@@ -538,19 +538,19 @@ Ranked by relevance and feasibility together. Feasibility is meant for this webs
 | 4 | Fine ground chosen from the photo's own colours | Flight Simulator (GDC 2022) | High | High | 7 |
 | 5 | Stones and plants spread evenly, tinted by the photo, flat pictures far away | Flight Simulator (GDC 2022) | High | High | 7 |
 | 6 | Positions counted from the camera | Flight Simulator (GDC 2022) | High, for landing | High | 4 |
-| 7 | One ray for air, fog, clouds and rain | Star Citizen (since 2019) | High | Medium | 6 |
-| 8 | Two kinds of clouds: near free from the ground, full in flight | GT7 (2023), Star Citizen (2026) | High | Medium | 6 |
-| 9 | Weather described in layers | Flight Simulator (documentation) | High | High | 6, 11 |
-| 10 | Shore, foam and flow from the distance to the water's edge | Flight Simulator (GDC 2022) | High | High | 5 |
-| 11 | Three kinds of shadow together | Flight Simulator (GDC 2022) | Medium | High | 8 |
+| 7 | Weather described in layers | Flight Simulator (documentation) | High | High | 6, 11 |
+| 8 | Shore, foam and flow from the distance to the water's edge | Flight Simulator (GDC 2022) | High | High | 5 |
+| 9 | Eyes that adapt at two speeds | GT7 (2025), Star Citizen (2019) | High | High | 4 |
+| 10 | One ray for air, fog, clouds and rain | Star Citizen (since 2019) | High | Medium | 6 |
+| 11 | Two kinds of clouds: near free from the ground, full in flight | GT7 (2023), Star Citizen (2026) | High | Medium | 6 |
 | 12 | A sky that knows its clouds | Star Citizen (2024, 2026) | High | Medium | 6, 11 |
-| 13 | Eyes that adapt at two speeds | GT7 (2025), Star Citizen (2019) | High | High | 4 |
-| 14 | Map squares made of pieces with state and version | Flight Simulator (GDC 2022) | Medium | High | 4, 10 |
-| 15 | Rough ground at any distance | GT7 (2022) | Medium | High | 7 |
-| 16 | Ground that follows rules (climate, slope, soil) | Star Citizen (2024, 2025), Flight Simulator (biomes) | High | Medium | 7 |
-| 17 | One colour from orbit to ground | Star Citizen (2019) | Medium | High | 7 |
-| 18 | Gas clouds carved from a rough shape | Star Citizen (2025, 2026) | Medium | High | C |
-| 19 | Large waves everywhere, ripples only where touched | Star Citizen (2019, 2023) | High | Medium | 5 |
+| 13 | Ground that follows rules (climate, slope, soil) | Star Citizen (2024, 2025), Flight Simulator (biomes) | High | Medium | 7 |
+| 14 | Large waves everywhere, ripples only where touched | Star Citizen (2019, 2023) | High | Medium | 5 |
+| 15 | Gas clouds carved from a rough shape | Star Citizen (2025, 2026) | Medium | High | C |
+| 16 | Three kinds of shadow together | Flight Simulator (GDC 2022) | Medium | High | 8 |
+| 17 | Map squares made of pieces with state and version | Flight Simulator (GDC 2022) | Medium | High | 4, 10 |
+| 18 | Rough ground at any distance | GT7 (2022) | Medium | High | 7 |
+| 19 | One colour from orbit to ground | Star Citizen (2019) | Medium | High | 7 |
 | 20 | Buildings from three simple rules | GT7 (CEDEC 2019) | Medium | High | 10 |
 | 21 | Ridges kept when ground is simplified | GT7 (CEDEC 2022) | Medium | Medium | 7 |
 | 22 | Reflections from very few rays | GT7 (2023), Star Citizen (2023) | Low until there are ships | Medium | 8 |
