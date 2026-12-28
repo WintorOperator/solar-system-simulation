@@ -20,6 +20,12 @@ export const SAID = {
   best: ['Best', 'For a desktop with a good graphics card: the finest ground, light thrown back by sunlit slopes, clouds with real depth, and a picture that keeps sharpening while you hold still.'],
 };
 
+/** Two ways to develop the picture. Both show the same worlds in the same light: only the camera differs. */
+export const LOOKS = { cinematic: ['Cinematic', 'Like film: deeper shadows, richer light, and a colour mood for each world.'], natural: ['Natural', 'Colours as they were measured, without a mood.'] };
+/** The colour mood of each world on film: what tints its shadows, what tints its light, and how much less light a bright one needs. */
+const MOOD = { any: [[.93, 1, 1.10], [1.03, 1, .955]], earth: [[.90, 1, 1.13], [1.04, 1, .95]], mars: [[.96, .99, 1.07], [1.06, .99, .90]], venus: [[1.02, .99, .98], [1.05, 1, .90]], jupiter: [[.95, .99, 1.08], [1.05, 1, .93]], saturn: [[.95, .99, 1.08], [1.05, 1, .93]], titan: [[1.02, .98, 1], [1.06, 1, .88]], io: [[.97, .99, 1.05], [1.05, 1, .92]], uranus: [[.92, 1, 1.07], [.99, 1.01, 1], .74], neptune: [[.90, .98, 1.14], [1, 1, 1.01], .76], pluto: [[.94, 1, 1.09], [1.03, 1, .96], .78], enceladus: [[.92, 1, 1.10], [1, 1, 1], .9], sun: [[1.04, .98, .97], [1.05, 1, .93]] };
+export const mood = name => MOOD[name] ?? MOOD.any;
+
 /** Goes up when drawing has become much faster or slower, so that Automatic measures every device once more. */
 const TRIED = 2;
 const KEY = 'solar-graphics', keep = v => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* private window */ } }, kept = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } };
@@ -27,14 +33,16 @@ const KEY = 'solar-graphics', keep = v => { try { localStorage.setItem(KEY, JSON
 export class Graphics {
   /** apply: called with what to draw whenever that changes. touch: a phone or tablet. measure: times the graphics chip. */
   constructor(apply, touch, measure) {
-    Object.assign(this, { apply, touch, measure }); const was = kept(); this.choice = LEVELS.includes(was.choice) ? was.choice : 'auto'; this.found = was.tried === TRIED && HOW[was.found] ? was.found : null; this.settled = !!this.found; this.fps = was.fps === true;
+    Object.assign(this, { apply, touch, measure }); const was = kept(); this.choice = LEVELS.includes(was.choice) ? was.choice : 'auto'; this.found = was.tried === TRIED && HOW[was.found] ? was.found : null; this.settled = !!this.found; this.fps = was.fps === true; this.look = LOOKS[was.look] ? was.look : 'cinematic';
     this.level = this.choice === 'auto' ? this.found ?? 'medium' : this.choice;
   }
   get how() { return HOW[this.level]; }
   choose(choice) { this.choice = choice; if (choice === 'auto') { this.found = null; this.settled = false; this.judge(this.measure()); } else this.#go(choice); this.#save(); }
   /** Show how many pictures a second there are? */
   count(on) { this.fps = on; this.#save(); this.oncount?.(on); }
-  #save() { keep({ choice: this.choice, found: this.found, tried: TRIED, ...(this.fps ? { fps: true } : {}) }); }
+  /** Develop the picture this way from now on: natural or cinematic. */
+  see(look) { this.look = look; this.#save(); this.onsee?.(); }
+  #save() { keep({ look: this.look, choice: this.choice, found: this.found, tried: TRIED, ...(this.fps ? { fps: true } : {}) }); }
   #go(level) { if (level === this.level) return; this.level = level; this.apply(this.how); }
 
   /** Automatic: ms is how long the graphics chip needed for the set piece of work in render.js. A strong desktop card takes 2 to 8, a good laptop or phone 10 to 60, an old phone several hundred. */

@@ -3,7 +3,7 @@ import { WORLDS } from './worlds.js';
 import { loadCentury, ready, PARENT, PLANETS, MOONS_OF, AU, position, orientation, radii, gm, orbitPeriod, isEstimate, LIGHT } from './ephemeris.js';
 import { describe, calendar, civilJD, julianDate, fromCivilJD, daysInMonth, zoneOffset, firstTime, lastTime, MONTHS, FIRST_YEAR, LAST_YEAR } from './time.js';
 import { KINDS, between, loadEvents, flightsOf } from './events.js';
-import { LEVELS, SAID } from './graphics.js';
+import { LEVELS, LOOKS, SAID } from './graphics.js';
 import { reader } from './speech.js';
 import { GROUPS, choices, guestOf, meanRadius, widthWords, the, start } from './swaps.js';
 
@@ -141,10 +141,14 @@ export function dialogs({ go, showEvent, clock, options, setOption, sound, graph
     }, pick1 = () => { show(); if (at() !== graphics.choice) requestAnimationFrame(() => setTimeout(() => { graphics.choose(at()); show(); setTimeout(show, 2500); })); };          // first the words, then the work
     dial.value = LEVELS.indexOf(graphics.choice); dial.addEventListener('input', show); dial.addEventListener('change', pick1); show(); return el('div', { class: 'row tall finely' }, el('span', {}, 'Graphics', said), el('div', { class: 'stops' }, dial, el('div', {}, ...names)));
   };
+  const film = () => {
+    const said = el('small', { role: 'status' }), box = el('div', { class: 'pick', role: 'group', 'aria-label': 'Look' }), draw = () => { said.textContent = LOOKS[graphics.look][1]; box.replaceChildren(...Object.entries(LOOKS).map(([k, [name]]) => el('button', { type: 'button', 'aria-pressed': String(graphics.look === k), text: name, onclick: () => { graphics.see(k); draw(); box.querySelector('[aria-pressed="true"]').focus(); } }))); };
+    draw(); return el('div', { class: 'row stack' }, el('span', {}, 'Look', said), box);
+  };
   const settings = sheet('settings', 'Graphics & sound', body => {
     const piece = tune(), music = toggle('Music', 'Three quiet pieces by Kevin MacLeod.', sound.music, v => sound.setMusic(v)), effects = toggle('Sound effects', 'For eclipses, storms, quakes and buttons.', sound.effects, v => sound.setEffects(v)), mute = toggle('Mute everything', null, sound.muted, v => sound.setMuted(v)), named = sound.onchange;
     sound.onchange = () => { named(); music.querySelector('input').checked = sound.music; effects.querySelector('input').checked = sound.effects; mute.querySelector('input').checked = sound.muted; piece.hidden = !sound.music; }; const away = offline();
-    body.replaceChildren(finely(), toggle('Show FPS', 'Pictures drawn per second, in the top left corner.', graphics.fps, v => graphics.count(v)), el('h3', { text: 'Sound' }), mute, music, piece, effects, ...(away.length ? [el('h3', { text: 'Without internet' }), ...away] : []));
+    body.replaceChildren(finely(), film(), toggle('Show FPS', 'Pictures drawn per second, in the top left corner.', graphics.fps, v => graphics.count(v)), el('h3', { text: 'Sound' }), mute, music, piece, effects, ...(away.length ? [el('h3', { text: 'Without internet' }), ...away] : []));
   });
 
   // the layers slide in from the side and stay while you look around, so that every change can be seen at once

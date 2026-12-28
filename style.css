@@ -28,6 +28,7 @@ a { color: inherit; text-underline-offset: 3px; }
 
 #head { position: fixed; top: 0; left: 0; right: 0; padding: calc(var(--t) + 10px) calc(var(--r) + 10px) 0 calc(var(--l) + 16px); display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 8px; pointer-events: none; }
 #head::before { content: ""; position: absolute; inset: 0 0 -34px; z-index: -1; background: linear-gradient(rgba(8, 8, 10, .66), rgba(8, 8, 10, .4) 55%, transparent); }
+@media (min-width: 720px) { #head::before { background: radial-gradient(ellipse 560px 150px at 0 0, rgba(8, 8, 10, .72), transparent), radial-gradient(ellipse 640px 110px at 100% 0, rgba(8, 8, 10, .66), transparent); } }
 #head button { pointer-events: auto; }
 #fps { position: absolute; left: calc(var(--l) + 16px); top: calc(var(--t) + 7px); font: 600 13px/1 var(--ui); letter-spacing: .02em; color: #9fe3a8; text-shadow: 0 0 3px #000, 0 0 8px #000; } #head.counting { padding-top: calc(var(--t) + 20px); }
 .title { display: flex; align-items: center; min-width: 0; min-height: 44px; }

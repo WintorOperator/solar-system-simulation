@@ -13,7 +13,7 @@ import { portrait, portraitOf, emblem, wanderer } from './portraits.js';
 import { FLEET, VISITORS } from './flights.js';
 import { homeTown, places, nameAt, inSky, crossing, nextGood, bestPlace, eclipsePlace, timeOfDay, wind } from './horizon.js';
 import { uOf, tOf } from './storms.js';
-import { Graphics, SAID } from './graphics.js';
+import { Graphics, SAID, mood as moodOn } from './graphics.js';
 
 const json = async url => { const r = await fetch(url); if (!r.ok) throw new Error(`${url} (${r.status})`); return r.json(); };
 const bar = $('bar').firstElementChild, say = s => { $('start-more').textContent = s; };
@@ -30,6 +30,8 @@ async function start(saved = {}) {
   const finely = how => { document.documentElement.classList.toggle('plain', !!how.plain); picture.rest(); picture.dots = how.dots; picture.least = how.least; picture.samples = how.samples; picture.quality = 1; tiles.budget = how.finest ? 1.1e9 : small ? 230e6 : 520e6; stage.sharpness = small && !how.finest ? .72 : 1; };
   const graphics = new Graphics(how => { finely(how); stage.restyle(how); layout(); wake(60); keeper?.more(); }, matchMedia('(pointer: coarse)').matches, () => picture.strength()); finely(graphics.how); stage.how = graphics.how; stage.placing = stage.findPlaces();
   stage.thrifty = small;    // phone pixels are too fine to need every last one, and phones have less memory
+  /** The colour mood round a world: its own, or that of the world a spacecraft is at. A stand-in brings its own along. */
+  const moodOf = name => { const b = stage.bodies[name]; return moodOn(b.type === 'craft' ? stage.bodies[b.ruler]?.as ?? b.ruler : b.as ?? name); }; graphics.onsee = () => wake(60);
   const view = new View(stage), labels = new Labels($('labels'), stage), card = new Card($('card')); let dirty = 3, still = 0, exposure = 1;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; stage.calm = calm;
   const wake = (n = 3) => { dirty = Math.max(dirty, n); still = 0; }; tiles.onchange = () => wake(26); tick();          // still: how many pictures in a row have shown the same thing
@@ -226,7 +228,7 @@ async function start(saved = {}) {
     return meanRadius(g.radii) / meanRadius(radii(place)) < .02 ? `Beside ${the(nameOf(place))}, ${the(g.name)} is too small to see. Tap “Go closer” to find it.` : rule;
   };
   /** Is the camera so close to a small stand-in that the world it replaced no longer fits the picture? Null when that makes no difference. */
-  const near = name => { const b = stage.chosen(name); if (!b.guest) return null; const a = view.framing(name, .66, true), c = view.framing(name); return c / a < 2 ? null : view.range + b.R < Math.sqrt(a * c); };
+  const near = name => { const b = stage.chosen(name); if (!b.guest) return null; const a = view.framing(name, true), c = view.framing(name); return c / a < 2 ? null : view.range + b.R < Math.sqrt(a * c); };
   stage.ontuck = g => note(`${capital(the(g.info.name))} is hidden while you are inside it.`, 6000);
 
   // ---- buttons
@@ -275,7 +277,7 @@ async function start(saved = {}) {
       if (dark) pills.push(el('button', { type: 'button', text: 'See it from the ground', onclick: async () => fromEarth('sun', { at: await eclipsePlace(eclipse.t, eclipse.place) }) }));
       if (w.under && !view.sky && !whole) pills.push(el('button', { type: 'button', 'aria-pressed': String(!!b.under), text: w.under.off, onclick: () => { stage.setUnder(home, !b.under); if (b.under) note(w.under.note, 8000); refresh(); wake(60); } }));
       if (g?.key === 'gargantua' && !whole) pills.push(el('button', { type: 'button', 'aria-pressed': String(options.film), text: 'As in the film', onclick: () => { setOption('film', !options.film); note(options.film ? 'As in the film: it spins more slowly, and its light is even all round.' : 'As it would really look: gas coming towards you is brighter and bluer, and gas going away is dimmer and redder.', 8000); refresh(); } }));
-      if (close !== null) pills.push(el('button', { type: 'button', text: close ? 'Compare sizes' : 'Go closer', onclick: () => { if (near(home)) visit(home); else visit(home, { range: view.framing(home, .66, true) - b.R }); } }));
+      if (close !== null) pills.push(el('button', { type: 'button', text: close ? 'Compare sizes' : 'Go closer', onclick: () => { if (near(home)) visit(home); else visit(home, { range: view.framing(home, true) - b.R }); } }));
       if (b.type === 'craft') pills.push(el('button', { type: 'button', text: 'See its path', onclick: () => path(home) }));
       if (free) pills.length = 0;
       if (many.length && whole) pills.push(el('button', { type: 'button', text: 'Put everything back', onclick: () => { const had = !!stage.guests.sun; note(null); dress([]); visit('system', {}, { anew: had }); } }));                    // swapping itself is a matter of the card of facts
@@ -419,7 +421,7 @@ async function start(saved = {}) {
   /** Facts and layers lie on top of the picture: opening them must not move it. Only the bars at the top and at the bottom count as taken. */
   function layout() {
     const W = innerWidth, H = innerHeight, dock = $('dock').offsetHeight, head = $('head').offsetHeight, wideScreen = W >= 720, side = $('layers').classList.contains('out') ? 0 : $('layers').offsetWidth + (roomy() ? 20 : 0), root = document.documentElement.style; root.setProperty('--dock', `${dock}px`); root.setProperty('--head', `${head}px`); root.setProperty('--side', `${roomy() ? side : 0}px`);
-    view.resize(W, H, wideScreen ? [Math.min(head, 90), 0, dock - 12, 0] : [head, 0, dock - 14, 0]); picture.resize(W, H, devicePixelRatio || 1); ruler.resize(); wake(4); mind();
+    view.resize(W, H, wideScreen ? [Math.min(head, 90), 0, dock - 12, 0] : [head, 0, dock - 14, 0], wideScreen ? 16 : head); picture.resize(W, H, devicePixelRatio || 1); ruler.resize(); wake(4); mind();
   }
   /** Names on the picture keep out from under the title, the buttons and what is open. */
   function mind() {
@@ -455,7 +457,7 @@ async function start(saved = {}) {
     if (keys.size || push[0] || push[1]) pushing(dt);
     picture.fit(sharp); stage.keepClouds = typeof chase === 'number'; stage.locate(clock.t, clock.rate, dt, view.wide); { const f = stage.bodies[view.focus]; if (f.type === 'craft' && !f.here && !view.sky) adrift(f); } const cam = view.update(dt), moving = view.moved || view.flight; if (view.moved) { wake(8); movedAt = ms; } view.moved = 0;
     if (!view.flight && !view.sky) { const line = stage.guests.sun ? Math.max(.36 * AU, Math.sqrt(view.framing('sun') * view.welcome('sun').range)) : .36 * AU, far = view.focus === 'sun' && view.range > (wide ? .83 : 1.17) * line, now = `${view.focus}/${far}/${near(view.focus)}`; if (now !== standing) { standing = now; wide = far; if (far) loose = false; if (!$('card').hidden && (!picked || picked === view.focus)) { if (!wide) { if (picked || card.name !== view.focus) facts(view.focus); } else if (!picked) card.close(); } refresh(); } }     // zooming can hand the camera from one world to another
-    const aim = view.sky ? 1 : stage.exposeFor(view.focus) ** (1 - view.wide); exposure += (aim - exposure) * Math.min(1, dt * 5); if (Math.abs(aim - exposure) > .004) wake(3); stage.exposure = exposure;
+    const aim = view.sky ? 1 : stage.exposeFor(view.focus) ** (1 - view.wide); exposure += (aim - exposure) * Math.min(1, dt * 2.6); if (picture.grade(dt, view.sky ? null : graphics.look, view.sky || view.wide > .5 ? null : moodOf(view.focus))) wake(2); if (Math.abs(aim - exposure) > .004) wake(3); stage.exposure = exposure;
     still = graphics.how.still && sharp && dirty <= 0 && !moving && !running && !(!stage.calm && clock.rate && stage.aurora?.mesh?.visible) ? still + 1 : 0; stage.nudge = still ? nudgeOf(still) : null; const n = still;
     stage.resting = sharp && !moving; stage.arrange(cam); stage.dress(ms); if (stage.restless || stage.gassy) wake(2); tiles.tick((small ? .6e6 : 1.1e6) * (stage.resting ? 2.2 : Math.min(3, Math.max(1, real * 60)))); if (tiles.busy || stage.nature?.now.some(e => e.kind !== 'eruption' && e.kind !== 'notable') && stage.nature.mesh?.visible) wake(2); picture.draw(stage.scene, n); labels.update(ms, cam, view.inset, moving || running); $('labels').hidden = false; encircle(); eyepiece(cam);
     ruler.draw(); if (ms - lastWordsAt > 120) { lastWordsAt = ms; words(); card.update(clock.t); $('compass').firstElementChild.style.rotate = `${-(view.sky ? view.sky.looking ?? 0 : view.heading)}rad`; if (view.sky && mood() !== seeing) refresh(); if (!steady) { const [near, away] = view.limits; for (const [id, end] of [['closer', near], ['further', away], ['finer', ruler.level > .999], ['wider', ruler.level < .001]]) $(id).disabled = end; } const live = clock.live; if ($('now').hidden !== live) refresh(); }

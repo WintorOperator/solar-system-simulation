@@ -1308,14 +1308,23 @@ void main() {
   result = vec4(mix(texture(under, min(vUv * underPart.xy, underPart.zw)).rgb, wide, mixIn), 1.);
 }` };
 export const develop = { vertex: QUAD, fragment: `
-in vec2 vUv; out vec4 result; uniform sampler2D scene, bloom; uniform float exposure, bloomMix, seed; uniform vec4 part, bloomPart;
+in vec2 vUv; out vec4 result; uniform sampler2D scene, bloom; uniform float exposure, bloomMix, film, gain, stop, seed; uniform vec3 dusk, noon; uniform vec4 part, bloomPart;
 ${PI}
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 void main() {
-  vec3 c = mix(texture(scene, min(vUv * part.xy, part.zw)).rgb, texture(bloom, min(vUv * bloomPart.xy, bloomPart.zw)).rgb, bloomMix) * exposure;
-  c = mix(vec3(0.), c, greaterThan(c, vec3(0.))); float l = lum(c); c *= pow(max(l, 1e-5) / .42, .16);          // a touch more contrast, as pictures on black need
-  float peak = max(c.r, max(c.g, c.b)), start = .72;                            // keep colours true, roll the brightest off gently
-  if (peak > start) { float d = 1. - start, now = 1. - d * d / (peak + d - start); c *= now / peak; c = mix(vec3(now), c, 1. / (.12 * (peak - now) + 1.)); }
+  vec3 seen = texture(scene, min(vUv * part.xy, part.zw)).rgb, glow = texture(bloom, min(vUv * bloomPart.xy, bloomPart.zw)).rgb, c = vec3(0.), shot = c;
+  if (film < 1.) {
+    c = max(mix(seen, glow, bloomMix) * exposure * gain, vec3(0.)); float l = lum(c); c *= pow(max(l, 1e-5) / .42, .16);          // a touch more contrast, as pictures on black need
+    float peak = max(c.r, max(c.g, c.b)), start = .72;                            // keep colours true, roll the brightest off gently
+    if (peak > start) { float d = 1. - start, now = 1. - d * d / (peak + d - start); c *= now / peak; c = mix(vec3(now), c, 1. / (.12 * (peak - now) + 1.)); }
+  }
+  if (film > 0.) {                                                                   // a film camera: a longer exposure, deeper shadows, a mood in shadows and light, and highlights that melt into white
+    shot = max(mix(seen, glow, bloomMix * 1.7) * exposure * 1.5 * stop, vec3(0.)); shot *= pow(max(lum(shot), 1e-6) / .30, .28);
+    float l = lum(shot); shot = max(mix(vec3(l), shot, 1.10), vec3(0.)) * mix(dusk, noon, smoothstep(.02, .75, l));
+    float peak = max(shot.r, max(shot.g, shot.b)), top = 1. - exp(-peak * 1.32 - peak * peak * .2); shot = mix(shot * top / max(peak, 1e-5), 1. - exp(-shot * 1.32 - shot * shot * .2), .45);
+    vec2 q = vUv - .5; shot *= 1. - .26 * smoothstep(.20, .85, dot(q, q) * 1.6);
+  }
+  c = mix(c, shot, film);
   c = mix(12.92 * c, 1.055 * pow(max(c, 1e-6), vec3(1. / 2.4)) - .055, step(.0031308, c));
   result = vec4(c + (hash(gl_FragCoord.xy + seed) - .5) / 255., 1.);
 }` };
