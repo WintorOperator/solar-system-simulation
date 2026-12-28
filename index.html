@@ -38,13 +38,15 @@
   <nav aria-label="Panels">
     <button type="button" data-open="events">Events</button>
     <button type="button" id="layered" aria-expanded="false" aria-controls="layers">Layers</button>
-    <button type="button" data-open="settings">Graphics &amp; sound</button>
+    <button type="button" data-open="graphics">Graphics</button>
+    <button type="button" data-open="settings">Settings</button>
     <button type="button" data-open="about">About</button>
     <button type="button" id="mute" aria-pressed="false" aria-label="Mute" title="Mute (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="horn" d="M3.500 9.300v5.400h3.700l4.800 4.200V5.100L7.200 9.300z"/><path class="on" d="M15.300 9.200a4 4 0 0 1 0 5.600M17.900 6.600a7.600 7.600 0 0 1 0 10.800"/><path class="off" d="M15.800 9.500l5 5M20.800 9.500l-5 5"/></svg></button>
   </nav>
   <p id="where">Loading…</p>
   <div id="acts" class="acts"></div>
 </header>
+<div id="cut" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 18.500h9.800a4 4 0 0 0 1.300-7.800M15.800 8.200A5.800 5.800 0 0 0 6.300 11a3.800 3.800 0 0 0-1.900 6.400M4 4l16 16"/></svg><p><b>You’re offline.</b> The simulation carries on, but sharper pictures of new places can’t load.</p><button type="button" aria-label="Hide this" title="Hide this"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
 <aside id="layers" class="out" aria-labelledby="layers-h"></aside>
 
 <div id="tools" role="group" aria-label="Camera">
@@ -72,6 +74,7 @@
 
 <dialog id="dates" aria-labelledby="dates-h"></dialog>
 <dialog id="events" aria-labelledby="events-h"></dialog>
+<dialog id="graphics" aria-labelledby="graphics-h"></dialog>
 <dialog id="settings" aria-labelledby="settings-h"></dialog>
 <dialog id="link" aria-labelledby="link-h"></dialog>
 <dialog id="swap" aria-labelledby="swap-h"></dialog>
@@ -86,15 +89,15 @@
 
   <details><summary><h3>Getting around</h3></summary>
   <ul>
-    <li><b>Look around.</b> Drag to turn, as far as you like. Zoom with the mouse wheel, two fingers, or + and −. With one thumb, tap twice, hold and slide. To lean, slide two fingers up or down together, or drag with the right mouse button. It goes from straight down, past the horizon, to straight up. The compass brings you back to what you were looking at, with north at the top.</li>
+    <li><b>Look around.</b> Drag to turn, as far as you like. Zoom with the mouse wheel, two fingers, or + and −. With one thumb, tap twice, hold and slide. To lean, slide two fingers up or down together, or drag with the right mouse button. It goes from straight down, past the horizon, to straight up. The compass brings you back to what you were looking at, with north at the top. If zooming or turning feels too quick or too slow, change it under Settings.</li>
     <li><b>Travel.</b> Tap a world, a spacecraft or a comet to read about it, and tap it twice to go there. The × beside its name lets go of it, and the view stays where it is. All, in the row at the bottom, shows the whole solar system.</li>
     <li><b>Listen.</b> Read aloud, on the card of facts, reads it to you with your device’s own voice.</li>
-    <li><b>Come down to the ground.</b> Earth, the Moon, Mars, Mercury and Venus get sharper wherever you zoom in. On Venus choose Under the clouds first. This needs internet, and at least Medium under Graphics &amp; sound. On High and Best the hills stand up too. Tap a famous place such as Everest, Tycho or Olympus Mons, and See it up close takes you there.</li>
+    <li><b>Come down to the ground.</b> Earth, the Moon, Mars, Mercury and Venus get sharper wherever you zoom in. On Venus choose Under the clouds first. This needs internet, and at least Medium under Graphics. On High and Best the hills stand up too. Tap a famous place such as Everest, Tycho or Olympus Mons, and See it up close takes you there.</li>
     <li><b>Look up from the ground.</b> See from Earth puts you in the main city of your time zone, or anywhere else you pick. Telescope brings what you are watching up close.</li>
     <li><b>Travel in time.</b> Drag the timeline. The slider below it zooms from centuries down to minutes. Tap the date to pick another, and find launches, eclipses and storms under Events.</li>
     <li><b>Compare sizes.</b> The card of facts of every world has a Swap button. It puts a black hole, a giant star or another planet in its place, and the card can put the world back again. In the view of the whole solar system, Put everything back undoes all swaps. A circle marks the size of the world that was there.</li>
     <li><b>Keys.</b> Arrows turn, with Shift they lean. + and − zoom, N does what the compass does, the space bar pauses, M turns the sound off and on, and Esc goes back.</li>
-    <li class="own"><b>Without internet.</b> This page also opens without internet, with the places you have been to. Keep everything on this device, under Graphics &amp; sound, takes everything along. Add to Home Screen in your phone’s browser menu puts it among your apps.</li>
+    <li class="own"><b>Without internet.</b> This page also opens without internet, with the places you have been to. Keep everything on this device, under Settings, takes everything along. Add to Home Screen in your phone’s browser menu puts it among your apps.</li>
   </ul>
   </details>
 

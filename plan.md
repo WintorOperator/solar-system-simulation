@@ -51,13 +51,13 @@ It is for families, curious people and anyone learning about space.
 
 - The ground follows your finger or the mouse. A sideways drag only turns the globe, and dragging up or down only tips it. It never turns the other way.
 - **Arriving.** The camera stops where the whole world is in view, Saturn's rings included, as large as the space between the bars allows. The Sun stands well round to one side (56 to 76°), so mountains and craters throw shadows. Names and buttons keep their places.
-- **Dragging** turns a whole globe by four fifths of what the hand moves, which feels calmer (`CALM` in `js/view.js`). Close to the ground, where the spot in the hand has to stay under the finger, it is one to one.
+- **The feel of Google Maps.** Zooming, turning, gliding and tilting follow its globe, measured in December 2026 (`js/feel.js`). The spot in the hand stays under the pointer at every height. There is one difference, asked for by the owner: no top speed for a flick. Two sliders under Settings make zooming and turning stronger or weaker, from 10% to 200%, and say in plain distances what a step does from here.
 - **Flights** gather way gently, are fastest after two fifths, and take the longest over settling. The camera rides on an arc round both worlds and turns by the shortest way. Whatever was moving when a flight starts goes on and fades out, so there is no jolt.
-- **Turning never comes to an end,** in any direction, over the poles too, and it keeps one even speed. Let go while moving, and it glides on and comes to rest like a limousine, with the brake eased off at the end (`js/brake.js`, for the timeline too). It used to be cut off at 5 to 22 pixels a second, which felt like a jolt.
+- **Turning never comes to an end,** in any direction, over the poles too, and it keeps one even speed. Let go while moving, and it glides on and fades to rest without a jolt (`js/feel.js`). The timeline comes to rest like a limousine, with the brake eased off at the end (`js/brake.js`). It used to be cut off at 5 to 22 pixels a second, which felt like a jolt.
 - Seen from straight above a pole, the globe simply rolls under the hand. It may lean after that, and straightens up by itself while it is turned further on.
 - Over mountains the camera keeps its height during a drag, like an aeroplane, and the very slope you take hold of stays under the finger.
 - Dragging and zooming also work while the camera is flying somewhere.
-- Zooming goes towards the pointer, or to the spot between two fingers. One click of a mouse wheel is a small step, about a tenth closer; turned quickly, the steps grow to a good twice that, so long ways stay short. One press of a button goes a seventh closer.
+- Zooming goes towards the pointer, or to the spot between two fingers. Zooming goes in levels, each half as far away as the one before. Four clicks of the wheel make a level, and so does one press of + or −, or a double click. The speed of scrolling makes no difference of its own.
 - The camera never leans by itself. Slide two fingers up or down together, or hold Shift and drag, or drag with the right mouse button, to lean it. It goes from looking straight down on the world, past the horizon, to looking straight up. There it stops at both ends: without them (tried for a day) people lose which way is up. Once the world it circles is out of sight, a drag looks around instead, and the sky follows the pointer.
 - With one thumb: tap twice, keep the thumb down and slide, to zoom.
 - Keys: arrows turn, with Shift they lean and twist. + and − (or Page Up and Page Down) zoom, one step a press or steadily while held. N puts north at the top, the space bar pauses, M mutes, Esc goes back. They work whatever was clicked last.
@@ -74,7 +74,8 @@ It is for families, curious people and anyone learning about space.
 ### Panels
 
 - **Layers** slides in from the side and stays while you look around, so every change shows at once: distances and sizes, names and lines, everything about the Earth, and everything in space.
-- **Graphics & sound** holds the graphics slider, the choice of look (Cinematic or Natural), a switch that shows FPS (pictures drawn per second) in the top left corner, music, sound effects and the switch for use without internet.
+- **Graphics** holds the graphics slider, the choice of look (Cinematic or Natural) and a switch that shows FPS (pictures drawn per second) in the top left corner. **Settings** holds the two sensitivity sliders, music, sound effects and the switch for use without internet.
+- **Offline** a small sign says so, and what cannot load. Its × puts it away until the next cut. Once there is live weather, the sign has to mention that too.
 - **The loudspeaker** at the top right turns all sound off and on, and so does the M key.
 - On a phone the facts and the layers take turns. On a computer they can be open side by side.
 
@@ -119,7 +120,7 @@ It is for families, curious people and anyone learning about space.
 
 ### Graphics settings
 
-Dates, places, sizes and names are the same on all of them. A slider under Graphics & sound chooses one, and the choice is remembered on that device.
+Dates, places, sizes and names are the same on all of them. A slider under Graphics chooses one, and the choice is remembered on that device.
 
 Beside it stands the **look**. Cinematic (the default) develops the picture like film: a longer exposure, deeper shadows, highlights that melt into white, slightly darker corners, and a colour mood for each world. Natural leaves the measured colours alone and only exposes them brighter than before. The worlds, their light and their shadows are the same in both. The view from the ground on Earth has neither: it stays matched to the human eye.
 
@@ -144,7 +145,7 @@ The owner compared five designs and chose the first one, called "Today's look". 
 - Letters: Newsreader (bookish) for names and dates, Hanken Grotesk for everything else. Both are free on Google Fonts.
 - On a phone, panels slide up from the bottom. From 720 px wide they are a 370 px card at the side.
 - **Events:** a drop-down says what to show. Any number of kinds can be ticked, and each says how many there are in the chosen time. Below it are two dates, with arrows that move both earlier or later by as much as lies between them, and a choice of lengths from a month to a century. The list scrolls by itself, so these stay in reach. It shows up to 400 events. A row of buttons ran off the side of the screen before.
-- Top left: the name of the world, the ×, one line saying where it is, and the buttons for this world, such as Facts. Top right: Events, Layers, Graphics & sound, About, and a loudspeaker that turns all sound off and on. On a phone these are a row of their own above the name. Right edge: compass, plus and minus. The button for sharing the view is at the right end of the bar at the bottom. Bottom: a strip of round portraits of the worlds, the timeline, the date, play, faster, slower, the speed and the zoom slider.
+- Top left: the name of the world, the ×, one line saying where it is, and the buttons for this world, such as Facts. Top right: Events, Layers, Graphics, Settings, About, and a loudspeaker that turns all sound off and on. On a phone these are a row of their own above the name. Right edge: compass, plus and minus. The button for sharing the view is at the right end of the bar at the bottom. Bottom: a strip of round portraits of the worlds, the timeline, the date, play, faster, slower, the speed and the zoom slider.
 - **Moons in the row along the bottom** share a see-through box beside their planet. A soft, rounded tip of the box points at the planet, and words centred on its top edge say whose moons they are: "Saturn’s moons". Planets are drawn 44 dots wide there, moons 24. On a phone the words stay in the middle of the part that shows while the row is swiped. Neptune and Pluto have more moons than the one shown, so there it says "A moon of Neptune". The owner chose this from pictures.
 - Nothing smaller than 13 px, buttons at least 44 px, no sideways scrolling from 360 px up, and calmer movement for people who ask their device for that.
 - Avoid: purple gradients, neon, emoji as icons, capitals spread wide apart.
@@ -158,7 +159,7 @@ Plain JavaScript modules, no build step, so the files in the folder are the page
 | Where | What |
 |---|---|
 | `index.html`, `style.css` | The page, the About text and the design |
-| `js/` | 41 modules: `time` `ephemeris` `events` `timeline` (when and where), `stage` `worlds` `globe` `land` `banks` `air` `ground` `shaders` `render` `graphics` (drawing), `view` `horizon` `labels` `panels` `link` `main` (handling), `weather` `storms` `nature` `aurora` `satellites` (Earth), `sunlife` `elsewhere` (Sun and other worlds), `flights` `missions` `models` `edges` `visitors` (spacecraft, comets and the far edge), `keep` (use without internet), `swaps` `hole` `portraits` (stand-ins), `sound` |
+| `js/` | 42 modules: `time` `ephemeris` `events` `timeline` (when and where), `stage` `worlds` `globe` `land` `banks` `air` `ground` `shaders` `render` `graphics` (drawing), `view` `feel` `horizon` `labels` `panels` `link` `main` (handling), `weather` `storms` `nature` `aurora` `satellites` (Earth), `sunlife` `elsewhere` (Sun and other worlds), `flights` `missions` `models` `edges` `visitors` (spacecraft, comets and the far edge), `keep` (use without internet), `swaps` `hole` `portraits` (stand-ins), `sound` |
 | `data/` | Orbits, spins, names, stars, spacecraft paths, events and records, 15 MB |
 | `maps/` | Pictures of the worlds and the cloud films, 231 MB |
 | `places/` | Close-ups of twelve famous places, for High and Best. `places/index.json` lists them |
@@ -174,7 +175,7 @@ Plain JavaScript modules, no build step, so the files in the folder are the page
 The page keeps its own files on the device, so that it opens without a connection. This works on its own address, or on `localhost`. Inside another page's frame it switches itself off, and the switch and the paragraph about it disappear.
 
 - After the first visit, 26 MB are kept: the code, all records and the smallest map of every world. From then on every map that was seen is kept too.
-- The switch "Keep everything on this device" under Graphics & sound fetches the rest: 267 MB, or 457 MB on Best, with a running count. It carries on after a break and stops when the device is full. Switching it off frees the room.
+- The switch "Keep everything on this device" under Settings fetches the rest: 267 MB, or 457 MB on Best, with a running count. It carries on after a break and stops when the device is full. Switching it off frees the room.
 - `offline.json` lists every file with its size and a fingerprint of what is in it. **Run `python build/offline/list.py` after every change to the page**, or visitors keep the old version for use without internet.
 - Files are kept under name and fingerprint, and checked against it when they arrive. A new version is fetched completely before the page switches to it, so old and new never mix.
 - `offline.js` hands the files out. Code and records come from the internet when there is one, so a new version shows at once. Maps, films and music come from the device when they are there. Music is asked for in parts, and has to be answered in parts.

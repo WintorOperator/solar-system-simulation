@@ -28,6 +28,7 @@ a { color: inherit; text-underline-offset: 3px; }
 
 #head { position: fixed; top: 0; left: 0; right: 0; padding: calc(var(--t) + 10px) calc(var(--r) + 10px) 0 calc(var(--l) + 16px); display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 8px; pointer-events: none; }
 #head::before { content: ""; position: absolute; inset: 0 0 -34px; z-index: -1; background: linear-gradient(rgba(8, 8, 10, .66), rgba(8, 8, 10, .4) 55%, transparent); }
+@media (min-width: 1280px) { #cut { top: 14px; } }
 @media (min-width: 720px) { #head::before { background: radial-gradient(ellipse 560px 150px at 0 0, rgba(8, 8, 10, .72), transparent), radial-gradient(ellipse 640px 110px at 100% 0, rgba(8, 8, 10, .66), transparent); } }
 #head button { pointer-events: auto; }
 #fps { position: absolute; left: calc(var(--l) + 16px); top: calc(var(--t) + 7px); font: 600 13px/1 var(--ui); letter-spacing: .02em; color: #9fe3a8; text-shadow: 0 0 3px #000, 0 0 8px #000; } #head.counting { padding-top: calc(var(--t) + 20px); }
@@ -56,6 +57,8 @@ nav button { padding: 0 6px; font-size: 14px; font-weight: 500; white-space: now
 #eyepiece { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--x) var(--y), transparent calc(var(--r) * .8), rgba(0, 0, 0, .5) calc(var(--r) - 2.500px), rgba(74, 72, 68, .8) calc(var(--r) - 1.500px), #000 var(--r)); }
 #ring { position: fixed; left: 0; top: 0; border: 1.500px solid var(--accent); border-radius: 50%; box-shadow: 0 0 0 1px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(0, 0, 0, .45); pointer-events: none; }
 #note { position: fixed; left: 50%; bottom: calc(var(--dock, 200px) + 16px); translate: -50% 0; max-width: min(78vw, 420px); width: max-content; padding: 9px 15px; border-radius: 14px; border: 1px solid var(--line); font-size: 14px; text-align: center; pointer-events: none; }
+#cut { position: fixed; z-index: 3; left: 50%; top: calc(var(--head, 60px) + 8px); translate: -50% 0; display: flex; align-items: center; gap: 11px; width: max-content; max-width: min(calc(100vw - 24px), 440px); padding: 6px 4px 6px 14px; border: 1px solid var(--line); border-radius: 16px; font-size: 14px; line-height: 1.35; } #cut[hidden] { display: none; }
+#cut > svg { flex: none; width: 25px; height: 25px; fill: none; stroke: var(--accent); stroke-width: 1.700; stroke-linecap: round; stroke-linejoin: round; } #cut p { color: var(--dim); } #cut b { color: var(--ink); font-weight: 600; } #cut button { flex: none; width: 44px; height: 44px; display: grid; place-items: center; } #cut button svg { width: 16px; height: 16px; stroke: var(--ink); stroke-width: 1.900; stroke-linecap: round; fill: none; }
 .pop { position: fixed; max-width: min(300px, calc(100vw - 32px)); padding: 12px 15px 13px; border: 1px solid var(--line); border-radius: 14px; font-size: 14px; }
 .pop h2 { font: 500 20px/1.2 var(--book); } .pop p { color: var(--dim); margin-top: 4px; }
 
@@ -103,12 +106,13 @@ dl { margin-top: 14px; } dl div { display: grid; grid-template-columns: 9.500em 
 dialog { position: fixed; inset: auto 0 0 0; width: 100%; max-width: none; margin: 0; max-height: min(84vh, 760px); padding: 18px calc(var(--r) + 18px) calc(var(--b) + 22px) calc(var(--l) + 18px); color: var(--ink); background: none; border: 0; border-top: 1px solid var(--line); border-radius: 20px 20px 0 0; overflow: auto; overscroll-behavior: contain; }
 dialog::backdrop { background: rgba(0, 0, 0, .25); }
 /* everything that opens is a sheet of frosted glass: the picture shows through, dimmed and softened so that words stay easy to read */
-#card, #layers, dialog, .pop, #note { --dim: #c4c0b7; background: var(--sheet); -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); }
+#card, #layers, dialog, .pop, #cut, #note { --dim: #c4c0b7; background: var(--sheet); -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); }
 .plain { --sheet: rgba(17, 17, 20, .9); --frost: none; } @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root { --sheet: rgba(17, 17, 20, .82); } } @media (prefers-reduced-transparency: reduce) { :root, .plain { --sheet: #161618; --frost: none; } }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 52px; padding: 9px 0; border-top: 1px solid var(--line); } .row:first-child { margin-top: 12px; }
 .row small { display: block; color: var(--dim); font-size: 14px; line-height: 1.35; }
 .pick { display: flex; flex: none; padding: 3px; border-radius: 22px; background: rgba(255, 255, 255, .09); } .pick button { min-height: 40px; padding: 0 13px; border-radius: 20px; font-size: 14px; color: var(--dim); } .pick button[aria-pressed="true"] { background: var(--ink); color: #111; font-weight: 500; }
 .switch { appearance: none; flex: none; width: 52px; height: 32px; border-radius: 16px; background: rgba(255, 255, 255, .2); position: relative; cursor: pointer; transition: background .16s; } .switch::before { content: ""; position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: #f7f5f0; transition: translate .16s; } .switch:checked { background: var(--accent); } .switch:checked::before { translate: 20px 0; }
+.strength { gap: 0 14px; padding-bottom: 2px; } .strength > span { flex: 1 1 60%; } .much { font-weight: 500; font-variant-numeric: tabular-nums; } .strength .pill { min-height: 36px; padding: 0 13px; } .strength .dial { flex: 1 0 100%; }
 .finely { row-gap: 0; padding-bottom: 4px; } .finely small { min-height: 2.7em; } .stops { flex: 1 0 100%; } .finely .stops .dial { display: block; width: calc(80% + 20px); margin: 0 calc(10% - 10px); } .stops div { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: -9px; } .stops button { min-height: 44px; padding: 0; font-size: 14px; color: var(--dim); } .stops button[aria-pressed="true"] { color: var(--ink); font-weight: 500; }
 label.row { cursor: pointer; } .row .pill { flex: none; } .row.tall { flex-wrap: wrap; } .row.tall input { width: 100%; }
 .fields { display: grid; grid-template-columns: 1fr 2fr 1.3fr; gap: 10px 8px; margin-top: 14px; } .fields label:last-child { grid-column: 1 / 3; } .fields label { display: grid; gap: 4px; font-size: 14px; color: var(--dim); }
