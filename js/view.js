@@ -55,6 +55,8 @@ function rounded(path, turn) {
   return { length, at: g => { let a = 0, b = S; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (weigh(m) < g) a = m; else b = m; } return path.at((a + b) / 2); } };
 }
 
+/** The share of a drag that turns a whole globe. */
+const CALM = .8;
 export class View {
   constructor(stage) {
     this.stage = stage; this.focus = 'sun'; this.frame = 'space'; this.lon = -60 * RAD; this.lat = 38 * RAD; this.range = 14 * AU; this.heading = 0; this.tilt = 0; this.spin = null; this.past = []; this.held = null; this.goal = null; this.swing = null; this.flight = null; this.sky = null; this.wide = 1;
@@ -238,7 +240,7 @@ export class View {
 
   /** A finger or the mouse takes hold here. On a globe it holds that spot of ground. The flat plate of orbits is only turned: its far half moves the other way, but the same swipe has to do the same thing wherever it begins, or it feels inverted. */
   grab(x, y) {
-    this.spin = null; this.goal = null; this.drift = 0; this.rise = 0; this.past = []; this.held = null; this.looking = false; if (this.sky || this.flight) return; if (this.looking = this.#away(x, y)) return; this.#tread(x, y); if (this.#plate) return; const u = this.#under(x, y); if (u.b < .92) this.held = this.#place(u);
+    this.spin = null; this.goal = null; this.drift = 0; this.rise = 0; this.past = []; this.held = null; this.looking = false; this.hand = [x, y, x, y]; if (this.sky || this.flight) return; if (this.looking = this.#away(x, y)) return; this.#tread(x, y); if (this.#plate) return; const u = this.#under(x, y); if (u.b < .92) this.held = this.#place(u);
   }
   /** Forget what was held: for the arrow keys, which push the view along. */
   loosen() { this.held = null; this.spin = null; this.rise = 0; this.looking = !this.sky && !this.flight && this.#away(this.width / 2, this.height / 2); }
@@ -246,10 +248,12 @@ export class View {
   #away(x, y) { if (!this.pitch) return false; const { D, a } = this.#rig, half = Math.atan(Math.hypot(this.width, this.height) / 2 / this.f); return Math.abs(wrap(a)) > half + (this.#plate ? 0 : Math.asin(1 / D)) && this.#under(x, y).b > 1; }
   /** Look around by some pixels: what is seen comes along with the finger. */
   #look(dx, dy) { const k = 1 / this.f, s = Math.sin(this.leaning() + this.pitch); this.heading -= dx * k * (s < 0 ? -1 : 1) / Math.max(.34, Math.abs(s)); this.lean(dy * k); this.poise = null; }
+  /** How much of a drag reaches the globe. A whole globe turns a little less than the hand moves, which makes it calm to steer. Close to the ground the spot in the hand stays under the finger. */
+  get #grip() { return CALM + (1 - CALM) * smooth(900, 2600, this.#big); }
   /** Move by dx, dy; x, y: where the pointer is now; at: when that was. */
   drag(dx, dy, x, y, at = performance.now()) {
-    this.drift = 0; this.moved = 1; this.gone ??= [0, 0]; const k = 1 / Math.max(192, this.#big);
-    if (this.sky) { this.#glance(dx, dy); this.gone[0] += dx; this.gone[1] += dy; } else if (this.looking && !this.flight) { this.#look(dx, dy); this.gone[0] += dx; this.gone[1] += dy; } else if (this.flight) this.#steer(() => this.#roll(dx / 300, dy / 300)); else if (this.#plate) this.#roll(dx * .004, dy * k); else if (x !== undefined) this.#follow(dx, dy, x, y); else this.#roll(dx * k, dy * k);
+    this.drift = 0; this.moved = 1; this.gone ??= [0, 0]; const calm = this.#grip, k = calm / Math.max(192, this.#big);
+    if (this.sky) { this.#glance(dx, dy); this.gone[0] += dx; this.gone[1] += dy; } else if (this.looking && !this.flight) { this.#look(dx, dy); this.gone[0] += dx; this.gone[1] += dy; } else if (this.flight) this.#steer(() => this.#roll(dx / 375, dy / 375)); else if (this.#plate) this.#roll(dx * .0032, dy * k); else if (x !== undefined) { const h = this.hand ??= [x - dx, y - dy, x - dx, y - dy]; h[0] += (x - h[2]) * calm; h[1] += (y - h[3]) * calm; h[2] = x; h[3] = y; this.#follow(dx * calm, dy * calm, h[0], h[1]); } else this.#roll(dx * k, dy * k);
     this.past.push([at, ...this.gone]); while (at - this.past[0][0] > 160) this.past.shift();
   }
   /** Let go: what was still moving glides on, at the speed it had. */
@@ -280,6 +284,7 @@ export class View {
   get limits() { if (this.sky) return [this.sky.fov <= .0041, this.sky.fov >= this.widest * 1.19]; const r = this.goal?.range ?? this.range; return [r <= this.closest(this.focus) * 1.002, this.focus === 'sun' && r >= this.farthest * .998]; }
   /** Two fingers: the ground between them stays between them while the picture grows, turns and moves along. */
   pinch(from, to, k, turn) {
+    this.hand = null;
     if (this.sky) { this.zoomBy(k, null, true); this.drag(to.x - from.x, to.y - from.y); return; } const u = this.#big > 40 && !this.flight ? this.#under(from.x, from.y) : null, g = u && u.b < .99 ? this.#place(u) : null; this.zoomBy(k, null, true); if (turn) this.twist(turn); if (g) this.#carry(g, to.x, to.y, this.#swing(k, Math.hypot(to.x - from.x, to.y - from.y)) + 2 * Math.abs(turn)); else this.drag(to.x - from.x, to.y - from.y, to.x, to.y);
   }
   /** Turn the picture clockwise by this angle. What is upright on the screen turns with it. */

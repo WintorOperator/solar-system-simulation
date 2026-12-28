@@ -51,12 +51,13 @@ It is for families, curious people and anyone learning about space.
 
 - The ground follows your finger or the mouse. A sideways drag only turns the globe, and dragging up or down only tips it. It never turns the other way.
 - **Arriving.** The camera stops where the whole world is in view, Saturn's rings included, as large as the space between the bars allows. The Sun stands well round to one side (56 to 76°), so mountains and craters throw shadows. Names and buttons keep their places.
+- **Dragging** turns a whole globe by four fifths of what the hand moves, which feels calmer (`CALM` in `js/view.js`). Close to the ground, where the spot in the hand has to stay under the finger, it is one to one.
 - **Flights** gather way gently, are fastest after two fifths, and take the longest over settling. The camera rides on an arc round both worlds and turns by the shortest way. Whatever was moving when a flight starts goes on and fades out, so there is no jolt.
 - **Turning never comes to an end,** in any direction, over the poles too, and it keeps one even speed. Let go while moving, and it glides on and comes to rest like a limousine, with the brake eased off at the end (`js/brake.js`, for the timeline too). It used to be cut off at 5 to 22 pixels a second, which felt like a jolt.
 - Seen from straight above a pole, the globe simply rolls under the hand. It may lean after that, and straightens up by itself while it is turned further on.
 - Over mountains the camera keeps its height during a drag, like an aeroplane, and the very slope you take hold of stays under the finger.
 - Dragging and zooming also work while the camera is flying somewhere.
-- Zooming goes towards the pointer, or to the spot between two fingers. One click of a mouse wheel is a clear step.
+- Zooming goes towards the pointer, or to the spot between two fingers. One click of a mouse wheel is a small step, about a fifth closer; turned quickly, the steps grow up to twice that, so long ways stay short. One press of a button goes a quarter closer.
 - The camera never leans by itself. Slide two fingers up or down together, or hold Shift and drag, or drag with the right mouse button, to lean it. It goes from looking straight down on the world, past the horizon, to looking straight up. There it stops at both ends: without them (tried for a day) people lose which way is up. Once the world it circles is out of sight, a drag looks around instead, and the sky follows the pointer.
 - With one thumb: tap twice, keep the thumb down and slide, to zoom.
 - Keys: arrows turn, with Shift they lean and twist. + and − (or Page Up and Page Down) zoom, one step a press or steadily while held. N puts north at the top, the space bar pauses, M mutes, Esc goes back. They work whatever was clicked last.
