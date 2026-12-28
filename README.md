@@ -44,7 +44,8 @@ Download the files, start a small web server in the folder, for example with `py
 | `js/`, `index.html`, `style.css` | The page |
 | `data/`, `maps/`, `finest/`, `audio/` | Records, maps, the largest maps, and music |
 | `build/` | The scripts that made the data and the maps from their sources |
-| `plan.md` | How it all works, where every number comes from, and how to build it again |
+| `plan.md` | How it all works, where every number comes from, what comes next, and how to build it again |
+| `CLAUDE.md` | Working rules for Claude, which helps to build it |
 
 ## Support
 
