@@ -238,9 +238,9 @@ async function start(saved = {}) {
   /** A link to exactly this view, in a little window above the button. */
   $('share').hidden = !homeLink(); $('share').onclick = () => { panels.link.text = share(); $('link').style.setProperty('--at', `${Math.max(20, Math.round(innerWidth - $('share').getBoundingClientRect().right - 6))}px`); panels.link.open(); };
   $('slower').onclick = () => { clock.slower(); ruler.fit(); refresh(); wake(); }; $('faster').onclick = () => { clock.faster(); ruler.fit(); refresh(); wake(); }; $('toggle').onclick = () => { clock.playing = !clock.playing; refresh(); wake(); }; $('now').onclick = () => { clock.goNow(); if (view.sky && ready(clock.t)) { settle(); view.lookAgain(); } refresh(); wake(); }; $('compass').onclick = () => { view.level(); wake(); }; $('leave').onclick = letGo;
-  const closing = dt => view.zoomBy(Math.exp(-1.5 * dt)), opening = dt => view.zoomBy(Math.exp(1.5 * dt));                    // while a button or key is held down
+  const closing = dt => view.zoomBy(Math.exp(-dt)), opening = dt => view.zoomBy(Math.exp(dt));                    // while a button or key is held down
   let spanWords = 0; const zoomTime = level => { ruler.level = level; $('speed').textContent = `${ruler.words} across`; clearTimeout(spanWords); spanWords = setTimeout(() => { spanWords = 0; refresh(); }, 1400); wake(); };
-  for (const [id, step, hold] of [['closer', () => zoom(.75), closing], ['further', () => zoom(1 / .75), opening], ['finer', () => zoomTime(ruler.level + .04), dt => zoomTime(ruler.level + .2 * dt)], ['wider', () => zoomTime(ruler.level - .04), dt => zoomTime(ruler.level - .2 * dt)]]) {           // a click zooms one step, holding it down keeps going
+  for (const [id, step, hold] of [['closer', () => zoom(.86), closing], ['further', () => zoom(1 / .86), opening], ['finer', () => zoomTime(ruler.level + .04), dt => zoomTime(ruler.level + .2 * dt)], ['wider', () => zoomTime(ruler.level - .04), dt => zoomTime(ruler.level - .2 * dt)]]) {           // a click zooms one step, holding it down keeps going
     const b = $(id); let timer = 0, long = false; const stop = () => { clearTimeout(timer); if (steady === hold) steady = null; }; b.addEventListener('pointerdown', e => { b.setPointerCapture(e.pointerId); long = false; clearTimeout(timer); timer = setTimeout(() => { long = true; steady = hold; wake(); }, 260); });
     for (const kind of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(kind, stop); b.addEventListener('contextmenu', e => e.preventDefault()); b.addEventListener('click', () => { if (long) long = false; else step(); });
   }
@@ -361,7 +361,7 @@ async function start(saved = {}) {
     const dx = x - f.x, dy = y - f.y; f.x = x; f.y = y; wake();
     if (fingers.size === 1) {
       if (!going) { if (Math.hypot(x - start.x, y - start.y) < (several ? 12 : e.pointerType === 'mouse' ? 3 : 6) || several && e.timeStamp - start.at < 130) return; going = true; if (several) view.grab(x, y); }                    // a trembling hand still taps, and the last finger of two doesn't drag the view along as it lifts
-      if (gesture?.mode === 'slide') { const k = Math.exp(-dy * .0065); view.zoomBy(k, null, true); paced(k, e.timeStamp); return; }      // tap twice, hold and slide: zooming with one thumb
+      if (gesture?.mode === 'slide') { const k = Math.exp(-dy * .0045); view.zoomBy(k, null, true); paced(k, e.timeStamp); return; }      // tap twice, hold and slide: zooming with one thumb
       if (e.buttons & 6 || e.ctrlKey || e.shiftKey) { view.twist(-dx * .005); view.lean(-dy * .005); } else { unchase(); view.drag(dx, dy, x, y, e.timeStamp); } return;
     }
     if (!duo.includes(e.pointerId)) { f.far = (f.far ?? 0) + Math.hypot(dx, dy); const idle = duo.find(id => e.timeStamp - (fingers.get(id).at ?? 0) > 120); if (f.far > 10 && idle !== undefined) paired(...duo.filter(id => id !== idle), e.pointerId); return; }                    // the two that move are the ones that count
@@ -376,7 +376,7 @@ async function start(saved = {}) {
     }
     if (gesture.mode === 'lean') view.lean((p.y - gesture.y) * -.005);
     else {
-      const turn = Math.atan2(Math.sin(p.a - gesture.a), Math.cos(p.a - gesture.a)); let k = gesture.d / Math.max(p.d, 1); if (view.wide > .9 && !view.sky) k **= 1.35;                  // between the planets there is a lot of empty space to cross
+      const turn = Math.atan2(Math.sin(p.a - gesture.a), Math.cos(p.a - gesture.a)); let k = gesture.d / Math.max(p.d, 1); if (view.wide > .9 && !view.sky) k **= 1.15;                  // between the planets there is a lot of empty space to cross
       if (k < 1 && !gesture.handed && !view.flight && !view.sky) gesture.handed = handOver(p.x, p.y, 34); gesture.turned += turn; view.pinch(gesture, p, k, Math.abs(gesture.turned) > .16 ? turn : 0); paced(k, at);
     }
     Object.assign(gesture, p);
@@ -385,7 +385,7 @@ async function start(saved = {}) {
     if (later) both(); if (!fingers.has(e.pointerId)) return; const was = gesture; fingers.delete(e.pointerId); if (fingers.size > 1) { if (duo.includes(e.pointerId)) paired(...[...duo.filter(id => fingers.has(id)), ...[...fingers.keys()].filter(id => !duo.includes(id))].slice(0, 2)); return; }
     if (fingers.size) { gesture = null; going = false; [start] = [...fingers.values()].map(f => ({ x: f.x, y: f.y, at: e.timeStamp })); view.grab(start.x, start.y); if (was?.mode === 'zoom') { coast(e.timeStamp, view.sky || view.wide > .9 ? null : { x: was.x, y: was.y }); if (Math.abs(was.turned) > .16) view.settle(); } return; }
     gesture = null; canvas.classList.remove('held'); if (was?.mode === 'slide' && going) { coast(e.timeStamp); return; }
-    if (going || several || e.type !== 'pointerup') { if (going) view.fling(e.timeStamp); return; } if (e.button === 2) { const n = e.timeStamp; if (n - lastRight < 380) zoom(2, { x: e.clientX, y: e.clientY }); lastRight = n; return; } tap(e);
+    if (going || several || e.type !== 'pointerup') { if (going) view.fling(e.timeStamp); return; } if (e.button === 2) { const n = e.timeStamp; if (n - lastRight < 380) zoom(1.6, { x: e.clientX, y: e.clientY }); lastRight = n; return; } tap(e);
   };
   canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift); canvas.addEventListener('contextmenu', e => e.preventDefault());
   // Mouse wheels that click move in equal, big steps; touchpads and smooth wheels send streams of small ones; pinching on a touchpad arrives as the wheel with Ctrl held down.
@@ -394,14 +394,14 @@ async function start(saved = {}) {
   canvas.addEventListener('wheel', e => {
     e.preventDefault(); const d = e.deltaY * [1, 34, 400][e.deltaMode], size = Math.abs(d), wait = e.timeStamp - wheelAt, first = wait > 160; wheelAt = e.timeStamp; if (!size) return; if (first) click = size >= 40 ? size : 0; const n = click && size / click; if (n && Math.abs(n - Math.round(n)) > .03) click = 0;
     if (first) quick = 0; else if (click) quick += (Math.min(60, n * 1000 / Math.max(8, wait)) - quick) * .3;                    // clicks a second
-    const step = click ? Math.min(4, n) * (.18 + .22 * Math.min(1, Math.max(0, (quick - 9) / 16))) : e.ctrlKey ? Math.min(60, size) * .010 : Math.max(Math.min(200, size) * .0024, first && size >= 4 ? .07 : 0); zoom(Math.exp(Math.sign(d) * step), { x: e.clientX, y: e.clientY });
+    const step = click ? Math.min(4, n) * (.09 + .13 * Math.min(1, Math.max(0, (quick - 10) / 18))) : e.ctrlKey ? Math.min(60, size) * .007 : Math.max(Math.min(200, size) * .0013, first && size >= 4 ? .035 : 0); zoom(Math.exp(Math.sign(d) * step), { x: e.clientX, y: e.clientY });
   }, { passive: false });
   // The view fills the window, so its outline runs round the whole page. Only whoever comes to it with the Tab key gets to see that, not whoever clicked it and then pressed any key.
   let tabbing = false; addEventListener('keydown', e => { tabbing = e.key === 'Tab'; }, true); addEventListener('pointerdown', () => { tabbing = false; canvas.classList.remove('tabbed'); }, true); canvas.addEventListener('focus', () => canvas.classList.toggle('tabbed', tabbing));
   let pinched = 1; for (const kind of ['gesturestart', 'gesturechange']) canvas.addEventListener(kind, e => { e.preventDefault(); if (fingers.size) return; if (kind === 'gesturechange' && e.scale > 0) zoom(pinched / e.scale, { x: e.clientX, y: e.clientY }); pinched = e.scale; });           // pinching on a touchpad in Safari
   addEventListener('keydown', e => {
     const k = e.key, on = e.target.closest?.bind(e.target) ?? (() => null); if (e.ctrlKey || e.metaKey || e.altKey || on('dialog, input, select, #ruler') || document.querySelector('dialog[open]')) return;
-    if (ARROWS[k]) { if (!keys.size && !push[0] && !push[1]) view.loosen(); keys.add(k); if (leaning !== e.shiftKey) { leaning = e.shiftKey; push.fill(0); } } else if (ZOOMS[k]) { if (e.repeat) steady = ZOOMS[k] > 0 ? closing : opening; else { steady = null; zoom(ZOOMS[k] > 0 ? .8 : 1.25); } } else if (/^[nru]$/i.test(k)) view.level(); else if (/^m$/i.test(k) && !e.repeat) mute(); else if (k === 'Escape') { if (panels.layers.shown) panels.layers.show(false); else if (!$('card').hidden) card.close(); else letGo(); } else if (k === ' ' && !on('button')) $('toggle').click(); else return; e.preventDefault(); wake();
+    if (ARROWS[k]) { if (!keys.size && !push[0] && !push[1]) view.loosen(); keys.add(k); if (leaning !== e.shiftKey) { leaning = e.shiftKey; push.fill(0); } } else if (ZOOMS[k]) { if (e.repeat) steady = ZOOMS[k] > 0 ? closing : opening; else { steady = null; zoom(ZOOMS[k] > 0 ? .89 : 1 / .89); } } else if (/^[nru]$/i.test(k)) view.level(); else if (/^m$/i.test(k) && !e.repeat) mute(); else if (k === 'Escape') { if (panels.layers.shown) panels.layers.show(false); else if (!$('card').hidden) card.close(); else letGo(); } else if (k === ' ' && !on('button')) $('toggle').click(); else return; e.preventDefault(); wake();
   });
   addEventListener('keyup', e => { keys.delete(e.key); if (ZOOMS[e.key] && (steady === closing || steady === opening)) steady = null; if (e.key === 'Shift' && leaning) { leaning = false; push.fill(0); } }); addEventListener('blur', () => { keys.clear(); steady = null; });
   // a button or slider that was clicked lets go of the keyboard again, so that the space bar pauses and the arrows turn the view. Whoever moves through the page with the Tab key keeps their place.
@@ -415,7 +415,7 @@ async function start(saved = {}) {
   let reading = 0; canvas.addEventListener('pointerdown', () => clearTimeout(reading)); function tap(e) {
     const x = e.clientX, y = e.clientY, twice = twoTaps(e), { name: before } = lastTap, c = labels.hit(x, y); lastTap = { at: twice ? -1e9 : e.timeStamp, x, y, name: null }; if (twice && before) { travel(before); return; }
     if (c?.place && !twice) { openSpot(c); return; } const name = worldAt(x, y), here = view.sky ? view.sky.target : view.focus; if (loose && !twice && name === here && !view.sky) { sound.play('tap', { gain: .5 }); hold(name); return; } if (name && !c?.place && (name !== here || (name === 'sun' && wide && !view.sky))) { if (!twice) lastTap.name = name; sound.play('tap', { gain: .5 }); facts(name); return; }
-    if (twice) { if (!view.flight && !view.sky) zoom(.5, { x, y }); return; } if (picked) { card.close(); return; }
+    if (twice) { if (!view.flight && !view.sky) zoom(1 / 1.6, { x, y }); return; } if (picked) { card.close(); return; }
     if (name && $('card').hidden && !view.flight && stage.bodies[name].px < .42 * Math.min(innerWidth, innerHeight)) reading = setTimeout(() => facts(name), soon(e) + 10);                    // wait whether a second tap follows
   }
 
