@@ -370,7 +370,7 @@ export class Stage {
 
     // sky and stars (cos and sin of Earth's tilt turn the drawing's frame into the star map's)
     const cb = Math.cos(23.4392911 * Math.PI / 180), sb = Math.sin(23.4392911 * Math.PI / 180), eq = v => [v[0], cb * v[1] - sb * v[2], sb * v[1] + cb * v[2]], a = eq(right), b2 = eq(up), c = eq(back);
-    this.milky.material.uniforms.turn.value.set(a[0], b2[0], c[0], a[1], b2[1], c[1], a[2], b2[2], c[2]); this.milky.material.uniforms.level.value = (eyes ? .12 * eyes.faint : .17) / ex;
+    this.milky.material.uniforms.turn.value.set(a[0], b2[0], c[0], a[1], b2[1], c[1], a[2], b2[2], c[2]); this.milky.material.uniforms.level.value = (eyes ? .12 * eyes.faint : this.faintly) / ex;
     if (!this.milkyMap) { const t = this.tiles.get('sky.webp', 30, { wrap: true, keep: true }); if (t) this.milky.material.uniforms.sky.value = this.milkyMap = t; } const pit = this.pit = this.#dressHole(now, ex, F); this.milky.visible = !!this.milkyMap && !pit; this.starry.visible = !pit;
     const su = this.starry.material.uniforms; su.view.value.set(...right, ...up, ...back); su.years.value = this.t / 365.25; su.level.value = (eyes?.dark ?? 1) / ex; su.dpr.value = dpr; su.limit.value = eyes ? Math.min(6.7, eyes.limit) : 6.7;
 
@@ -385,7 +385,7 @@ export class Stage {
   #dressHole(now, ex, F) {
     this.gassy = false; const h = this.hole, { cam } = this, b = this.order.find(q => q.type === 'hole'), g = b?.guest, mass = b && g.mass * b.E, on = !!(h && b && !b.within && this.milkyMap) && cam.f * Math.sqrt(4 * mass / b.dist) > 1.5; h?.show(on); this.picture.develop.uniforms.bloomMix.value = on && this.filmed(b) ? .085 : .05; if (!on) return null;
     const film = this.filmed(b), dt = Math.min(.1, (now - (this.holeSeen ?? now)) / 1000), busy = now - (this.holeAt ?? -1e9) < 200; this.holeSeen = now; if (h.look(b.off.map(v => -v / mass), cam, film ? .6 : g.spin, busy)) this.holeAt = now; if (busy) this.restless = true;                // a coarse table while the camera moves, a fine one once it rests
-    const pixel = 1 / F, s = h.sky.material.uniforms, u = h.disc.material.uniforms; h.shared.pixel.value = pixel; s.sky.value = this.milkyMap; s.level.value = (this.eyes ? .12 * this.eyes.faint : .17) / ex; for (const m of h.stars) { m.uniforms.years.value = this.t / 365.25; m.uniforms.level.value = (this.eyes?.dark ?? 1) / ex; m.uniforms.dpr.value = this.picture.dpr; m.uniforms.limit.value = this.eyes ? Math.min(6.7, this.eyes.limit) : 6.7; }
+    const pixel = 1 / F, s = h.sky.material.uniforms, u = h.disc.material.uniforms; h.shared.pixel.value = pixel; s.sky.value = this.milkyMap; s.level.value = (this.eyes ? .12 * this.eyes.faint : this.faintly) / ex; for (const m of h.stars) { m.uniforms.years.value = this.t / 365.25; m.uniforms.level.value = (this.eyes?.dark ?? 1) / ex; m.uniforms.dpr.value = this.picture.dpr; m.uniforms.limit.value = this.eyes ? Math.min(6.7, this.eyes.limit) : 6.7; }
     // the gas goes round as fast as it really does on the page's clock, up to a speed that eyes can follow
     const pace = Math.abs(this.rate) * 86400 / (g.mass / 299792.458), gassy = g.disc && b.px > 6; this.whirl += pace && !this.calm ? Math.sign(this.rate) * Math.min(pace, 18) * dt : 0; const a = Math.floor(this.whirl / 700), c = Math.floor(this.whirl / 700 + .5), seed = k => ((k * 7.31) % 9 + 9) % 9; u.turnAt.value.set(this.whirl - 700 * a, this.whirl + 350 - 700 * c, seed(a), seed(c + .5));
     if (g.disc) { h.glow(g.heat); u.heat.value = g.heat; u.span.value.set(...g.disc); } else u.span.value.set(1e7, 2e7); u.shifts.value = film ? 0 : 1; u.level.value = 1 / ex; this.gassy = gassy && pace > 0 && !this.calm; u.ways.value = 0; return b;
@@ -512,6 +512,8 @@ export class Stage {
   /** How a camera would be set for this world, opened right up for a Moon lit only by Earth's sunsets. */
   // Land and sea are much darker than clouds, so eyes open up when there are none. They also do close above airless ground while the Sun is low.
   // Over bright ice close by, a camera closes its aperture.
+  /** How strongly the Milky Way shows. Beside a sunlit world no camera would catch it, so there space is black but for a hint of it. */
+  get faintly() { return .055 + .135 * this.wide; }
   exposeFor(name) { const b = this.bodies[name]; if (b.type === 'craft') return this.missions.expose(b); let k = (b.under && b.info.under ? b.info.under : b.info).expose; if (b.info.ground === 'dust' && b.info.p > .4 && !b.under) k *= 1 - .42 * smooth(.4, .75, b.info.p) * (1 - smooth(1.12, 2.2, b.dist / b.R)); if (b.as === 'earth') return k * (1 + .5 * (1 - (b.veiled ?? b.uniforms?.cloudsOn?.value ?? 1))); if (name === 'moon' && !b.guest && b.light < .14) return k * (1 + 11 * (1 - smooth(0, .14, b.light))); const { cam } = this; if (!cam || cam.sky || cam.focus !== name || b.info.ground !== 'dust') return k; const d = Math.hypot(...cam.C), high = (cam.C[0] * b.sun[0] + cam.C[1] * b.sun[1] + cam.C[2] * b.sun[2]) / d; return k * (1 + 1.3 * smooth(-.04, .1, high) * (1 - smooth(.1, .6, high)) * (1 - smooth(1.15, 2.2, d / b.R))); }
 
   /** Worlds too small to show a disc shine as points, as bright as they would really look from here. */

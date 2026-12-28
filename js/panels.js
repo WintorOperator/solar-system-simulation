@@ -3,7 +3,7 @@ import { WORLDS } from './worlds.js';
 import { loadCentury, ready, PARENT, PLANETS, MOONS_OF, AU, position, orientation, radii, gm, orbitPeriod, isEstimate, LIGHT } from './ephemeris.js';
 import { describe, calendar, civilJD, julianDate, fromCivilJD, daysInMonth, zoneOffset, firstTime, lastTime, MONTHS, FIRST_YEAR, LAST_YEAR } from './time.js';
 import { KINDS, between, loadEvents, flightsOf } from './events.js';
-import { LEVELS, SAID } from './graphics.js';
+import { LEVELS, LOOKS, SAID } from './graphics.js';
 import { reader } from './speech.js';
 import { GROUPS, choices, guestOf, meanRadius, widthWords, the, start } from './swaps.js';
 
@@ -85,7 +85,7 @@ export class Card {
 // ---------------------------------------------------------------- dialogs
 /** Places to look up from that show how different the sky is around the world. */
 const SUGGESTED = ['London', 'New York', 'Los Angeles', 'São Paulo', 'Cape Town', 'Nairobi', 'Cairo', 'Delhi', 'Tokyo', 'Singapore', 'Sydney', 'Auckland', 'Honolulu', 'Reykjavík', 'Mount Everest', 'South Pole'];
-export function dialogs({ go, showEvent, clock, options, setOption, sound, graphics, finest, swaps, fleet, wild, stand, keep }) {
+export function dialogs({ go, showEvent, clock, options, setOption, sound, graphics, feel, reach, finest, swaps, fleet, wild, stand, keep }) {
   const sheet = (id, title, build) => { const d = $(id), body = el('div'), x = cross(); x.addEventListener('click', () => d.close()); d.replaceChildren(el('div', { class: 'bar' }, el('h2', { id: `${id}-h`, text: title }), x), body); d.addEventListener('click', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right || e.clientY > r.bottom) d.close(); } }); return { d, body, open() { build(body); if (!d.open) d.showModal(); } }; };
 
   const dates = sheet('dates', 'Go to a date', body => {
@@ -141,10 +141,26 @@ export function dialogs({ go, showEvent, clock, options, setOption, sound, graph
     }, pick1 = () => { show(); if (at() !== graphics.choice) requestAnimationFrame(() => setTimeout(() => { graphics.choose(at()); show(); setTimeout(show, 2500); })); };          // first the words, then the work
     dial.value = LEVELS.indexOf(graphics.choice); dial.addEventListener('input', show); dial.addEventListener('change', pick1); show(); return el('div', { class: 'row tall finely' }, el('span', {}, 'Graphics', said), el('div', { class: 'stops' }, dial, el('div', {}, ...names)));
   };
-  const settings = sheet('settings', 'Graphics & sound', body => {
+  const film = () => {
+    const said = el('small', { role: 'status' }), box = el('div', { class: 'pick', role: 'group', 'aria-label': 'Look' }), draw = () => { said.textContent = LOOKS[graphics.look][1]; box.replaceChildren(...Object.entries(LOOKS).map(([k, [name]]) => el('button', { type: 'button', 'aria-pressed': String(graphics.look === k), text: name, onclick: () => { graphics.see(k); draw(); box.querySelector('[aria-pressed="true"]').focus(); } }))); };
+    draw(); return el('div', { class: 'row stack' }, el('span', {}, 'Look', said), box);
+  };
+  /** A slider for how strongly the picture answers to the hand, with what that means from here in plain distances. */
+  const strength = (what, label, does) => {
+    const small = el('small', { role: 'status' }), dial = el('input', { type: 'range', class: 'dial', min: 10, max: 200, step: 5, value: Math.round(feel[what] * 100), 'aria-label': `${label} sensitivity` }), much = el('b', { class: 'much' }), same = el('button', { type: 'button', class: 'pill', text: 'Reset', 'aria-label': `Reset ${label.toLowerCase()} sensitivity`, onclick: () => { dial.value = 100; put(); } });
+    const show = () => { const v = Math.round(feel[what] * 100); much.textContent = `${v}%`; dial.setAttribute('aria-valuetext', `${v}%`); same.style.visibility = v === 100 ? 'hidden' : ''; small.textContent = glue(does(reach())); }, put = () => { feel.set(what, dial.value / 100); show(); };
+    dial.addEventListener('input', put); show(); return el('div', { class: 'row tall strength' }, el('span', {}, label, small), same, much, dial);
+  };
+  const km = v => distance(v), touch = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
+  const controls = () => [
+    strength('zoom', 'Zoom', r => r.sky ? `One press of + magnifies ${(2 ** feel.zoom).toFixed(2)} times.` : touch ? `From here, one press of + takes you ${km(r.press)} closer.` : `From here, one click of the mouse wheel takes you ${km(r.click)} closer, and one press of + takes you ${km(r.press)}.`),
+    strength('turn', 'Rotation', r => r.sky ? 'How far a drag turns your view.' : r.turn < 1 ? `From here, a drag of 100 pixels moves the ground by ${km(r.km)}.` : `From here, a drag of 100 pixels turns ${r.world} by about ${Math.round(r.turn)}°. The slider changes tilting as well.`),
+    el('p', { class: 'fine', text: 'At 100% both feel as they do in Google Maps.' })];
+  const drawing = sheet('graphics', 'Graphics', body => body.replaceChildren(finely(), film(), toggle('Show FPS', 'Pictures drawn per second, in the top left corner.', graphics.fps, v => graphics.count(v))));
+  const settings = sheet('settings', 'Settings', body => {
     const piece = tune(), music = toggle('Music', 'Three quiet pieces by Kevin MacLeod.', sound.music, v => sound.setMusic(v)), effects = toggle('Sound effects', 'For eclipses, storms, quakes and buttons.', sound.effects, v => sound.setEffects(v)), mute = toggle('Mute everything', null, sound.muted, v => sound.setMuted(v)), named = sound.onchange;
     sound.onchange = () => { named(); music.querySelector('input').checked = sound.music; effects.querySelector('input').checked = sound.effects; mute.querySelector('input').checked = sound.muted; piece.hidden = !sound.music; }; const away = offline();
-    body.replaceChildren(finely(), toggle('Show FPS', 'Pictures drawn per second, in the top left corner.', graphics.fps, v => graphics.count(v)), el('h3', { text: 'Sound' }), mute, music, piece, effects, ...(away.length ? [el('h3', { text: 'Without internet' }), ...away] : []));
+    body.replaceChildren(el('h3', { text: 'Sensitivity' }), ...controls(), el('h3', { text: 'Sound' }), mute, music, piece, effects, ...(away.length ? [el('h3', { text: 'Without internet' }), ...away] : []));
   });
 
   // the layers slide in from the side and stay while you look around, so that every change can be seen at once
@@ -212,5 +228,5 @@ export function dialogs({ go, showEvent, clock, options, setOption, sound, graph
   });
 
   const about = sheet('about', 'About this simulation', body => { body.innerHTML = $('about-text').innerHTML; if (!keep) body.querySelector('.own').remove(); });
-  return { dates, events, settings, layers, link, swap, about, fleet: crew, wild: stray, stand: spots };
+  return { dates, events, graphics: drawing, settings, layers, link, swap, about, fleet: crew, wild: stray, stand: spots };
 }
