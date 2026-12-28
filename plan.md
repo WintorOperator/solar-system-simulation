@@ -460,7 +460,7 @@ Times are Claude's own working time, estimated from earlier features. "Today's e
 | Step | What | Needs first | Time | State |
 |---|---|---|---|---|
 | 1 | Camera and look | | | Done, live since 28 December 2026 |
-| 1b | Evening sky and GT7's tone mapping | | 1–2 h | Tried on a copy, waits for a yes |
+| 1b | Evening sky, sunset seen from space, GT7's tone mapping | | 2–3 h | Tried on a copy, waits for a yes |
 | 2 | Smoother zooming | | 1–2 h | Tried on a copy, waits for a yes |
 | C | A new comet | | 1–2 h | Waits for a yes |
 | 3 | Test page for the new engine (WebGPU) | | 2–4 h | Waits for a yes |
@@ -482,6 +482,10 @@ After step 4 comes a plan of its own for flying a ship, landing and walking.
 - The direction of the scattering is a sum of three Henyey–Greenstein lobes, for red, green and blue: weights `.0930 .0697 .0446`, `.8926 .9226 .9521`, `.0144 .0077 .0032`, with g `.9569 .9624 .9697`, `.5466 .5718 .6154`, `-.6358 -.6933 -.7623`.
 - They come from Mie's equations for the clear-day particles of Dubovik and others 2002 (AERONET, Goddard, optical depth 0.10 at 440 nm). Check them against the original table first. From orbit the picture stays the same.
 - GT7's tone mapping replaces the Natural look; Cinematic stays. The code is public under the MIT licence (`gt7_tone_mapping.cpp`, on the SIGGRAPH 2025 shading course page). For ordinary screens: 1 in our picture = 100 nits × 2.3, paper white 250 nits, alpha .25, mid point .538, linear section .444, toe 1.28, blend .6, fade from .98 to 1.16. Mars hardly changes, evenings gain most.
+
+**1b, continued: the sunset seen from space.** Noticed by the owner on 28 December 2026: along the line between day and night the Earth has no warm band. It is a fault. NASA's photo ISS002-E-7377 shows clouds glowing apricot and pink there; ours fade from grey to black. The sunlight is right (`sunAt` at 8 km up with the Sun at the horizon: red .27, green .16, blue .03), but clouds are lit like flat sheets: `sunUp` in `js/shaders.js` (and the same term in the far view's cloud line) is .09 there, so blue light from the sky wins. Real clouds have sides that face a low Sun squarely.
+- Tried: `sunUp = max(height, 0.) + .7 * sqrt(1. - height * height) * smoothstep(-.075, -.02, height) * (1. - smoothstep(0., .55, height))`, never less than today. The band appears. Still too yellow and too narrow against the photo: tune colour and width, let it vary with the relief of the clouds, and check that noon and the whole-Earth view stay as they are.
+- The thickness of the air is true to scale. About 50 km of it can be seen, 3 to 4 dots on a full HD screen with the whole Earth in view. Star Citizen's planets are about six times smaller, by players' estimates, so the same air looks thicker there. Taller air could be an option of the Cinematic look, named as artistic. **Not decided.**
 
 **2. Smoother zooming.** From 4,000 to 20 km, 688 MB of map pictures go to the graphics card, up to 13 MB within one picture. The ration per picture was sized for 60 pictures a second. The trial: new squares per picture 6/5/2 → 2/2/1 (`js/globe.js`), map dots per picture × .25 while moving instead of up to 3 (`tiles.tick` in `js/main.js`), and a quarter of the budget for heights (`land.serve` in `js/stage.js`). Slowest tenth 11.4 → 7.8 ms, slowest hundredth 24.1 → 13.1 ms, typical 4.7 → 5.2 ms. Make the ration follow the measured time per picture, not a fixed share. From Flight Simulator: measure the speed of the connection too, and ask for coarser squares while it is slow. Names cause bursts of up to 10 ms: work them out in small portions.
 
@@ -530,32 +534,55 @@ Read in December 2026, for looks, speed, building worlds and design. Official pa
 
 Ranked by relevance and feasibility together. Feasibility is meant for this website; most of it is easier in Unreal.
 
-| # | Technique | From | Relevance | Feasibility | Step |
+| # | Technique | Source | Relevance | Feasibility | Step |
 |---|---|---|---|---|---|
-| 1 | Haze as it was measured, instead of one formula | GT7 (GDC 2023) | High | High, tried | 1b |
-| 2 | Tone mapping that keeps bright colours, for ordinary and HDR screens | GT7 (SIGGRAPH 2025, MIT) | High | High, tried | 1b, 3 |
-| 3 | Load only what is seen, by measured speed of the connection and time per picture | Flight Simulator (GDC 2022, 2024) | High | High | 2 |
-| 4 | Fine ground chosen from the photo's own colours | Flight Simulator (GDC 2022) | High | High | 7 |
-| 5 | Stones and plants spread evenly, tinted by the photo, flat pictures far away | Flight Simulator (GDC 2022) | High | High | 7 |
-| 6 | Positions counted from the camera | Flight Simulator (GDC 2022) | High, for landing | High | 4 |
-| 7 | Weather described in layers | Flight Simulator (documentation) | High | High | 6, 11 |
-| 8 | Shore, foam and flow from the distance to the water's edge | Flight Simulator (GDC 2022) | High | High | 5 |
-| 9 | Eyes that adapt at two speeds | GT7 (2025), Star Citizen (2019) | High | High | 4 |
-| 10 | One ray for air, fog, clouds and rain | Star Citizen (since 2019) | High | Medium | 6 |
-| 11 | Two kinds of clouds: near free from the ground, full in flight | GT7 (2023), Star Citizen (2026) | High | Medium | 6 |
-| 12 | A sky that knows its clouds | Star Citizen (2024, 2026) | High | Medium | 6, 11 |
-| 13 | Ground that follows rules (climate, slope, soil) | Star Citizen (2024, 2025), Flight Simulator (biomes) | High | Medium | 7 |
-| 14 | Large waves everywhere, ripples only where touched | Star Citizen (2019, 2023) | High | Medium | 5 |
-| 15 | Gas clouds carved from a rough shape | Star Citizen (2025, 2026) | Medium | High | C |
-| 16 | Three kinds of shadow together | Flight Simulator (GDC 2022) | Medium | High | 8 |
-| 17 | Map squares made of pieces with state and version | Flight Simulator (GDC 2022) | Medium | High | 4, 10 |
-| 18 | Rough ground at any distance | GT7 (2022) | Medium | High | 7 |
-| 19 | One colour from orbit to ground | Star Citizen (2019) | Medium | High | 7 |
-| 20 | Buildings from three simple rules | GT7 (CEDEC 2019) | Medium | High | 10 |
-| 21 | Ridges kept when ground is simplified | GT7 (CEDEC 2022) | Medium | Medium | 7 |
-| 22 | Reflections from very few rays | GT7 (2023), Star Citizen (2023) | Low until there are ships | Medium | 8 |
+| 1 | Haze as it was measured, instead of one formula | GT7: Realistic Real-time Sky Dome Rendering, GDC 2023 | High | High, tried | 1b |
+| 2 | Tone mapping that keeps bright colours, for ordinary and HDR screens | GT7: Driving Toward Reality, SIGGRAPH 2025, code under MIT | High | High, tried | 1b, 3 |
+| 3 | Load only what is seen, by measured speed of the connection and time per picture | Flight Simulator: Designing the Terrain System, GDC 2022; Xbox Wire, September 2024 | High | High | 2 |
+| 4 | Fine ground chosen from the photo's own colours | Flight Simulator: Designing the Terrain System, GDC 2022 | High | High | 7 |
+| 5 | Stones and plants spread evenly, tinted by the photo, flat pictures far away | Flight Simulator: Designing the Terrain System, GDC 2022 | High | High | 7 |
+| 6 | Positions counted from the camera | Flight Simulator: Designing the Terrain System, GDC 2022 | High, for landing | High | 4 |
+| 7 | Weather described in layers | Flight Simulator: documentation, weather file properties | High | High | 6, 11 |
+| 8 | Shore, foam and flow from the distance to the water's edge | Flight Simulator: Designing the Terrain System, GDC 2022 | High | High | 5 |
+| 9 | Eyes that adapt at two speeds | GT7: Driving Toward Reality, SIGGRAPH 2025; Star Citizen: report September 2019 | High | High | 4 |
+| 10 | One ray for air, fog, clouds and rain | Star Citizen: monthly report August 2019 | High | Medium | 6 |
+| 11 | Two kinds of clouds: near free from the ground, full in flight | GT7: Sky Dome Rendering, GDC 2023; Star Citizen: report September 2026 | High | Medium | 6 |
+| 12 | A sky that knows its clouds | Star Citizen: reports October 2024 and October 2026 | High | Medium | 6, 11 |
+| 13 | Ground that follows rules (climate, slope, soil) | Star Citizen: CitizenCon 2024 and 2025; Flight Simulator: documentation, biomes | High | Medium | 7 |
+| 14 | Large waves everywhere, ripples only where touched | Star Citizen: reports February 2019 and February 2023 | High | Medium | 5 |
+| 15 | Gas clouds carved from a rough shape | Star Citizen: reports March 2025 and May 2026 | Medium | High | C |
+| 16 | Three kinds of shadow together | Flight Simulator: Designing the Terrain System, GDC 2022 | Medium | High | 8 |
+| 17 | Map squares made of pieces with state and version | Flight Simulator: Designing the Terrain System, GDC 2022 | Medium | High | 4, 10 |
+| 18 | Rough ground at any distance | GT7: Ray tracing and mesoscale materials, CEDEC+KYUSHU 2022 | Medium | High | 7 |
+| 19 | One colour from orbit to ground | Star Citizen: report September 2019 | Medium | High | 7 |
+| 20 | Buildings from three simple rules | GT7: design variations for buildings, CEDEC 2019 | Medium | High | 10 |
+| 21 | Ridges kept when ground is simplified | GT7: procedural bootcamp, CEDEC 2022 | Medium | Medium | 7 |
+| 22 | Reflections from very few rays | GT7: Rendering Technologies, SIGGRAPH 2023; Star Citizen: report May 2023 | Low until there are ships | Medium | 8 |
 
 **Ways of working worth copying.** GT7: measure the real thing first (tracks by laser and drone, car paints by their colour). Invented tracks get a real place, a purpose for every building and a check of what may be built there; do the same for landing sites. Every step of making data gives the same result for the same input and is remembered by a fingerprint, so only what changed is made again. Flight Simulator: real data plus rules fills the gaps; expect data that is missing, wrong or clouded, and plan for its replacement; never edit the source data, lay changes over it. The 2020 version had many single activities that rarely felt connected (so says a review on Xbox's own site), and the 2024 one ties them together with a career; keep that in mind for tours and missions here.
+
+**Physically based materials.**
+
+| For | What | Source |
+|---|---|---|
+| Vehicles | Paint samples measured with two instruments, then fitted to the Disney (principled) model with the open renderer Mitsuba 3, about 20 seconds each. Four values matter most: base colour, metallic, roughness, clear coat | GT7: reproducing a car's material with a differentiable renderer, CEDEC 2023 |
+| Vehicles | Flakes below, clear coat on top: two reflections | GT7: rendering techniques, CEDEC 2022 |
+| Vehicles | One layered material with wear for all ships; shared colour palettes instead of copies | Star Citizen: reports January 2022, February 2023, July 2019 |
+| Vehicles | A full list of values for aircraft: clear coat, decals, dirt, ice, thin-film glass | Flight Simulator: documentation, material parameters |
+| Ground | Measure a real 3D bump model once; then, with the angle of view, tilt the normal, lower the roughness and raise the ambient occlusion. Shadow = clamp(N·L − α(1 − AO) + .5). Parallax mapping failed for grass and far away | GT7: ray tracing and mesoscale materials, CEDEC+KYUSHU 2022 |
+| Ground | Fine detail scaled and blended to fit the large shapes; finished mixtures kept instead of mixed again | Star Citizen: reports April 2019, August 2024 |
+| Both | How the formulas work, from light waves to GGX | Polyphony: introduction to microfacet BRDFs, CEDEC 2023 |
+
+**Other space simulators.** They solve the same problem: huge distances and tiny details in one picture.
+
+| Paper or talk | What to take from it |
+|---|---|
+| [OpenSpace: A System for Astrographics](https://par.nsf.gov/servlets/purl/10200184), IEEE 2019 | The closest relative. What is looked at becomes the origin of all positions; worlds are described in files, apart from the program; sessions are recorded and played back (for guided tours) |
+| [Dynamic Scene Graph](https://diglib.eg.org/handle/10.1111/cgf13202), EuroVis 2017 | The method behind that origin |
+| [Globe Browsing](https://doi.org/10.1109/TVCG.2017.2743958), IEEE 2018 | Many maps on one globe, changing with time |
+| [Gaia Sky](https://vcg.iwr.uni-heidelberg.de/static/publications/Sagrista2019gaiaSky.pdf), IEEE 2019 | The camera stays at zero, the universe moves. Stars loaded by brightness and distance |
+| [A Scalable and Production Ready Sky and Atmosphere](https://sebh.github.io/publications/egsr2020.pdf), Epic Games, EGSR 2020 | The air used here: Rayleigh (gas), Mie (haze) and ozone |
+| [Continuous World Generation in No Man's Sky](https://gdcvault.com/play/1024265/), GDC 2017 | From space to the ground without a break, by a small team. A video, not watched |
 
 **Doesn't fit.** GT7's learned culling (worked out for fixed race tracks), its ready-made sky pictures (they leave out height) and its VR techniques. Flight Simulator's 2.5 petabytes in Microsoft's cloud, its machine learning that finds trees and buildings, and its airflow simulation, until something flies here.
 
