@@ -57,7 +57,7 @@ It is for families, curious people and anyone learning about space.
 - Seen from straight above a pole, the globe simply rolls under the hand. It may lean after that, and straightens up by itself while it is turned further on.
 - Over mountains the camera keeps its height during a drag, like an aeroplane, and the very slope you take hold of stays under the finger.
 - Dragging and zooming also work while the camera is flying somewhere.
-- Zooming goes towards the pointer, or to the spot between two fingers. One click of a mouse wheel is a small step, about a fifth closer; turned quickly, the steps grow up to twice that, so long ways stay short. One press of a button goes a quarter closer.
+- Zooming goes towards the pointer, or to the spot between two fingers. One click of a mouse wheel is a small step, about a tenth closer; turned quickly, the steps grow to a good twice that, so long ways stay short. One press of a button goes a seventh closer.
 - The camera never leans by itself. Slide two fingers up or down together, or hold Shift and drag, or drag with the right mouse button, to lean it. It goes from looking straight down on the world, past the horizon, to looking straight up. There it stops at both ends: without them (tried for a day) people lose which way is up. Once the world it circles is out of sight, a drag looks around instead, and the sky follows the pointer.
 - With one thumb: tap twice, keep the thumb down and slide, to zoom.
 - Keys: arrows turn, with Shift they lean and twist. + and − (or Page Up and Page Down) zoom, one step a press or steadily while held. N puts north at the top, the space bar pauses, M mutes, Esc goes back. They work whatever was clicked last.
