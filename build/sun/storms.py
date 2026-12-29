@@ -205,7 +205,7 @@ print('storms', len(storms))
 
 obj = {
     'sources': [
-        'Flares: NOAA NCEI GOES XRS science-quality flare summaries (GOES 8 to 19) and NOAA XRS reports 1975 to 2017; SWPC entries and positions from the Heliophysics Event Knowledgebase (lmsal.com/hek).',
+        'Flares: NOAA NCEI GOES XRS science-quality flare summaries (GOES 8 to 19) and NOAA XRS reports 1975 to 2017; SWPC entries, and positions that NOAA lacks, from the Heliophysics Events Knowledgebase (lmsal.com/hek) of the Lockheed Martin Solar and Astrophysics Laboratory: SolarSoft Latest Events and TRACE observers.',
         'Flare classes are on the present-day science scale (true flux). Where no science-quality value exists, the old operational value is divided by 0.7.',
         'CMEs: SOHO/LASCO halo CME catalogue, CDAW Data Center, NASA and The Catholic University of America, with the Naval Research Laboratory. SOHO is a project of ESA and NASA.',
         'Arrivals: Richardson and Cane, Near-Earth interplanetary coronal mass ejections list.',

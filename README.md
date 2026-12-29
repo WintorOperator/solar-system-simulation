@@ -62,6 +62,6 @@ Music: "Lightless Dawn", "Dreams Become Real" and "Frozen Star" by Kevin MacLeod
 
 ## Terms
 
-Data, pictures and music stay under the terms of their sources. The star list in `data/stars.json` comes from the HYG list by David Nash, and some event stories come from Wikipedia. Both are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and the finest height maps of Mars under CC BY-SA 3.0 IGO. What each source allows is listed in [data-guide.md](data-guide.md#what-each-source-allows). The code has no open licence yet, so please ask before reusing it.
+Data, pictures and music stay under the terms of their sources. The star list in `data/stars.json` comes from the HYG list by David Nash and is shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), the finest height maps of Mars under CC BY-SA 3.0 IGO. The texts are our own words; some of their facts come from Wikipedia. What each source allows is listed in [data-guide.md](data-guide.md#what-each-source-allows). The code has no open licence yet, so please ask before reusing it.
 
 Built with [Claude](https://claude.com/claude-code).

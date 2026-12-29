@@ -384,7 +384,7 @@ Everything here may be used on this free page. What each source allows beyond th
 | Meteors in the air | NASA/JPL fireball list, `ssd-api.jpl.nasa.gov/fireball.api` |
 | Meteor showers | International Meteor Organization calendars |
 | Sunspots | Royal Greenwich Observatory, US Air Force and NOAA, gathered at `solarcyclescience.com`. The dates of the Sun's cycles: David Hathaway, "The Solar Cycle" (2015), CC BY 4.0, and NOAA for cycle 25 (`build/sun/cycles.json`) |
-| Solar flares | NOAA GOES X-ray lists. Places on the Sun: Heliophysics Events Knowledgebase. Classes before 1995 are rescaled to today's scale |
+| Solar flares | NOAA GOES X-ray lists. Places on the Sun: NOAA until 2017, and the Heliophysics Events Knowledgebase (Lockheed Martin Solar and Astrophysics Laboratory). Classes before 1995 are rescaled to today's scale |
 | Clouds of gas from the Sun | CDAW catalogue. Arrivals at Earth by Richardson and Cane, for 1859, 1972 and 1989 from published studies, named in `data/sunstorms.json` |
 | Kp index | GFZ Potsdam, CC BY 4.0: `kp.gfz.de` |
 | Satellites | CelesTrak |
@@ -397,7 +397,7 @@ Everything here may be used on this free page. What each source allows beyond th
 | Moonquakes, flashes on the Moon | Nakamura's Apollo catalogue, NASA PDS; papers by Suggs, Madiedo and others |
 | Events on other worlds | 81 numbered sources in `build/worlds/events.py` and `moon.py`: papers, NASA, ESA, ESO, observers' networks, Wikipedia |
 | Far-off planets | NASA Exoplanet Archive |
-| Stories of events | Partly Wikipedia, CC BY-SA 4.0 |
+| Stories of events | Our own words. Facts partly from Wikipedia (CC BY-SA 4.0) |
 | Music | Kevin MacLeod, `incompetech.com`, CC BY 4.0: "Lightless Dawn", "Dreams Become Real" and "Frozen Star" |
 
 Known gaps: some deaths and magnitudes in old records are uncertain, and the page leaves out what isn't recorded. Two very small solar eclipses of NASA's list (1639 and 1935) are missing. Parts of the moons of Uranus, and of Triton, Pluto, Charon and Deimos, have never been photographed well enough, so they are plain.
@@ -648,6 +648,16 @@ The owner may do that later. This is what carries over, what Unreal does by itse
 
 **Order that worked here, and should again:** numbers first (orbits checked against NASA), then one world that looks right from near and far, then the camera and controls, then time and events, and only then more worlds and effects. Unreal has an experimental link (MCP) through which Claude can work in the editor on the owner's own computer.
 
+**Photos (the owner, 29 December 2026):** as many as possible go into the program's own files. No rented servers at first. Room they need, land only for Earth, packed as WebP (estimated from 16 squares each):
+
+| | Whole world | Sharper | Sharpest |
+|---|---|---|---|
+| Earth | 38 m a dot, 13 GB | 19 m, 46 GB | 10 m, 144 GB |
+| Mars | 20 m, 25 GB | 10 m, 142 GB | 5 m, 322 GB |
+| Moon, Mercury, Venus | all there is, about 20 GB | | |
+
+Suggested: the first column, and full sharpness only where people land. A hundred areas of 100 × 100 km add 1 GB for Earth and 2 for Mars, about 60 GB in all, without heights. The files have to be unpacked while flying, as the web page does it: ready-made textures (half a byte a dot) need five to twelve times as much. The sharpest set could be a download of its own.
+
 **How to read our files there:** `data-guide.md` describes every one of them, with formulas, a reader in Python to translate, values to check it against, a chapter on Unreal's axes and picture formats, and what each source allows if the new project is sold.
 
 ## Decisions and why
@@ -661,6 +671,7 @@ The owner may do that later. This is what carries over, what Unreal does by itse
 | Long lists are shown in full | The owner finds a button that only expands a list annoying |
 | Historic weather now, live and forecast weather later | Records can be saved with the page. Live data adds complexity and is to be discussed first |
 | Music by Kevin MacLeod | Free to use with a credit, and it fits |
+| Gargantua keeps its name and its look from the film | The owner's choice, 29 December 2026. What that needs if anything is sold: `data-guide.md`, "What each source allows" |
 | Only sources that allow commercial use | The owner's wish of 29 December 2026. The dates of the Sun's cycles (SILSO) and the storm index Dst (Kyoto) did not allow it and were replaced that day. The Smithsonian's eruptions stay while permission is asked for |
 | Raised ground and heavy light only on High and Best | Phones stay smooth, and a good computer still gets a stunning picture |
 | The finest maps in their own folder | They don't fit in the preview, and the page can do without them |

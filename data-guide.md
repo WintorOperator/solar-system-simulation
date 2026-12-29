@@ -848,7 +848,7 @@ Every file of the page, traced back from the scripts that made it (checked on 29
 | `names.json` | International Astronomical Union, kept by the US Geological Survey. Earth: Natural Earth. Sights of Earth: written by hand in `build/sights.py` |
 | `zones.json` | IANA time zone database |
 | `spots.json` | Royal Greenwich Observatory, US Air Force and NOAA, gathered by David Hathaway. Cycles: Hathaway (2015), and NOAA for number 25 |
-| `sunstorms.json` | Flares: NOAA's GOES lists, places on the Sun from the Heliophysics Events Knowledgebase (Lockheed Martin). Clouds of gas: CDAW catalogue. Arrivals: Richardson and Cane. Kp: GFZ. The file names the rest |
+| `sunstorms.json` | Flares: NOAA's GOES lists. Their places on the Sun: NOAA until 2017, and since 2002 the Heliophysics Events Knowledgebase of the Lockheed Martin Solar and Astrophysics Laboratory, where NOAA has none. Clouds of gas: CDAW catalogue. Arrivals: Richardson and Cane. Kp: GFZ. The file names the rest |
 | `kp.json` | GFZ Potsdam |
 | `marsdust.json` | Luca Montabone and others (Mars Global Surveyor, NASA PDS), OpenMARS (Holmes, Lewis and Patel). The Martian calendar: NASA GISS, Mars24 |
 
@@ -925,7 +925,7 @@ Read on the sources' own pages on 29 December 2026. It is a careful reading, not
 
 | Data | What the source says | Ways out |
 |---|---|---|
-| `storms.json` | [IBTrACS](https://www.ncei.noaa.gov/products/international-best-track-archive), NOAA: open to all. For commercial use NOAA points to [Resolution 40](https://www.weather.gov/media/im/wmo_827_enCG-XII-Res40.pdf) of the weather agencies, under which a country may set conditions for its own data | Ask the IBTrACS team through the question group on their page, or keep to the American tracks (columns `USA_…`), which have no conditions: half of all storms, 7 of 10 since 1960 |
+| `storms.json` | [IBTrACS](https://www.ncei.noaa.gov/products/international-best-track-archive), NOAA: open to all. For commercial use NOAA points to [Resolution 40](https://www.weather.gov/media/im/wmo_827_enCG-XII-Res40.pdf) of the weather agencies, under which a country may set conditions for its own data | Ask the IBTrACS team (IBTrACS.Team@noaa.gov, from [its handbook](https://www.ncei.noaa.gov/sites/default/files/2025-04/IBTrACS_version4r01_Technical_Details.pdf)); a letter is drafted. Or keep to the American tracks (columns `USA_…`): they are works of the US government, so there should be no conditions. That is half of all storms, 7 of 10 since 1960 |
 | `clock.json` before 1973 | Table of Morrison, Stephenson and others (2020), taken from Skyfield, which passes it on under the MIT licence. The page of the UK Hydrographic Office did not open | The table of 2016 by the same authors is [CC BY](https://doi.org/10.1098/rspa.2016.0404) |
 
 **Allowed, and the changed file stays free for everyone**
@@ -934,7 +934,6 @@ Read on the sources' own pages on 29 December 2026. It is a careful reading, not
 |---|---|---|
 | `stars.json` | [HYG list](https://www.astronexus.com/projects/hyg), CC BY-SA 4.0 | ESA's Gaia list, free with a credit, lacks the brightest stars |
 | Slopes of Mars at level 5 (`finest/mars/n5-…`), the three places on Mars | [HRSC and MOLA](https://astrogeology.usgs.gov/search/map/mars_mgs_mola_mex_hrsc_blended_dem_global_200m), CC BY-SA 3.0 IGO | MOLA alone: 463 m a dot instead of 200 |
-| Stories in `events/`, sizes of satellites | Wikipedia, CC BY-SA 4.0 | Own words |
 
 Name the maker and the licence, say that it was changed, and pass the changed file itself on under the same licence. That does not reach the program, or other files beside it, so keep these files separate.
 
@@ -950,7 +949,7 @@ Name the maker and the licence, say that it was changed, and pass the changed fi
 | Launch dates and sites | [Jonathan McDowell](https://planet4589.org/space/gcat/) |
 | Part of the dust on Mars | OpenMARS |
 | Colours of worlds | [Madden and Kaltenegger](https://zenodo.org/records/3930987) |
-| Music | [Kevin MacLeod](https://incompetech.com/music/royalty-free/faq.html). For a game he asks for a credits screen, and offers to clear titles for streaming. A licence without a credit can be bought |
+| Music | [Kevin MacLeod](https://incompetech.com/music/royalty-free/faq.html). For a game the composer asks for a credits screen, and offers to clear titles for streaming. A licence without a credit can be bought |
 | Equations of the black holes | [James and others 2015](https://iopscience.iop.org/article/10.1088/0264-9381/32/6/065001), CC BY 3.0. Not the pictures from the film |
 
 **Allowed, on terms of their own**
@@ -968,21 +967,21 @@ Name the maker and the licence, say that it was changed, and pass the changed fi
 | Arrivals of clouds from the Sun | Richardson and Cane: [CC0](https://doi.org/10.7910/DVN/C2MHTH), free for everything. They ask to be named with this link |
 | Clouds from the Sun | [CDAW](https://cdaw.gsfc.nasa.gov/CME_list/): free, with the sentence it prescribes |
 | Far-off planets | [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/docs/acknowledge.html): free, with the sentence it prescribes |
-| Places of flares | Heliophysics Events Knowledgebase: no terms on its page. The entries used were made by NOAA, whose data are free |
+| Places of 1,261 flares | 864 from NOAA's own files (1976 to 2017): free. 397 by way of the [Heliophysics Events Knowledgebase](https://www.lmsal.com/hek/), which the Lockheed Martin Solar and Astrophysics Laboratory runs with money from NASA: 50 written by NOAA, 330 by the laboratory's "SolarSoft Latest Events", 17 by the observers of its TRACE satellite. Its pages, its handbook and its paper name no terms. Only numbers were taken (day, class, place), and those are facts. The laboratory and NASA's SDO are named |
 | Ring brightness of Saturn | [Björn Jónsson](https://bjj.mmedia.is/acknow.html): free, name him |
 | Meteor showers in `events/earth.json` (not on show) | [International Meteor Organization](https://www.imo.net/about/using-imo-data/): any purpose, name them, ask before printing the whole calendar |
 
-**Free of conditions** (a credit is asked for or good manners): the US Geological Survey (quakes, place names, and all its maps used here: each page says public domain or no constraints, some ask to name the authors; the page for Callisto was not found), NOAA (ETOPO 2022, cloud pictures, flares, historic quakes and tsunamis, magnetic field), Natural Earth, the IANA time zones.
+**Free of conditions** (a credit is asked for or good manners): the US Geological Survey (quakes, place names, and all its maps used here: each page says public domain or no constraints, some ask to name the authors, and [Callisto's](https://astrogeology.usgs.gov/search/map/callisto_galileo_voyager_global_mosaic_1km) says "public domain" too), NOAA (ETOPO 2022, cloud pictures, flares, historic quakes and tsunamis, magnetic field), Natural Earth, the IANA time zones.
 
-**Only facts:** dates, places and sizes that were read in papers, on Wikipedia, or on the pages of ESA, ESO, JAXA, the British Astronomical Association, ALPO, PVOL and others. Facts belong to nobody, so no licence is needed. The sources are named all the same, and no pictures or sentences were taken.
+**Only facts:** dates, places and sizes that were read in papers, on Wikipedia (texts about storms, disasters and spaceflight, sizes of satellites), or on the pages of ESA, ESO, JAXA, the British Astronomical Association, ALPO, PVOL and others. Facts belong to nobody, so no licence is needed. The sources are named all the same, and no pictures or sentences were taken: see "Sources and texts" at the end of this guide.
 
 **Code and letters:** three.js, satellite.js and Skyfield are under the MIT licence: keep its text with the code. So is the function for random numbers in `js/shaders.js`, "Hash without Sine" by David Hoskins (Shadertoy, 2014); its licence stands at the top of that file. It is used in seven places: the grains on the Sun, its surface close up, the clouds of gas it throws out, the looks of planets of other stars, crinkled foil on spacecraft, the streaks in the discs of black holes, and the faint noise that keeps every finished picture free of bands. The original page did not open; the licence was read in the shader library LYGIA, which carries the same function. Everything else was written for this page, some of it after published formulas, which are free to use. Newsreader and Hanken Grotesk are under the SIL Open Font License: they may be sold with a program, not on their own.
 
 **Before anything is sold,** besides the tables:
 
-1. **Own copies of the sharp squares.** The page asks the servers of EOX, Esri, NASA, the US Geological Survey and Amazon for them. None of these promises to serve a product. All of the pictures may be copied, Earth's for 2016 only. Room needed, estimated from samples: Earth's land 260 GB (10 m a dot), Mars over 1,000 GB (5 m), Venus 15 GB (73 m), the Moon 4 GB (83 m), Mercury 1 GB (234 m).
+1. **Own copies of the sharp squares.** The page asks the servers of EOX, Esri, NASA, the US Geological Survey and Amazon for them. None of these promises to serve a product. All of the pictures may be copied, Earth's for 2016 only. Room needed, estimated from samples: Earth's land 260 GB (10 m a dot), Mars over 1,000 GB (5 m), Venus 15 GB (73 m), the Moon 4 GB (83 m), Mercury 1 GB (234 m). Packed again as WebP: Earth 144 GB at 10 m, 46 at 19 m, 13 at 38 m; Mars 322 GB at 5 m, 142 at 10 m, 25 at 20 m.
 2. **No signs of agencies or companies** on models or in pictures: NASA, ESA, SpaceX and the like. NASA's need its approval: see step V in `plan.md`. There are none on today's models.
-3. **Another name for Gargantua,** and none of the film's name in "As in the film". The equations are free, the name belongs to the film *Interstellar*.
+3. **Gargantua** keeps its name and its look from the film (the owner, 29 December 2026). The equations are free. The film *Interstellar* belongs to Warner Bros. and Paramount, so a lawyer has to say whether the name and the reference need their permission. No pictures from the film, and its title not in advertising. "Swords of Gargantua" is a registered name of another game, so the word alone should not be the title.
 4. **Copy protection** must not lock away files under Creative Commons. Leaving them open here, on GitHub, helps. Game shops add protection of their own, so ask about this point.
 5. **A lawyer** should read this list.
 
@@ -1021,7 +1020,7 @@ Ready to copy into another project, for example onto the credits screen of a gam
 
 - NASA/JPL Solar System Dynamics, https://ssd.jpl.nasa.gov: orbits, Horizons, Small-Body Database, fireballs. Data retrieved in December 2026.
 - NASA/JPL-Caltech; NASA/Goddard Space Flight Center Scientific Visualization Studio (CGI Moon Kit and Deep Star Maps 2020, Ernie Wright; stars from ESA/Gaia/DPAC, Hipparcos and Tycho); NASA Earth Observatory (Blue Marble by Reto Stöckli, Black Marble); NASA Planetary Data System; NASA Space Science Data Coordinated Archive; NASA Ozone Watch; NASA GISS.
-- US Geological Survey, Astrogeology Science Center. Triton: Paul Schenk, Lunar and Planetary Institute. Phobos: Philip Stooke. Titan: NASA/JPL-Caltech/Space Science Institute.
+- US Geological Survey, Astrogeology Science Center: Mercury, Venus, Mars, Io, Europa, Ganymede, Callisto, Titan, Triton, Pluto, Charon, Phobos. Triton: Paul Schenk, Lunar and Planetary Institute. Phobos: Philip Stooke. Titan: NASA/JPL-Caltech/Space Science Institute.
 - Saturn's icy moons: Paul Schenk, NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute.
 - Mercury: NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington. Pluto and Charon: NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute.
 - Moon: NASA/GSFC/Arizona State University (LROC). NASA/GSFC/MIT (LOLA, SLDEM2015).
@@ -1031,7 +1030,7 @@ Ready to copy into another project, for example onto the credits screen of a gam
 - US Geological Survey: earthquakes. Global Volcanism Program, Smithsonian Institution, compiled by E. Venzke: Volcanoes of the World.
 - "This CME catalog is generated and maintained at the CDAW Data Center by NASA and The Catholic University of America in cooperation with the Naval Research Laboratory. SOHO is a project of international cooperation between ESA and NASA."
 - Ian Richardson and Hilary Cane, "Near-Earth Interplanetary Coronal Mass Ejections Since January 1996", https://doi.org/10.7910/DVN/C2MHTH.
-- Sunspots: Royal Greenwich Observatory, US Air Force and NOAA, gathered by David Hathaway. Places of flares: Heliophysics Events Knowledgebase, Lockheed Martin Solar and Astrophysics Laboratory.
+- Sunspots: Royal Greenwich Observatory, US Air Force and NOAA, gathered by David Hathaway. Places of flares: Heliophysics Events Knowledgebase, Lockheed Martin Solar and Astrophysics Laboratory (N. Hurlburt and others, 2012, https://doi.org/10.1007/s11207-010-9624-2). Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams.
 - "This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program."
 - Satellites: US Space Force (space-track.org), by way of CelesTrak.
 - Place names: Gazetteer of Planetary Nomenclature, International Astronomical Union. Made with Natural Earth.
