@@ -1,7 +1,8 @@
 # Lists every file of the page with its size and a short fingerprint of what is in it, for the version that opens without internet.
 # offline.js and js/keep.js work from this list, so run this after every change to the page: python build/offline/list.py
-import hashlib, json, os, re
+import hashlib, json, os, re, subprocess, sys
 P = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+if subprocess.run([sys.executable, '-I', P + '/build/sources.py']).returncode: sys.exit('Nothing was written: every file needs its source first. See "Rules for sources" in CLAUDE.md.')
 AWAY = re.compile(r'^(build/|pictures/|preview/|offline\.|.*\.md$|\.|.*/\.)')                                                       # not part of the page
 FIRST = re.compile(r'^(index\.html|style\.css|manifest\.json|icon.*|js/.*|data/.*|maps/[^/]+|maps/[^/]+/(c0|n0)\.webp|finest/index\.json)$')  # kept from the first visit on: enough to open and to see every world
 files = {}

@@ -12,7 +12,7 @@ This file is read at the start of every session, so it holds only what is needed
 | What to build next, with methods and numbers | `plan.md`: "What comes next", "What other studios taught us" |
 | Why something is the way it is, and what went wrong before | `plan.md`: "Decisions and why", "Lessons from the first build" |
 | How to move it to Unreal Engine | `plan.md`: "If it is rebuilt in Unreal Engine 5" |
-| Which file comes from where, what each source allows (also in something that is sold), the wording of the credits | `data-guide.md`: "Which file comes from where" and the two chapters after it |
+| Which file comes from where, what each source allows (also in something that is sold), the wording of the credits | `data-guide.md`: "Which file comes from where" and the three chapters after it |
 | What visitors are told | `README.md`, and About in `index.html` |
 
 The owner reads two pages of their own. "Solar System Future Plans" is the easy version of "What comes next" in `plan.md`: change both together. "Solar System Finished Features" lists everything built so far, with where to find it and since when. When something goes live, it moves from the first page to the second.
@@ -25,9 +25,22 @@ The owner reads two pages of their own. "Solar System Future Plans" is the easy 
 - **The design is settled** ("How it looks" in `plan.md`). Don't restyle it.
 - **One wording for everyone:** plain words that suit a child and an expert alike. British spelling.
 - **Nothing personal** in any file or commit message. The repository is public.
-- **Only sources that allow commercial use** (the owner, 29 December 2026): data, maps, pictures, music, code and services. Read the licence on the source's own page first, and add it to the three chapters about sources in `data-guide.md` and to About.
+- **Only sources that allow commercial use,** with proof and a credit: see "Rules for sources".
 - **GitHub is the only host.** Ask before adding an outside service or outside materials, and before anything that can't be undone.
 - **Look before you delete or overwrite** something you did not make.
+
+## Rules for sources
+
+From the owner, 29 December 2026. They hold for data, maps, pictures, music, models, letters, code, texts and services.
+
+1. **Free first.** Public domain, then free with a credit (CC BY, MIT), then "share alike" (CC BY-SA), then paid, and last what needs a permission. Ask the owner before the last two.
+2. **Proof before the download.** Open the source's own page and copy the exact sentence that allows commercial use ("public domain" counts), with its link and the day. No sentence, no download. Never go by memory, by a search result or by another website.
+3. **Written down at once.** Every file gets its line in `data-guide.md`: "Which file comes from where" and "The exact sentences". The maker's name goes under About in `index.html` and into "Credits, word for word".
+4. **Not taken:** "non-commercial", "research only", no terms at all, and things a page passes on without having made them. What came in before this rule is listed under "Still open" in the guide.
+5. **Code and texts are sources too.** Borrowed code keeps its author's notice. Texts are written in our own words, from a named source.
+6. **Names and looks** from films and games, and **logos** of agencies and companies, only after their owner has said yes. Naming them as a fact is fine: "Voyager 2, NASA". Gargantua is the owner's own decision (`plan.md`, "Decisions and why").
+7. **`build/sources.py` checks all this.** `build/offline/list.py` runs it first and writes nothing if something is missing. Don't work round it: add the source, or take the file out.
+8. **The owner checks five.** With every major update, give them five links from "The exact sentences", each with the words to look for.
 
 ## How the owner works
 
@@ -84,7 +97,7 @@ Run `python -m http.server 8000` in this folder and open `http://localhost:8000`
 
 ## After every change
 
-1. Run `python build/offline/list.py`. It writes `offline.json`. Without it, visitors keep the old version for use without internet.
+1. Run `python build/offline/list.py`. It checks the sources, then writes `offline.json`. Without it, visitors keep the old version for use without internet. If the credits under About have changed, run `python build/sources.py --credits` before it: that copies them into every preview.
 2. Look at what changed, on a phone-sized and a desktop-sized window.
 3. Update `plan.md`, `data-guide.md` if a data file is laid out differently, and `README.md` if visitors would notice the difference. A new lesson goes under "Lessons"; it comes here only if every session needs it.
 4. Small fixes: commit to `main` and push. The website follows a few minutes later. New features and major changes: see below.
@@ -92,10 +105,10 @@ Run `python -m http.server 8000` in this folder and open `http://localhost:8000`
 ## New features and major changes
 
 1. Get a yes to build it, then work on a branch named after it, and push that branch.
-2. Put a preview online at `/preview/name-of-the-branch/`: on `main`, run `python build/preview.py name-of-the-branch`. The preview is a folder in `main` that holds only what the branch changes and borrows the rest. It can show changes to `index.html`, `style.css` and `js/` (not `js/far-worker.js`). New maps or records need more than that.
+2. Put a preview online at `/preview/name-of-the-branch/`: on `main`, run `python build/preview.py name-of-the-branch`, then `python build/sources.py --credits`. An entry that only the preview needs is marked `<li data-own>` there. The preview is a folder in `main` with its own copy of the code. It borrows maps, records and music. It can show changes to `index.html`, `style.css` and `js/` (not `js/far-worker.js`). New maps or records need more than that.
 3. Check that the real page's own files have not changed, test both, wait until every file is really online, and send the owner the link.
    **A performance analysis is part of every major update.** Compare the branch with `main`: the processor's time per picture (typical and slowest) and the work for the graphics card, in the views the update touches, while zooming onto Earth, the Moon and Mars, and in the whole solar system, on High and on Best. Look at the time to start and the size of downloads too. Say what got slower or faster, and what could be made faster.
-4. After their yes, merge the branch into `main`. After a no, leave `main` as it is. Then tell them the branch can go.
+4. After their yes, merge the branch into `main`, then open every preview that stays up: each has to start without an error. After a no, leave `main` as it is. Then tell them the branch can go.
 5. **The preview stays up until the owner says to take it down.** A yes to merging is not a yes to that.
 
 ## What worked, so keep doing it

@@ -177,7 +177,7 @@ The page keeps its own files on the device, so that it opens without a connectio
 
 - After the first visit, 26 MB are kept: the code, all records and the smallest map of every world. From then on every map that was seen is kept too.
 - The switch "Keep everything on this device" under Settings fetches the rest: 267 MB, or 457 MB on Best, with a running count. It carries on after a break and stops when the device is full. Switching it off frees the room.
-- `offline.json` lists every file with its size and a fingerprint of what is in it. **Run `python build/offline/list.py` after every change to the page**, or visitors keep the old version for use without internet.
+- `offline.json` lists every file with its size and a fingerprint of what is in it. **Run `python build/offline/list.py` after every change to the page**, or visitors keep the old version for use without internet. It runs `build/sources.py` first: if a file has no source, or a source no proof, nothing is written.
 - Files are kept under name and fingerprint, and checked against it when they arrive. A new version is fetched completely before the page switches to it, so old and new never mix.
 - `offline.js` hands the files out. Code and records come from the internet when there is one, so a new version shows at once. Maps, films and music come from the device when they are there. Music is asked for in parts, and has to be answered in parts.
 - `js/keep.js` does the fetching, four files at a time.
@@ -347,7 +347,7 @@ Everything sits after the `#`. For example, `#earth-t20270802100700-n2650-e3310-
 
 ## Where the data comes from
 
-Everything here may be used on this free page. What each source allows beyond that, also in something that is sold, is listed in `data-guide.md`: "Which file comes from where" (every single file), "What each source allows" and "Credits, word for word". A new source goes into all three, and into About. New sources are taken only if they allow commercial use. Credits that a licence asks for are in the About panel.
+Everything here may be used on this free page. What each source allows beyond that, also in something that is sold, is listed in `data-guide.md`: "Which file comes from where" (every single file), "What each source allows", "The exact sentences" (the proof, word for word) and "Credits, word for word". A new source goes into all four, and into About; `build/sources.py` checks that. New sources are taken only if they allow commercial use. Credits that a licence asks for are in the About panel.
 
 | What | Source |
 |---|---|
@@ -666,7 +666,7 @@ Suggested: the first column, and full sharpness only where people land. A hundre
 4. **Not taken:** "non-commercial", "research only", no terms at all, and things a page passes on without having made them.
 5. **Code and texts are sources too.** Borrowed code keeps its author's notice. Texts are written in own words, from a named source.
 6. **Names and looks** from films and games, and **logos** of agencies and companies, only after their owner has said yes. Naming them as a fact is fine: "Voyager 2, NASA".
-7. **A small program checks** that every file has its line. The credits screen is made from the same list.
+7. **A small program checks** that every file has its line, before every change goes online (here: `build/sources.py`). The credits screen is made from the same list.
 8. **The owner checks five lines** before each release: open the link, find the sentence.
 
 **How to read our files there:** `data-guide.md` describes every one of them, with formulas, a reader in Python to translate, values to check it against, a chapter on Unreal's axes and picture formats, and what each source allows if the new project is sold.
@@ -683,6 +683,7 @@ Suggested: the first column, and full sharpness only where people land. A hundre
 | Historic weather now, live and forecast weather later | Records can be saved with the page. Live data adds complexity and is to be discussed first |
 | Music by Kevin MacLeod | Free to use with a credit, and it fits |
 | Gargantua keeps its name and its look from the film | The owner's choice, 29 December 2026. What that needs if anything is sold: `data-guide.md`, "What each source allows" |
+| Eight rules for sources, and a program that checks them | The owner had the rules written for a later project applied here too (29 December 2026). They stand in `CLAUDE.md`. Reason: about ten sources had been missing, and two lists were in use for five days before their licence was read |
 | Only sources that allow commercial use | The owner's wish of 29 December 2026. The dates of the Sun's cycles (SILSO) and the storm index Dst (Kyoto) did not allow it and were replaced that day. The Smithsonian's eruptions stay while permission is asked for |
 | Raised ground and heavy light only on High and Best | Phones stay smooth, and a good computer still gets a stunning picture |
 | The finest maps in their own folder | They don't fit in the preview, and the page can do without them |
@@ -727,6 +728,7 @@ Suggested: the first column, and full sharpness only where people land. A hundre
 - A height file may count in half metres. It says so itself (`scales` in rasterio), but only if one asks. Mercury's hills and basins stood twice as high as they should until 29 December 2026, although the relief maps had the right scale. Compare the lowest and the highest point of every world with published ones, and heights with slopes.
 - The hours a cloud from the Sun took were counted to the deepest point of the storm instead of to its arrival: 78 hours for March 1989 instead of 54. Two moments that lie close together need two columns.
 - A list of sources written from memory has holes. Tracing every file back through its script found about ten that were missing, a borrowed function without its licence, and a table of Io's volcanoes without any source, with four of ten in the wrong place.
+- A program that checks beats a rule that is only written down. `build/sources.py` found a stray file, five names missing in the ready-made credits, and two credits that a careless copy had just wiped out, all within its first minutes.
 - Read the licence on the source's own page before using a list. "Free to download" can still mean "not for anything that is sold".
 - Count what a list ought to hold. Every fifth full or new Moon was missing for days, because the mean new Moon was half a day off and the search looked too close around it. A year has 24 or 25.
 - Cities far apart may share a name. Keeping only the first of each once left Los Angeles in Chile and Sydney in Canada.
@@ -762,6 +764,7 @@ Suggested: the first column, and full sharpness only where people land. A hundre
 
 ### Testing
 
+- **Previews can break by themselves.** Two of them, `family-box` and `smooth-controls`, did not start any more after the new camera was merged on 28 December: they borrowed the real page's newer code, which expected a panel they do not have. Found a day later, by chance. Since then every preview carries its own code, and all of them are opened after a merge.
 - Controls can be tested at full speed without a graphics card: put `solar.picture.draw = () => {}` in the page first. Measure what a hand would feel: does it go on, at an even speed, only the way it is dragged, and does the ground stay under the pointer? Old faults only showed in long drags, at the poles, on worlds with rings and over mountains.
 - Speed without a graphics card: time the processor's work per picture during a zoom, and count how many looks at a map each picture asks of the graphics chip. Times of drawing in software only serve to compare before and after. Paint the ground white and count dots that aren't, to find gaps while moving.
 - Use it as a person would: taps, drags, pinches, wheel, keys, dates, events and links, at 360, 412 and 1280 px wide, on every graphics setting.

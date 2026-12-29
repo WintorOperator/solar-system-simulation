@@ -1,4 +1,4 @@
-"""Puts a branch on show beside the real page, at /preview/name-of-the-branch/, before it is merged. Only what the branch changes is copied; everything else is borrowed from the real page.
+"""Puts a branch on show beside the real page, at /preview/name-of-the-branch/, before it is merged. Its code is copied whole, so that it keeps working when the real page moves on. Maps, records and music are borrowed from the real page.
 
 Usage, on main: python build/preview.py name-of-the-branch
 
@@ -15,12 +15,12 @@ git = lambda *a: subprocess.run(["git", "-C", str(ROOT), *a], capture_output=Tru
 base = git("merge-base", "HEAD", BRANCH).strip(); changed = [f for f in git("diff", "--name-only", base, BRANCH).split("\n") if f and not f.startswith(("build/", "preview/")) and not f.endswith(".md") and f != "offline.json"]
 odd = [f for f in changed if f not in ("index.html", "style.css") and not re.fullmatch(r"js/[\w-]+\.js", f) or f == "js/far-worker.js"]
 if odd: sys.exit(f"This cannot show changes to {', '.join(odd)}")
-show = lambda f: git("show", f"{BRANCH}:{f}"); shutil.rmtree(OUT, ignore_errors=True); OUT.mkdir(parents=True); modules = [f for f in changed if f.startswith("js/")]
-for f in modules: (OUT / Path(f).name).write_text(re.sub(r"""((?:from|import)\s*\(?\s*['"])\./""", r"\1../../js/", show(f)), encoding="utf-8")
+show = lambda f: git("show", f"{BRANCH}:{f}"); shutil.rmtree(OUT, ignore_errors=True); OUT.mkdir(parents=True); modules = [f for f in git("ls-tree", "--name-only", BRANCH, "js/").split() if f != "js/far-worker.js"]
+for f in modules: (OUT / Path(f).name).write_text(re.sub(r"""((?:from|import)\s*\(?\s*['"])\./""", r"\1../../js/", show(f)).replace("import.meta.url", f"new URL('../../{f}', import.meta.url).href"), encoding="utf-8")
 (OUT / "style.css").write_text(show("style.css"), encoding="utf-8"); page = show("index.html")
 def swap(a, b):
     global page
     assert page.count(a) == 1, a; page = page.replace(a, b)
 swap('<meta charset="utf-8">\n', f'<meta charset="utf-8">\n<base href="../../">\n<!-- A preview of the branch {BRANCH}, made by build/preview.py -->\n<meta name="robots" content="noindex">\n'); swap("<title>", "<title>Preview: "); swap('href="style.css"', f'href="{HERE}/style.css"')
 swap('"imports": { ', '"imports": { ' + "".join(f'"./{f}": "./{HERE}/{Path(f).name}", ' for f in modules)); page = page.replace('src="js/main.js"', f'src="{HERE}/main.js"') if "js/main.js" in modules else page
-(OUT / "index.html").write_text(page, encoding="utf-8"); print("preview of", BRANCH, "with", ", ".join(changed))
+(OUT / "index.html").write_text(page, encoding="utf-8"); print("preview of", BRANCH, "with", ", ".join(changed), "| now run: python build/sources.py --credits")
