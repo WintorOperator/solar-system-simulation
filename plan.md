@@ -460,9 +460,9 @@ Times are Claude's own working time, estimated from earlier features. "Today's e
 | Step | What | Needs first | Time | State |
 |---|---|---|---|---|
 | 1 | Camera and look | | | Done, live since 28 December 2026 |
-| 1b | Evening sky, sunset seen from space, GT7's tone mapping | | 2–3 h | Built, on branch `sky-and-light`, on preview since 29 December 2026. Waits for a yes to merging |
-| V | Spacecraft: high-quality models with physically based materials | | 2–3 h for the first six | **Asked for on 29 December 2026.** Next |
-| 2 | Smoother zooming, sharpness that follows the connection | | 1–2 h | Tried on a copy. The owner calls it important; waits for a yes to building |
+| 1b | Evening sky, sunset seen from space, GT7's tone mapping | | 2–3 h | Agreed for the plan. Built too early on 29 December 2026, by a misunderstanding: on branch `sky-and-light` and at `/preview/sky-and-light/`, not on the website. The owner decides what happens to it |
+| V | Spacecraft: high-quality models with physically based materials | | 2–3 h for the first six | Agreed for the plan on 29 December 2026, before the other steps. Waits for a yes to building |
+| 2 | Smoother zooming, sharpness that follows the connection | | 1–2 h | Tried on a copy. Agreed as important, for the plan. Waits for a yes to building |
 | C | A new comet | | 1–2 h | Waits for a yes |
 | 3 | Test page for the new engine (WebGPU) | | 2–4 h | Waits for a yes |
 | 4 | New engine, full graphics panel, eyes that adapt | 3, and a decision | 6–10 h | Waits for the result of 3 |
@@ -667,6 +667,7 @@ The owner may do that later. This is what carries over, what Unreal does by itse
 - Do not hide clever behaviour. Zooming used to speed up with fast scrolling; the owner had never been told, and it only made the wheel hard to learn.
 - Settings the owner can turn themselves (sliders) settle questions of taste faster than new versions.
 - Previews are for looking at, so a yes to merging is not a yes to taking them down.
+- While a plan is being discussed, "I agree" and "let's do this first" are about the plan. A new sky was built on such words, and the owner had thought we were writing documents. Before the first line of code, ask: build it now, or only plan it?
 
 ### Data
 
@@ -718,7 +719,7 @@ The owner may do that later. This is what carries over, what Unreal does by itse
 
 ## What needs a yes first
 
-**Approved so far:** `CLAUDE.md`, `README.md`, the public repository and GitHub Pages (24 December 2026). Photos from EOX, heights from Amazon's open data, photos of Mars from Esri, of the Moon and Mercury from NASA, and the radar map of Venus from the US Geological Survey (25 December 2026). The order of the steps under "What comes next", as a plan only (28 December 2026). Building the sky step and better spacecraft (29 December 2026); whether NASA's own 3D models are used is for the owner to see in the first preview.
+**Approved so far:** `CLAUDE.md`, `README.md`, the public repository and GitHub Pages (24 December 2026). Photos from EOX, heights from Amazon's open data, photos of Mars from Esri, of the Moon and Mercury from NASA, and the radar map of Venus from the US Geological Survey (25 December 2026). The order of the steps under "What comes next", as a plan only (28 December 2026). What the owner said about sky, ground, spacecraft and streaming on 29 December 2026 was for the plan as well, not a yes to building.
 
 **Still to be asked, each on its own:** building any of the steps, merging a preview, taking a preview down, live weather and other live data, forecasts and future projections, any other outside service or account, materials from outside (such as Poly Haven or ambientCG), and removing anything that can't be brought back.
 

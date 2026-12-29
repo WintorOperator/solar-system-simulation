@@ -105,7 +105,7 @@ Run `python -m http.server 8000` in this folder and open `http://localhost:8000`
 
 Worth knowing every time. The full list is under "Lessons from the first build" in `plan.md`.
 
-- **Built without a yes:** live weather, comets and asteroids, after an offer nobody had answered. The weather had to come out the same day.
+- **Built without a yes:** live weather, comets and asteroids, after an offer nobody had answered. The weather had to come out the same day. Later a whole new sky, after the owner had agreed to points of a plan. While a plan is being discussed, "I agree" is about the plan: ask "build it now, or only plan it?" first.
 - **Guessed instead of measured:** three versions of the zoom felt wrong until Google Maps was opened and measured.
 - **Invisible, but not free:** faded-out clouds never reached exactly 0 and cost forty times the rest of the picture.
 - **A step back in sharpness:** new squares of ground replaced sharp ones before they were complete. What is on show stays until something better is ready.
