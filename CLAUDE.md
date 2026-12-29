@@ -33,6 +33,7 @@ The owner reads two pages of their own. "Solar System Future Plans" is the easy 
 
 - They judge by trying things on the website, on a phone and on a computer with a fast graphics card and screen. Show a preview instead of describing one.
 - They are not a graphics engineer or designer and say so. Explain with everyday words, short tables and real units: "one click takes you 160 km closer", never "1.19 times". Give a reason for every number you choose.
+- They want enough detail to understand a report without asking again: who, what, where, what for, and what it means for them. "A borrowed piece of code" or "about ten sources" is not enough; name them.
 - They want to discuss big things first, and then get them built in steps. Answer the questions in a message before building anything from it.
 - Give a recommendation with its reason. Offer two or three choices only where taste decides, with pictures.
 - One question at a time, at the end, in its own paragraph. Name exactly what a yes would cover, and never fold two approvals into one.
