@@ -31,7 +31,7 @@
 "dione":{"c":2,"gain":3.23,"small":4},
 "rhea":{"c":2,"gain":3.6791,"small":23},
 "venus":{"c":2,"gain":0.9019,"n":1,"slope":0.12,"small":32,"h":[-1.96,0.01,11.6]},
-"mercury":{"c":2,"gain":2.4332,"n":1,"slope":0.45,"small":15,"h":[-10.68,0.01,9.0]},
+"mercury":{"c":2,"gain":2.4332,"n":1,"slope":0.45,"small":15,"h":[-5.34,0.01,4.6]},
 "jupiter2015":{"c":1,"gain":0.7205,"one":1,"small":13},
 "jupiter2016":{"c":1,"gain":0.7505,"one":1,"small":13},
 "jupiter2017":{"c":1,"gain":0.82,"one":1,"small":13},

@@ -1,0 +1,891 @@
+# Data guide: how the files are built inside
+
+What is inside every data file of this project, and how to turn it back into numbers and pictures, so that another program can read it. It was written with a later version in Unreal Engine in mind.
+
+- **What the project is, where the numbers come from, how exact they are:** `plan.md`, chapters "Where the data comes from" and "How accurate it is".
+- **State:** 29 December 2026.
+- **The pieces of Python work.** Copied out one after the other and run in the project's folder, they are a complete reader. They were taken out of this text and compared with the page's own code ("How this guide was checked", at the end). Numbers need only Python, satellites also the library `sgp4`, pictures also `numpy` and `Pillow`.
+
+## What lies where
+
+| File | What is in it | Made by, in `build/` | Read by, in `js/` |
+|---|---|---|---|
+| `data/clock.json` | How far steady time runs ahead of the clock on the wall | `clock.py` | `time` |
+| `data/planets-1550.json` to `planets-2550.json` | Sun, Mercury, Venus, Earth, Moon, Mars: a century a file | `planets.py` | `ephemeris` |
+| `data/planets-outer.json` | Jupiter to Pluto, all eleven centuries | `planets.py` | `ephemeris` |
+| `data/moons.json` | 20 moons, all but our own | `moons.py` | `ephemeris` |
+| `data/rotation.json` | Size, mass and spin of 31 worlds | `rotation.py` | `ephemeris` |
+| `data/flights.json` | Paths of 40 spacecraft, and the words on their cards | `flights/` | `flights`, `missions` |
+| `data/visitors.json` | The same for 21 comets and asteroids | `visitors/` | `flights`, `visitors` |
+| `data/satellites.json`, `swarms.json` | 54 famous satellites, and 12,498 in four swarms | `sun/satellites.py` | `satellites` |
+| `data/stars.json` | 25,791 stars | `extras.py` | `stage` |
+| `data/rings.json`, `shapes.json`, `redspot.json` | Rings, the shape of Phobos, Jupiter's Great Red Spot | `extras.py` | `stage`, `globe` |
+| `data/storms.json` | 13,350 tropical storms since 1842 | `earth/storms.py` | `storms` |
+| `data/clouds.json` | Which cloud film shows which day | `clouds/` | `weather` |
+| `data/spots.json`, `sunstorms.json`, `kp.json` | Sunspots, flares and solar storms, magnetic unrest | `sun/` | `sunlife`, `aurora` |
+| `data/marsdust.json` | Dust in the air of Mars | `worlds/marsdust.py`, `marsdust_om.py` | `elsewhere` |
+| `data/names.json`, `zones.json` | 11,181 place names, and the main city of each time zone | `names.py`, `earth/zones.py` | `labels`, `horizon` |
+| `data/events/` | Everything with a date: eclipses, quakes, launches and more | `events.mjs`, `earth/`, `flights/`, `visitors/`, `worlds/` | `events` |
+| `maps/` | Pictures and heights of the worlds, cloud films, the Milky Way (242 MB) | `maps.py`, `heights.py`, `extras.py`, `far.py`, `jupiter_years.py`, `clouds/`, `earth/tsunami.py` | `worlds`, `globe`, `land`, `weather` |
+| `finest/` | The sharper levels of the same maps (463 MB) | `finest.py` | `worlds`, `globe` |
+| `places/` | Close-ups of twelve famous places (38 MB) | `places.py` | `worlds`, `land` |
+| `audio/` | Three pieces of music and their credits | | `sound` |
+| `offline.json` | List of all files of the page: size and fingerprint | `offline/list.py` | `keep`, `offline.js` |
+
+`build/gather.py` puts the records of the weather, the Sun, Mars and the other worlds in their final form.
+
+## Rules that hold in all files
+
+**Units.** Kilometres, days and degrees, unless a table says otherwise. `null` means "not known".
+
+**Names of worlds** are English and in small letters: `sun mercury venus earth moon mars phobos deimos jupiter io europa ganymede callisto saturn mimas enceladus tethys dione rhea titan iapetus uranus miranda ariel umbriel titania oberon neptune triton pluto charon`.
+
+**Directions in space.** One frame for everything, "J2000 ecliptic": x points to the March equinox, z to the north side of Earth's orbit, and y makes it a right-handed frame. Star positions given as right ascension and declination are turned into it by Earth's tilt of 84,381.448 arcseconds (`ecliptic` below).
+
+**Places on a world.** Latitude is positive north of the equator, longitude is positive to the east and runs from −180 to 180. Maps begin at 180° west and at the north pole. North is the pole that the International Astronomical Union calls north.
+Latitude is counted in two ways:
+
+| Worlds | Latitude is | |
+|---|---|---|
+| Earth, Jupiter, Saturn, Uranus, Neptune | the tilt of the ground, as on all maps of Earth ("geodetic", "planetographic") | `LEVEL` in the code below |
+| All others | the angle at the middle of the world ("planetocentric") | |
+
+On Saturn the two differ by up to 6°, on Earth by up to 0.2°.
+
+**Two clocks.** Both count days from noon on 1 January 2000 (Julian date 2,451,545.0), but they are not the same:
+
+| | `t`: steady time | `u`: the clock on the wall |
+|---|---|---|
+| What it is | TDB, the time of the planets' orbits. It never stumbles | Universal time: UTC since 1972, Earth's own turning before that |
+| Apart by | | 69 seconds behind `t` in 2026, 64 in 2000, 109 in 1600 |
+| Used in | `planets-*`, `moons`, `rotation`, `flights`, `visitors`, `events/sky` | `storms`, `clouds`, `spots`, `sunstorms`, `kp`, `marsdust`, `satellites`, `swarms`, `events/earth`, `events/worlds`, `events/flights`, `events/visitors` |
+
+`redspot.json` counts days so roughly that it does not matter there. A whole number of days is always noon, a half is midnight: 29 December 2026, 0:00, is 9858.5. Dates before 15 October 1582 are shown in the old Julian calendar (`u` = −152384 is noon on 15 October, −152385 noon on 4 October); the count itself never jumps.
+
+**How well a date is known.** In the event lists the column "loose" says it: 0 to the minute, 1 the day, 2 only the month, 3 only the year. Where only the month or year is known, the time is the middle of it.
+
+**Three ways of packing long lists of numbers:**
+
+1. **Base64**: raw bytes written as text. The lowest byte always comes first.
+2. **Number text**: whole numbers in base 46, made for lists of small steps up and down. Used for storms, sunspots and swarms; `numbers` below reads it. Each number z is first folded so that it has no sign (0, −1, 1, −2, 2 … become 0, 1, 2, 3, 4 …). Its digits follow, the smallest first. A digit d is the letter with code 35 + d, or 35 + 46 + d if more digits follow. The backslash (code 92) is written as `!`.
+3. **One letter a value**: letter code minus a fixed number. Used for Kp and for the dust on Mars.
+
+```python
+import base64, bisect, json, math, struct
+
+RAD = math.pi / 180
+EPS = 84381.448 / 3600 * RAD                        # Earth's tilt at J2000
+LEVEL = {'earth', 'jupiter', 'saturn', 'uranus', 'neptune'}
+
+def load(path):
+    with open(path, encoding='utf-8') as f: return json.load(f)
+
+def ecliptic(v):                                    # from the axes of right ascension and declination to ours
+    c, s = math.cos(EPS), math.sin(EPS)
+    return [v[0], c * v[1] + s * v[2], c * v[2] - s * v[1]]
+
+def numbers(text):                                  # number text back into whole numbers
+    out, z, m = [], 0, 1
+    for letter in text:
+        d = (92 if letter == '!' else ord(letter)) - 35
+        more = d >= 46
+        z += (d - 46 if more else d) * m; m *= 46
+        if not more: out.append(-(z + 1) // 2 if z % 2 else z // 2); z, m = 0, 1
+    return out
+```
+
+To try it: `numbers("#$%&a'hc&!$")` is `[0, -1, 1, -2, 100, -3600, -29]`.
+
+## The clock: `data/clock.json`
+
+| Field | What |
+|---|---|
+| `years`, `deltaT` | 352 pairs: a year, and by how many seconds steady time was ahead of Earth's own turning. In between: a straight line. Before 1549 and after 2655 the last value holds |
+| `leaps` | 28 pairs since 1972: the Julian date (UTC) of a leap second, and TAI − UTC in seconds from then on. Steady time is another 32.184 s ahead |
+| `source` | Where it comes from |
+
+Measured since 1973, from old eclipse records before that, a forecast after 2026. After 2028 the page no longer counts leap seconds and uses `deltaT` alone, as nobody knows them yet.
+
+```python
+CLOCK = load('data/clock.json')
+
+def delta_t(t):                                     # seconds that steady time runs ahead of Earth's turning (UT1)
+    y, Y, D = 2000 + t / 365.25, CLOCK['years'], CLOCK['deltaT']
+    if y <= Y[0]: return D[0]
+    if y >= Y[-1]: return D[-1]
+    i = bisect.bisect_right(Y, y) - 1
+    return D[i] + (D[i + 1] - D[i]) * (y - Y[i]) / (Y[i + 1] - Y[i])
+
+def ahead(t):                                       # seconds that steady time runs ahead of the clock on the wall
+    leaps = CLOCK['leaps']
+    if 2451545 + t < leaps[0][0] or 2000 + t / 365.25 > 2028: return delta_t(t)
+    total = leaps[0][1]
+    for day, s in leaps:
+        if 2451545 + t - (s + 32.184) / 86400 >= day - 1e-9: total = s
+    return total + 32.184
+
+def u_of(t): return t - ahead(t) / 86400
+def t_of(u):
+    t = u
+    for _ in range(3): t = u + ahead(t) / 86400
+    return t
+```
+
+## Sun, planets and our Moon: `data/planets-*.json`
+
+NASA JPL's DE440, repacked. Each path is cut into stretches of equal length, and on each stretch every coordinate is a short polynomial (Chebyshev). They stay within 0.1 km of JPL's numbers for the Moon, 0.5 km for the Sun and for Earth with its Moon, 1 km for Mercury, Venus and Mars, 2 km for Jupiter and Saturn, and 3 km for Uranus, Neptune and Pluto.
+
+- The file for a moment is the last of 1550, 1650 … 2550 that is not later than the year `2000 + t / 365.25`. Each file reaches 800 days further on both sides, except at 1550 and 2650.
+- `planets-outer.json` serves all years.
+
+| Field | What |
+|---|---|
+| `from`, `to` | First and last moment, `t` |
+| `bodies` | `mercury`, `venus`, `emb`, `mars`, `sun`, `moon`, or `jupiter`, `saturn`, `uranus`, `neptune`, `pluto` |
+| `start`, `seg`, `n` | Beginning of the first stretch (`t`), days in a stretch, number of stretches |
+| `q` | Kilometres in one step of the stored whole numbers, for example 1/6 |
+| `widths` | One number for each order of the polynomial: the bytes used for its coefficients. 0 means all of them are zero |
+| `data` | Base64. Whole numbers with a sign, lowest byte first, in this order: for each order, for each axis (x, y, z), for each stretch |
+
+| Body | Days in a stretch | Orders | One step | What is stored |
+|---|---|---|---|---|
+| Mercury | 50 | 26 | 1/6 km | from the solar system's centre of mass |
+| Venus | 260 | 22 | 1/6 km | same |
+| `emb` | 260 | 24 | 1/12 km | centre of mass of Earth and Moon, from the same point |
+| Mars | 400 | 21 | 1/6 km | same |
+| Sun | 260 | 25 | 1/12 km | same |
+| Moon | 20 | 19 | 1/60 km | from the middle of the Earth |
+| Jupiter, Saturn | 2790.2 | 23 | 1/3 km | centre of mass **of the planet with its moons** |
+| Uranus, Neptune, Pluto | 2790.2 | 13, 10, 9 | 1/2 km | same |
+
+```python
+def unpack(path):                                   # {body: (start, days, stretches, coefficients [stretch][axis][order])}
+    out = {}
+    for name, b in load(path)['bodies'].items():
+        raw, at, n = base64.b64decode(b['data']), 0, b['n']
+        coef = [[[0.0] * len(b['widths']) for _ in range(3)] for _ in range(n)]
+        for k, wide in enumerate(b['widths']):
+            if not wide: continue
+            for axis in range(3):
+                for s in range(n):
+                    coef[s][axis][k] = int.from_bytes(raw[at:at + wide], 'little', signed=True) * b['q']; at += wide
+        out[name] = (b['start'], b['seg'], n, coef)
+    return out
+
+def on_path(body, t):                               # x, y, z in km
+    start, days, n, coef = body
+    s = min(n - 1, max(0, math.floor((t - start) / days)))
+    x = 2 * (t - start - s * days) / days - 1       # from -1 to 1 along the stretch
+    out = []
+    for c in coef[s]:
+        a, b, sum_ = 1.0, x, c[0] + c[1] * x        # the first coefficient counts in full, not by half
+        for k in range(2, len(c)): a, b = b, 2 * x * b - a; sum_ += c[k] * b
+        out.append(sum_)
+    return out
+
+FILES = {}
+def century(t):
+    y = max([c for c in range(1550, 2551, 100) if c <= 2000 + t / 365.25], default=1550)
+    if y not in FILES: FILES[y] = unpack(f'data/planets-{y}.json')
+    return FILES[y]
+OUTER = unpack('data/planets-outer.json')
+```
+
+## The other moons: `data/moons.json`
+
+They go round too often for polynomials over eleven centuries. Each orbit is a steady turning plus a list of small regular wobbles, fitted to JPL's own satellite files.
+
+| Field, for each moon | What |
+|---|---|
+| `period`, `a` | Days for one orbit, mean distance in km. For words and labels only |
+| `from`, `to` | Years covered by JPL's file. Outside them a place is an estimate, and the page says so |
+| `phase` | Three numbers c0, c1, c2: the steady turning in radians, c0 + c1·t + c2·t² |
+| `w`, `z` | The wobbles in the plane of the orbit, and across it. Each is `[speed in radians a day, a, b]`, a and b in km |
+| `frame` | Nine numbers: the x, y and z axis of the orbit's plane, written in our frame |
+| `drift` | Only for Saturn's moons. The first terms of `w` and `z` change slowly over the centuries: `scale` in days, then for each of these terms nine pairs of km for the Chebyshev polynomials 1 to 9 of `t / scale` |
+| `error` | Distance from JPL's own places in km: `rms` and `max` over the whole time, `rmsNow` and `maxNow` near today |
+| `range` | Smallest and largest distance from the planet, km |
+
+```python
+MOONS = load('data/moons.json')['moons']
+
+def wobble(terms, slow, scale, t):                  # sum of (a + ib) times e to the power of (i speed t)
+    x = y = 0.0
+    for k, (speed, a, b) in enumerate(terms):
+        if k < len(slow):
+            p, q = 1.0, t / scale
+            for da, db in slow[k]: a += da * q; b += db * q; p, q = q, 2 * t / scale * q - p
+        c, s = math.cos(speed * t), math.sin(speed * t); x += a * c - b * s; y += a * s + b * c
+    return x, y
+
+def moon_from_planet(name, t):                      # km from the middle of its planet
+    if name == 'moon': return on_path(century(t)['moon'], t)
+    m = MOONS[name]; d = m.get('drift') or {'scale': 1, 'w': [], 'z': []}
+    x, y = wobble(m['w'], d['w'], d['scale'], t); p, q = wobble(m['z'], d['z'], d['scale'], t)
+    turn_ = m['phase'][0] + m['phase'][1] * t + m['phase'][2] * t * t; c, s = math.cos(turn_), math.sin(turn_)
+    X, Y, Z, F = c * x - s * y, s * x + c * y, c * p - s * q, m['frame']
+    return [F[i] * X + F[3 + i] * Y + F[6 + i] * Z for i in range(3)]
+```
+
+## Where any world is
+
+Two corrections are easy to forget:
+
+- **Earth** is not stored itself. It is `emb` minus the Moon's distance divided by 82.3005682214972154 (Earth weighs 81.3005682214972154 times as much as the Moon).
+- **Jupiter to Pluto** are stored together with their moons. The planet itself lies a little off that point: by up to about 2,100 km for Pluto, which moves around it as Charon does. Take off, for each moon, its distance times its share of the mass.
+
+```python
+ROT = load('data/rotation.json')
+FAMILY = {'earth': ['moon'], 'mars': ['phobos', 'deimos'], 'jupiter': ['io', 'europa', 'ganymede', 'callisto'],
+          'saturn': ['mimas', 'enceladus', 'tethys', 'dione', 'rhea', 'titan', 'iapetus'],
+          'uranus': ['miranda', 'ariel', 'umbriel', 'titania', 'oberon'], 'neptune': ['triton'], 'pluto': ['charon']}
+PARENT = {m: p for p, moons in FAMILY.items() for m in moons}
+SYSTEM = {'jupiter': '5', 'saturn': '6', 'uranus': '7', 'neptune': '8', 'pluto': '9'}
+
+def position(name, t):                              # km from the solar system's centre of mass
+    if name in PARENT: return [a + b for a, b in zip(position(PARENT[name], t), moon_from_planet(name, t))]
+    if name == 'earth':
+        return [a - b / 82.3005682214972154 for a, b in zip(on_path(century(t)['emb'], t), moon_from_planet('moon', t))]
+    if name not in SYSTEM: return on_path(century(t)[name], t)
+    out = on_path(OUTER[name], t)
+    for m in FAMILY[name]:
+        share = ROT['bodies'][m]['gm'] / ROT['gm'][SYSTEM[name]]
+        out = [a - b * share for a, b in zip(out, moon_from_planet(m, t))]
+    return out
+```
+
+These are the places where things are, not where they are seen. Light needs time: for a picture from Earth, take the place a little earlier (distance / 299,792.458 seconds).
+
+## Size, mass and spin: `data/rotation.json`
+
+From NASA's `pck00011` and `gm_de440` (the figures of the International Astronomical Union).
+
+| Field | What |
+|---|---|
+| `bodies`, for each world: `id` | JPL's number of the world. Its hundreds are the planet's number |
+| `radii` | Half-axes in km: towards longitude 0, towards 90° east, towards the pole |
+| `gm` | Mass times the constant of gravity, km³/s² |
+| `ra`, `dec` | Right ascension and declination of the north pole in degrees, as a polynomial in centuries of `t` (36,525 days) |
+| `pm` | Angle of longitude 0 in degrees: value at J2000, degrees a day, degrees a day² |
+| `fix` | A small correction to `pm`, polynomial in centuries, so that a moon keeps the same face to its planet over all eleven centuries |
+| `nra`, `ndec`, `npm` | Wobbles: factors in degrees for the sine, cosine and sine of the angles in `angles` |
+| `angles`, by planet number | Polynomials in centuries, degrees |
+| `gm` at the top | Mass of whole systems (`"5"` is Jupiter with its moons) and of single planets |
+
+**Earth** has values there too, but they are too rough. It needs precession (IAU 2006), four terms of nutation, and the angle of its turning from the clock.
+
+`turn` gives nine numbers: the world's own x, y and z axis, written in our frame. Longitude 0 on the equator lies on x, 90° east on y, the north pole on z. The Sun's longitudes are those of Carrington.
+
+```python
+def poly(c, x): return sum(v * x ** k for k, v in enumerate(c))
+
+def turn(name, t):
+    if name == 'earth': return earth_turn(t)
+    b, T = ROT['bodies'][name], t / 36525; angles = ROT['angles'].get(str(b['id'] // 100), [])
+    wave = lambda key, f: sum(k * f(poly(a, T) * RAD) for k, a in zip(b.get(key) or [], angles) if k)
+    ra = (poly(b['ra'], T) + wave('nra', math.sin)) * RAD; dec = (poly(b['dec'], T) + wave('ndec', math.cos)) * RAD
+    w = (poly(b['pm'], t) + poly(b.get('fix') or [0], T) + wave('npm', math.sin)) * RAD
+    pole = [math.cos(dec) * math.cos(ra), math.cos(dec) * math.sin(ra), math.sin(dec)]
+    node = [-math.sin(ra), math.cos(ra), 0]                                  # where the equator rises through Earth's
+    side = [pole[1] * node[2] - pole[2] * node[1], pole[2] * node[0] - pole[0] * node[2], pole[0] * node[1] - pole[1] * node[0]]
+    x = [math.cos(w) * n + math.sin(w) * s for n, s in zip(node, side)]
+    y = [math.cos(w) * s - math.sin(w) * n for n, s in zip(node, side)]
+    return ecliptic(x) + ecliptic(y) + ecliptic(pole)
+
+def earth_turn(t):
+    T, sec = t / 36525, RAD / 3600
+    zeta = poly([2.650545, 2306.083227, .2988499, .01801828, -5.971e-6, -3.173e-7], T) * sec
+    z = poly([-2.650545, 2306.077181, 1.0927348, .01826837, -2.8596e-5, -2.904e-7], T) * sec
+    theta = poly([0, 2004.191903, -.4294934, -.04182264, -7.089e-6, -1.274e-7], T) * sec
+    om, sun, moon = (125.04452 - 1934.136261 * T) * RAD, (280.4665 + 36000.7698 * T) * RAD, (218.3165 + 481267.8813 * T) * RAD
+    dpsi = (-17.2 * math.sin(om) - 1.32 * math.sin(2 * sun) - .23 * math.sin(2 * moon) + .21 * math.sin(2 * om)) * sec
+    deps = (9.2 * math.cos(om) + .57 * math.cos(2 * sun) + .1 * math.cos(2 * moon) - .09 * math.cos(2 * om)) * sec
+    eps = poly([84381.406, -46.836769, -.0001831, .0020034], T) * sec
+    day = t - delta_t(t) / 86400                                             # UT1
+    era = 2 * math.pi * (.779057273264 + .00273781191135448 * day + math.fmod(day, 1))
+    gst = era + poly([.014506, 4612.156534, 1.3915817], T) * sec + dpsi * math.cos(eps)
+    M = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+    def spin(i, j, a):                                                       # turn rows i and j by the angle a
+        c, s = math.cos(a), math.sin(a)
+        M[i], M[j] = [c * p + s * q for p, q in zip(M[i], M[j])], [c * q - s * p for p, q in zip(M[i], M[j])]
+    spin(0, 1, -zeta); spin(2, 0, theta); spin(0, 1, -z); spin(1, 2, eps); spin(0, 1, -dpsi); spin(1, 2, -eps - deps); spin(0, 1, gst)
+    return ecliptic(M[0]) + ecliptic(M[1]) + ecliptic(M[2])
+
+def ground(name, lat, lon, high=0):                 # a point on a world, km from its middle, along its own axes
+    a, b, c = ROT['bodies'][name]['radii']; la, lo = lat * RAD, lon * RAD
+    x, y, z = math.cos(la) * math.cos(lo), math.cos(la) * math.sin(lo), math.sin(la)
+    if name in LEVEL:
+        k = (c / a) ** 2; n = a / math.sqrt(x * x + y * y + k * z * z)
+        return [(n + high) * x, (n + high) * y, (n * k + high) * z]
+    r = 1 / math.sqrt((x / a) ** 2 + (y / b) ** 2 + (z / c) ** 2) + high
+    return [r * x, r * y, r * z]
+
+def to_space(M, p): return [M[i] * p[0] + M[3 + i] * p[1] + M[6 + i] * p[2] for i in range(3)]        # own axes to our frame
+def to_ground(M, p): return [sum(M[3 * k + i] * p[i] for i in range(3)) for k in range(3)]            # and back
+```
+
+Three worlds are not drawn with these axes alone:
+
+- **Jupiter's** cloud map is carried along by the Great Red Spot (see below). Its longitudes in the event lists are System III, which is what `turn` gives.
+- **The clouds of Venus** race round once in about 4.4 days, against 243 for the ground.
+- **Phobos** has a measured shape instead of three half-axes: `data/shapes.json`.
+
+## Spacecraft, comets and asteroids: `data/flights.json`, `data/visitors.json`
+
+JPL's own paths, shortened to 10,978 and 1,629 points. Between two points a craft falls freely round one body, and a small smooth correction brings it exactly to the next point. It never strays from JPL's path by more than 0.2% of the distance to the nearest ground, or 15 km (8 near the Moon) if that is more; far out between the planets by 3,000 km at most.
+
+| Field | What |
+|---|---|
+| `note` | Where it comes from |
+| `sizes` | How far each spacecraft model of `js/models.js` reaches from its middle, in metres |
+| `craft` | One entry for each craft, see below |
+| `times` | Base64: 64-bit numbers, one for each point, `t` |
+| `states` | Base64: 32-bit numbers, six for each point: x, y, z in km, then the speeds in km/s, from the middle of the body that rules there |
+
+The points of all craft follow each other in the order of `craft`.
+
+| Field of a craft | What |
+|---|---|
+| `id`, `name`, `kind`, `about`, `facts`, `end` | Its short name in links, and the words on its card |
+| `spells` | `[[body, number of points] …]`: which body rules, and for how many of the points |
+| `launch` | Lift-off, `t` |
+| `known` | From here on the path is on record. Before it, the climb is drawn from the launch pad, not measured |
+| `best` | A good moment to visit it, `t` |
+| `model` | Which model it wears. Some change on the way: `[[model, until this t] … [model, null]]` |
+| `planned` | After this `t` the path is a plan |
+| `beyond` | `true`: it flies on after its last point |
+| `rebuilt` | `true`: an Apollo flight, worked out from the tables in NASA SP-4029 |
+| `rank`, `hue` | How important it is when there is little room (1 to 5), and its colour |
+| `side` | Webb only: from which side to look at first, in degrees from the Sun |
+| Only comets and asteroids: `sort` | `comet`, `asteroid`, `dwarf` or `star` (a visitor from another star) |
+| `size` | Half its longest side in **metres** |
+| `spin` | Right ascension and declination of its pole, its angle at J2000, and degrees a day. Where it is missing, the turning is made up |
+| `tail` | Length of the dust tail and of the gas tail when 1 AU from the Sun, and at what distance from the Sun they appear, all in AU. Typical values, not measured day by day |
+| `near` | Days on which it passes close to Earth. `always: true` marks Ceres and Vesta, which are always shown |
+
+```python
+SUN = 132712440041.279                              # its mass times the constant of gravity, km3/s2
+
+def series(z):
+    if z > .01: q = math.sqrt(z); return (1 - math.cos(q)) / z, (q - math.sin(q)) / (q * z)
+    if z < -.01: q = math.sqrt(-z); return (math.cosh(q) - 1) / -z, (math.sinh(q) - q) / (-z * q)
+    return .5 - z / 24 + z * z / 720 - z ** 3 / 40320, 1 / 6 - z / 120 + z * z / 5040 - z ** 3 / 362880
+
+def fall(S, mu, s):                                 # free fall for s seconds. S: x, y, z in km, then km/s
+    r0, q = math.hypot(*S[:3]), math.sqrt(mu); rv = sum(S[i] * S[i + 3] for i in range(3)) / q
+    a = 2 / r0 - sum(v * v for v in S[3:]) / mu; x = q * s * a if a > 0 else q * s / r0
+    if a < -1e-14 and s:
+        sign = math.copysign(1, s); far = math.sqrt(-1 / a)
+        w = -2 * mu * a * s / (rv * q + sign * math.sqrt(-mu / a) * (1 - r0 * a))
+        if abs(q * s / r0) >= .3 * far and w > 0: x = sign * far * math.log(w)
+    for _ in range(60):                             # Kepler's equation in the form that serves every kind of orbit
+        z = a * x * x; C, B = series(z)
+        F = rv * x * x * C + (1 - a * r0) * x ** 3 * B + r0 * x - q * s
+        d = rv * x * (1 - z * B) + (1 - a * r0) * x * x * C + r0
+        e = rv * (1 - z * C) + (1 - a * r0) * x * (1 - z * B)
+        step = 5 * F / (d + math.copysign(math.sqrt(abs(16 * d * d - 20 * F * e)), d)); x -= step
+        if abs(step) < 1e-9 * (1 + abs(x)): break
+    C, B = series(a * x * x); f, g = 1 - x * x * C / r0, s - x ** 3 * B / q
+    p = [f * S[i] + g * S[i + 3] for i in range(3)]; r = math.hypot(*p)
+    u, v = q / (r * r0) * x * (a * x * x * B - 1), 1 - x * x * C / r
+    return p + [u * S[i] + v * S[i + 3] for i in range(3)]
+
+def paths(file):                                    # {id: (its words, [(body, times, states) ...])}
+    d = load(file); raw = base64.b64decode(d['times']); n = len(raw) // 8
+    T = struct.unpack(f'<{n}d', raw); V = struct.unpack(f'<{6 * n}f', base64.b64decode(d['states'])); at, out = 0, {}
+    for c in d['craft']:
+        spells = []
+        for body, k in c['spells']: spells.append((body, T[at:at + k], [V[6 * i:6 * i + 6] for i in range(at, at + k)])); at += k
+        out[c['id']] = (c, spells)
+    return out
+
+def craft_at(spells, t):                            # (body, [x, y, z, speeds]) from the middle of that body
+    body, T, S = next((s for s in spells if t < s[1][-1]), spells[-1])
+    mu = SUN if body == 'sun' else ROT['bodies'][body]['gm']
+    if t >= T[-1]: return body, fall(S[-1], mu, (t - T[-1]) * 86400)         # after the last point: free fall
+    i = max(0, bisect.bisect_right(T, t) - 1); whole, s = (T[i + 1] - T[i]) * 86400, (t - T[i]) * 86400
+    end, now, k = fall(S[i], mu, whole), fall(S[i], mu, s), s / whole
+    gap = [b - a for a, b in zip(end, S[i + 1])]                             # what free fall alone would miss
+    p, q, p1, q1 = k * k * (3 - 2 * k), (k - 1) * k * k * whole, 6 * k * (1 - k) / whole, k * (3 * k - 2)
+    return body, [now[j] + p * gap[j] + q * gap[j + 3] for j in range(3)] + [now[j + 3] + p1 * gap[j] + q1 * gap[j + 3] for j in range(3)]
+```
+
+The place in the solar system is `position(body, t)` plus the first three numbers.
+
+## Satellites round Earth: `data/satellites.json`, `data/swarms.json`
+
+| Field of a row in `satellites.json` | What |
+|---|---|
+| `id`, `name`, `what`, `kind` | Catalogue number, words, and `station`, `telescope`, `weather`, `earth`, `science`, `communication` or `first` |
+| `up`, `down` | Day of launch, and of falling back to Earth or `null` (`u`, noon of that day) |
+| `size` | Metres across, or `null` |
+| `tle` | The two lines that satellite trackers use, or `null` for satellites that are gone |
+| `orbit` | `i`: tilt in degrees, `a` and `b`: lowest and highest point in km above the equator's radius of 6,378.137 km |
+
+Places from `tle` are good for about two weeks on either side of the day they were measured, in December 2026. Further away, height and tilt still hold, but not the place along the orbit. Of past satellites (`tle` is `null`) only tilt and heights are on record: the page makes up where on the orbit they were, and says so.
+
+`swarms.json` holds `made` (the day all orbits were brought to, `u` = 9852.5) and `groups`: Starlink (11,137), OneWeb (683), Navigation (128), Geostationary (550). `rows` is number text, eight numbers for each satellite: day of launch (`u`), tilt × 100, node × 100, eccentricity × 100,000, argument of the lowest point × 100, mean anomaly × 100, laps a day × 100,000, kind. Angles are in degrees. The kind counts only for navigation: 0 GPS, 1 Galileo, 2 GLONASS, 3 BeiDou.
+
+```python
+def drift(i, node, w, e, M, laps, days):            # an orbit that only drifts the way Earth's bulge makes it. Angles in radians
+    RE, MU, J2, TAU = 6378.137, 398600.4418, 1.08262668e-3, 2 * math.pi; n = laps * TAU
+    a = (MU / (n / 86400) ** 2) ** (1 / 3); k = 1.5 * J2 * (RE / (a * (1 - e * e))) ** 2 * n
+    m = math.fmod(M + n * days, TAU); node -= k * math.cos(i) * days; w += k * (2 - 2.5 * math.sin(i) ** 2) * days; E = m
+    for _ in range(6): E -= (E - e * math.sin(E) - m) / (1 - e * math.cos(E))
+    x, y = a * (math.cos(E) - e), a * math.sqrt(1 - e * e) * math.sin(E)
+    p, q = x * math.cos(w) - y * math.sin(w), x * math.sin(w) + y * math.cos(w)
+    return [p * math.cos(node) - q * math.cos(i) * math.sin(node), p * math.sin(node) + q * math.cos(i) * math.cos(node), q * math.sin(i)]
+
+def satellite(row, u):                              # km from Earth's middle. x points to the equinox of the day, z to Earth's pole
+    from sgp4.api import Satrec
+    s = Satrec.twoline2rv(*row['tle']); days = u - (s.jdsatepoch - 2451545 + s.jdsatepochF)
+    if abs(days) < 45:
+        fault, place, speed = s.sgp4_tsince(days * 1440)
+        if not fault: return list(place)
+    return drift(s.inclo, s.nodeo, s.argpo, s.ecco, s.mo, s.no_kozai * 1440 / (2 * math.pi), days)      # height and tilt hold, the place along the orbit is an estimate
+
+def with_earth(p, u):                               # the same place along Earth's own axes, as `ground` counts them
+    T = u / 36525; s = 67310.54841 + (876600 * 3600 + 8640184.812866) * T + .093104 * T * T - 6.2e-6 * T ** 3
+    g = s % 86400 / 240 * RAD; return [p[0] * math.cos(g) + p[1] * math.sin(g), p[1] * math.cos(g) - p[0] * math.sin(g), p[2]]
+
+def swarms():                                       # yields (group, eight numbers)
+    for g in load('data/swarms.json')['groups']:
+        v = numbers(g['rows'])
+        for k in range(0, len(v), 8): yield g['name'], v[k:k + 8]
+```
+
+## Stars and the Milky Way: `data/stars.json`, `maps/sky.webp`
+
+Every star brighter than magnitude 7.5, the brightest first.
+
+| Field | What |
+|---|---|
+| `count` | 25,791 |
+| `position` | Base64: three 16-bit numbers with a sign for each star. Divided by 32,767: the direction in our frame |
+| `motion` | The same kind. Times 1.1e-9: how much the direction changes in a year. Multiply by the years since 2000 and add |
+| `magnitude` | One byte: value / 25 − 1.5 |
+| `colour` | One byte: value / 100 − 0.4 is the colour index B−V. A star without one has 0.6 |
+| `names` | `[number of the star, name, distance in light years]` for 265 bright stars |
+
+```python
+STARS = load('data/stars.json'); STARS = {k: base64.b64decode(v) if isinstance(v, str) else v for k, v in STARS.items()}
+
+def star(i, t=0):                                   # direction, magnitude, B-V
+    p, m = struct.unpack_from('<3h', STARS['position'], 6 * i), struct.unpack_from('<3h', STARS['motion'], 6 * i)
+    v = [a / 32767 + b * 1.1e-9 * t / 365.25 for a, b in zip(p, m)]; l = math.hypot(*v)
+    return [x / l for x in v], STARS['magnitude'][i] / 25 - 1.5, STARS['colour'][i] / 100 - .4
+```
+
+`maps/sky.webp` is the Milky Way without its bright stars, 4,096 × 2,048 dots, on the grid of right ascension and declination, **not** in our frame. Right ascension 0 is in the middle and grows to the left, north is up: across `(0.5 − ra / 360)` of the width (add 1 if below 0), down `(90 − dec) / 180` of the height. Only the differences in brightness mean something.
+
+## Rings, Phobos and the Great Red Spot
+
+**`data/rings.json`.** Saturn has `inner` and `outer` (74,510 and 140,390 km from its middle) and `count` = 4,096 cells of equal width in between. Each list is base64, a byte a cell, 255 = 1:
+
+| Field | What |
+|---|---|
+| `colour` | Red, green, blue for each cell: the hue only, the strongest of the three is 255. Plain numbers, not sRGB |
+| `back` | Brightness of the sunlit side, with the Sun behind you |
+| `forward` | Brightness of the sunlit side, looking towards the Sun |
+| `unlit` | Brightness of the side the Sun does not reach |
+| `clear` | How much light passes straight through. 255: nothing there |
+
+The three brightnesses only compare one part of the rings with another. How they become light, with the heights of the Sun and of the eye above the rings, is in `ring` in `js/shaders.js`. Uranus and Neptune have `rings`, a list of `[name, distance in km, width in km, optical depth]`, and `albedo` 0.015. A ring lets through e to the power of −depth of the light.
+
+**`data/shapes.json`**, `phobos`: `radius` in **metres** from its middle, `width` 144 times `height` 72 cells of 2.5°. The first row is the most northern (middle at 88.75°), the first cell of a row the most western (middle at −178.75°).
+
+**`data/redspot.json`.** `track` lists ten measured places of the spot: day and east longitude (System III), running on instead of jumping at 180°. Between them take a straight line; outside, the page goes on at the usual drift of about a third of a degree a day. `latitude` is −22.5. `maps` names, for each of the ten, the folder in `maps/` with Jupiter as Hubble saw it then. In all of them the spot lies at 38.2° east, so real longitude = map longitude − 38.2 + the spot's longitude that day.
+
+## Weather on Earth
+
+**`data/storms.json`.** `until` is the last day. Each entry of `rows`, from the oldest to the newest:
+
+| Column | What |
+|---|---|
+| 0, 1 | Name (may be empty), season |
+| 2 | Ocean: `NA`, `EP`, `WP`, `NI`, `SI`, `SP`, `SA` (North Atlantic, East and West Pacific, North and South Indian, South Pacific, South Atlantic) |
+| 3, 4 | First day (`u`), number of points. They are 6 hours apart |
+| 5, 6 | Strongest wind in knots (1-minute mean), lowest pressure in hectopascals. 0: not known |
+| 7 | Number text, three for each point: change in latitude × 10, in longitude × 10, in wind / 5. Each counts from the point before, the first from 0 |
+
+Longitudes run on past 180° instead of jumping. A wind of 0 was not recorded. `famous` lists 49 storms as `[row, title, sentence]`.
+
+```python
+def storm(row):                                     # [(u, latitude, longitude, wind in knots) ...]
+    v, la, lo, w, out = numbers(row[7]), 0, 0, 0, []
+    for k in range(row[4]): la += v[3 * k]; lo += v[3 * k + 1]; w += v[3 * k + 2]; out.append((row[3] + k / 4, la / 10, lo / 10, w * 5))
+    return out
+```
+
+**`data/clouds.json` and the films in `maps/clouds/`.** Real clouds from weather satellites, four pictures a day, at 0, 6, 12 and 18 hours.
+
+- `films`: one a month, from 23 December 2025 to 23 December 2026, 0:00. `u0` is the day of the first picture, `n` the number of pictures.
+- `runs`: 36 famous stretches of one to eight days since 1988, several in one file. `at` is the number of the first picture in that file.
+- `size`: 1536, 768 and 960 dots: width, height of the cloud picture, height of the whole frame.
+- The films are VP9 in WebM, grey, 4 frames a second. Every fourth frame is complete by itself, so each day can be opened alone.
+
+One frame, from the top:
+
+| Rows | Columns | What |
+|---|---|---|
+| 0 to 767 | all | Share of the sky covered, 0 to 1. The whole Earth, from 180° west and the north pole |
+| 768 to 959 | 0 to 383 | How far clouds move **east** until the next picture |
+| | 384 to 767 | The same, **north** |
+| | 768 to 1151 | Height of the cloud tops |
+| | 1152 to 1343, 1344 to 1535 | A black and a white patch |
+
+The four small pictures show the whole Earth as well, at a quarter of the size. **The greys are not 0 to 255:** black comes out as about 16 and white as 235, and some players stretch them. So measure the two patches first.
+
+```python
+def cloud_frame(grey):                              # grey: the frame as a numpy array, 960 x 1536
+    grey = grey.astype(float); black, white = grey[784:944, 1168:1328].mean(), grey[784:944, 1360:1520].mean()
+    f = (grey - black) / (white - black)
+    return {'cover': f[:768].clip(0, 1), 'east km': (f[768:, :384] * 255 - 128) * 8, 'north km': (f[768:, 384:768] * 255 - 128) * 8,
+            'tops km': f[768:, 768:1152].clip(0, 1) * 17}
+```
+
+`ffmpeg -i maps/clouds/2026-01.webm -pix_fmt gray frames/%04d.png` turns a film into such frames.
+
+**`maps/clouds/storms.webp`.** Six real hurricanes, three beside each other in two rows, 768 dots each and 2,300 km wide, north up, share of the sky covered from 0 to 255. The page places them where the record has a storm and there is no film: at winds of 30, 62, 82, 102, 122 and 145 knots, and mixed in between. South of the equator they are mirrored.
+
+**`maps/tsunami.webp`.** How many hours 24 great tsunamis took to reach each part of the sea. Five by five small maps of 512 × 256 dots, greys only and without loss. Map number k is column k mod 5, row k div 5. It belongs to entry k of `waves` in `data/events/earth.json` (`[u, latitude, longitude]` of the start).
+
+- Hours = grey / 8. 254 means 31.75 hours or more. Land holds the value of the nearest sea.
+- The world is 504 dots wide with 4 spare on each side: column = 4 + (longitude + 180) / 360 × 504.
+- The 25th map is the share of water, 0 to 255.
+
+## The Sun and the northern lights
+
+**`data/spots.json`.** Every group of sunspots seen since 1874, one entry of `rows` for each time it crossed the side facing us: `[first day (u), latitude × 10, Carrington longitude × 10, number text]`. The text has three numbers for each day: area in millionths of the Sun's visible half, change in latitude × 10, change in longitude × 10, both since the day before (0 on the first day). An area of 0: no spots that day. `cycles` lists the 25 cycles of the Sun: `[number, day of the minimum, day of the maximum, highest sunspot number]`.
+
+**`data/sunstorms.json`:**
+
+| List | Columns |
+|---|---|
+| `flares` | Peak (`u`), class such as `X2.9`, latitude, longitude, number of the active region (0: not known), minutes from start to peak, minutes from peak to end |
+| `cmes` | First seen (`u`), speed in km/s, latitude, longitude, 1 if it left from the side facing Earth, class of its flare, arrival at Earth (`u`) |
+| `storms` | Peak (`u`), highest Kp, lowest Dst in nanotesla, title, sentence, departure from the Sun (`u`) |
+
+Longitudes of flares and clouds are **as seen from Earth**: 0 is the middle of the Sun's face, west (right) is positive. Add the Carrington longitude that faces Earth at that moment (`to_ground(turn('sun', t), Earth − Sun)`) to get a place on the Sun's own grid.
+
+**`data/kp.json`.** Kp, the measure of unrest in Earth's magnetic field, for every three hours since 1 January 1932. `from` is the start of the first three hours (`u`). One letter each: (letter code − 48) / 3. `~` would mean not recorded, but there are no gaps.
+
+```python
+def spot(row):                                      # [(u, latitude, Carrington longitude, area) ...]
+    v, la, lo, out = numbers(row[3]), row[1], row[2], []
+    for k in range(len(v) // 3): la += v[3 * k + 1]; lo += v[3 * k + 2]; out.append((row[0] + k, la / 10, lo / 10, v[3 * k]))
+    return out
+
+def kp(d, u):                                       # d: the file. The value of the three hours around u
+    n = ord(d['kp'][math.floor((u - d['from']) * 8)]) - 48
+    return n / 3 if 0 <= n <= 27 else None
+```
+
+## Dust on Mars: `data/marsdust.json`
+
+How much dust is in the air, as optical depth (absorption at 9.3 µm, brought to the same pressure of 610 pascals everywhere). 0.1 is an ordinary day. In the great storm of 2018 the mean of the whole planet was 1. The world is cut into 18 rows of 10° (the first is 90° to 80° north) and 24 columns of 15° (the first begins at 180° west): 432 letters for each moment, row after row. A letter is (code − 35) / 40; it ends at 2.0.
+
+| Field | What |
+|---|---|
+| `runs` | Two records, one map every `step` = 5 days from `from` (`u`): March 1999 to September 2004, measured by Mars Global Surveyor, and January 2006 to February 2021, from a weather model fed with measurements |
+| `typical` | A usual Mars year without the great storms, in `steps` = 60 parts, each valid for its middle |
+| `year`, `ref` | Days in a Mars year, and a day on which one began (18 June 2015, `u`) |
+
+```python
+def dust(d, u):                                     # 432 values, the nearest map in time
+    for r in d['runs']:
+        k = round((u - r['from']) / r['step'])
+        if 0 <= k < len(r['rows']) // 432: text = r['rows']; break
+    else: text, k = d['typical'], int((u - d['ref']) / d['year'] % 1 * d['steps'])
+    return [(ord(c) - 35) / 40 for c in text[432 * k:432 * k + 432]]
+```
+
+## Names and time zones
+
+**`data/names.json`.** For 26 worlds a list of `[name, latitude, longitude, size in km, kind, story]`, the largest first. `size` decides from how far away a name is shown. Earth has two more columns: from how close it is shown (1 from afar to 4 from a low orbit), and 1 for a famous sight. The kinds are plain English (`crater`, `mountain`, `city`). The giant planets have no solid ground and so no list: the names of their cloud bands, storms and rings are in `FEATURES` in `js/worlds.js`.
+
+**`data/zones.json`.** `"Europe/Berlin": [latitude, longitude]` for 418 time zones. 100 older names point to the name that is used now.
+
+## Events: `data/events/`
+
+All lists are in order of time. The second column says what a row is.
+
+**`sky.json`** is a bare list of 6,200 rows and counts in `t`. They were found with the page's own astronomy (`build/events.mjs`).
+
+| Second column | Then |
+|---|---|
+| `solar` | `T`, `A`, `H` or `P` (total, ring-shaped, both, partial), magnitude, latitude and longitude of the deepest point, seconds of darkness or ring there |
+| `lunar` | `T`, `P` or `N` (total, partial, only the half-shadow), magnitude, minutes of the total or partial phase |
+| `transit` | `mercury` or `venus`, hours in front of the Sun, smallest distance from its middle in arcminutes |
+| `pair` | Two planets, how far apart in arcminutes, distance from the Sun in degrees |
+| `gathering` | Mercury to Saturn all within so many degrees, distance from the Sun |
+| `rings` | Earth crosses the plane of Saturn's rings: 1 to the north, −1 to the south |
+
+**`earth.json`** holds `rows` (2,030), `waves` (see the tsunami maps) and `showers`. After `[u, kind, loose, latitude, longitude …` come:
+
+| Kind | Then |
+|---|---|
+| `quake` | Magnitude, depth in km, deaths, place, 1 if it set off a tsunami |
+| `eruption` | Size on the scale of eruptions (VEI, 0 to 8), volcano, country, end (`u`), deaths |
+| `tsunami` | Highest wave in metres, deaths, place, `earthquake`, `volcano` or `landslide` |
+| `fireball` | Energy in kilotons of TNT, height in km, speed in km/s, name |
+| `notable` | Title, sentence, end (`u`), `flood`, `fire`, `heat` and so on |
+| `meteors` | Title, sentence (a meteor storm; no place) |
+
+`showers` lists ten yearly showers of shooting stars: name, the Sun's ecliptic longitude at the peak, meteors an hour, right ascension and declination they seem to come from, where the dust is from, speed in km/s, the Sun's longitude at the first and last night. The page does not use this list yet.
+
+**`flights.json`** and **`visitors.json`** (193 and 31 rows) have the same 14 columns: day (`u`), kind (`launch`, `flyby`, `arrival`, `landing`, `crew`, `end`, `milestone` or `visit`), loose, `id` of the craft or `null`, mission, title, sentence, world, latitude, longitude, launch site, tilt of the orbit, minutes from launch to orbit (below zero: a hop straight up and down, its length), weight 1 to 3.
+
+**`worlds.json`** (145 rows) has 12: day (`u`), world, what (`dust storm`, `eruption`, `quake`, `comet impact` …), loose, latitude, longitude, size in km (for a `quake` its magnitude), end (`u`), title, sentence, size class of the scar that a comet left on Jupiter (0 to 5), minutes until its light reached Earth. The time is when it happened there.
+
+Seasons and phases of the Moon are in no file. The page works them out (`js/events.js`).
+
+## Maps: `maps/` and `finest/`
+
+Every map covers the whole world: 360° from left to right, 180° from top to bottom, starting at 180° west and the north pole. It comes in levels, each twice as sharp as the one before. From level 1 on, a map is cut into squares of 1,024 dots.
+
+| Level | Dots round the world | Squares, across × down | One square covers | One dot on Earth's equator |
+|---|---|---|---|---|
+| 0 | 2,048 | not cut | everything | 20 km |
+| 1 | 4,096 | 4 × 2 | 90° | 9.8 km |
+| 2 | 8,192 | 8 × 4 | 45° | 4.9 km |
+| 3 | 16,384 | 16 × 8 | 22.5° | 2.4 km |
+| 4 | 32,768 | 32 × 16 | 11.25° | 1.2 km |
+| 5 | 65,536 | 64 × 32 | 5.625° | 611 m |
+
+**The border.** Each square has 8 dots more on every side, copied from its neighbours, so that no seam shows when it is drawn slightly blurred. A square is therefore 1,040 dots wide and high. At the poles the outermost row is repeated.
+
+**Several squares share a file.** `c` files hold colours, `n` files slopes. C and R in a name count files, c and r count squares from the left and from the top:
+
+| File | Size in dots | Squares in it | Square c, r begins at |
+|---|---|---|---|
+| `c0.webp` | 2,048 × 1,024 | the whole map, no border | |
+| `c1.webp` | 4,112 × 2,064 | all 8, one border round all of them | c × 1,024, r × 1,024 |
+| `c2-C-R.webp` | 4,112 × 2,064 | 4 × 2, one border round all | (c mod 4) × 1,024, (r mod 2) × 1,024 |
+| `c3-C-R.webp` and up | 2,080 × 2,080 | 2 × 2, each with its own border | (c mod 2) × 1,040, (r mod 2) × 1,040 |
+| `n0.webp` | 2,048 × 2,048 | the whole map, no border | |
+| `n1-C-R.webp` and up | 4,160 × 2,080 | 4 in a row, each with its own border | (c mod 4) × 1,040, 0 |
+
+In `n` files the parts lie **below each other**: first the slope towards the east, then towards the north, and for Earth alone a third part, where white is water (its files are half as high again). The folders of Jupiter's earlier years hold only `c1.webp`.
+
+**`maps/index.json`** has a line for every folder:
+
+| Field | What |
+|---|---|
+| `c`, `n` | Deepest level of colours and of slopes in `maps/` |
+| `gain` | The factor from the picture to real brightness, see below |
+| `slope` | The steepest slope that fits into the `n` files (as rise over distance) |
+| `h` | Heights in `h.webp`: lowest point in km, km for one step, and a little above the highest point in km |
+| `wet` | 1: the `n` files have the third part, water |
+| `small` | Place on `maps/small.webp`, which shows all worlds at 512 × 256 dots, four beside each other: column `small` mod 4, row `small` div 4 |
+| `one` | 1: only `c1.webp` exists |
+
+`finest/index.json` gives the deepest levels of the worlds that go on in `finest/`. That folder holds only the levels `maps/` does not have, under the same names.
+
+```python
+INDEX, FINEST = load('maps/index.json'), load('finest/index.json')
+
+def square(world, kind, L, c=0, r=0):               # file, and the box in it: left, top, width, height
+    high = (3 if INDEX[world].get('wet') else 2) if kind == 'n' else 1
+    folder = f"{'maps' if L <= INDEX[world][kind] else 'finest'}/{world}"
+    if L == 0: return f'{folder}/{kind}0.webp', (0, 0, 2048, 1024 * high)
+    if kind == 'n': return f'{folder}/n{L}-{c // 4}-{r}.webp', (c % 4 * 1040, 0, 1040, 1040 * high)
+    if L == 1: return f'{folder}/c1.webp', (c * 1024, r * 1024, 1040, 1040)
+    if L == 2: return f'{folder}/c2-{c // 4}-{r // 2}.webp', (c % 4 * 1024, r % 2 * 1024, 1040, 1040)
+    return f'{folder}/c{L}-{c // 2}-{r // 2}.webp', (c % 2 * 1040, r % 2 * 1040, 1040, 1040)
+
+def dot(lat, lon, L):                               # which square, and where in it, border included. The middle of the first dot is at 0.5
+    wide = 2048 << L; x, y = (lon + 180) / 360 * wide, (90 - lat) / 360 * wide
+    c, r = min(int(x) // 1024, (2 << L) - 1), min(int(y) // 1024, (1 << L) - 1)
+    return c, r, x - c * 1024 + 8, y - r * 1024 + 8
+```
+
+(At level 0 there are no squares and no border: use x and y as they are.)
+
+**Colours.** The pictures are sRGB. For real light: undo the sRGB curve (`linear` below), then multiply by `gain`. The result is how much light the ground reflects. The mean over a world is its geometric albedo, worked out from the same measured spectra as the colours (`build/colours.py`); light and dark within it come from the photos. For Io and Enceladus the spectra give less (0.50 and 0.90) than the albedo in `js/worlds.js` (0.63 and 1.38), which only sets how bright they look as a point of light.
+
+**Slopes.** Greys, not colours: lean = (grey − 128) / 127 × `slope`, once towards the east and once towards the north. It is the lean of the **straight-up direction**, so it is positive where the ground falls towards the east or north. The direction straight up from the ground is `up + east × lean_e + north × lean_n`, brought to length 1.
+
+**Heights.** `h.webp` exists for Mercury, Venus, Earth, Moon, Mars, Pluto and Charon: 1,024 × 512 dots, kept without loss, no border. Height in km = `h[0]` + `h[1]` × (256 × red + green). Earth's sea floor is 0. The page gets finer heights by laying the slopes over them (`js/land.js`).
+
+```python
+def linear(v): v /= 255; return v / 12.92 if v < .04045 else ((v + .055) / 1.055) ** 2.4
+def lean(v, slope): return (v - 128) / 127 * slope
+
+def heights(file, h):                               # a numpy array of km, for maps/<world>/h.webp and places/h-<id>.webp
+    import numpy as np; from PIL import Image
+    a = np.asarray(Image.open(file).convert('RGB')).astype(float); return h[0] + h[1] * (256 * a[..., 0] + a[..., 1])
+```
+
+**How far each world goes** (`finest/` included; metres for one dot on the equator):
+
+| World | Colours | Slopes | | World | Colours | Slopes |
+|---|---|---|---|---|---|---|
+| Mercury | 2: 1,872 | 3: 936 | | Mimas | 1: 319 | |
+| Venus, radar | 2: 4,642 | 1: 9,283 | | Enceladus | 2: 197 | |
+| Earth | 5: 611 | 5: 611 | | Tethys, Dione, Rhea | 2: 413, 432, 587 | |
+| Moon | 4: 333 | 4: 333 | | Titan, infrared | 1: 3,950 | |
+| Mars | 3: 1,302 | 5: 326 | | Iapetus | 2: 572 | |
+| Phobos | 1: 20 | | | Miranda to Oberon | 0: 738 to 2,420 | |
+| Deimos | 0: 24 | | | Triton | 3: 519 | |
+| Io, Europa | 3: 702, 599 | | | Pluto | 3: 456 | 3: 456 |
+| Ganymede, Callisto | 3: 1,009, 924 | | | Charon | 1: 930 | 2: 465 |
+| Jupiter, Saturn | 1: 109,667, 92,450 | | | Uranus, Neptune | 0 | |
+
+**Folders that are not a world's name:** `venus_clouds` and `titan_haze` are what an eye sees from space; `venus` and `titan` are the ground below, by radar and infrared. `jupiter2015` to `jupiter2024b` are Jupiter in other years. `earth_night` (lamps) and `earth_clouds` (a still picture for browsers that cannot play the films) are plain greys, not sRGB.
+
+**More in `maps/earth/`:**
+
+| File | What |
+|---|---|
+| `m01.webp` to `m12.webp` | The ground in each month, 2,048 × 1,024. July has none: it is `c0.webp`. A month stands for its middle. The page takes month ÷ July and multiplies the sharp July map by it |
+| `far.webp` | Factors that bring the photos fetched from outside to the colours of our map: factor = 4 × (value / 255)², for red, green and blue light, 4,096 × 2,048 |
+| `shore.webp` | White where there is land or a coast within some 40 km, 1,024 × 512 |
+
+**Which parts were never photographed** and are filled in with a plain tone: the north of Uranus' five moons, the north of Triton, the far south of Pluto and Charon, part of Deimos. `FEATURES` in `js/worlds.js` has the places.
+
+## Famous places: `places/`
+
+Twelve places with deeper levels of the same squares, only where the place is. Here every square is a file of its own: `places/earth/c8-300-88.webp` (1,040 × 1,040) and `n8-300-88.webp` (1,040 × 2,080, on Earth 3,120), counted as above at that level.
+
+| Field in `places/index.json` | What |
+|---|---|
+| `world`, `name` | |
+| `rect` | West, south, east, north, in degrees |
+| `from` | First level of colours and of slopes that only the place has |
+| `c`, `n` | Deepest level of colours and slopes |
+| `slope` | The steepest slope, for the `n` files of this place |
+| `h` | As in the maps, for `places/h-<name>.webp`. That picture covers `rect` exactly and has no border |
+| `edge` | 0.1: over a tenth of its width and height the place blends into the map around it. The squares have this in them already, the heights do not |
+| `own` | 1: better than the photos that the page can fetch there |
+
+The deepest level is 11: 10 m a dot at Giza, 2.6 m where Apollo 11 landed.
+
+## Sharp squares fetched from outside
+
+They are in no folder. The page asks these services while you zoom in, for squares of level L, column c, row r as above. `js/far-worker.js` prepares them.
+
+| World | Address of one piece | Pieces for one square | Levels |
+|---|---|---|---|
+| Earth, photo | `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless/default/WGS84/{L+2}/{row}/{column}.jpg` | 4 × 4 of 256 dots, from column 4c, row 4r | 6 to 11 |
+| Mars | `https://astro.arcgis.com/arcgis/rest/services/OnMars/CTX/MapServer/tile/{L+1}/{row}/{column}` | 2 × 2 of 512 | 4 to 11 |
+| Moon | `https://trek.nasa.gov/tiles/Moon/EQ/LRO_WAC_Mosaic_Global_303ppd_v02/1.0.0/default/default028mm/{L+2}/{row}/{column}.jpg` | 4 × 4 of 256 | 5 to 6 |
+| Mercury | `https://trek.nasa.gov/tiles/Mercury/EQ/Mercury_MESSENGER_MDIS_Basemap_BDR_Mosaic_Global_166m/1.0.0/default/default028mm/{L+2}/{row}/{column}.jpg` | 4 × 4 of 256 | 3 to 5 |
+| Venus, radar | `https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/venus/venus_simp_cyl.map&service=WMS&version=1.1.1&request=GetMap&layers=MAGELLAN&styles=&srs=EPSG:4326&format=image/jpeg&width=1024&height=1024&bbox={west},{south},{east},{north}` | 1 | 3 to 8 |
+| Earth, heights | `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png` | Web Mercator squares of 256 dots, z = L + 2 | 6 to 10 |
+
+- Heights in metres: red × 256 + green + blue / 256 − 32,768. Unpack the PNG yourself or with a library that does not touch colours: one wrong bit is a cliff.
+- The photos of Mars and Mercury are grey, those of the Moon have the light from one side. The page takes only their fine detail and keeps the colours of its own maps.
+
+## Sound and the list of files
+
+- `audio/credits.json`: for each piece `file`, `title`, `artist`, `license`, `licenseUrl`, `source` and `changes`.
+- `offline.json`: `files` lists every file of the page as `[bytes, fingerprint, 1 if it is kept from the first visit on]`. The fingerprint is the first ten digits of its SHA-256. Good for checking that a copy is complete.
+
+## What is in the code, not in a file
+
+| What | Where |
+|---|---|
+| Words and facts on the cards, albedo, cloud bands, rings with names, parts never photographed | `js/worlds.js` |
+| Air of Earth, Venus, Mars, Titan and Pluto: how it scatters light, and how high it reaches | `js/air.js` |
+| Models of the spacecraft, at true size in metres | `js/models.js` |
+| Shapes of comets and asteroids | `js/visitors.js` |
+| Other stars, far-off planets and black holes, for swapping | `js/swaps.js` |
+| Edge of the Sun's bubble, Oort cloud | `js/edges.js` |
+| Earth's magnetic pole from 1900 to 2025 | `js/aurora.js` |
+| Io's volcanoes, the jets of Enceladus | `js/elsewhere.js` |
+| ISS, Hubble and Tiangong as places to visit | `js/missions.js` |
+
+## In Unreal Engine
+
+- **Axes.** Unreal is left-handed, with z up, and counts in centimetres. Turn the sign of y, everywhere and in one place only: X = x, Y = −y, Z = z, times 100,000. Do the same to points on a world (`ground`). A turning then stays a turning: with the nine numbers of `turn` written as a table of three rows, change the sign of every number that has y on one side only (the 2nd, 4th, 6th and 8th).
+- **Size of space.** Keep `t` and all places in double precision in your own code. Hand Unreal only what is near the camera, counted from the camera (`plan.md`, "If it is rebuilt in Unreal Engine 5").
+- **Text files.** Unreal reads JSON, and `FBase64::Decode` gives the raw bytes. Unpack once when the program starts, or turn everything into Unreal's own tables beforehand.
+- **Pictures.** WebP is not on Unreal's list of picture formats ([Textures in Unreal Engine](https://dev.epicgames.com/documentation/unreal-engine/textures-in-unreal-engine)). Turn them into PNG first, without any change of colours. Leave sRGB on for `c` files of worlds, and off for slopes, heights, water, lamps, clouds and tsunamis.
+- **Heights** become one 16-bit grey picture: 256 × red + green.
+- **Maps as a whole.** The files here are squeezed for the internet, and slopes suffer most. For the final version, go back to the originals: the scripts in `build/` name them and turn every one the right way round. The files here are good for a first version and for comparing.
+- **Films.** Unreal's Electra player lists VP9 in WebM, "using platform OS or additional plugin" ([Electra Media Player](https://dev.epicgames.com/documentation/en-us/unreal-engine/electra-media-player-in-unreal-engine)). But these films are measurements: turn them into pictures once, with the patches taken into account.
+
+## Traps
+
+1. `t` and `u` are about a minute apart. In that time the Moon moves 70 km round the Earth, and the Earth 2,000 km round the Sun.
+2. Jupiter to Pluto are stored as centres of mass, and Earth together with the Moon.
+3. The first coefficient of each polynomial counts in full. Many books halve it.
+4. Longitudes of storms, sunspots and the Great Red Spot run on past 180° or 360°.
+5. Flares count longitude from the middle of the Sun's face, sunspots on the Sun's own grid.
+6. A slope is positive where the ground falls away, not where it rises.
+7. Levels 1 and 2 have one border round the whole file, from level 3 on each square has its own.
+8. `size` is metres for comets and satellites, kilometres for names and for events on other worlds.
+9. Places of satellites and swarms mean little away from December 2026.
+10. Colours are sRGB, but slopes, heights, water, lamps, clouds, ring colours and tsunami hours are plain numbers.
+
+## Licences that ask for something
+
+All of it may be used on this page. Another project has to look again, above all if it is sold:
+
+| Data | Licence | What it asks for |
+|---|---|---|
+| `stars.json` (HYG list) | CC BY-SA 4.0 | Name the maker, and share your changed file on the same terms |
+| Slopes of Mars at level 5 (`finest/mars/n5-…`) and the three places on Mars (HRSC) | CC BY-SA 3.0 IGO | The same |
+| Stories in `events/`, sizes of satellites (Wikipedia) | CC BY-SA 4.0 | The same |
+| `cycles` in `spots.json` (SILSO, Brussels) | [CC BY-NC 4.0](https://www.sidc.be/SILSO/datafiles) | Name the maker, and **no commercial use** |
+| Photos of Earth fetched from EOX (2016 only), Saturn, the clouds of Venus, the still clouds of Earth, Kp, part of the dust on Mars, colours, music | CC BY 4.0 | Name the maker |
+
+The exact words for the credits are in the About panel (`index.html`).
+
+## Test values
+
+For checking a reader. Kilometres, in our frame.
+
+| World, from the solar system's centre of mass | `t` = 0 | `t` = 9859 (29 December 2026) |
+|---|---|---|
+| Sun | −1,067,707, −418,275, 30,862 | −107,728, −730,177, 12,455 |
+| Earth | −27,566,740, 144,279,022, 30,251 | −19,048,759, 145,157,342, 3,633 |
+| Moon | −27,858,349, 144,004,042, 66,522 | −19,421,498, 145,212,917, −13,640 |
+| Mars | 206,980,434, −2,425,328, −5,125,427 | −149,421,939, 194,756,120, 7,770,223 |
+| Jupiter | 597,499,918, 439,186,405, −15,196,000 | −595,294,494, 530,877,048, 11,120,700 |
+| Titan | 956,370,774, 983,204,850, −55,484,971 | 1,364,365,207, 335,395,493, −59,653,690 |
+| Pluto | −1,478,398,631, −4,182,993,146, 875,246,339 | 3,022,302,847, −4,380,118,867, −405,531,483 |
+| Charon | −1,478,405,470, −4,183,007,627, 875,235,041 | 3,022,313,295, −4,380,103,553, −405,525,143 |
+
+| `turn`, `t` = 0 | x axis | y axis | z axis (north pole) |
+|---|---|---|---|
+| Earth | 0.176981, −0.903008, 0.391477 | 0.984214, 0.162389, −0.070370 | −0.000027, 0.397752, 0.917493 |
+| Moon | 0.784227, 0.619871, 0.027337 | −0.620062, 0.784551, −0.001874 | −0.022609, −0.015481, 0.999625 |
+| Mars | −0.706736, −0.634182, 0.313588 | 0.549062, −0.771188, −0.322179 | 0.446155, −0.055516, 0.893232 |
+| Saturn | −0.980189, 0.197870, −0.008745 | −0.178668, −0.864289, 0.470194 | 0.085479, 0.462442, 0.882520 |
+| Sun | −0.150658, 0.987347, 0.049474 | −0.980985, −0.155506, 0.116129 | 0.122353, −0.031038, 0.992001 |
+
+| Call | Result |
+|---|---|
+| `u_of(9859)`, `t_of(9859)`, `delta_t(9859)` | 9858.9991993, 9859.0008007, 69.1005 s |
+| `craft_at`, Voyager 1, `t` = −7600 | `jupiter`; −8,152,141.6, −1,626,894.5, 555,556.9 km; −11.5418, −3.5430, 0.8268 km/s |
+| `craft_at`, Apollo 11, `t` = −11122 | `moon`; −181.9, 1,830.8, 78.7 km; 1.6170, 0.1631, −0.0580 km/s |
+| `craft_at`, Halley's comet, `t` = −5045 | `sun`; −66,229,831.0, −108,753,487.3, −142,185.4 km; −43.5420, −2.6404, −11.4975 km/s |
+| `satellite`, International Space Station, `u` = 9852 | −3,820.8, −3,076.9, 4,687.8 km |
+| `star(0)`, Sirius, `t` = 0 | −0.1874, 0.7473, −0.6375; magnitude −1.42; B−V 0.01 |
+| `storm`, row 11134, Katrina, at its strongest | `u` = 2066.25 (28 August 2005, 18:00), 26.3 north, 88.6 west, 150 knots |
+| `kp`, 13 March 1989, the last three hours | 9 |
+| `dust`, 10 July 2018, mean of the 432 numbers | 1.054 |
+| `square('earth', 'c', 5, 60, 30)` | `finest/earth/c5-30-15.webp`, (0, 0, 1040, 1040) |
+| `square('mars', 'n', 3, 5, 6)` | `finest/mars/n3-1-6.webp`, (1040, 0, 1040, 2080) |
+| `dot(18.65, -133.8, 3)`, Olympus Mons | square 2, 3; dot 62.6, 183.2 |
+| `heights`, Mercury, lowest point | −5.34 km, near 27.6 north, 57.1 east |
+
+## How this guide was checked
+
+On 29 December 2026 the pieces of Python were taken out of this text, run by themselves, and compared with what the page's own code makes of the same files:
+
+| What | Compared | Largest difference |
+|---|---|---|
+| Places of all 31 worlds, 1551 to 2649 | 1,240 | 4 cm |
+| How they are turned | 1,240 | 3 mm on the ground at the Earth's equator |
+| Paths of 61 spacecraft, comets and asteroids | 1,530 | 2 cm |
+| Satellites, near and far from the day they were measured | 216 | 15 cm |
+| The clock, both ways | 45 | 0.02 ms |
+| Points on the ground, tracks of storms, Kp, swarms, dust on Mars | 400 storms and samples of the rest | none |
+| Which file holds which square | 560 squares | none |
+
+What the text says about pictures and directions was tested on things that are known: the heights of Olympus Mons, Hellas, Maxwell Montes, Everest, Fuji and others; slopes against the lean of the measured heights on seven worlds; every level of every map against the level above it; the mean brightness of eleven worlds; the Cassini Division; when the tsunamis of 2004 and 2011 arrived at six coasts; the place of the great flare of 28 October 2003 inside its group of sunspots; the eclipse of 21 August 2017; whether the drift in the cloud films really carries one picture onto the next; and one square or more from each outside service.
+
+This check also found a mistake in the project: the heights of Mercury were twice as large as they should be, because the original file counts in half metres. They were corrected on the same day.

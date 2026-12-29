@@ -8,6 +8,7 @@ This file is read at the start of every session, so it holds only what is needed
 |---|---|
 | What the project does, how it looks, how each part works | `plan.md`: "What it does", "How it looks", "How it is built" |
 | Where a number or a picture comes from | `plan.md`: "Where the data comes from" |
+| How a file in `data/`, `maps/`, `finest/` or `places/` is built inside | `data-guide.md` |
 | What to build next, with methods and numbers | `plan.md`: "What comes next", "What other studios taught us" |
 | Why something is the way it is, and what went wrong before | `plan.md`: "Decisions and why", "Lessons from the first build" |
 | How to move it to Unreal Engine | `plan.md`: "If it is rebuilt in Unreal Engine 5" |
@@ -81,7 +82,7 @@ Run `python -m http.server 8000` in this folder and open `http://localhost:8000`
 
 1. Run `python build/offline/list.py`. It writes `offline.json`. Without it, visitors keep the old version for use without internet.
 2. Look at what changed, on a phone-sized and a desktop-sized window.
-3. Update `plan.md`, and `README.md` if visitors would notice the difference. A new lesson goes under "Lessons"; it comes here only if every session needs it.
+3. Update `plan.md`, `data-guide.md` if a data file is laid out differently, and `README.md` if visitors would notice the difference. A new lesson goes under "Lessons"; it comes here only if every session needs it.
 4. Small fixes: commit to `main` and push. The website follows a few minutes later. New features and major changes: see below.
 
 ## New features and major changes

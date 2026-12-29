@@ -2,7 +2,7 @@
 
 This file holds everything needed to build the project again from nothing: what was asked for, what was decided, where every number comes from, how each part works, and what went wrong on the way. It can be given to Claude as it is.
 
-State of the project on 28 December 2026: the solar system, its events, missions, sharp close-ups, the view from the ground, controls that feel like Google Maps and a new camera are finished and live, and the page opens without internet. The website is at https://wintoroperator.github.io/solar-system-simulation/. What comes next is under "What comes next", what the makers of three games taught us under "What other studios taught us", and how to move all this to another engine under "If it is rebuilt in Unreal Engine 5".
+State of the project on 29 December 2026: the solar system, its events, missions, sharp close-ups, the view from the ground, controls that feel like Google Maps and a new camera are finished and live, and the page opens without internet. The website is at https://wintoroperator.github.io/solar-system-simulation/. What comes next is under "What comes next", what the makers of three games taught us under "What other studios taught us", and how to move all this to another engine under "If it is rebuilt in Unreal Engine 5".
 
 ## How to use this file
 
@@ -10,7 +10,7 @@ State of the project on 28 December 2026: the solar system, its events, missions
 2. Say: "Build this project by following plan.md. Do one stage at a time. After each stage show me a page I can open, and a short list of what is done and what is next, with an estimate of when it will be ready."
 3. Claude needs internet access to the addresses under "Where the data comes from", Python 3, Node, ffmpeg, a browser that can draw WebGL for tests, and about 40 GB of free disk for downloads. The downloads are never saved in the repository.
 
-If only the page needs changing, skip the downloads. `data/`, `maps/` and `finest/` already hold the finished results, and `build/` holds the scripts that made them.
+If only the page needs changing, skip the downloads. `data/`, `maps/` and `finest/` already hold the finished results, and `build/` holds the scripts that made them. What is inside each file, number by number, is in `data-guide.md`.
 
 ## The idea
 
@@ -167,6 +167,7 @@ Plain JavaScript modules, no build step, so the files in the folder are the page
 | `audio/` | Three pieces of music and their credits, 11 MB |
 | `offline.js`, `offline.json` | Opening without internet: the service worker, and the list of all files |
 | `manifest.json`, `icon-192.png`, `icon-512.png` | What a phone needs to put the page among its apps |
+| `data-guide.md` | How every file in `data/`, `maps/`, `finest/` and `places/` is built inside, with a tested reader in Python and test values. For any other program that is to use them |
 | `CLAUDE.md`, `README.md`, `pictures/` | Rules for working on the project, and the introduction on GitHub with its pictures |
 | `build/` | Python and Node scripts that made `data/`, `maps/` and `finest/`. Not needed to run the page |
 
@@ -379,7 +380,7 @@ Everything here is free to use. Credits that a licence asks for are in the About
 | Historic quakes, tsunamis, eruptions | NOAA NCEI `www.ngdc.noaa.gov/hazel`, and the Smithsonian Global Volcanism Program |
 | Meteors in the air | NASA/JPL fireball list, `ssd-api.jpl.nasa.gov/fireball.api` |
 | Meteor showers | International Meteor Organization calendars |
-| Sunspots | Royal Greenwich Observatory, US Air Force and NOAA, gathered at `solarcyclescience.com`, and SILSO, Brussels |
+| Sunspots | Royal Greenwich Observatory, US Air Force and NOAA, gathered at `solarcyclescience.com`. The dates of the Sun's 25 cycles: SILSO, Brussels, CC BY-NC 4.0, so not for anything that is sold |
 | Solar flares | NOAA GOES X-ray lists. Classes before 1995 are rescaled to today's scale |
 | Clouds of gas from the Sun | CDAW catalogue. Arrivals at Earth by Richardson and Cane |
 | Kp index | GFZ Potsdam, CC BY 4.0: `kp.gfz.de` |
@@ -460,7 +461,7 @@ Times are Claude's own working time, estimated from earlier features. "Today's e
 | Step | What | Needs first | Time | State |
 |---|---|---|---|---|
 | 1 | Camera and look | | | Done, live since 28 December 2026 |
-| 1b | Evening sky, sunset seen from space, GT7's tone mapping | | 2–3 h | Agreed for the plan. Built too early on 29 December 2026, by a misunderstanding: on branch `sky-and-light` and at `/preview/sky-and-light/`, not on the website. The owner decides what happens to it |
+| 1b | Evening sky, sunset seen from space, GT7's tone mapping | | 2–3 h | Agreed for the plan. Built too early on 29 December 2026, by a misunderstanding: on branch `sky-and-light` and at `/preview/sky-and-light/`, not on the website. The owner on the same day: the preview stays, nothing is merged |
 | V | Spacecraft: high-quality models with physically based materials | | 2–3 h for the first six | Agreed for the plan on 29 December 2026, before the other steps. Waits for a yes to building |
 | 2 | Smoother zooming, sharpness that follows the connection | | 1–2 h | Tried on a copy. Agreed as important, for the plan. Waits for a yes to building |
 | C | A new comet | | 1–2 h | Waits for a yes |
@@ -623,7 +624,7 @@ The owner may do that later. This is what carries over, what Unreal does by itse
 
 **Order that worked here, and should again:** numbers first (orbits checked against NASA), then one world that looks right from near and far, then the camera and controls, then time and events, and only then more worlds and effects. Unreal has an experimental link (MCP) through which Claude can work in the editor on the owner's own computer.
 
-**Not written down yet:** how the packed files in `data/` and `maps/` are laid out inside. Only the code that reads them says so (`decode` in `js/ephemeris.js`, `js/flights.js`, `source` in `js/worlds.js`). It has to be described before the data can be read by anything else.
+**How to read our files there:** `data-guide.md` describes every one of them, with formulas, a reader in Python to translate, values to check it against, a chapter on Unreal's axes and picture formats, and the licences that ask for something if the new project is sold.
 
 ## Decisions and why
 
@@ -673,6 +674,7 @@ The owner may do that later. This is what carries over, what Unreal does by itse
 
 - Every map has its own starting longitude and direction. Check each against known landmarks, and check heights against colours. Charon's heights were half a turn off at first.
 - Relief maps hold the lean of the ground, which points down the slope.
+- A height file may count in half metres. It says so itself (`scales` in rasterio), but only if one asks. Mercury's hills and basins stood twice as high as they should until 29 December 2026, although the relief maps had the right scale. Compare the lowest and the highest point of every world with published ones, and heights with slopes.
 - Count what a list ought to hold. Every fifth full or new Moon was missing for days, because the mean new Moon was half a day off and the search looked too close around it. A year has 24 or 25.
 - Cities far apart may share a name. Keeping only the first of each once left Los Angeles in Chile and Sydney in Canada.
 - Pluto's great ice plain is flat, but its height map shows 100 to 200 m of noise there. Smooth the plain and keep the ice mountains.
@@ -719,7 +721,7 @@ The owner may do that later. This is what carries over, what Unreal does by itse
 
 ## What needs a yes first
 
-**Approved so far:** `CLAUDE.md`, `README.md`, the public repository and GitHub Pages (24 December 2026). Photos from EOX, heights from Amazon's open data, photos of Mars from Esri, of the Moon and Mercury from NASA, and the radar map of Venus from the US Geological Survey (25 December 2026). The order of the steps under "What comes next", as a plan only (28 December 2026). What the owner said about sky, ground, spacecraft and streaming on 29 December 2026 was for the plan as well, not a yes to building.
+**Approved so far:** `CLAUDE.md`, `README.md`, the public repository and GitHub Pages (24 December 2026). Photos from EOX, heights from Amazon's open data, photos of Mars from Esri, of the Moon and Mercury from NASA, and the radar map of Venus from the US Geological Survey (25 December 2026). The order of the steps under "What comes next", as a plan only (28 December 2026). `data-guide.md` (29 December 2026). What the owner said about sky, ground, spacecraft and streaming on 29 December 2026 was for the plan as well, not a yes to building.
 
 **Still to be asked, each on its own:** building any of the steps, merging a preview, taking a preview down, live weather and other live data, forecasts and future projections, any other outside service or account, materials from outside (such as Poly Haven or ambientCG), and removing anything that can't be brought back.
 
