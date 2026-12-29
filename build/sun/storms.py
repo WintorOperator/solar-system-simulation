@@ -95,21 +95,6 @@ cmes.sort(key=lambda r: r[0])
 print('cmes', len(cmes), 'paired', sum(r[6] is not None for r in cmes), 'last', max(cme_times), 'no speed', sum(r[1] is None for r in cmes))
 
 # ---------------- great storms ----------------
-dst = {}
-for f in sorted(__import__('glob').glob(DL + '/ngdc_dst/dst19*.txt')):
-    for line in open(f):
-        if line.startswith('DST'):
-            day = D(1900 + int(line[3:5]), int(line[5:7]), int(line[8:10]))
-            base = int(line[16:20].strip() or 0) * 100
-            for i in range(24):
-                v = int(line[20 + 4 * i:24 + 4 * i])
-                if v != 9999:
-                    dst[day + H(hours=i)] = base + v
-for line in open(DL + '/omni/omni2_all_years.dat'):
-    p = line.split()
-    if int(p[0]) >= 1963 and int(p[40]) != 99999:
-        dst[D(int(p[0]), 1, 1) + H(days=int(p[1]) - 1, hours=int(p[2]))] = int(p[40])
-
 kp = []
 for line in open(DL + '/gfz/Kp_ap_since_1932.txt'):
     if line[0] != '#':
@@ -135,8 +120,12 @@ def around(first, last):
         if t in kpmap and t >= a:
             ks.append((kpmap[t], t))
         t += H(hours=3)
-    ds = [(v, t) for t, v in dst.items() if a <= t <= b]
-    return ks, ds
+    return ks
+
+def height(ks):
+    """The storm's moment: the middle of the first three hours in which Kp was at its highest."""
+    top = max(k for k, _ in ks)
+    return top, min(t for k, t in ks if k == top) + H(minutes=90)
 
 def num_kp(k):
     r = round(k, 2)
@@ -145,72 +134,70 @@ def num_kp(k):
 def day_title(t):
     return f'{t.day} {t:%B %Y}'
 
-# departure from the Sun: flare or CME time (UTC)
-def departure(peak):
+# departure from the Sun (flare or CME time, UTC) and hours to Earth, from Richardson and Cane's arrivals
+def journey(peak, dep=None):
     c = [(a, ls) for a, ls in icme if ls and -6 * 3600 <= (peak - a).total_seconds() <= 48 * 3600]
     if not c:
-        return None
-    ls = max(c)[1]
-    return next((l for l, halo in ls if halo), ls[0][0])
+        return dep, None
+    a, ls = max(c)
+    if dep is None:
+        dep = next((l for l, halo in ls if halo), ls[0][0])
+    return dep, round((a - dep).total_seconds() / 3600, 1)
+
+# hours to Earth before that list begins. 1859: Odenwald and Green (2008), quoted by Wikipedia. 1972: Vaisberg and Zastenker (1976),
+# and 1989: Boteler (2019), arrival on 13 March at 01:27, both quoted by Tsurutani and others (2024), arXiv 2409.00452
+HOURS = {'1859-09-02': 17.6, '1972-08-04': 14.6, '1989-03-13': 54.3}
 
 PLAIN = 'The Kp index reached 9, the top of its scale.'
 # date of the storm (UTC) -> title, sentence, departure from the Sun
 STORY = {
     '1940-03-24': ('March 1940 storm', 'A very great storm that badly disturbed communications in the United States.', None),
     '1957-09-04': ('September 1957 storm', 'A great storm during the most active solar cycle yet recorded.', None),
-    '1958-02-11': ('February 1958 storm', 'One of the deepest storms of the space age, measured by the Dst index.', None),
-    '1959-07-15': ('July 1959 storm', 'One of the deepest storms of the space age, measured by the Dst index.', None),
+    '1958-02-11': ('February 1958 storm', 'One of the strongest storms of the space age.', None),
+    '1959-07-15': ('July 1959 storm', 'One of the strongest storms of the space age.', None),
     '1967-05-25': ('May 1967 storm', 'Polar radars were blinded, and the US military checked for attack until the Sun proved to be the cause.', None),
-    '1972-08-04': ('August 1972 storm', 'Its cloud reached Earth in 14.6 hours, a record, and it set off sea mines off North Vietnam.', D(1972, 8, 4, 6, 19)),
+    '1972-08-04': ('August 1972 storm', 'It set off sea mines off North Vietnam, and no cloud is known to have crossed from the Sun faster.', D(1972, 8, 4, 6, 19)),
     '1989-03-13': ('March 1989 Quebec blackout', 'The storm cut power across Quebec for nine hours, and auroras reached Texas and Florida.', D(1989, 3, 10, 19, 12)),
     '2000-07-15': ('Bastille Day storm, 2000', 'A huge flare on France’s national day sent a cloud straight at Earth.', D(2000, 7, 14, 10, 24)),
     '2003-10-29': ('Halloween storms, 2003', 'Weeks of huge flares, a power cut in Sweden, and auroras as far south as Texas.', D(2003, 10, 28, 11, 10)),
     '2024-05-11': ('May 2024 great aurora', 'Auroras were seen very far from the poles, even in the Florida Keys, Puerto Rico and Hawaii.', None),
 }
 storms = []
+def add(ks, title, text, dep=None, hours=None):
+    top, peak = height(ks)
+    if peak.year >= 1996:
+        dep, hours = journey(peak, dep)
+    storms.append([u(peak), num_kp(top), hours, title, text, None if dep is None else u(dep)])
+
 for g in merged9():
-    ks, ds = around(g[0], g[-1])
-    low = min(ds) if ds else None
-    peak = low[1] if low else g[0] + H(minutes=90)
     key = g[0].strftime('%Y-%m-%d')
-    if key in STORY:
-        title, text, dep = STORY[key]
-    else:
-        title, text, dep = day_title(g[0]) + ' storm', PLAIN, None
-    if dep is None and g[0].year >= 1996:
-        dep = departure(peak)
-    storms.append([u(peak), num_kp(max(k for k, _ in ks)), low[0] if low else None, title, text,
-                   None if dep is None else u(dep)])
+    title, text, dep = STORY.get(key, (day_title(g[0]) + ' storm', PLAIN, None))
+    add(around(g[0], g[-1]), title, text, dep, HOURS.get(key))
 
 # other notable storms since 1932 (Kp below 9)
 for start, title, text in [
         (D(1938, 1, 25, 18), 'Fátima storm, January 1938', 'Red auroras lit the sky over much of Europe, and many people thought a great fire was burning.'),
-        (D(2003, 11, 20, 15), '20 November 2003 storm', 'The deepest storm of solar cycle 23, measured by the Dst index.'),
+        (D(2003, 11, 20, 15), '20 November 2003 storm', 'It weakened Earth’s magnetic field more than any other storm of that solar cycle.'),
         (D(2024, 10, 10, 21), 'October 2024 aurora', 'A fast cloud from a large flare brought bright auroras far from the poles again.'),
-        (D(2025, 11, 12, 0), 'November 2025 aurora', 'The deepest storm of 2025, with auroras seen as far south as Florida.'),
-        (D(2026, 1, 19, 21), 'January 2026 storm', 'The deepest storm of 2026, after a cloud that crossed from the Sun in about 25 hours.')]:
-    ks, ds = around(start, start)
-    low = min(ds) if ds else None
-    peak = low[1] if low else start + H(minutes=90)
-    dep = departure(peak) if start.year >= 1996 else None
-    storms.append([u(peak), num_kp(max(k for k, _ in ks)), low[0] if low else None, title, text,
-                   None if dep is None else u(dep)])
+        (D(2025, 11, 12, 0), 'November 2025 aurora', 'The strongest storm of 2025, with auroras seen as far south as Florida.'),
+        (D(2026, 1, 19, 21), 'January 2026 storm', 'The strongest storm of 2026. Clouds of this kind usually need two to three days to get here.')]:
+    add(around(start, start), title, text)
 
-# before 1932: published dates and estimates (proleptic Gregorian dates)
-def old(when, dstv, title, text, dep=None):
-    storms.append([u(when), None, dstv, title, text, None if dep is None else u(dep)])
+# before 1932: published dates (proleptic Gregorian)
+def old(when, title, text, dep=None):
+    storms.append([u(when), None, HOURS.get(when.strftime('%Y-%m-%d')), title, text, None if dep is None else u(dep)])
 
-old(D(1582, 3, 18, 12), None, 'Great aurora of March 1582', 'Auroras were seen unusually far south. The date was 8 March in the old calendar.')
-old(D(1621, 9, 12, 12), None, 'Great aurora of 1621', 'Seen across France, it was described by the astronomer Pierre Gassendi.')
-old(D(1716, 3, 17, 12), None, 'Great aurora of March 1716', 'A great display over Europe led Edmond Halley to write a famous account of auroras.')
-old(D(1730, 2, 15, 12), None, 'Great storm of February 1730', 'Old records of the aurora suggest a storm at least as strong as that of March 1989.')
-old(D(1770, 9, 17, 12), None, 'Great aurora of September 1770', 'Skies glowed red over China and Japan, far from the poles, night after night.')
-old(D(1859, 9, 2, 6), None, 'Carrington Event, 1859', 'The most famous storm of all: auroras reached the tropics and telegraph wires sparked.', D(1859, 9, 1, 11, 18))
-old(D(1870, 10, 24, 18), None, 'Great aurora of October 1870', 'Auroras were seen from cities as far south as Cairo and Baghdad.')
-old(D(1872, 2, 4, 18), -834, 'Great storm of February 1872', 'Among the strongest known. Its Dst is an estimate from old records.')
-old(D(1882, 11, 17, 18), None, 'Great aurora of November 1882', 'Telegraphs failed, and watchers in England saw a strange beam of light cross the sky.')
-old(D(1909, 9, 25, 12), -595, 'Great storm of September 1909', 'A storm about as strong as that of March 1989. Its Dst is an estimate.')
-old(D(1921, 5, 15, 12), -907, 'New York Railroad Storm, 1921', 'Telegraphs failed and fires broke out. The Dst is an estimate, give or take 132.')
+old(D(1582, 3, 18, 12), 'Great aurora of March 1582', 'Auroras were seen unusually far south. The date was 8 March in the old calendar.')
+old(D(1621, 9, 12, 12), 'Great aurora of 1621', 'Seen across France, it was described by the astronomer Pierre Gassendi.')
+old(D(1716, 3, 17, 12), 'Great aurora of March 1716', 'A great display over Europe led Edmond Halley to write a famous account of auroras.')
+old(D(1730, 2, 15, 12), 'Great storm of February 1730', 'Old records of the aurora suggest a storm at least as strong as that of March 1989.')
+old(D(1770, 9, 17, 12), 'Great aurora of September 1770', 'Skies glowed red over China and Japan, far from the poles, night after night.')
+old(D(1859, 9, 2, 6), 'Carrington Event, 1859', 'The most famous storm of all: auroras reached the tropics and telegraph wires sparked.', D(1859, 9, 1, 11, 18))
+old(D(1870, 10, 24, 18), 'Great aurora of October 1870', 'Auroras were seen from cities as far south as Cairo and Baghdad.')
+old(D(1872, 2, 4, 18), 'Great storm of February 1872', 'Among the strongest known, judging by old records of auroras and compass needles.')
+old(D(1882, 11, 17, 18), 'Great aurora of November 1882', 'Telegraphs failed, and watchers in England saw a strange beam of light cross the sky.')
+old(D(1909, 9, 25, 12), 'Great storm of September 1909', 'A storm about as strong as that of March 1989, judging by old records.')
+old(D(1921, 5, 15, 12), 'New York Railroad Storm, 1921', 'Telegraphs failed and fires broke out. Among the strongest storms known.')
 storms.sort(key=lambda r: r[0])
 for s in storms:
     assert len(s[4]) <= 150, s[4]
@@ -222,8 +209,9 @@ obj = {
         'Flare classes are on the present-day science scale (true flux). Where no science-quality value exists, the old operational value is divided by 0.7.',
         'CMEs: SOHO/LASCO halo CME catalogue, CDAW Data Center, NASA and The Catholic University of America, with the Naval Research Laboratory. SOHO is a project of ESA and NASA.',
         'Arrivals: Richardson and Cane, Near-Earth interplanetary coronal mass ejections list.',
-        'Kp: GFZ Helmholtz Centre for Geosciences, CC BY 4.0. Dst: World Data Center for Geomagnetism, Kyoto (via NOAA NCEI 1957 to 1962 and NASA OMNI from 1963, recent values provisional).',
-        'Older storms and stories: Wikipedia, List of solar storms and related articles, CC BY-SA; Hayakawa and others on 1582, 1730, 1770 and 1872; arXiv 1507.05191 on 1716; Popular Science Monthly volume 24 (1884) on 1621. News and agency reports on 2024 to 2026.',
+        'Kp: GFZ Helmholtz Centre for Geosciences, CC BY 4.0. A storm is placed in the middle of the first three hours in which Kp was at its highest.',
+        'Hours from the Sun to Earth: Richardson and Cane from 1996; 1859 from Odenwald and Green (2008), quoted by Wikipedia; 1972 from Vaisberg and Zastenker (1976) and 1989 from Boteler (2019), quoted by Tsurutani and others (2024), arXiv 2409.00452.',
+        'Older storms and stories: Wikipedia, List of solar storms and related articles, CC BY-SA; Hayakawa and others on 1582, 1730, 1770 and 1872; Gopalswamy and others (2005) on November 2003; arXiv 1507.05191 on 1716; Popular Science Monthly volume 24 (1884) on 1621. News and agency reports on 2024 to 2026.',
     ],
     'flares': flare_rows, 'cmes': cmes, 'storms': storms,
 }

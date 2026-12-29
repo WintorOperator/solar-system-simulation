@@ -67,7 +67,7 @@ export function describe(r) {
   if (kind === 'gathering') return { ...base, title: 'Five planets gather', detail: `Mercury, Venus, Mars, Jupiter and Saturn within ${Math.round(a)}° in Earth’s sky`, weight: 5 };
   if (NATURAL.has(kind)) return { ...base, ...nature(r) };
   if (kind === 'storm') { const i = a, tr = stormWords.track(i), lines = stormWords.tell(i, tr.u0 - 1).filter(s => !s.startsWith('Its winds')); return { ...base, title: stormWords.title(i), detail: lines.at(-1).replace(/\.$/, ''), weight: b }; }
-  if (kind === 'solarstorm') { const [, , title, text, kp, dst, left, loose] = r; return { ...base, loose: loose ? 1 : 0, title, detail: `${text.replace(/\.$/, '')}${left !== null ? `. The cloud from the Sun took ${Math.round((civilJD(t) - 2451545 - left) * 24)} hours to arrive` : ''}`, weight: /Carrington|1921|Quebec|May 2024|Halloween/.test(title) ? 4.7 : 3 }; }
+  if (kind === 'solarstorm') { const [, , title, text, hours, loose] = r; return { ...base, loose: loose ? 1 : 0, title, detail: `${text.replace(/\.$/, '')}${hours !== null ? `. The cloud from the Sun took ${Math.round(hours)} hours to arrive` : ''}`, weight: /Carrington|1921|Quebec|May 2024|Halloween/.test(title) ? 4.7 : 3 }; }
   if (kind === 'flare') { const n = +a.slice(1); return { ...base, title: `${a.replace('.0', '')} solar flare`, detail: `One of the strongest explosions measured on the Sun, ${n >= 20 ? 'off the usual scale' : 'where X is the top class'}. Its X-rays disturbed radio on Earth’s daytime side`, weight: n >= 20 ? 3.4 : 2.2 }; }
   if (kind === 'world') {
     const [, , world, what, loose, la, lo, size, , words, text, , late] = r, own = name(world), place = la === null ? undefined : [la, lo]; let title = words, detail = text.replace(/\.$/, '');
