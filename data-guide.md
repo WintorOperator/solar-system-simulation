@@ -556,7 +556,7 @@ def cloud_frame(grey):                              # grey: the frame as a numpy
 
 ## The Sun and the northern lights
 
-**`data/spots.json`.** Every group of sunspots seen since 1874, one entry of `rows` for each time it crossed the side facing us: `[first day (u), latitude × 10, Carrington longitude × 10, number text]`. The text has three numbers for each day: area in millionths of the Sun's visible half, change in latitude × 10, change in longitude × 10, both since the day before (0 on the first day). An area of 0: no spots that day. `cycles` lists the 25 cycles of the Sun: `[number, day of the minimum, day of the maximum, highest sunspot number]`.
+**`data/spots.json`.** Every group of sunspots seen since 1874, one entry of `rows` for each time it crossed the side facing us: `[first day (u), latitude × 10, Carrington longitude × 10, number text]`. The text has three numbers for each day: area in millionths of the Sun's visible half, change in latitude × 10, change in longitude × 10, both since the day before (0 on the first day). An area of 0: no spots that day. `cycles` lists the 25 cycles of the Sun: `[number, day of the minimum, day of the maximum, highest sunspot number]`. The numbers are on the scale used before July 2015, which reads about a third lower than today's.
 
 **`data/sunstorms.json`:**
 
@@ -564,7 +564,7 @@ def cloud_frame(grey):                              # grey: the frame as a numpy
 |---|---|
 | `flares` | Peak (`u`), class such as `X2.9`, latitude, longitude, number of the active region (0: not known), minutes from start to peak, minutes from peak to end |
 | `cmes` | First seen (`u`), speed in km/s, latitude, longitude, 1 if it left from the side facing Earth, class of its flare, arrival at Earth (`u`) |
-| `storms` | Peak (`u`), highest Kp, lowest Dst in nanotesla, title, sentence, departure from the Sun (`u`) |
+| `storms` | Time (`u`): the middle of the first three hours at the highest Kp, before 1932 the recorded day. Then highest Kp, hours from the Sun to Earth, title, sentence, departure from the Sun (`u`). `null`: not known |
 
 Longitudes of flares and clouds are **as seen from Earth**: 0 is the middle of the Sun's face, west (right) is positive. Add the Carrington longitude that faces Earth at that moment (`to_ground(turn('sun', t), Earth − Sun)`) to get a place on the Sun's own grid.
 
@@ -819,19 +819,80 @@ They are in no folder. The page asks these services while you zoom in, for squar
 9. Places of satellites and swarms mean little away from December 2026.
 10. Colours are sRGB, but slopes, heights, water, lamps, clouds, ring colours and tsunami hours are plain numbers.
 
-## Licences that ask for something
+## What each source allows
 
-All of it may be used on this page. Another project has to look again, above all if it is sold:
+Read on the sources' own pages on 29 December 2026. It is a careful reading, not legal advice. Everything may be used on this free page. The tables say what holds **if something made with it is sold**. New sources are taken only if they allow that. The exact words for the credits are in the About panel (`index.html`).
 
-| Data | Licence | What it asks for |
+**Not without permission**
+
+| Data | What the source says | Ways out |
 |---|---|---|
-| `stars.json` (HYG list) | CC BY-SA 4.0 | Name the maker, and share your changed file on the same terms |
-| Slopes of Mars at level 5 (`finest/mars/n5-…`) and the three places on Mars (HRSC) | CC BY-SA 3.0 IGO | The same |
-| Stories in `events/`, sizes of satellites (Wikipedia) | CC BY-SA 4.0 | The same |
-| `cycles` in `spots.json` (SILSO, Brussels) | [CC BY-NC 4.0](https://www.sidc.be/SILSO/datafiles) | Name the maker, and **no commercial use** |
-| Photos of Earth fetched from EOX (2016 only), Saturn, the clouds of Venus, the still clouds of Earth, Kp, part of the dust on Mars, colours, music | CC BY 4.0 | Name the maker |
+| Eruptions in `events/earth.json` (679 of 681) | Smithsonian, Global Volcanism Program: free for personal, educational and other non-commercial purposes. Commercial use needs [written permission](https://volcano.si.edu/gvp_termsofuse.cfm) | Ask them, or take [NOAA's list](https://www.ngdc.noaa.gov/hazel/), free of conditions: 740 eruptions since 1550 that killed people, did damage, set off a tsunami or reached size 6. It does not know when an eruption ended, and lacks about 435 of ours, among them nine of size 5 |
 
-The exact words for the credits are in the About panel (`index.html`).
+**Allowed, but worth one question first**
+
+| Data | What the source says | Ways out |
+|---|---|---|
+| `storms.json` | [IBTrACS](https://www.ncei.noaa.gov/products/international-best-track-archive), NOAA: open to all. For commercial use NOAA points to [Resolution 40](https://www.weather.gov/media/im/wmo_827_enCG-XII-Res40.pdf) of the weather agencies, under which a country may set conditions for its own data | Ask the IBTrACS team through the question group on their page, or keep to the American tracks (columns `USA_…`), which have no conditions: half of all storms, 7 of 10 since 1960 |
+| `clock.json` before 1973 | Table of Morrison, Stephenson and others (2020), taken from Skyfield, which passes it on under the MIT licence. The page of the UK Hydrographic Office did not open | The table of 2016 by the same authors is [CC BY](https://doi.org/10.1098/rspa.2016.0404) |
+
+**Allowed, and the changed file stays free for everyone**
+
+| Data | Licence | Without it |
+|---|---|---|
+| `stars.json` | [HYG list](https://www.astronexus.com/projects/hyg), CC BY-SA 4.0 | ESA's Gaia list, free with a credit, lacks the brightest stars |
+| Slopes of Mars at level 5 (`finest/mars/n5-…`), the three places on Mars | [HRSC and MOLA](https://astrogeology.usgs.gov/search/map/mars_mgs_mola_mex_hrsc_blended_dem_global_200m), CC BY-SA 3.0 IGO | MOLA alone: 463 m a dot instead of 200 |
+| Stories in `events/`, sizes of satellites | Wikipedia, CC BY-SA 4.0 | Own words |
+
+Name the maker and the licence, say that it was changed, and pass the changed file itself on under the same licence. That does not reach the program, or other files beside it, so keep these files separate.
+
+**Allowed with the maker's name** (CC BY)
+
+| Data | Source |
+|---|---|
+| Sharp photos of Earth | [EOxCloudless](https://cloudless.eox.at/license-non-commercial), the year 2016 only. Later years cost money in anything commercial |
+| Jupiter, Uranus, Neptune | Hubble, [OPAL](https://archive.stsci.edu/hlsp/opal) |
+| Saturn, clouds of Venus, still clouds of Earth | [Solar System Scope](https://www.solarsystemscope.com/textures/) |
+| `kp.json` | [GFZ Potsdam](https://kp.gfz.de/en/) |
+| `cycles` in `spots.json` | [Hathaway 2015](https://doi.org/10.1007/lrsp-2015-4), and NOAA for cycle 25 |
+| Launch dates and sites | [Jonathan McDowell](https://planet4589.org/space/gcat/) |
+| Part of the dust on Mars | OpenMARS |
+| Colours of worlds | [Madden and Kaltenegger](https://zenodo.org/records/3930987) |
+| Music | [Kevin MacLeod](https://incompetech.com/music/royalty-free/faq.html). For a game he asks for a credits screen, and offers to clear titles for streaming. A licence without a credit can be bought |
+| Equations of the black holes | [James and others 2015](https://iopscience.iop.org/article/10.1088/0264-9381/32/6/065001), CC BY 3.0. Not the pictures from the film |
+
+**Allowed, on terms of their own**
+
+| Data | Terms |
+|---|---|
+| NASA and JPL: pictures, maps, models, paths, fireballs, dust, moonquakes | Free in general. Name NASA, and never let it look as if NASA supports the product. [Its logos are not free](https://www.nasa.gov/nasa-brand-center/images-and-media/) |
+| Orbits of planets and moons (`naif.jpl.nasa.gov`) | ["Use of SPICE components in commercial products is allowed"](https://naif.jpl.nasa.gov/naif/rules.html) |
+| Moon pictures by the LRO camera | Free from NASA's archive (PDS), where ours come from, and from NASA's own pages. Pictures from the [camera team's website](https://lroc.im-ldi.com/about/terms) need permission |
+| Tycho and Copernicus (Kaguya) | [JAXA](https://www.isas.jaxa.jp/en/researchers/data-policy/): "either for commercial or non-commercial purposes". Name ISAS/JAXA and say that it was changed |
+| Mars photos (CTX) | [Murray Lab](https://murray-lab.caltech.edu/CTX/): "free use … for all purposes". Name NASA/JPL/MSSS/The Murray Lab |
+| Famous places on Earth | [Sentinel data](https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice) and the [Copernicus height map](https://docs.sentinel-hub.com/api/latest/static/files/data/dem/resources/license/License-COPDEM-30.pdf): free, with the notices printed there |
+| Fine heights of Earth (Terrain Tiles) | [Thirteen sources](https://github.com/tilezen/joerd/blob/master/docs/attribution.md), all of which allow it. Name them all |
+| Satellites | US Space Force by way of CelesTrak: free to pass on if [cited](https://www.space-track.org/documentation) |
+| Ring brightness of Saturn | [Björn Jónsson](https://bjj.mmedia.is/acknow.html): free, name him |
+| Meteor showers in `events/earth.json` (not on show) | [International Meteor Organization](https://www.imo.net/about/using-imo-data/): any purpose, name them, ask before printing the whole calendar |
+
+**Free of conditions** (a credit is asked for or good manners): the US Geological Survey (maps, quakes, place names), NOAA (ETOPO 2022, cloud pictures, flares, historic quakes and tsunamis, magnetic field), Natural Earth, the IANA time zones.
+
+**Code and letters:** three.js, satellite.js and Skyfield are under the MIT licence: keep its text with the code. Newsreader and Hanken Grotesk are under the SIL Open Font License: they may be sold with a program, not on their own.
+
+**Before anything is sold,** besides the tables:
+
+1. **Own copies of the sharp squares.** The page asks the servers of EOX, Esri, NASA, the US Geological Survey and Amazon for them. None of these promises to serve a product. All of the pictures may be copied, Earth's for 2016 only.
+2. **No signs of agencies or companies** on models or in pictures: NASA, ESA, SpaceX and the like. NASA's need its approval. There are none on today's models.
+3. **Another name for Gargantua,** and none of the film's name in "As in the film". The equations are free, the name belongs to the film *Interstellar*.
+4. **Copy protection** must not lock away files under Creative Commons. Leaving them open here, on GitHub, helps. Game shops add protection of their own, so ask about this point.
+5. **A lawyer** should read this list.
+
+**Taken out for this reason on 29 December 2026:** the dates of the Sun's cycles by [SILSO](https://www.sidc.be/SILSO/datafiles) (CC BY-NC 4.0), and the storm index Dst by the [World Data Center in Kyoto](https://wdc.kugi.kyoto-u.ac.jp/wdc/Sec3.html) ("does not allow commercial applications").
+
+**Looked up for later steps of `plan.md`, not in use:** Poly Haven and ambientCG (CC0), OpenStreetMap (ODbL: a credit, and a changed database stays free), GHSL and the RESOLVE ecoregions (CC BY 4.0), Gran Turismo 7's tone mapping, Hillaire's sky and the clouds by takram (MIT), `libcbt` for the ground (public domain or MIT). No licence was found for `large_cbt`, so its code must not be copied; the paper may be followed.
+
+**Not opened:** the terms of the Smithsonian and of ESA's Gaia (known from a search engine's extracts), and `solarcyclescience.com`, which turns programs away. The sunspot records there come from the Royal Greenwich Observatory, the US Air Force and NOAA, and lie on [NASA's own site](https://solarscience.msfc.nasa.gov/greenwch.shtml) too.
 
 ## Test values
 

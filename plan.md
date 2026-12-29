@@ -285,7 +285,7 @@ Civil clocks follow Earth's uneven spin. The gap (delta T) comes from Stephenson
 
 ### The Sun and solar storms
 
-- Sunspot groups are placed from daily records. The arrangement of spots inside a group is drawn. The page also holds 1,385 flares (since 1976), 1,036 clouds of gas and 39 famous storms. Outside the records, the same part of another 11-year cycle is borrowed.
+- Sunspot groups are placed from daily records. The arrangement of spots inside a group is drawn. The page also holds 1,385 flares (since 1976), 1,036 clouds of gas and 39 famous storms. Each storm stands at the first three hours in which Kp was at its highest. Outside the records, the same part of another 11-year cycle is borrowed.
 - Close up the gas boils in cells about 1,000 km wide, their real size and speed on the page's clock, with arches over large groups. Nothing on the page moves on its own time: when the owner watched in real time, sped-up movement looked wrong.
 - Clouds of gas leave at their recorded speed, are dragged towards the speed of the solar wind, and reach Earth at the recorded hour, where they set off auroras.
 - Auroras: two ovals round the magnetic poles (IGRF), sized by the Kp index. Faint on most nights, bright and wide only in magnetic storms.
@@ -347,7 +347,7 @@ Everything sits after the `#`. For example, `#earth-t20270802100700-n2650-e3310-
 
 ## Where the data comes from
 
-Everything here is free to use. Credits that a licence asks for are in the About panel.
+Everything here may be used on this free page. What each source allows beyond that, also in something that is sold, is listed in `data-guide.md`, "What each source allows". New sources are taken only if they allow commercial use. Credits that a licence asks for are in the About panel.
 
 | What | Source |
 |---|---|
@@ -377,12 +377,12 @@ Everything here is free to use. Credits that a licence asks for are in the About
 | Cloud pictures | NOAA on Amazon's open data: `noaa-gmgsi-pds`, `noaa-cdr-gridsat-b1-pds`, `noaa-goes16` |
 | Tropical storms | IBTrACS v04r01, `www.ncei.noaa.gov` |
 | Quakes | US Geological Survey, `earthquake.usgs.gov/fdsnws/event/1/` |
-| Historic quakes, tsunamis, eruptions | NOAA NCEI `www.ngdc.noaa.gov/hazel`, and the Smithsonian Global Volcanism Program |
+| Historic quakes, tsunamis, eruptions | NOAA NCEI `www.ngdc.noaa.gov/hazel`, and the Smithsonian Global Volcanism Program. The Smithsonian's list of eruptions is the one source that asks for written permission if something is sold; NOAA's own list is the free substitute |
 | Meteors in the air | NASA/JPL fireball list, `ssd-api.jpl.nasa.gov/fireball.api` |
 | Meteor showers | International Meteor Organization calendars |
-| Sunspots | Royal Greenwich Observatory, US Air Force and NOAA, gathered at `solarcyclescience.com`. The dates of the Sun's 25 cycles: SILSO, Brussels, CC BY-NC 4.0, so not for anything that is sold |
+| Sunspots | Royal Greenwich Observatory, US Air Force and NOAA, gathered at `solarcyclescience.com`. The dates of the Sun's cycles: David Hathaway, "The Solar Cycle" (2015), CC BY 4.0, and NOAA for cycle 25 (`build/sun/cycles.json`) |
 | Solar flares | NOAA GOES X-ray lists. Classes before 1995 are rescaled to today's scale |
-| Clouds of gas from the Sun | CDAW catalogue. Arrivals at Earth by Richardson and Cane |
+| Clouds of gas from the Sun | CDAW catalogue. Arrivals at Earth by Richardson and Cane, for 1859, 1972 and 1989 from published studies, named in `data/sunstorms.json` |
 | Kp index | GFZ Potsdam, CC BY 4.0: `kp.gfz.de` |
 | Satellites | CelesTrak |
 | Spacecraft paths | JPL Horizons, `ssd.jpl.nasa.gov/api/horizons_file.api`, asked in December 2026 |
@@ -538,7 +538,7 @@ After step 4 comes a plan of its own for flying a ship, landing and walking.
 
 ### Offers that have not been answered
 
-None of these is a yes: a copy of Three.js inside the project instead of loading it from jsDelivr; a lower card of facts on phones; the test programs in the repository.
+None of these is a yes: NOAA's list of eruptions in place of the Smithsonian's; a copy of Three.js inside the project instead of loading it from jsDelivr; a lower card of facts on phones; the test programs in the repository.
 
 ## What other studios taught us
 
@@ -593,7 +593,7 @@ Ranked by relevance and feasibility together. Feasibility is meant for this webs
 | Vehicles | Paint samples measured with two instruments, then fitted to the Disney (principled) model with the open renderer Mitsuba 3, about 20 seconds each. Four values matter most: base colour, metallic, roughness, clear coat | GT7: reproducing a car's material with a differentiable renderer, CEDEC 2023 | The four values, for every part of every craft. We have no samples to measure, so the values come from NASA's own table of spacecraft coatings, with some curves by wavelength ([RP-1121](https://ntrs.nasa.gov/citations/19840015630), Henninger 1984; opened and checked): white and black paints, anodised aluminium, bare metals, gold, foils and Kapton films. Example: the white paint Z-93 takes in 17% of sunlight |
 | Vehicles | Flakes below, clear coat on top: two reflections | GT7: rendering techniques, CEDEC 2022 | Two reflections for solar cells: dark cell below, glass on top. Flakes only for invented ships |
 | Vehicles | One layered material with wear for all ships; shared colour palettes instead of copies | Star Citizen: reports January 2022, February 2023, July 2019 | One shared set for all craft, from the first six on. Wear only where photos show it, and on invented ships |
-| Vehicles | A full list of values for aircraft: clear coat, decals, dirt, ice, thin-film glass | Flight Simulator: documentation, material parameters | The checklist. From it now: flags and markings as decals, the blue-violet film on solar cells, glowing engine bells |
+| Vehicles | A full list of values for aircraft: clear coat, decals, dirt, ice, thin-film glass | Flight Simulator: documentation, material parameters | The checklist. From it now: flags and markings as decals (agencies' logos only with their permission), the blue-violet film on solar cells, glowing engine bells |
 | Vehicles | Far away, bumps turn into roughness ([Toksvig 2004](https://developer.download.nvidia.com/whitepapers/2006/Mipmapping_Normal_Maps.pdf)) | Nvidia | For crinkled foil: it glints from afar and does not flicker |
 | Vehicles | Corners that light hardly reaches (ambient occlusion) | Usual practice | Worked out once for each model by the script that converts it |
 | Ground | Measure a real 3D bump model once; then, with the angle of view, tilt the normal, lower the roughness and raise the ambient occlusion. Shadow = clamp(N·L − α(1 − AO) + .5). Parallax mapping failed for grass and far away | GT7: ray tracing and mesoscale materials, CEDEC+KYUSHU 2022 | Yes: Moon dust, sand, gravel, lava |
@@ -642,7 +642,7 @@ The owner may do that later. This is what carries over, what Unreal does by itse
 
 **Order that worked here, and should again:** numbers first (orbits checked against NASA), then one world that looks right from near and far, then the camera and controls, then time and events, and only then more worlds and effects. Unreal has an experimental link (MCP) through which Claude can work in the editor on the owner's own computer.
 
-**How to read our files there:** `data-guide.md` describes every one of them, with formulas, a reader in Python to translate, values to check it against, a chapter on Unreal's axes and picture formats, and the licences that ask for something if the new project is sold.
+**How to read our files there:** `data-guide.md` describes every one of them, with formulas, a reader in Python to translate, values to check it against, a chapter on Unreal's axes and picture formats, and what each source allows if the new project is sold.
 
 ## Decisions and why
 
@@ -655,6 +655,7 @@ The owner may do that later. This is what carries over, what Unreal does by itse
 | Long lists are shown in full | The owner finds a button that only expands a list annoying |
 | Historic weather now, live and forecast weather later | Records can be saved with the page. Live data adds complexity and is to be discussed first |
 | Music by Kevin MacLeod | Free to use with a credit, and it fits |
+| Only sources that allow commercial use | The owner's wish of 29 December 2026. The dates of the Sun's cycles (SILSO) and the storm index Dst (Kyoto) did not allow it and were replaced that day |
 | Raised ground and heavy light only on High and Best | Phones stay smooth, and a good computer still gets a stunning picture |
 | The finest maps in their own folder | They don't fit in the preview, and the page can do without them |
 | GitHub Pages for the website | The owner wants one account for everything, and no Cloudflare or Netlify |
@@ -696,6 +697,8 @@ The owner may do that later. This is what carries over, what Unreal does by itse
 - Every map has its own starting longitude and direction. Check each against known landmarks, and check heights against colours. Charon's heights were half a turn off at first.
 - Relief maps hold the lean of the ground, which points down the slope.
 - A height file may count in half metres. It says so itself (`scales` in rasterio), but only if one asks. Mercury's hills and basins stood twice as high as they should until 29 December 2026, although the relief maps had the right scale. Compare the lowest and the highest point of every world with published ones, and heights with slopes.
+- The hours a cloud from the Sun took were counted to the deepest point of the storm instead of to its arrival: 78 hours for March 1989 instead of 54. Two moments that lie close together need two columns.
+- Read the licence on the source's own page before using a list. "Free to download" can still mean "not for anything that is sold".
 - Count what a list ought to hold. Every fifth full or new Moon was missing for days, because the mean new Moon was half a day off and the search looked too close around it. A year has 24 or 25.
 - Cities far apart may share a name. Keeping only the first of each once left Los Angeles in Chile and Sydney in Canada.
 - Pluto's great ice plain is flat, but its height map shows 100 to 200 m of noise there. Smooth the plain and keep the ice mountains.
