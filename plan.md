@@ -667,7 +667,7 @@ Suggested: the first column, and full sharpness only where people land. A hundre
 5. **Code and texts are sources too.** Borrowed code keeps its author's notice. Texts are written in own words, from a named source.
 6. **Names and looks** from films and games, and **logos** of agencies and companies, only after their owner has said yes. Naming them as a fact is fine: "Voyager 2, NASA".
 7. **A small program checks** that every file has its line, before every change goes online (here: `build/sources.py`). The credits screen is made from the same list.
-8. **The owner checks five lines** before each release: open the link, find the sentence.
+8. **The sentences are looked up again** with every major update: a program opens every page and searches for the exact words (here: `python build/sources.py --pages`). The owner hears what has changed.
 
 **How to read our files there:** `data-guide.md` describes every one of them, with formulas, a reader in Python to translate, values to check it against, a chapter on Unreal's axes and picture formats, and what each source allows if the new project is sold.
 

@@ -1,6 +1,7 @@
 """Stops a change when a file has no source, or a source has no proof that it may be used. build/offline/list.py runs this first and writes nothing if it fails.
 
 python build/sources.py             checks, and says what is missing and what to do
+python build/sources.py --pages     opens every page in the table and looks for the exact words again: part of every major update. Takes about half a minute
 python build/sources.py --credits   copies today's credits (About, "Where it all comes from") into every preview; an entry marked <li data-own> in a preview stays
 
 It reads the table "The exact sentences" in data-guide.md: | **name as in About** | `files` `addresses` | "the sentence", [page](link) | day it was read |
@@ -25,7 +26,7 @@ if '--credits' in sys.argv:
         print(page, 'has', len(new), 'credits' + ('' if s != old else ', as before'))
 
 guide = read('data-guide.md'); part = lambda name: re.search(r'\n## ' + re.escape(name) + r'\n(.*?)(?=\n## |\Z)', guide, re.S)[1]
-wrong, still, table = [], [], []
+wrong, still, table, proofs = [], [], [], []
 for line in part('The exact sentences').split('\n'):
     if not line.startswith('| ') or line.startswith('| Name') or re.match(r'\| ?-', line): continue
     cells = [c.strip() for c in line.strip()[1:-1].split('|')]
@@ -34,6 +35,7 @@ for line in part('The exact sentences').split('\n'):
     if not names: continue                                                                                                               # made here, or facts only
     if not re.search(r'\]\(https?://', sentence): wrong.append(f'{plain}: no link to the page with the terms')
     if not re.search(r'20\d\d-\d\d-\d\d', day): wrong.append(f'{plain}: no day on which the terms were read')
+    proofs.append((plain, sentence))
     if sentence.startswith('**Open.**'): still.append(plain)
     elif not re.search(r'"[^"]{4,}"', sentence): wrong.append(f'{plain}: the exact sentence that allows commercial use is missing')
 known = [p for _, ps in table for p in ps]; has = lambda what: any(fnmatch.fnmatchcase(what, p) for p in known)
@@ -63,6 +65,40 @@ for f in every:                                                                 
     if '.1031' in code and not ('David Hoskins' in code and 'Permission is hereby granted' in code): wrong.append(f'{f}: uses David Hoskins\' function without his notice')
     for who in re.findall(r'Copyright (?:\(c\)|©) (?:\d{4}(?:-\d{4})? )?([A-Z][\w.]+ [A-Z][\w.]+)', code):
         if not any(who in n or n in who for names, _ in table for n in names): wrong.append(f'{f}: has code by {who}, who is not in "The exact sentences"')
+
+if '--pages' in sys.argv:                                                                                                                # are the words still there?
+    import hashlib, shutil, subprocess, tempfile, time, urllib.request
+    from concurrent.futures import ThreadPoolExecutor
+    same = lambda s: re.sub(r'\s+', ' ', re.sub(r'(?m)^\s*(//|\*|#)+ ?', '', s.translate(str.maketrans('’‘“”‑', '\'\'""-')))).lower()
+    def page(url):
+        for wait in (0, 2):
+            time.sleep(wait)
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'source-check/1.0'}), timeout=14) as r: d = r.read()
+                break
+            except Exception as e:
+                d, why = None, getattr(e, 'code', type(e).__name__)
+                if hasattr(e, 'code'): break                                                                                                 # the page answered, and said no
+        if d is None: return None, why
+        if d[:4] == b'%PDF':
+            if not shutil.which('pdftotext'): return None, 'a PDF, and pdftotext is not installed'
+            with tempfile.NamedTemporaryFile(suffix='.pdf') as f: f.write(d); f.flush(); d = subprocess.run(['pdftotext', f.name, '-'], capture_output=True).stdout
+        d = d.decode('utf-8', 'replace'); bare = re.sub(r'<(script|style)\b.*?</\1>', ' ', d, flags=re.S | re.I); return ' '.join([same(d)] + [same(html.unescape(re.sub(r'<[^>]+>', gap, bare))) for gap in (' ', '')]), None   # a link in the middle of a sentence adds no space
+    jobs = []                                                                                                                            # each sentence belongs to the links that follow it
+    for plain, s in proofs:
+        waiting, before = [], False
+        for m in re.finditer(r'"([^"]{4,})"|\]\((https?://[^)]+)\)', s):
+            if m[1]:
+                if before: waiting = []
+                waiting.append(m[1]); before = False
+            else: jobs.append((plain, m[2], list(waiting))); before = True
+    with ThreadPoolExecutor(6) as ex: texts = dict(zip({u for _, u, _ in jobs}, ex.map(page, {u for _, u, _ in jobs})))
+    found, gone, shut = 0, [], []
+    for plain, url, words in jobs:
+        text, why = texts[url]
+        if text is None: shut.append(f'{plain}: did not open ({why}), {url}'); continue
+        lost = [w for w in words if same(w).strip() not in text]; found += len(words) - len(lost); gone += [f'{plain}: "{w[:90]}" is no longer on {url}' for w in lost]
+    print(f'Pages: {len(texts)} opened or tried, {found} sentences found word for word, {len(gone)} not found, {len(shut)} pages did not open'); print('\n'.join('- ' + x for x in gone + shut)); wrong += gone
 
 if still: print(f'Sources: {len(still)} still open: ' + '; '.join(still))
 if wrong: print(f'\nSources: {len(wrong)} thing{"s" * (len(wrong) > 1)} missing'); print('\n'.join('- ' + w for w in wrong[:40]) + (f'\n… and {len(wrong) - 40} more' if len(wrong) > 40 else '')); sys.exit(1)

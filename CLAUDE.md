@@ -40,7 +40,7 @@ From the owner, 29 December 2026. They hold for data, maps, pictures, music, mod
 5. **Code and texts are sources too.** Borrowed code keeps its author's notice. Texts are written in our own words, from a named source.
 6. **Names and looks** from films and games, and **logos** of agencies and companies, only after their owner has said yes. Naming them as a fact is fine: "Voyager 2, NASA". Gargantua is the owner's own decision (`plan.md`, "Decisions and why").
 7. **`build/sources.py` checks all this.** `build/offline/list.py` runs it first and writes nothing if something is missing. Don't work round it: add the source, or take the file out.
-8. **The owner checks five.** With every major update, give them five links from "The exact sentences", each with the words to look for.
+8. **Claude looks the sentences up again.** With every major update, run `python build/sources.py --pages`: it opens every page and looks for the exact words. Tell the owner what has changed and which pages did not open. What the words mean for a sale is for a lawyer.
 
 ## How the owner works
 
