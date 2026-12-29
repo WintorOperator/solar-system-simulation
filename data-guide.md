@@ -890,9 +890,9 @@ Name the maker and the licence, say that it was changed, and pass the changed fi
 
 **Taken out for this reason on 29 December 2026:** the dates of the Sun's cycles by [SILSO](https://www.sidc.be/SILSO/datafiles) (CC BY-NC 4.0), and the storm index Dst by the [World Data Center in Kyoto](https://wdc.kugi.kyoto-u.ac.jp/wdc/Sec3.html) ("does not allow commercial applications").
 
-**Looked up for later steps of `plan.md`, not in use:** Poly Haven and ambientCG (CC0), OpenStreetMap (ODbL: a credit, and a changed database stays free), GHSL and the RESOLVE ecoregions (CC BY 4.0), Gran Turismo 7's tone mapping, Hillaire's sky and the clouds by takram (MIT), `libcbt` for the ground (public domain or MIT). No licence was found for `large_cbt`, so its code must not be copied; the paper may be followed.
+**Looked up for later steps of `plan.md`, not in use:** Poly Haven and ambientCG (CC0), OpenStreetMap (ODbL: a credit, and a changed database stays free), GHSL and the RESOLVE ecoregions (CC BY 4.0), Gran Turismo 7's tone mapping, Hillaire's sky, the clouds by takram, the sea of OceanDemo, the coast of Celeris and `three-mesh-bvh` (all MIT), `libcbt` for the ground (public domain or MIT). No licence was found for `large_cbt`, so its code must not be copied; the paper may be followed.
 
-**Not opened:** the terms of the Smithsonian and of ESA's Gaia (known from a search engine's extracts), and `solarcyclescience.com`, which turns programs away. The sunspot records there come from the Royal Greenwich Observatory, the US Air Force and NOAA, and lie on [NASA's own site](https://solarscience.msfc.nasa.gov/greenwch.shtml) too.
+**Not opened:** the terms of the Smithsonian and of ESA's Gaia (known from a search engine's extracts), the page of the UK Hydrographic Office, and `solarcyclescience.com`, which turns programs away. The sunspot records there come from the Royal Greenwich Observatory, the US Air Force and NOAA, and lie on [NASA's own site](https://solarscience.msfc.nasa.gov/greenwch.shtml) too.
 
 ## Test values
 
