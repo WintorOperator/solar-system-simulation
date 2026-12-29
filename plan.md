@@ -69,7 +69,7 @@ It is for families, curious people and anyone learning about space.
 - **From the ground:** "See from Earth" puts you in the main city of your time zone, or anywhere else you pick from the list, under the sky of that moment: blue, orange or full of stars. Hills on the horizon and the points of the compass show which way you look. Drag to look around.
 - First you see with bare eyes. "Telescope" zooms in, with a round eyepiece. If daylight or the horizon hides what you want to see, a button takes you to when it can be seen. Eclipses and planets meeting are shown from a place where they can be seen, and the sky goes dark in a total eclipse.
 - Links that reopen an exact date, place and angle, from the share button at the right end of the bottom bar. A small window above it shows the link, with a button that copies it and then shows a tick. On a phone it can also be sent with an app.
-- A link for donations, on Ko-fi. The address is a placeholder until the owner gives the final one. It stands in `index.html` (About), `README.md` and `.github/FUNDING.yml` (the Sponsor button on GitHub).
+- No link for donations. The one to Ko-fi was taken off on 29 December 2026 at the owner's wish (About, `README.md`, the Sponsor button on GitHub), because three sources allow only non-commercial use without asking. It is in the history of the files (commit `6335c36`).
 
 ### Panels
 
@@ -540,7 +540,7 @@ After step 4 comes a plan of its own for flying a ship, landing and walking.
 - **Measured shapes** for Ceres, Vesta, Eros, Bennu, Ryugu and comet 67P. Wanted. The archive that holds them refuses automatic downloads, so another source is needed.
 - **A slow fly-in at the first visit.** Liked, to be discussed.
 - **Eruptions from NOAA, only if the Smithsonian declines.** The owner asks the Smithsonian for written permission for commercial use. Until the answer its list stays. If it declines and the owner says so, NOAA's list takes its place; that is agreed already (29 December 2026). How: `eruptions()` in `build/earth/events.py` reads NOAA's `volcanoes` today for deaths only. Make it the list itself: 740 since 1550, without the 74 entries whose `eruption` is false. Keep the names, exact hours and hand-made entries from `curated_events.json`. NOAA lacks nine of size 5, to be looked up in open papers: Agua de Pau 1563, Melebingoy 1640, Sheveluch 1652, Shikotsu 1667 and 1739, Tangkoko 1680, Agung 1843, Ksudach 1907, Cerro Azul 1916. It has no end dates, so an eruption then stays marked for 3 days (`HOLD` in `js/nature.js`). Afterwards change About, `data-guide.md` and the numbers here.
-- **The final address for donations.** The Ko-fi link is a placeholder until the owner says otherwise.
+- **A link for donations.** Off since 29 December 2026. Before it comes back: answers from the Smithsonian, from SOHO's catalogue CDAW and from Esri, and the final address from the owner.
 
 ### Offers that have not been answered
 

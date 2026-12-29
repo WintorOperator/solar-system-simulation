@@ -48,10 +48,6 @@ Download the files, start a small web server in the folder, for example with `py
 | `data-guide.md` | How the data and map files are built inside, for anyone who wants to read them with another program |
 | `CLAUDE.md` | Working rules for Claude, which helps to build it |
 
-## Support
-
-The simulation is free. If you enjoy it, you can [support it on Ko-fi](https://ko-fi.com/sandstormmod).
-
 ## Sources and thanks
 
 This rests on the work of many people who share their data freely: NASA and its Jet Propulsion Laboratory, the US Geological Survey, NOAA, ESA, JAXA, the International Astronomical Union, the Smithsonian's Global Volcanism Program, GFZ Potsdam, the Royal Greenwich Observatory, CelesTrak, Natural Earth, Solar System Scope, Wikipedia and more. The full list is on the page, under **About**.
