@@ -658,6 +658,17 @@ The owner may do that later. This is what carries over, what Unreal does by itse
 
 Suggested: the first column, and full sharpness only where people land. A hundred areas of 100 × 100 km add 1 GB for Earth and 2 for Mars, about 60 GB in all, without heights. The files have to be unpacked while flying, as the web page does it: ready-made textures (half a byte a dot) need five to twelve times as much. The sharpest set could be a download of its own.
 
+**Rules for sources there (the owner, 29 December 2026):** free ones first, paid ones later, those that need a permission last. For whoever collects them, above all an AI:
+
+1. **Order.** Public domain (most of NASA, USGS and NOAA), then free with a credit (CC BY, MIT), then "share alike" (CC BY-SA), then paid, and last on request.
+2. **Proof before the download.** Open the source's own page and copy the exact sentence that allows commercial use ("public domain" counts), with its link and the day. No such sentence, no download. Never go by memory, by a search result or by another website.
+3. **One line for each file, at once:** maker, link, licence, that sentence, what was changed, the wording of the credit. Keep a copy of the licence page.
+4. **Not taken:** "non-commercial", "research only", no terms at all, and things a page passes on without having made them.
+5. **Code and texts are sources too.** Borrowed code keeps its author's notice. Texts are written in own words, from a named source.
+6. **Names and looks** from films and games, and **logos** of agencies and companies, only after their owner has said yes. Naming them as a fact is fine: "Voyager 2, NASA".
+7. **A small program checks** that every file has its line. The credits screen is made from the same list.
+8. **The owner checks five lines** before each release: open the link, find the sentence.
+
 **How to read our files there:** `data-guide.md` describes every one of them, with formulas, a reader in Python to translate, values to check it against, a chapter on Unreal's axes and picture formats, and what each source allows if the new project is sold.
 
 ## Decisions and why
