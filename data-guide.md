@@ -819,9 +819,101 @@ They are in no folder. The page asks these services while you zoom in, for squar
 9. Places of satellites and swarms mean little away from December 2026.
 10. Colours are sRGB, but slopes, heights, water, lamps, clouds, ring colours and tsunami hours are plain numbers.
 
+## Which file comes from where
+
+Every file of the page, traced back from the scripts that made it (checked on 29 December 2026). The scripts are named in the first table of this guide. What each source allows comes next, the wording of the credits after that.
+
+**`data/`**
+
+| File | Sources |
+|---|---|
+| `clock.json` | Morrison, Stephenson, Hohenkerk and Zawilski (2020) and the International Earth Rotation Service (IERS), both by way of the Python library Skyfield |
+| `planets-*.json` | NASA JPL: DE440 |
+| `moons.json` | NASA JPL: MAR099, JUP365, SAT441, URA184, NEP097, PLU060 |
+| `rotation.json` | NASA NAIF: `pck00011.tpc` (the IAU's report of 2015), `gm_de440.tpc` |
+| `flights.json` | NASA JPL Horizons. Apollo: Richard Orloff, "Apollo by the Numbers" (NASA SP-4029). Words and numbers on the cards: pages of NASA, ESA and JAXA, NASA's spacecraft catalogue (NSSDCA), Wikipedia |
+| `visitors.json`, `events/visitors.json` | NASA JPL: Horizons, Small-Body Database, list of close approaches |
+| `satellites.json` | Orbits and dates: US Space Force by way of CelesTrak. Sizes, and the orbits of satellites that are gone: Wikipedia |
+| `swarms.json` | US Space Force by way of CelesTrak |
+| `stars.json` | HYG list 4.1 by David Nash |
+| `rings.json` | Saturn: Björn Jónsson, from Voyager and Cassini. Uranus and Neptune: NASA's ring fact sheets (NSSDCA) |
+| `shapes.json` | Phobos: Mars Express HRSC (ESA/DLR/FU Berlin), by way of the US Geological Survey |
+| `redspot.json` | Measured on Hubble's OPAL maps |
+| `clouds.json`, `maps/clouds/` | NOAA: GMGSI (23 December 2025 to 2026), GridSat-B1 (since 1988), GOES-16 (the single hurricanes in `storms.webp`) |
+| `storms.json` | NOAA: IBTrACS v04r01. Stories of 49 storms: `build/earth/famous_storms.json`, facts from NOAA and Wikipedia |
+| `events/sky.json` | Worked out here from DE440. Checked against NASA's eclipse catalogues by Fred Espenak and Jean Meeus |
+| `events/earth.json` | Quakes: US Geological Survey and NOAA. Tsunamis and deaths: NOAA. Eruptions: Smithsonian. Meteors: NASA JPL. Weather records: World Meteorological Organization. Ozone: NASA Ozone Watch. Showers: International Meteor Organization. Other landmarks: Wikipedia. By hand: `build/earth/curated_events.json` |
+| `events/flights.json` | 193 moments, each with its own links in `build/flights/moments.json`: NASA (140), Wikipedia (173), Jonathan McDowell (51), JPL Horizons (24), NSSDCA (23), ESA, JAXA and a few others |
+| `events/worlds.json` | 81 numbered sources, listed at the top of `build/worlds/events.py` and `moon.py`: about 25 papers, NASA, ESA, ESO, the British Astronomical Association, the observers' networks ALPO and PVOL, Wikipedia. Moonquakes: Yosio Nakamura and others (NASA PDS). Flashes on the Moon: Suggs, Madiedo and others |
+| `names.json` | International Astronomical Union, kept by the US Geological Survey. Earth: Natural Earth. Sights of Earth: written by hand in `build/sights.py` |
+| `zones.json` | IANA time zone database |
+| `spots.json` | Royal Greenwich Observatory, US Air Force and NOAA, gathered by David Hathaway. Cycles: Hathaway (2015), and NOAA for number 25 |
+| `sunstorms.json` | Flares: NOAA's GOES lists, places on the Sun from the Heliophysics Events Knowledgebase (Lockheed Martin). Clouds of gas: CDAW catalogue. Arrivals: Richardson and Cane. Kp: GFZ. The file names the rest |
+| `kp.json` | GFZ Potsdam |
+| `marsdust.json` | Luca Montabone and others (Mars Global Surveyor, NASA PDS), OpenMARS (Holmes, Lewis and Patel). The Martian calendar: NASA GISS, Mars24 |
+
+**`maps/` and `finest/`** (colours `c`, slopes `n`, heights `h`)
+
+| World | Colours | Slopes and heights |
+|---|---|---|
+| Mercury | MESSENGER, basemap of 166 m | MESSENGER, 665 m |
+| Venus | Clouds: Solar System Scope. Ground: Magellan, colour mosaic | Magellan, 4.6 km |
+| Earth | Blue Marble 2004 by Reto Stöckli (NASA). Lights: Black Marble 2016 (NASA). Still clouds: Solar System Scope. `far.webp` and `shore.webp`: made from EOxCloudless 2016 | ETOPO 2022 (NOAA). `tsunami.webp` is worked out from it |
+| Moon | Lunar Reconnaissance Orbiter, NASA's CGI Moon Kit | SLDEM2015, and LOLA near the poles |
+| Mars | Viking, colour mosaic of 925 m | MOLA. Level 5: blend of HRSC and MOLA, 200 m |
+| Phobos | Viking, mosaic by Philip Stooke | None |
+| Deimos, moons of Uranus | NASA 3D Resources | None |
+| Jupiter (2015 to 2025), Uranus, Neptune | Hubble, OPAL | None |
+| Saturn | Solar System Scope | None |
+| Io, Europa, Ganymede, Callisto | Voyager and Galileo, mosaics of the US Geological Survey | None |
+| Mimas, Enceladus, Tethys, Dione, Rhea, Iapetus | Cassini, maps by Paul Schenk (NASA photojournal, PIA18434 to PIA18439) | None |
+| Titan | Cassini, 4 km (PIA19658). `titan_haze`: drawn here, its colour after Karkoschka (1998) | None |
+| Triton | Voyager 2, map by Paul Schenk | None |
+| Pluto, Charon | New Horizons, 300 m | New Horizons, 300 m |
+| `sky.webp` | Deep Star Maps 2020 (NASA), from ESA's Gaia, Hipparcos and Tycho | |
+
+`small.webp` and `index.json` are made from these maps.
+
+**`places/`**
+
+| Place | Photos | Heights |
+|---|---|---|
+| Grand Canyon, Everest, Fuji, Giza, Matterhorn, Uluru | Copernicus Sentinel-2, 2023, found through Element 84's Earth Search | Copernicus DEM GLO-30 |
+| Tycho, Copernicus | Kaguya, Multiband Imager (ISAS/JAXA) | US Geological Survey, from Kaguya's Terrain Camera. SLDEM2015 |
+| Apollo 11 | Lunar Reconnaissance Orbiter, narrow camera (NASA PDS) | The same camera. Around it as above |
+| Gale, Olympus Mons, Valles Marineris | Context Camera (Murray Lab). Broad light and dark: TES. Tiny gaps: Viking | HRSC and MOLA. Gale also from the Context Camera (US Geological Survey) |
+
+**Everything else**
+
+| File | Source |
+|---|---|
+| Sharp squares fetched while zooming in | See "Sharp squares fetched from outside" |
+| `audio/` | Three pieces by Kevin MacLeod. The sound effects have no files: `js/sound.js` makes them |
+| `pictures/`, `icon-*.png` | Pictures of this page, and an icon drawn by `build/icon/icon.py` |
+| Letters | Newsreader and Hanken Grotesk, from Google Fonts |
+| `js/`, `offline.js`, `style.css` | Written for this page. Borrowed: three.js, satellite.js and one small function (see "Code and letters") |
+
+**Tables that sit in the code**
+
+| What | Where | Sources |
+|---|---|---|
+| Facts on the cards of worlds | `js/worlds.js` | NASA's planetary fact sheets and pages, JPL |
+| Colours of worlds | `build/colours.py` | Karkoschka (1998), Madden and Kaltenegger (2018), Mallama and others (2017). Colour vision of the eye: Wyman, Sloan and Shirley (2013) |
+| Other stars, far-off planets, black holes | `js/swaps.js` | A paper for each, named at the top of the file. Planets: NASA Exoplanet Archive |
+| Spacecraft models | `js/models.js` | Fact sheets and drawings by NASA, ESA and JAXA |
+| Air | `js/air.js` | Bruneton and Neyret (2008), Hillaire (2020) |
+| View from the ground | `js/horizon.js`, `js/ground.js` | Sæmundsson (1986) for the bending of light |
+| Earth's magnetic pole | `js/aurora.js` | IGRF-14 |
+| Edge of the Sun's bubble | `js/edges.js` | Voyager 1 and 2 (NASA), McComas and others (2015) |
+| Io's volcanoes | `js/elsewhere.js` | Places: the IAU's list. Heights: Wikipedia (Pele, Masubi) and Oregon State University's Volcano World (Prometheus); the rest typical |
+| Dates of new Moons | `js/events.js` | Jean Meeus, "Astronomical Algorithms" |
+| Flights of the camera | `js/view.js` | Method of van Wijk and Nuij (2003) |
+
+The short texts on cards and events are our own words. They were compared with the articles behind them: see "How this guide was checked".
+
 ## What each source allows
 
-Read on the sources' own pages on 29 December 2026. It is a careful reading, not legal advice. Everything may be used on this free page. The tables say what holds **if something made with it is sold**. New sources are taken only if they allow that. The exact words for the credits are in the About panel (`index.html`).
+Read on the sources' own pages on 29 December 2026. It is a careful reading, not legal advice. Everything may be used on this free page. The tables say what holds **if something made with it is sold**. New sources are taken only if they allow that. The words for the credits stand in the chapter after this one, and in the About panel (`index.html`).
 
 **Not without permission**
 
@@ -865,7 +957,7 @@ Name the maker and the licence, say that it was changed, and pass the changed fi
 
 | Data | Terms |
 |---|---|
-| NASA and JPL: pictures, maps, models, paths, fireballs, dust, moonquakes | Free in general. Name NASA, and never let it look as if NASA supports the product. [Its logos are not free](https://www.nasa.gov/nasa-brand-center/images-and-media/) |
+| NASA and JPL: pictures, maps, models, paths, fact sheets, fireballs, moonquakes, dust on Mars before 2005 | Free in general. Name NASA, and never let it look as if NASA supports the product. [Its logos are not free](https://www.nasa.gov/nasa-brand-center/images-and-media/) |
 | Orbits of planets and moons (`naif.jpl.nasa.gov`) | ["Use of SPICE components in commercial products is allowed"](https://naif.jpl.nasa.gov/naif/rules.html) |
 | Moon pictures by the LRO camera | Free from NASA's archive (PDS), where ours come from, and from NASA's own pages. Pictures from the [camera team's website](https://lroc.im-ldi.com/about/terms) need permission |
 | Tycho and Copernicus (Kaguya) | [JAXA](https://www.isas.jaxa.jp/en/researchers/data-policy/): "either for commercial or non-commercial purposes". Name ISAS/JAXA and say that it was changed |
@@ -873,12 +965,18 @@ Name the maker and the licence, say that it was changed, and pass the changed fi
 | Famous places on Earth | [Sentinel data](https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice) and the [Copernicus height map](https://docs.sentinel-hub.com/api/latest/static/files/data/dem/resources/license/License-COPDEM-30.pdf): free, with the notices printed there |
 | Fine heights of Earth (Terrain Tiles) | [Thirteen sources](https://github.com/tilezen/joerd/blob/master/docs/attribution.md), all of which allow it. Name them all |
 | Satellites | US Space Force by way of CelesTrak: free to pass on if [cited](https://www.space-track.org/documentation) |
+| Arrivals of clouds from the Sun | Richardson and Cane: [CC0](https://doi.org/10.7910/DVN/C2MHTH), free for everything. They ask to be named with this link |
+| Clouds from the Sun | [CDAW](https://cdaw.gsfc.nasa.gov/CME_list/): free, with the sentence it prescribes |
+| Far-off planets | [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/docs/acknowledge.html): free, with the sentence it prescribes |
+| Places of flares | Heliophysics Events Knowledgebase: no terms on its page. The entries used were made by NOAA, whose data are free |
 | Ring brightness of Saturn | [Björn Jónsson](https://bjj.mmedia.is/acknow.html): free, name him |
 | Meteor showers in `events/earth.json` (not on show) | [International Meteor Organization](https://www.imo.net/about/using-imo-data/): any purpose, name them, ask before printing the whole calendar |
 
-**Free of conditions** (a credit is asked for or good manners): the US Geological Survey (maps, quakes, place names), NOAA (ETOPO 2022, cloud pictures, flares, historic quakes and tsunamis, magnetic field), Natural Earth, the IANA time zones.
+**Free of conditions** (a credit is asked for or good manners): the US Geological Survey (quakes, place names, and all its maps used here: each page says public domain or no constraints, some ask to name the authors; the page for Callisto was not found), NOAA (ETOPO 2022, cloud pictures, flares, historic quakes and tsunamis, magnetic field), Natural Earth, the IANA time zones.
 
-**Code and letters:** three.js, satellite.js and Skyfield are under the MIT licence: keep its text with the code. Newsreader and Hanken Grotesk are under the SIL Open Font License: they may be sold with a program, not on their own.
+**Only facts:** dates, places and sizes that were read in papers, on Wikipedia, or on the pages of ESA, ESO, JAXA, the British Astronomical Association, ALPO, PVOL and others. Facts belong to nobody, so no licence is needed. The sources are named all the same, and no pictures or sentences were taken.
+
+**Code and letters:** three.js, satellite.js and Skyfield are under the MIT licence: keep its text with the code. So is the function for random numbers in `js/shaders.js`, "Hash without Sine" by David Hoskins; its licence stands at the top of that file. Everything else was written for this page, some of it after published formulas, which are free to use. Newsreader and Hanken Grotesk are under the SIL Open Font License: they may be sold with a program, not on their own.
 
 **Before anything is sold,** besides the tables:
 
@@ -893,6 +991,53 @@ Name the maker and the licence, say that it was changed, and pass the changed fi
 **Looked up for later steps of `plan.md`, not in use:** Poly Haven and ambientCG (CC0), OpenStreetMap (ODbL: a credit, and a changed database stays free), GHSL and the RESOLVE ecoregions (CC BY 4.0), Gran Turismo 7's tone mapping, Hillaire's sky, the clouds by takram, the sea of OceanDemo, the coast of Celeris and `three-mesh-bvh` (all MIT), `libcbt` for the ground (public domain or MIT). No licence was found for `large_cbt`, so its code must not be copied; the paper may be followed.
 
 **Not opened:** the terms of the Smithsonian and of ESA's Gaia (known from a search engine's extracts), the page of the UK Hydrographic Office, and `solarcyclescience.com`, which turns programs away. The sunspot records there come from the Royal Greenwich Observatory, the US Air Force and NOAA, and lie on [NASA's own site](https://solarscience.msfc.nasa.gov/greenwch.shtml) too.
+
+## Credits, word for word
+
+Ready to copy into another project, for example onto the credits screen of a game. Where a source prescribes its wording, this is it. CC BY and CC BY-SA also want a link to the licence and a word on what was changed.
+
+**Asked for by a licence**
+
+- EOxCloudless – https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017). CC BY 4.0. Colours changed.
+- Contains modified Copernicus Sentinel data 2023.
+- Produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
+- Terrain Tiles by Mapzen: the long list in About (`index.html`), word for word.
+- Hubble maps of Jupiter, Uranus and Neptune: OPAL programme, Amy Simon and others, NASA, ESA, STScI. https://doi.org/10.17909/T9G593. CC BY 4.0. Colours and projection changed.
+- Textures of Saturn, the clouds of Venus and the clouds of Earth: Solar System Scope, https://www.solarsystemscope.com/textures. CC BY 4.0. Colours changed.
+- Geomagnetic Kp index: GFZ Helmholtz Centre for Geosciences, J. Matzka and others (2021), https://doi.org/10.5880/Kp.0001. CC BY 4.0. Rounded and packed.
+- Cycles of the Sun: David H. Hathaway, "The Solar Cycle", Living Reviews in Solar Physics 12, 4 (2015), https://doi.org/10.1007/lrsp-2015-4. CC BY 4.0. Two of its tables.
+- Data from GCAT (J. McDowell, planet4589.org/space/gcat). CC BY 4.0.
+- Dust on Mars: OpenMARS, James Holmes, Stephen Lewis and Manish Patel, https://doi.org/10.6084/m9.figshare.24573205. CC BY 4.0. Averaged.
+- Colours of worlds: Jack Madden and Lisa Kaltenegger, "A Catalog of Spectra, Albedos, and Colors of Solar System Bodies", https://doi.org/10.5281/zenodo.3930987. CC BY 4.0.
+- Stars: HYG database by David Nash, https://www.astronexus.com/projects/hyg. CC BY-SA 4.0. Shortened; the shortened file is shared on the same terms.
+- Heights of Mars: HRSC and MOLA blend, ESA/DLR/FU Berlin, NASA, US Geological Survey. CC BY-SA 3.0 IGO. Turned into slopes; these files are shared on the same terms.
+- Facts for stories of events, and sizes of satellites: contributors of Wikipedia, https://en.wikipedia.org. CC BY-SA 4.0.
+- "Lightless Dawn", "Dreams Become Real" and "Frozen Star" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/. Made smaller and evened out in volume.
+- Contains modified data from ISAS/JAXA (SELENE/Kaguya).
+- three.js, © 2010–2026 three.js authors. satellite.js, © 2013 Shashwat Kandadai, UCSC Jack Baskin School of Engineering. "Hash without Sine", © 2014 David Hoskins. All three under the MIT licence, whose text has to go along with the code.
+- Newsreader, © 2020 The Newsreader Project Authors. Hanken Grotesk, © 2021 The Hanken Grotesk Project Authors. SIL Open Font License 1.1.
+
+**Asked for by the source, or good manners**
+
+- NASA/JPL Solar System Dynamics, https://ssd.jpl.nasa.gov: orbits, Horizons, Small-Body Database, fireballs. Data retrieved in December 2026.
+- NASA/JPL-Caltech; NASA/Goddard Space Flight Center Scientific Visualization Studio (CGI Moon Kit and Deep Star Maps 2020, Ernie Wright; stars from ESA/Gaia/DPAC, Hipparcos and Tycho); NASA Earth Observatory (Blue Marble by Reto Stöckli, Black Marble); NASA Planetary Data System; NASA Space Science Data Coordinated Archive; NASA Ozone Watch; NASA GISS.
+- US Geological Survey, Astrogeology Science Center. Triton: Paul Schenk, Lunar and Planetary Institute. Phobos: Philip Stooke. Titan: NASA/JPL-Caltech/Space Science Institute.
+- Saturn's icy moons: Paul Schenk, NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute.
+- Mercury: NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington. Pluto and Charon: NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute.
+- Moon: NASA/GSFC/Arizona State University (LROC). NASA/GSFC/MIT (LOLA, SLDEM2015).
+- Mars: NASA/JPL/MSSS/The Murray Lab (Context Camera). NASA/JPL/GSFC (MOLA). NASA/JPL/ASU (TES). Luca Montabone and others, https://doi.org/10.17189/kwez-jq47.
+- Rings of Saturn: Björn Jónsson, https://bjj.mmedia.is.
+- NOAA National Centers for Environmental Information: ETOPO 2022, https://doi.org/10.25921/fd45-gt74. IBTrACS, https://doi.org/10.25921/82ty-9e16. GridSat-B1, https://doi.org/10.7289/V59P2ZKR. Earthquakes, https://doi.org/10.7289/V5TD9V7K. Tsunamis, https://doi.org/10.7289/V5PN93H7. Volcanic eruptions, https://doi.org/10.7289/V5JW8BSH. NOAA: GMGSI, GOES, flares and active regions of the Sun.
+- US Geological Survey: earthquakes. Global Volcanism Program, Smithsonian Institution, compiled by E. Venzke: Volcanoes of the World.
+- "This CME catalog is generated and maintained at the CDAW Data Center by NASA and The Catholic University of America in cooperation with the Naval Research Laboratory. SOHO is a project of international cooperation between ESA and NASA."
+- Ian Richardson and Hilary Cane, "Near-Earth Interplanetary Coronal Mass Ejections Since January 1996", https://doi.org/10.7910/DVN/C2MHTH.
+- Sunspots: Royal Greenwich Observatory, US Air Force and NOAA, gathered by David Hathaway. Places of flares: Heliophysics Events Knowledgebase, Lockheed Martin Solar and Astrophysics Laboratory.
+- "This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program."
+- Satellites: US Space Force (space-track.org), by way of CelesTrak.
+- Place names: Gazetteer of Planetary Nomenclature, International Astronomical Union. Made with Natural Earth.
+- International Meteor Organization (IMO), www.imo.net. World Meteorological Organization. IANA time zone database.
+- Clock: L. V. Morrison, F. R. Stephenson, C. Y. Hohenkerk and M. Zawilski, and the IERS, by way of Skyfield by Brandon Rhodes.
+- Black holes: O. James, E. von Tunzelmann, P. Franklin and K. S. Thorne, Classical and Quantum Gravity 32, 065001 (2015).
 
 ## Test values
 
@@ -950,3 +1095,5 @@ On 29 December 2026 the pieces of Python were taken out of this text, run by the
 What the text says about pictures and directions was tested on things that are known: the heights of Olympus Mons, Hellas, Maxwell Montes, Everest, Fuji and others; slopes against the lean of the measured heights on seven worlds; every level of every map against the level above it; the mean brightness of eleven worlds; the Cassini Division; when the tsunamis of 2004 and 2011 arrived at six coasts; the place of the great flare of 28 October 2003 inside its group of sunspots; the eclipse of 21 August 2017; whether the drift in the cloud films really carries one picture onto the next; and one square or more from each outside service.
 
 This check also found a mistake in the project: the heights of Mercury were twice as large as they should be, because the original file counts in half metres. They were corrected on the same day.
+
+**Sources and texts.** Also on 29 December 2026, every file was traced back through the script that made it, and a small program made sure that each has its line in "Which file comes from where". The 746 short texts of cards and events were compared with the articles behind them, word by word: 635 share not even five words in a row with them, and the longest match was twelve words. The six closest were reworded. Thirty texts about spaceflight rest only on pages of NASA, which are free, and the three cards of the space stations and Hubble were not compared.

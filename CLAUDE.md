@@ -12,10 +12,10 @@ This file is read at the start of every session, so it holds only what is needed
 | What to build next, with methods and numbers | `plan.md`: "What comes next", "What other studios taught us" |
 | Why something is the way it is, and what went wrong before | `plan.md`: "Decisions and why", "Lessons from the first build" |
 | How to move it to Unreal Engine | `plan.md`: "If it is rebuilt in Unreal Engine 5" |
-| What each source allows, also in something that is sold | `data-guide.md`: "What each source allows" |
+| Which file comes from where, what each source allows (also in something that is sold), the wording of the credits | `data-guide.md`: "Which file comes from where" and the two chapters after it |
 | What visitors are told | `README.md`, and About in `index.html` |
 
-The owner reads the outstanding tasks as a page of their own, "Solar System Future Plans". It is the easy version of "What comes next": change both together.
+The owner reads two pages of their own. "Solar System Future Plans" is the easy version of "What comes next" in `plan.md`: change both together. "Solar System Finished Features" lists everything built so far, with where to find it and since when. When something goes live, it moves from the first page to the second.
 
 ## Rules
 
@@ -25,7 +25,7 @@ The owner reads the outstanding tasks as a page of their own, "Solar System Futu
 - **The design is settled** ("How it looks" in `plan.md`). Don't restyle it.
 - **One wording for everyone:** plain words that suit a child and an expert alike. British spelling.
 - **Nothing personal** in any file or commit message. The repository is public.
-- **Only sources that allow commercial use** (the owner, 29 December 2026): data, maps, pictures, music, code and services. Read the licence on the source's own page first, and add it to `data-guide.md`, "What each source allows".
+- **Only sources that allow commercial use** (the owner, 29 December 2026): data, maps, pictures, music, code and services. Read the licence on the source's own page first, and add it to the three chapters about sources in `data-guide.md` and to About.
 - **GitHub is the only host.** Ask before adding an outside service or outside materials, and before anything that can't be undone.
 - **Look before you delete or overwrite** something you did not make.
 

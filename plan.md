@@ -347,14 +347,17 @@ Everything sits after the `#`. For example, `#earth-t20270802100700-n2650-e3310-
 
 ## Where the data comes from
 
-Everything here may be used on this free page. What each source allows beyond that, also in something that is sold, is listed in `data-guide.md`, "What each source allows". New sources are taken only if they allow commercial use. Credits that a licence asks for are in the About panel.
+Everything here may be used on this free page. What each source allows beyond that, also in something that is sold, is listed in `data-guide.md`: "Which file comes from where" (every single file), "What each source allows" and "Credits, word for word". A new source goes into all three, and into About. New sources are taken only if they allow commercial use. Credits that a licence asks for are in the About panel.
 
 | What | Source |
 |---|---|
 | Planets, Sun, Moon | JPL DE440: `naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de440.bsp` |
 | Moons | JPL, same site, `spk/satellites/`: `mar099`, `jup365` (and `jup365_2200_2600`), `sat441xl` parts 1 and 2, `ura184` part 3, `nep097`, `plu060` |
 | Spin, sizes, masses | `pck00011.tpc` and `gm_de440.tpc`, same site, `pck/` |
-| Clock drift | Tables packaged with the Python library Skyfield |
+| Clock drift | Morrison, Stephenson, Hohenkerk and Zawilski (2020), and the IERS, packaged with the Python library Skyfield |
+| Facts on the cards | NASA's planetary fact sheets (NSSDCA), NASA's pages, JPL |
+| Famous places on Earth | Copernicus Sentinel-2 photos of 2023 and the Copernicus height map GLO-30, found through Element 84's Earth Search |
+| Famous places on the Moon and Mars | Kaguya (ISAS/JAXA), LRO's narrow camera, SLDEM2015; Context Camera (Murray Lab), HRSC and MOLA, TES |
 | Eclipse checks | NASA's catalogues by Espenak and Meeus: `eclipse.gsfc.nasa.gov/5MCSE/5MKSEcatalog.txt` and `5MCLE/5MKLEcatalog.txt` |
 | The Moon | Colour: LRO, `svs.gsfc.nasa.gov/4720`. Heights: SLDEM2015 (`pds-geosciences.wustl.edu`), and LOLA near the poles |
 | Mercury, Venus, Mars, Io, Europa, Ganymede, Callisto, Titan, Triton, Pluto, Charon, Phobos | US Geological Survey global mosaics and height maps (`planetarymaps.usgs.gov/mosaic`, also at `asc-pds-services.s3.us-west-2.amazonaws.com/mosaic`): MESSENGER, Magellan, Viking, MOLA, Voyager, Galileo, Cassini, New Horizons, Mars Express |
@@ -373,7 +376,7 @@ Everything here may be used on this free page. What each source allows beyond th
 | Stars | HYG 4.1 by David Nash, CC BY-SA 4.0 |
 | Milky Way | NASA Deep Star Maps 2020: `svs.gsfc.nasa.gov/4851` |
 | Colours | Karkoschka 1998 (NASA PDS), and Madden and Kaltenegger 2018, CC BY 4.0 (Zenodo 3930987) |
-| Saturn's ring brightness | Björn Jónsson: `bjj.mmedia.is/data/s_rings` |
+| Rings | Saturn: Björn Jónsson, `bjj.mmedia.is/data/s_rings`. Uranus and Neptune: NASA's ring fact sheets |
 | Cloud pictures | NOAA on Amazon's open data: `noaa-gmgsi-pds`, `noaa-cdr-gridsat-b1-pds`, `noaa-goes16` |
 | Tropical storms | IBTrACS v04r01, `www.ncei.noaa.gov` |
 | Quakes | US Geological Survey, `earthquake.usgs.gov/fdsnws/event/1/` |
@@ -381,7 +384,7 @@ Everything here may be used on this free page. What each source allows beyond th
 | Meteors in the air | NASA/JPL fireball list, `ssd-api.jpl.nasa.gov/fireball.api` |
 | Meteor showers | International Meteor Organization calendars |
 | Sunspots | Royal Greenwich Observatory, US Air Force and NOAA, gathered at `solarcyclescience.com`. The dates of the Sun's cycles: David Hathaway, "The Solar Cycle" (2015), CC BY 4.0, and NOAA for cycle 25 (`build/sun/cycles.json`) |
-| Solar flares | NOAA GOES X-ray lists. Classes before 1995 are rescaled to today's scale |
+| Solar flares | NOAA GOES X-ray lists. Places on the Sun: Heliophysics Events Knowledgebase. Classes before 1995 are rescaled to today's scale |
 | Clouds of gas from the Sun | CDAW catalogue. Arrivals at Earth by Richardson and Cane, for 1859, 1972 and 1989 from published studies, named in `data/sunstorms.json` |
 | Kp index | GFZ Potsdam, CC BY 4.0: `kp.gfz.de` |
 | Satellites | CelesTrak |
@@ -391,7 +394,8 @@ Everything here may be used on this free page. What each source allows beyond th
 | Spacecraft shapes | Built in code from published sizes and pictures. No finished models are used |
 | Edge of the Sun's bubble | Where Voyager 1 and 2 crossed it (2012 and 2018), and IBEX |
 | Mars dust | Montabone's daily maps from Mars Global Surveyor, and OpenMARS (Holmes and others), CC BY 4.0 |
-| Moonquakes | Nakamura's Apollo catalogue, NASA PDS |
+| Moonquakes, flashes on the Moon | Nakamura's Apollo catalogue, NASA PDS; papers by Suggs, Madiedo and others |
+| Events on other worlds | 81 numbered sources in `build/worlds/events.py` and `moon.py`: papers, NASA, ESA, ESO, observers' networks, Wikipedia |
 | Far-off planets | NASA Exoplanet Archive |
 | Stories of events | Partly Wikipedia, CC BY-SA 4.0 |
 | Music | Kevin MacLeod, `incompetech.com`, CC BY 4.0: "Lightless Dawn", "Dreams Become Real" and "Frozen Star" |
@@ -454,7 +458,7 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 
 ## What comes next
 
-Everything still to do, in order. The owner reads the same list as a page with pictures, "Solar System Future Plans"; when one of the two changes, change the other as well. Each step gets a branch, a preview, a performance analysis and its own yes. **Agreeing to the order was not a yes to building a step.**
+Everything still to do, in order. The owner reads the same list as a page with pictures, "Solar System Future Plans"; when one of the two changes, change the other as well. What is done moves to their other page, "Solar System Finished Features". Each step gets a branch, a preview, a performance analysis and its own yes. **Agreeing to the order was not a yes to building a step.**
 
 Times are Claude's own working time, estimated from earlier features. "Today's engine" is WebGL through Three.js.
 
@@ -700,6 +704,7 @@ The owner may do that later. This is what carries over, what Unreal does by itse
 - Relief maps hold the lean of the ground, which points down the slope.
 - A height file may count in half metres. It says so itself (`scales` in rasterio), but only if one asks. Mercury's hills and basins stood twice as high as they should until 29 December 2026, although the relief maps had the right scale. Compare the lowest and the highest point of every world with published ones, and heights with slopes.
 - The hours a cloud from the Sun took were counted to the deepest point of the storm instead of to its arrival: 78 hours for March 1989 instead of 54. Two moments that lie close together need two columns.
+- A list of sources written from memory has holes. Tracing every file back through its script found about ten that were missing, a borrowed function without its licence, and a table of Io's volcanoes without any source, with four of ten in the wrong place.
 - Read the licence on the source's own page before using a list. "Free to download" can still mean "not for anything that is sold".
 - Count what a list ought to hold. Every fifth full or new Moon was missing for days, because the mean new Moon was half a day off and the search looked too close around it. A year has 24 or 25.
 - Cities far apart may share a name. Keeping only the first of each once left Los Angeles in Chile and Sydney in Canada.
