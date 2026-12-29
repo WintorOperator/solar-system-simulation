@@ -30,7 +30,7 @@ export class Picture {
     this.exposure = 1; this.quality = 1; this.wanted = null; this.dots = 2; this.least = .75; this.samples = 4; this.room = [0, 0]; this.size = [0, 0]; this.full = this.dpr = 1; this.levels = []; this.rest();
     this.shrink = material(shrink, { from: { value: null }, texel: { value: new THREE.Vector2() }, part: { value: new THREE.Vector4() }, cap: { value: 40 } });
     this.spread = material(spread, { from: { value: null }, under: { value: null }, texel: { value: new THREE.Vector2() }, part: { value: new THREE.Vector4() }, underPart: { value: new THREE.Vector4() }, mixIn: { value: .5 } });
-    this.develop = material(develop, { scene: { value: null }, bloom: { value: null }, exposure: { value: 1 }, bloomMix: { value: .05 }, film: { value: 0 }, gain: { value: 1 }, stop: { value: 1 }, dusk: { value: new THREE.Vector3(1, 1, 1) }, noon: { value: new THREE.Vector3(1, 1, 1) }, seed: { value: 0 }, part: { value: new THREE.Vector4() }, bloomPart: { value: new THREE.Vector4() } });
+    this.develop = material(develop, { scene: { value: null }, bloom: { value: null }, exposure: { value: 1 }, bloomMix: { value: .05 }, film: { value: 0 }, gain: { value: 2.3 }, stop: { value: 1 }, dusk: { value: new THREE.Vector3(1, 1, 1) }, noon: { value: new THREE.Vector3(1, 1, 1) }, seed: { value: 0 }, part: { value: new THREE.Vector4() }, bloomPart: { value: new THREE.Vector4() } });
     this.gather = material(gather, { now: { value: null }, before: { value: null }, share: { value: 1 } }); this.sums = null;
     // how the picture is drawn never depends on the machine, only how finely
     this.anisotropy = Math.min(8, r.capabilities.getMaxAnisotropy()); this.exact = r.extensions.has('EXT_color_buffer_float'); this.exactSmooth = !this.exact || r.extensions.has('OES_texture_float_linear');
@@ -83,7 +83,7 @@ export class Picture {
   /** How the picture is developed: 'cinematic', 'natural', or null for what bare eyes and telescopes on the ground see. mood: the tints of shadows and of light on film. Goes over softly, and returns whether it still does. */
   grade(dt, look, mood = null) {
     const u = this.develop.uniforms, k = this.graded ? 1 - Math.exp(-dt * 2.2) : 1, [dusk, noon, stop = 1] = look === 'cinematic' ? mood ?? NEUTRAL : NEUTRAL; let left = 0; this.graded = true; const to = (o, key, goal) => { const d = goal - o[key]; o[key] = Math.abs(d) < .003 ? goal : o[key] + d * k; left = Math.max(left, Math.abs(goal - o[key])); };
-    to(u.film, 'value', look === 'cinematic' ? 1 : 0); to(u.gain, 'value', look === 'natural' ? 1.3 : 1); to(u.stop, 'value', stop); ['x', 'y', 'z'].forEach((a, i) => { to(u.dusk.value, a, dusk[i]); to(u.noon.value, a, noon[i]); }); return left > 0;
+    to(u.film, 'value', look === 'cinematic' ? 1 : 0); to(u.gain, 'value', look === 'natural' ? 2.9 : 2.3); to(u.stop, 'value', stop); ['x', 'y', 'z'].forEach((a, i) => { to(u.dusk.value, a, dusk[i]); to(u.noon.value, a, noon[i]); }); return left > 0;
   }
 
   /** still: how many pictures in a row have shown the same thing. They are averaged, each moved by part of a dot, so the view keeps sharpening. */
