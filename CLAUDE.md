@@ -20,6 +20,7 @@ The owner reads the outstanding tasks as a page of their own, "Solar System Futu
 
 - **Accuracy comes first.** Positions, dates, names, sizes and events come from published records, never from memory. Note the source. Where something is estimated, rebuilt, drawn or only planned, the page says so.
 - **Build nothing new without the owner's clear yes.** An offer that has not been answered is not a yes, and neither is an idea they like or an order of steps they agree to. Live weather, other live data, forecasts and projections wait until a plan for them is approved.
+- **Techniques for the picture are Claude's choice,** for the best graphical result (the owner, 29 December 2026). What was chosen, and why, is in `plan.md`, "What other studios taught us". Building any of it still needs a yes.
 - **The design is settled** ("How it looks" in `plan.md`). Don't restyle it.
 - **One wording for everyone:** plain words that suit a child and an expert alike. British spelling.
 - **Nothing personal** in any file or commit message. The repository is public.
