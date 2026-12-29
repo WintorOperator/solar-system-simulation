@@ -827,7 +827,7 @@ Read on the sources' own pages on 29 December 2026. It is a careful reading, not
 
 | Data | What the source says | Ways out |
 |---|---|---|
-| Eruptions in `events/earth.json` (679 of 681) | Smithsonian, Global Volcanism Program: free for personal, educational and other non-commercial purposes. Commercial use needs [written permission](https://volcano.si.edu/gvp_termsofuse.cfm) | Ask them, or take [NOAA's list](https://www.ngdc.noaa.gov/hazel/), free of conditions: 740 eruptions since 1550 that killed people, did damage, set off a tsunami or reached size 6. It does not know when an eruption ended, and lacks about 435 of ours, among them nine of size 5 |
+| Eruptions in `events/earth.json` (679 of 681) | Smithsonian, Global Volcanism Program: free for personal, educational and other non-commercial purposes. Commercial use needs [written permission](https://volcano.si.edu/gvp_termsofuse.cfm) | They are being asked (December 2026), and the list stays until the answer. After a no: [NOAA's list](https://www.ngdc.noaa.gov/hazel/), free of conditions: 740 eruptions since 1550 that killed people, did damage, set off a tsunami or reached size 6. It does not know when an eruption ended, and lacks about 435 of ours, among them nine of size 5 |
 
 **Allowed, but worth one question first**
 
@@ -882,8 +882,8 @@ Name the maker and the licence, say that it was changed, and pass the changed fi
 
 **Before anything is sold,** besides the tables:
 
-1. **Own copies of the sharp squares.** The page asks the servers of EOX, Esri, NASA, the US Geological Survey and Amazon for them. None of these promises to serve a product. All of the pictures may be copied, Earth's for 2016 only.
-2. **No signs of agencies or companies** on models or in pictures: NASA, ESA, SpaceX and the like. NASA's need its approval. There are none on today's models.
+1. **Own copies of the sharp squares.** The page asks the servers of EOX, Esri, NASA, the US Geological Survey and Amazon for them. None of these promises to serve a product. All of the pictures may be copied, Earth's for 2016 only. Room needed, estimated from samples: Earth's land 260 GB (10 m a dot), Mars over 1,000 GB (5 m), Venus 15 GB (73 m), the Moon 4 GB (83 m), Mercury 1 GB (234 m).
+2. **No signs of agencies or companies** on models or in pictures: NASA, ESA, SpaceX and the like. NASA's need its approval: see step V in `plan.md`. There are none on today's models.
 3. **Another name for Gargantua,** and none of the film's name in "As in the film". The equations are free, the name belongs to the film *Interstellar*.
 4. **Copy protection** must not lock away files under Creative Commons. Leaving them open here, on GitHub, helps. Game shops add protection of their own, so ask about this point.
 5. **A lawyer** should read this list.

@@ -494,6 +494,7 @@ After step 4 comes a plan of its own for flying a ship, landing and walking.
 - NASA gives away its own 3D models ([NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources), generally free of copyright, NASA named as the source, no hint that NASA endorses the page). There are shapes for Voyager, Pioneer 10, Galileo, Ulysses, Cassini and Huygens, Rosetta, MESSENGER, Dawn, Juno, OSIRIS-REx, Parker Solar Probe, Webb, Hubble, the space station, Apollo's lunar module and Saturn V, and for many satellites (Terra, Aqua, Landsat 8, TDRS). Not found there: Mariner 2, New Horizons, Lucy, Psyche, Europa Clipper, Orion, BepiColombo, Solar Orbiter, JUICE, Hayabusa2 and Tiangong. Those stay our own work, refined.
 - Measured: Juno 30,000 triangles, Dawn 32,000, Webb 99,000, Galileo 13,000, all without roughness or bumps. Only the newest space station has full materials (2.7 million triangles, 220 pictures, 96 MB), so it has to be cut down a lot. Shapes come from NASA where they are better, materials from us.
 - Materials: base colour, metallic, roughness, clear coat, bumps and ambient occlusion for foil (crinkled gold, silver and black), solar cells under glass, white paint, bare metal, carbon fibre, engine bells. One small shared set for all craft, its values from NASA's table of spacecraft coatings. Foil turns from bumps into roughness with distance. The table of materials under "What other studios taught us" says what was chosen and why. Reflections of the planet beside them exist already.
+- NASA's logos: only after approval by its merchandise and brand team (nasa-merchandise-&-brand-team@mail.nasa.gov, no other address; [rules](https://www.nasa.gov/nasa-brand-center/merchandise-approvals/)). It wants a PDF of at most 10 MB with pictures of the marked models. There is no fee, its e-mail is the approval, and changed models go there again. Logos never appear in advertising, on websites or on invented ships. So the models are built without them first, and markings are a layer that can be switched off.
 - For the invented ships later: the same set, plus flakes under clear coat, and wear in layers. Nothing of V has to be done again for them.
 - A script in `build/` turns the files into one small format of our own. The present models stay for Low and for far away. First preview: the space station, Hubble, Webb, Voyager, Cassini and Juno. Then the rest, then rockets.
 
@@ -534,11 +535,12 @@ After step 4 comes a plan of its own for flying a ship, landing and walking.
 - **Northern and southern lights in the view from the ground.** Wanted.
 - **Measured shapes** for Ceres, Vesta, Eros, Bennu, Ryugu and comet 67P. Wanted. The archive that holds them refuses automatic downloads, so another source is needed.
 - **A slow fly-in at the first visit.** Liked, to be discussed.
+- **Eruptions from NOAA, only if the Smithsonian declines.** The owner asks the Smithsonian for written permission for commercial use. Until the answer its list stays. If it declines and the owner says so, NOAA's list takes its place; that is agreed already (29 December 2026). How: `eruptions()` in `build/earth/events.py` reads NOAA's `volcanoes` today for deaths only. Make it the list itself: 740 since 1550, without the 74 entries whose `eruption` is false. Keep the names, exact hours and hand-made entries from `curated_events.json`. NOAA lacks nine of size 5, to be looked up in open papers: Agua de Pau 1563, Melebingoy 1640, Sheveluch 1652, Shikotsu 1667 and 1739, Tangkoko 1680, Agung 1843, Ksudach 1907, Cerro Azul 1916. It has no end dates, so an eruption then stays marked for 3 days (`HOLD` in `js/nature.js`). Afterwards change About, `data-guide.md` and the numbers here.
 - **The final address for donations.** The Ko-fi link is a placeholder until the owner says otherwise.
 
 ### Offers that have not been answered
 
-None of these is a yes: NOAA's list of eruptions in place of the Smithsonian's; a copy of Three.js inside the project instead of loading it from jsDelivr; a lower card of facts on phones; the test programs in the repository.
+None of these is a yes: a copy of Three.js inside the project instead of loading it from jsDelivr; a lower card of facts on phones; the test programs in the repository.
 
 ## What other studios taught us
 
@@ -655,7 +657,7 @@ The owner may do that later. This is what carries over, what Unreal does by itse
 | Long lists are shown in full | The owner finds a button that only expands a list annoying |
 | Historic weather now, live and forecast weather later | Records can be saved with the page. Live data adds complexity and is to be discussed first |
 | Music by Kevin MacLeod | Free to use with a credit, and it fits |
-| Only sources that allow commercial use | The owner's wish of 29 December 2026. The dates of the Sun's cycles (SILSO) and the storm index Dst (Kyoto) did not allow it and were replaced that day |
+| Only sources that allow commercial use | The owner's wish of 29 December 2026. The dates of the Sun's cycles (SILSO) and the storm index Dst (Kyoto) did not allow it and were replaced that day. The Smithsonian's eruptions stay while permission is asked for |
 | Raised ground and heavy light only on High and Best | Phones stay smooth, and a good computer still gets a stunning picture |
 | The finest maps in their own folder | They don't fit in the preview, and the page can do without them |
 | GitHub Pages for the website | The owner wants one account for everything, and no Cloudflare or Netlify |
