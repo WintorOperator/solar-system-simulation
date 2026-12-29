@@ -9,8 +9,9 @@ import { fromCivilJD } from './time.js';
 const RAD = Math.PI / 180, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, at = u => fromCivilJD(u + 2451545);
 const HOLD = { 'comet impact': 320, 'impact scar': 200, 'impact flash': .2, quake: .25, hit: .25, 'Great White Spot': 75, 'storm growth': 200, 'bright storm': 60, 'dark spot': 760, 'bright cloud': 30, 'dust storm': 120, eruption: 45, geyser: 20, thunderstorm: 60, rain: 60 }, SLACK = [0, .5, 15.5, 183], MOST = 22;
 const SCAR = [0, 2000, 2500, 4200, 6500, 12000];                         // how wide a dark scar each class of hit left, km
-/** Io's volcanoes that were busy every time a spacecraft came by, with the height of the fountain in km (0: a glow only). */
-const VOLCANOES = [[-1.5, -153.9, 80, .9], [13, 51.2, 0, 1.4], [-18.7, 104.7, 300, .75], [59, -121, 0, .6], [-12, 116, 0, .5], [-28.2, -168, 90, .45], [27, 118, 120, .4], [18.6, -118, 70, .4], [-46, 56, 0, .4], [21.3, -128.4, 0, .5]];
+/** Io's best-known volcanoes: latitude, longitude, height of the fountain in km (0: a glow only), strength. In order: Prometheus, Loki, Pele, Tvashtar, Pillan, Marduk, Amirani, Maui, Masubi,
+ *  Zamama. Places: the IAU's list (data/names.json). Heights: Pele about 300 (Voyager), Prometheus 75, Masubi 100 (Galileo, 1999); the others stand at 80, because fountains of their kind stay below 100. */
+const VOLCANOES = [[-1.52, -153.94, 75, .9], [13.01, 51.21, 0, 1.4], [-18.71, 104.72, 300, .75], [62.76, -123.53, 0, .6], [-12.3, 116.71, 0, .5], [-29.64, 150.1, 80, .45], [25.02, -115.18, 80, .4], [19.69, -122.28, 80, .4], [-50.29, -57.3, 100, .4], [18.7, -172.29, 0, .5]];
 /** Enceladus's jets rise from four long cracks round its south pole. */
 const JETS = Array.from({ length: 14 }, (_, i) => { const crack = i % 4, along = (Math.floor(i / 4) - 1.5) * 9 + crack * 2.3, a = 43 * RAD, x = along * Math.cos(a) - (crack - 1.5) * 8 * Math.sin(a), y = along * Math.sin(a) + (crack - 1.5) * 8 * Math.cos(a); return [Math.hypot(x, y) - 90, Math.atan2(y, x) / RAD, 110 + 260 * ((i * 0.618) % 1), .5 + .5 * ((i * .37) % 1)]; });
 
