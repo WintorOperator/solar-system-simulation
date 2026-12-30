@@ -46,6 +46,7 @@ Download the files, start a small web server in the folder, for example with `py
 | `build/` | The scripts that made the data and the maps from their sources |
 | `plan.md` | How it all works, where every number comes from, what comes next, and how to build it again |
 | `data-guide.md` | How the data and map files are built inside, for anyone who wants to read them with another program |
+| `research-notes.md` | What other studios have published about skies, clouds, light, materials and ground: formulas, settings and timings, each with its source |
 | `CLAUDE.md` | Working rules for Claude, which helps to build it |
 
 ## Sources and thanks

@@ -168,6 +168,7 @@ Plain JavaScript modules, no build step, so the files in the folder are the page
 | `offline.js`, `offline.json` | Opening without internet: the service worker, and the list of all files |
 | `manifest.json`, `icon-192.png`, `icon-512.png` | What a phone needs to put the page among its apps |
 | `data-guide.md` | How every file in `data/`, `maps/`, `finest/` and `places/` is built inside, with a tested reader in Python and test values. For any other program that is to use them |
+| `research-notes.md` | Formulas, settings, sizes and timings from other studios, by subject, with the page of each and with values to check a new version against |
 | `CLAUDE.md`, `README.md`, `pictures/` | Rules for working on the project, and the introduction on GitHub with its pictures |
 | `build/` | Python and Node scripts that made `data/`, `maps/` and `finest/`. Not needed to run the page |
 
@@ -488,6 +489,7 @@ After step 4 comes a plan of its own for flying a ship, landing and walking.
 - The direction of the scattering is a sum of three Henyey–Greenstein lobes, for red, green and blue: weights `.0930 .0697 .0446`, `.8926 .9226 .9521`, `.0144 .0077 .0032`, with g `.9569 .9624 .9697`, `.5466 .5718 .6154`, `-.6358 -.6933 -.7623`.
 - They come from Mie's equations for the clear-day particles of Dubovik and others 2002 (AERONET, Goddard, optical depth 0.10 at 440 nm). Check them against the original table first. From orbit the picture stays the same.
 - GT7's tone mapping replaces the Natural look; Cinematic stays. The code is public under the MIT licence (`gt7_tone_mapping.cpp`, on the SIGGRAPH 2025 shading course page). For ordinary screens: 1 in our picture = 100 nits × 2.3, paper white 250 nits, alpha .25, mid point .538, linear section .444, toe 1.28, blend .6, fade from .98 to 1.16. Mars hardly changes, evenings gain most.
+- **What the preview ended up with** (`preview/sky-and-light/air.js`): a third of what haze scatters goes on nearly straight ahead and must not count as lost, or twilight is too dark. So `haze` became `[.02078, .02499, .03252]`, the weights `.1372 .1068 .0735`, `.8415 .8814 .9211`, `.0212 .0118 .0053`, and Natural takes 1 as 290 nits, the view from the ground as 230. Why, with values to check: `research-notes.md`, chapters 2 and 7.
 
 **1b, continued: the sunset seen from space.** Noticed by the owner on 28 December 2026: along the line between day and night the Earth has no warm band. It is a fault. NASA's photo ISS002-E-7377 shows clouds glowing apricot and pink there; ours fade from grey to black. The sunlight is right (`sunAt` at 8 km up with the Sun at the horizon: red .27, green .16, blue .03), but clouds are lit like flat sheets: `sunUp` in `js/shaders.js` (and the same term in the far view's cloud line) is .09 there, so blue light from the sky wins. Real clouds have sides that face a low Sun squarely.
 - Tried: `sunUp = max(height, 0.) + .7 * sqrt(1. - height * height) * smoothstep(-.075, -.02, height) * (1. - smoothstep(0., .55, height))`, never less than today. The band appears. Still too yellow and too narrow against the photo: tune colour and width, let it vary with the relief of the clouds, and check that noon and the whole-Earth view stay as they are.
@@ -550,7 +552,7 @@ None of these is a yes: a copy of Three.js inside the project instead of loading
 
 Read in December 2026, for looks, speed, building worlds and design. Official pages: [Polyphony Digital](https://www.polyphony.co.jp/publications/) (Gran Turismo 7, all talks as free downloads), [Asobo's terrain talk](https://www.asobostudio.com/news/asobo-gdc-2022) and the [developer documentation](https://docs.flightsimulator.com/msfs2024/) (Microsoft Flight Simulator), and Cloud Imperium's [monthly reports](https://robertsspaceindustries.com/en/comm-link?text=Monthly%20Report) (Star Citizen, which has published no papers or slides that could be found).
 
-Ranked by relevance and feasibility together. Feasibility is meant for this website; most of it is easier in Unreal.
+Ranked by relevance and feasibility together. Feasibility is meant for this website; most of it is easier in Unreal. **The formulas, settings and timings behind each line are in `research-notes.md`.**
 
 **Who decided.** On 29 December 2026 the owner agreed to the haze, the tone mapping, the sunset band, loading by connection speed, and better models and materials for spacecraft before anything else. About the rest they said: "For techniques I wasn't so sure of what techniques you use to produce the best graphical results is up to your discretion." So the choices without "the owner" below are Claude's. They settle **how** a step is built. **Whether and when** still needs a yes for each step.
 
@@ -580,7 +582,7 @@ Ranked by relevance and feasibility together. Feasibility is meant for this webs
 | 20 | Buildings from three simple rules | GT7: design variations for buildings, CEDEC 2019 | Medium | High | 10 | Yes, if step 10 brings buildings. That step is planned with the owner first |
 | 21 | Ridges kept when ground is simplified | GT7: procedural bootcamp, CEDEC 2022 | Medium | Medium | 7 | Yes, as a rule for 23: an error against the sky counts more |
 | 22 | Reflections from very few rays | GT7: Rendering Technologies, SIGGRAPH 2023; Star Citizen: report May 2023 | Low until there are ships | Medium | 8 | Later, with ships. Until then what is on the screen, then a picture of the sky |
-| 23 | Triangles that grow finer smoothly, worked out on the graphics card | [Concurrent Binary Trees for Large-Scale Game Components](https://arxiv.org/abs/2407.02215), Intel, High-Performance Graphics 2024, with [code](https://github.com/AnisB/large_cbt) | High | Medium, needs the new engine | 4, 7 | Yes. No jumps between levels, and made for whole planets |
+| 23 | Triangles that grow finer smoothly, worked out on the graphics card | [Concurrent Binary Trees for Large-Scale Game Components](https://arxiv.org/abs/2407.02215), Intel, High-Performance Graphics 2024, with [code](https://github.com/AnisB/large_cbt) to look at, not to copy (it names no licence) | High | Medium, needs the new engine | 4, 7 | Yes. No jumps between levels, and made for whole planets |
 
 **What the choices mean, where a line is not enough:**
 
