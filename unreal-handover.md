@@ -6,7 +6,7 @@ Nothing of this has been tried in Unreal yet. What is marked **(docs)** was read
 
 ## The first message
 
-Copy these files into the new project's folder `Docs/`: `unreal-handover.md`, `plan.md`, `data-guide.md`, `research-notes.md`, `CLAUDE.md`. Then paste:
+Copy these files into the new project's folder `Docs/`: `unreal-handover.md`, `plan.md`, `data-guide.md`, `research-notes.md`, `CLAUDE.md`, and from `tests/` the files `README.md`, `nasa.json` and `orbits.mjs`. Then paste:
 
 > Read Docs/unreal-handover.md completely, then the chapters "Rules", "Rules for sources", "How the owner works" and "What went wrong before" in Docs/CLAUDE.md. They hold here too. Don't build anything yet. Tell me in everyday words what you understood, what step 1 is and how we will both see that it is right, and ask me the first of the open decisions.
 
@@ -89,7 +89,7 @@ Each step ends with something to look at or a list of numbers, a short report, a
 
 **1. The numbers.** Clock, 31 worlds, spins, spacecraft, comets, in `SkyCore`. Nothing is drawn.
 - Read: `data-guide.md` from "Rules that hold in all files" to "Satellites round Earth"; `js/time.js`, `js/ephemeris.js`, `js/flights.js`.
-- Right when: every number under "Test values" in `data-guide.md` comes out the same, and the errors are no larger than in `plan.md`, "How accurate it is" (planets within 2 km between 1550 and 2650).
+- Right when: every number under "Test values" in `data-guide.md` comes out the same, and the errors are no larger than in `plan.md`, "How accurate it is" (planets within 2 km between 1550 and 2650). NASA's own numbers for that are in `tests/nasa.json`: places and turning of 31 worlds on 24 dates, and 88 eclipses. `tests/orbits.mjs` shows how they are compared, and with which limits; its 70 checks can be rewritten in C++ line by line.
 - Trap: `t` and `u` are about a minute apart. In that minute the Earth moves 2,000 km.
 
 **2. Space.** Points and circles for all worlds in Unreal, in their true places and sizes.

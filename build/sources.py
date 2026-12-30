@@ -58,7 +58,7 @@ for names, patterns in table:
 
 for f in every:                                                                                                                          # borrowed code keeps its notice, and no address is called that nobody has read the terms of
     if f in pages: code = re.sub(r'<a\s[^>]*>', '', read(f))
-    elif re.search(r'\.(js|mjs|css)$', f) and not f.startswith('build/'): code = read(f)
+    elif re.search(r'\.(js|mjs|css)$', f) and not f.startswith(('build/', 'tests/')): code = read(f)
     else: continue
     for host in sorted(set(re.findall(r'https?://([\w.-]+)', code))):
         if not has(host): wrong.append(f'{f}: calls {host}, which is not in "The exact sentences"')

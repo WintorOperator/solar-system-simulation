@@ -172,6 +172,7 @@ Plain JavaScript modules, no build step, so the files in the folder are the page
 | `unreal-handover.md` | The first file for a new project in Unreal Engine: decisions, build order with tests, numbers to set, what Unreal does by itself, where everything is |
 | `CLAUDE.md`, `README.md`, `pictures/` | Rules for working on the project, and the introduction on GitHub with its pictures |
 | `build/` | Python and Node scripts that made `data/`, `maps/` and `finest/`. Not needed to run the page |
+| `tests/` | Eleven programs that use the page like a visitor, compare it with NASA's numbers and with Google Maps, and measure its speed. `tests/README.md` explains them |
 
 ### Without internet
 
@@ -547,7 +548,14 @@ After step 4 comes a plan of its own for flying a ship, landing and walking.
 
 ### Offers that have not been answered
 
-None of these is a yes: a copy of Three.js inside the project instead of loading it from jsDelivr; a lower card of facts on phones; the test programs in the repository.
+None of these is a yes: a copy of Three.js inside the project instead of loading it from jsDelivr; a lower card of facts on phones.
+
+### Small faults that are known
+
+Found by the tests on 30 December 2026, not put right yet. The tests name them every time.
+
+- **The December solstice of 1582 is missing** from the list of events, one of 4,400 seasons. `yearSeasons` in `js/events.js` counts all of 1582 in the old calendar, but from 15 October that year the new one holds.
+- **A jerk right over a pole.** With the camera leaning over a pole, or a world tipped to its pole, a drag across the pole can turn the picture by 13 to 20° at once: about 13 times in a million random moves, never in slow drags from a standstill. It happens where the globe changes from rolling freely to turning about its axis (`#firm`, `#upright` and `#roll` in `js/view.js`). To be shown to the owner before the controls are changed.
 
 ## What other studios taught us
 
@@ -769,6 +777,8 @@ Suggested: the first column, and full sharpness only where people land. A hundre
 
 ### Testing
 
+- **The tests are in `tests/`** since 30 December 2026: eleven programs, put together from about 30 that had been written beside the project. `node tests/run.mjs --quick` takes 2 minutes, everything 20. They bring their own server and browser, always see the sky of the same moment, and ask no other website.
+- **Test the tests.** Seven copies of the page were broken on purpose, and each was caught. An old program had been testing an old copy of the camera for three days without anybody noticing, because it had the path of that copy written into it.
 - **Previews can break by themselves.** Two of them, `family-box` and `smooth-controls`, did not start any more after the new camera was merged on 28 December: they borrowed the real page's newer code, which expected a panel they do not have. Found a day later, by chance. Since then every preview carries its own code, and all of them are opened after a merge.
 - Controls can be tested at full speed without a graphics card: put `solar.picture.draw = () => {}` in the page first. Measure what a hand would feel: does it go on, at an even speed, only the way it is dragged, and does the ground stay under the pointer? Old faults only showed in long drags, at the poles, on worlds with rings and over mountains.
 - Speed without a graphics card: time the processor's work per picture during a zoom, and count how many looks at a map each picture asks of the graphics chip. Times of drawing in software only serve to compare before and after. Paint the ground white and count dots that aren't, to find gaps while moving.
@@ -776,13 +786,12 @@ Suggested: the first column, and full sharpness only where people land. A hundre
 - Look at pictures of every world, near and far, by day and by night, and on dates with famous events (28 August 2005 for Katrina, 24 October 2014 for sunspots, 2 August 2027 for a total eclipse).
 - Compare numbers with JPL's own after every change to the astronomy.
 - To measure another website's controls, use the real page: send wheel steps, drags and flicks of known size, and read the result from its address or from a film of the screen. Google Maps shows a flat map instead of its globe when it finds no graphics card.
-- The tests used so far (some 30 small programs for controls, panels, links, places, comets, swaps, tilt, zoom and speed) were written beside the project and are not in the repository. They have to be written again if the working folder is lost.
 - For use without internet: visit once, stop the server, open again. Then keep everything and stop the server halfway, change a file and its line in the list, and switch it off again.
 - A computer without a graphics card can still draw the page, slowly, with Chromium's options `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`. Speed can only be judged on real phones and computers, and the sounds only by ear.
 
 ## What needs a yes first
 
-**Approved so far:** `CLAUDE.md`, `README.md`, the public repository and GitHub Pages (24 December 2026). Photos from EOX, heights from Amazon's open data, photos of Mars from Esri, of the Moon and Mercury from NASA, and the radar map of Venus from the US Geological Survey (25 December 2026). The order of the steps under "What comes next", as a plan only (28 December 2026). `data-guide.md` (29 December 2026). What the owner said about sky, ground, spacecraft and streaming on 29 December 2026 was for the plan as well, not a yes to building. On the same day they left the choice of techniques to Claude: which method a step uses need not be asked any more, whether to build it does.
+**Approved so far:** `CLAUDE.md`, `README.md`, the public repository and GitHub Pages (24 December 2026). Photos from EOX, heights from Amazon's open data, photos of Mars from Esri, of the Moon and Mercury from NASA, and the radar map of Venus from the US Geological Survey (25 December 2026). The order of the steps under "What comes next", as a plan only (28 December 2026). `data-guide.md` (29 December 2026). The tests in the repository (30 December 2026). What the owner said about sky, ground, spacecraft and streaming on 29 December 2026 was for the plan as well, not a yes to building. On the same day they left the choice of techniques to Claude: which method a step uses need not be asked any more, whether to build it does.
 
 **Still to be asked, each on its own:** building any of the steps, merging a preview, taking a preview down, live weather and other live data, forecasts and future projections, any other outside service or account, materials from outside (such as Poly Haven or ambientCG), and removing anything that can't be brought back.
 

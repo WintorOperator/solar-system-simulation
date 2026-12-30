@@ -12,6 +12,7 @@ This file is read at the start of every session, so it holds only what is needed
 | What to build next, with methods and numbers | `plan.md`: "What comes next", "What other studios taught us" |
 | Formulas, settings, sizes and timings published by the makers of Gran Turismo 7, Flight Simulator, Star Citizen and others, with check values | `research-notes.md` (21 chapters by subject: open only the one you need) |
 | Why something is the way it is, and what went wrong before | `plan.md`: "Decisions and why", "Lessons from the first build" |
+| How to test a change, and what each test checks | `tests/README.md` |
 | How to move it to Unreal Engine | `unreal-handover.md` first, then `plan.md`: "If it is rebuilt in Unreal Engine 5" |
 | Which file comes from where, what each source allows (also in something that is sold), the wording of the credits | `data-guide.md`: "Which file comes from where" and the three chapters after it |
 | What visitors are told | `README.md`, and About in `index.html` |
@@ -93,13 +94,14 @@ Three.js 0.187.0 and satellite.js 6.0.2 come from jsDelivr through the import ma
 
 Run `python -m http.server 8000` in this folder and open `http://localhost:8000`. Opening `index.html` as a file does not work.
 
-- Use it like a visitor at 360, 412 and 1280 pixels wide: tap, drag, pinch, wheel, keys, dates, events, links, and every graphics setting. "Testing" in `plan.md` says how to draw it without a graphics card, and how to measure controls and speed.
+- **Run the tests:** `node tests/run.mjs --quick` after a small change (2 minutes), `node tests/run.mjs` before a merge (20 minutes). A check that fails is a fault in the page or an old expectation: find out which before changing either.
+- They don't see whether it looks right. Use it like a visitor at 360, 412 and 1280 pixels wide: tap, drag, pinch, wheel, keys, dates, events, links, and every graphics setting. "Testing" in `plan.md` says how to draw it without a graphics card, and how to measure controls and speed.
 - `node --check` finds no mistakes in these files under their own names. Check a copy whose name ends in `.mjs`.
 
 ## After every change
 
 1. Run `python build/offline/list.py`. It checks the sources, then writes `offline.json`. Without it, visitors keep the old version for use without internet. If the credits under About have changed, run `python build/sources.py --credits` before it: that copies them into every preview.
-2. Look at what changed, on a phone-sized and a desktop-sized window.
+2. Run the tests (see "Try it"), and look at what changed, on a phone-sized and a desktop-sized window. New behaviour gets a check of its own in `tests/`.
 3. Update `plan.md`, `data-guide.md` if a data file is laid out differently, and `README.md` if visitors would notice the difference. A new lesson goes under "Lessons"; it comes here only if every session needs it.
 4. Small fixes: commit to `main` and push. The website follows a few minutes later. New features and major changes: see below.
 
@@ -108,8 +110,8 @@ Run `python -m http.server 8000` in this folder and open `http://localhost:8000`
 1. Get a yes to build it, then work on a branch named after it, and push that branch.
 2. Put a preview online at `/preview/name-of-the-branch/`: on `main`, run `python build/preview.py name-of-the-branch`, then `python build/sources.py --credits`. An entry that only the preview needs is marked `<li data-own>` there. The preview is a folder in `main` with its own copy of the code. It borrows maps, records and music. It can show changes to `index.html`, `style.css` and `js/` (not `js/far-worker.js`). New maps or records need more than that.
 3. Check that the real page's own files have not changed, test both, wait until every file is really online, and send the owner the link.
-   **A performance analysis is part of every major update.** Compare the branch with `main`: the processor's time per picture (typical and slowest) and the work for the graphics card, in the views the update touches, while zooming onto Earth, the Moon and Mars, and in the whole solar system, on High and on Best. Look at the time to start and the size of downloads too. Say what got slower or faster, and what could be made faster.
-4. After their yes, merge the branch into `main`, then open every preview that stays up: each has to start without an error. After a no, leave `main` as it is. Then tell them the branch can go.
+   **A performance analysis is part of every major update.** Compare the branch with `main`: the processor's time per picture (typical and slowest) and the work for the graphics card, in the views the update touches, while zooming onto Earth, the Moon and Mars, and in the whole solar system, on High and on Best: `node tests/speed.mjs --against main` does most of it. Look at the time to start and the size of downloads too. Say what got slower or faster, and what could be made faster.
+4. After their yes, merge the branch into `main`, then run `node tests/previews.mjs`: every preview that stays up has to start without an error. After a no, leave `main` as it is. Then tell them the branch can go.
 5. **The preview stays up until the owner says to take it down.** A yes to merging is not a yes to that.
 
 ## What worked, so keep doing it
@@ -117,7 +119,7 @@ Run `python -m http.server 8000` in this folder and open `http://localhost:8000`
 - **Numbers first.** Orbits, spins and eclipses were checked against NASA's own before anything was drawn. Later pictures never had to be corrected for being in the wrong place.
 - **Known methods from published work:** Hillaire's air, the equations of *Interstellar*'s black hole, Google Maps' controls. Look for the paper or the official talk before inventing something.
 - **A trial on a copy, with before and after,** before promising that an idea helps.
-- **Small programs that behave like a visitor** (drag, pinch, flick, type) find faults that reading the code does not. Run them again after every change to the controls.
+- **Small programs that behave like a visitor** (drag, pinch, flick, type) find faults that reading the code does not. They are in `tests/`. A test is worth something only if it notices a page that was broken on purpose.
 - **Real records with their gaps shown.** "Estimate", "planned" and "drawn" on the page have never been held against it; made-up clouds were.
 
 ## What went wrong before
