@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent; BRANCH = sys.argv[1]
 if not re.fullmatch(r"[\w-]+", BRANCH): sys.exit("The name of the branch may only have letters, digits, - and _")
 HERE = f"preview/{BRANCH}"; OUT = ROOT / HERE
 git = lambda *a: subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True, check=True).stdout.decode()
-base = git("merge-base", "HEAD", BRANCH).strip(); changed = [f for f in git("diff", "--name-only", base, BRANCH).split("\n") if f and not f.startswith(("build/", "preview/")) and not f.endswith(".md") and f != "offline.json"]
+base = git("merge-base", "HEAD", BRANCH).strip(); changed = [f for f in git("diff", "--name-only", base, BRANCH).split("\n") if f and not f.startswith(("build/", "preview/", "tests/")) and not f.endswith(".md") and f != "offline.json"]
 odd = [f for f in changed if f not in ("index.html", "style.css") and not re.fullmatch(r"js/[\w-]+\.js", f) or f == "js/far-worker.js"]
 if odd: sys.exit(f"This cannot show changes to {', '.join(odd)}")
 show = lambda f: git("show", f"{BRANCH}:{f}"); shutil.rmtree(OUT, ignore_errors=True); OUT.mkdir(parents=True); modules = [f for f in git("ls-tree", "--name-only", BRANCH, "js/").split() if f != "js/far-worker.js"]

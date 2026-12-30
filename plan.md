@@ -554,7 +554,7 @@ None of these is a yes: a copy of Three.js inside the project instead of loading
 
 Found by the tests on 30 December 2026, not put right yet. The tests name them every time.
 
-- **A jerk right over a pole.** With the camera leaning over a pole, or a world tipped to its pole, a drag across the pole can turn the picture by 13 to 20° at once: about 13 times in a million random moves, never in slow drags from a standstill. It happens where the globe changes from rolling freely to turning about its axis (`#firm`, `#upright` and `#roll` in `js/view.js`). To be shown to the owner before the controls are changed.
+- **A jerk right over a pole.** A drag across a pole could turn the picture by 13 to 26° at once: 13 to 30 times in a million random moves, also in slow drags when the picture was still straightening itself. Two causes in `js/view.js`: `#carry` pulled the held spot back under the finger, and `straighten` corrected angles that the hand had just made, both without a limit. Repaired on the branch `pole-jerk`, none left in ten million random moves; online at `/preview/pole-jerk/`, waits for a yes to the merge.
 
 ## What other studios taught us
 
