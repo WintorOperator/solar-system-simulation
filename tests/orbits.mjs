@@ -1,6 +1,6 @@
 // Are the worlds where NASA says they are? Asks the page's own code, without a browser, and compares it with numbers from NASA (tests/nasa.json).
 // All parts:  node tests/orbits.mjs        One of them:  node tests/orbits.mjs flybys        What there is:  node tests/orbits.mjs --list
-import { known, modules, option, readJSON, say, tell, test } from './base.mjs';
+import { modules, option, readJSON, say, tell, test } from './base.mjs';
 
 const NASA = readJSON('tests/nasa.json');
 const FIRST = -164350; // days since noon on 1 January 2000: the page covers 1550 to 2650
@@ -175,11 +175,7 @@ export default await test(import.meta.url, {
         Math.abs(phases - days / 14.765294) < 2 && gap[0] > 13.8 && gap[1] < 15.8,
         `${phases} in 1,096 years, ${gap[0].toFixed(1)} to ${gap[1].toFixed(1)} days apart`,
       );
-      known(
-        'four seasons a year',
-        seasons === 4 * 1096,
-        `${seasons} in 1,096 years; the December solstice of 1582 is missing, because the page counts all of that year in the old calendar`,
-      );
+      say('four seasons a year', seasons === 4 * 1096, `${seasons} in 1,096 years`); // December 1582 was missing until 30 December 2026: the calendar changed in October that year
       const c = time.calendar(time.julianDate(1582, 10, 4) + 1);
       say('4 October 1582 is followed by 15 October', c.year === 1582 && c.month === 10 && c.day === 15, `${c.day} ${time.MONTHS[c.month - 1]} ${c.year}`);
       const ahead = time.fromCivilJD(time.julianDate(2020, 1, 1)) - (time.julianDate(2020, 1, 1) - time.J2000);

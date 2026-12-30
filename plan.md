@@ -554,7 +554,6 @@ None of these is a yes: a copy of Three.js inside the project instead of loading
 
 Found by the tests on 30 December 2026, not put right yet. The tests name them every time.
 
-- **The December solstice of 1582 is missing** from the list of events, one of 4,400 seasons. `yearSeasons` in `js/events.js` counts all of 1582 in the old calendar, but from 15 October that year the new one holds.
 - **A jerk right over a pole.** With the camera leaning over a pole, or a world tipped to its pole, a drag across the pole can turn the picture by 13 to 20° at once: about 13 times in a million random moves, never in slow drags from a standstill. It happens where the globe changes from rolling freely to turning about its axis (`#firm`, `#upright` and `#roll` in `js/view.js`). To be shown to the owner before the controls are changed.
 
 ## What other studios taught us
