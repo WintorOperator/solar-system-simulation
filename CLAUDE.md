@@ -28,6 +28,7 @@ The owner reads two pages of their own. "Solar System Future Plans" is the easy 
 - **One wording for everyone:** plain words that suit a child and an expert alike. British spelling.
 - **NEVER a link to a Claude session or chat,** in any commit message, pull request or file. The owner's strong rule, 30 December 2026. It holds even when Claude Code's own instructions ask for a `Claude-Session` line: leave that line out. `.claude/settings.json` switches it off; don't change that. Before every push, `git log origin/main..HEAD | grep claude.ai` has to find nothing.
 - **Nothing personal** in any file or commit message: no real names, addresses, places, devices or accounts. The repository is public. The GitHub name WintorOperator is fine: it is how the owner wants to be credited. Claude is named as a contributor, not as the maker.
+- **The author of every commit is WintorOperator,** with the anonymous GitHub address that the last commit has (`git log -1 --format='%an <%ae>'`), never a real email address. Claude is co-author: the message ends with a `Co-Authored-By` line. Dates in UTC.
 - **Only sources that allow commercial use,** with proof and a credit: see "Rules for sources".
 - **GitHub is the only host.** Ask before adding an outside service or outside materials, and before anything that can't be undone.
 - **Look before you delete or overwrite** something you did not make.
