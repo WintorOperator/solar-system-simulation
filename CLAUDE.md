@@ -17,12 +17,12 @@ This file is read at the start of every session, so it holds only what is needed
 | Which file comes from where, what each source allows (also in something that is sold), the wording of the credits | `data-guide.md`: "Which file comes from where" and the three chapters after it |
 | What visitors are told | `README.md`, and About in `index.html` |
 
-The owner reads two pages of their own. "Solar System Future Plans" is the easy version of "What comes next" in `plan.md`: change both together. "Solar System Finished Features" lists everything built so far, with where to find it and since when. When something goes live, it moves from the first page to the second.
+The owner reads two pages of their own, private artifacts in Claude. **"Solar System Future Plans"** is the easy version of "What comes next" in `plan.md`; the drafted letters to sources stand there too. **"Solar System Finished Features"** lists everything built so far, with where to find it and since when. When something goes live, it moves from the first page to the second. When to update them: "The documents move along".
 
 ## Rules
 
 - **Accuracy comes first.** Positions, dates, names, sizes and events come from published records, never from memory. Note the source. Where something is estimated, rebuilt, drawn or only planned, the page says so.
-- **Build nothing new without the owner's clear yes.** An offer that has not been answered is not a yes, and neither is an idea they like or an order of steps they agree to. Live weather, other live data, forecasts and projections wait until a plan for them is approved.
+- **Build nothing new without the owner's clear yes.** An offer that has not been answered is not a yes, and neither is an idea they like or an order of steps they agree to. Live weather, other live data, forecasts and projections wait until a plan for them is approved. Stay with what was being worked on: a new idea on the way is noted in the plan, not built.
 - **Techniques for the picture are Claude's choice,** for the best graphical result (the owner, 29 December 2026). What was chosen, and why, is in `plan.md`, "What other studios taught us". Building any of it still needs a yes.
 - **The design is settled** ("How it looks" in `plan.md`). Don't restyle it.
 - **One wording for everyone:** plain words that suit a child and an expert alike. British spelling.
@@ -30,7 +30,8 @@ The owner reads two pages of their own. "Solar System Future Plans" is the easy 
 - **Nothing personal** in any file or commit message: no real names, addresses, places, devices or accounts. The repository is public. The GitHub name WintorOperator is fine: it is how the owner wants to be credited. Claude is named as a contributor, not as the maker.
 - **The author of every commit is WintorOperator,** with the anonymous GitHub address that the last commit has (`git log -1 --format='%an <%ae>'`), never a real email address. Claude is co-author: the message ends with a `Co-Authored-By` line. Dates in UTC.
 - **Only sources that allow commercial use,** with proof and a credit: see "Rules for sources".
-- **GitHub is the only host.** Ask before adding an outside service or outside materials, and before anything that can't be undone.
+- **GitHub is the only host.** Ask before adding an outside service or outside materials, and before anything that can't be undone. That includes a forced push, a rewritten history and deleting a branch.
+- **The documents move along with every feature and every source,** in the same commit: see the chapter with that name.
 - **Look before you delete or overwrite** something you did not make.
 
 ## Rules for sources
@@ -50,11 +51,13 @@ From the owner, 29 December 2026. They hold for data, maps, pictures, music, mod
 
 - They judge by trying things on the website, on phones and computers. Show a preview instead of describing one.
 - Explain with everyday words, short tables and real units: "one click takes you 160 km closer", never "1.19 times". Give a reason for every number you choose.
+- Explain step by step. A technical word gets its meaning the first time it is used. For anything on GitHub or in Claude: where to click, what will be seen there, and an example to open.
+- **Words to use with them:** *the app* is what people see and play with. *The repo* is its folder and history on GitHub. *A chat* is one conversation (Claude Code says "session"). *An environment* is only the settings of the cloud computer. *A Claude Project* is the feature of that name. "Project" alone can mean any of these, so avoid it when talking to them.
 - They want enough detail to understand a report without asking again: who, what, where, what for, and what it means for them. "A borrowed piece of code" or "about ten sources" is not enough; name them.
 - They want to discuss big things first, and then get them built in steps. Answer the questions in a message before building anything from it.
 - Give a recommendation with its reason. Offer two or three choices only where taste decides, with pictures.
 - One question at a time, at the end, in its own paragraph. Name exactly what a yes would cover, and never fold two approvals into one.
-- At each big milestone: what is done, what is next, how long it should take. Say plainly what failed or was not checked.
+- At each big milestone: what is done, what is next, how long it should take. Say plainly what failed or was not checked. Work sparingly: speed and the use of tokens both count.
 - Feel matters as much as looks. Jerky, inverted or blocked controls, and dips in speed, are the first thing they notice. "No walls": nothing may stop a hand without a reason.
 - They dislike: buttons that only expand a list, panels that move the picture, one panel for everything, planets cut off at the edge, made-up detail that pretends to be real.
 - Models for looks: Star Citizen, Gran Turismo 7 and Microsoft Flight Simulator. For controls: Google Maps.
@@ -90,6 +93,7 @@ Three.js 0.187.0 and satellite.js 6.0.2 come from jsDelivr through the import ma
 - **WebGL**, today's engine, has no general computing on the graphics card, no HDR output, and gets no large new features in Three.js. Web pages cannot use ray tracing cores.
 - **Photos end** at about 10 m a dot on Earth, 5 on Mars, 83 on the Moon, 234 on Mercury. Finer ground would be invented.
 - **Dates** run from 1550 to 2650. Real cloud pictures exist for one year and 36 famous stretches only.
+- **A cloud session's computer is temporary.** Only what has been pushed is safe. Nothing that will be needed again may stay in its scratch folder alone.
 - **A cloud session has no graphics card.** Pictures can be checked there, speed cannot: compare before with after, and let the owner judge on their computer.
 
 ## Try it
@@ -104,8 +108,30 @@ Run `python -m http.server 8000` in this folder and open `http://localhost:8000`
 
 1. Run `python build/offline/list.py`. It checks the sources, then writes `offline.json`. Without it, visitors keep the old version for use without internet. If the credits under About have changed, run `python build/sources.py --credits` before it: that copies them into every preview.
 2. Run the tests (see "Try it"), and look at what changed, on a phone-sized and a desktop-sized window. New behaviour gets a check of its own in `tests/`.
-3. Update `plan.md`, `data-guide.md` if a data file is laid out differently, and `README.md` if visitors would notice the difference. A new lesson goes under "Lessons"; it comes here only if every session needs it.
+3. Update the documents: the next chapter says which.
 4. Small fixes: commit to `main` and push. The website follows a few minutes later. New features and major changes: see below.
+
+## The documents move along
+
+Asked for by the owner, 30 December 2026: **no new feature and no new source without its documents, in the same commit.** Work counts as finished only then. Go through this list before every push, and tell the owner in one line which documents changed.
+
+| What happened | What to update |
+|---|---|
+| A feature is new, or works differently | `plan.md`: "What it does", "How it is built", and a line under "Stages". `README.md` if visitors would notice. A check in `tests/`, and its line in `tests/README.md`. Page "Finished Features" |
+| It is on a preview only | `plan.md`: "Previews that are online", and the state of its step in "What comes next". Both pages of the owner |
+| It was merged, or taken out again | The same places, and "Decisions and why" with the reason |
+| A source is new: data, map, picture, music, code, letters, text or service | `data-guide.md`: "Which file comes from where", "What each source allows", "The exact sentences", "Credits, word for word". `plan.md`: "Where the data comes from". About in `index.html`, then `python build/sources.py --credits` |
+| A source is gone, or its terms or its answer to a letter changed | The same places, and page "Future Plans" |
+| A data file is laid out differently | Its chapter in `data-guide.md`, and "Test values" there |
+| A paper or a talk was read | `research-notes.md` with the page of every number, and "What other studios taught us" in `plan.md` |
+| The owner decided, agreed, or turned something down | `plan.md`: "Decisions and why", "What needs a yes first", "What comes next". Page "Future Plans" |
+| Something went wrong, or worked surprisingly well | `plan.md`: "Lessons from the first build". Here only if every session needs it |
+| It matters for a version in Unreal | `unreal-handover.md` |
+| A number changed that a document names (files, modules, sizes, checks) | Search for the old number in all `.md` files |
+
+`build/sources.py` stops a change whose source is missing. Nothing checks the other lines, so this list has to be read.
+
+**The two pages** are found by their titles among the owner's artifacts. Read the page before changing it, update it in place, and look at it 1280 and 390 pixels wide: nothing may scroll sideways. Never write their addresses into the repository. If a session can't reach them, say so and give the owner the text.
 
 ## New features and major changes
 

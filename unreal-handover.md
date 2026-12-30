@@ -6,9 +6,9 @@ Nothing of this has been tried in Unreal yet. What is marked **(docs)** was read
 
 ## The first message
 
-Copy these files into the new project's folder `Docs/`: `unreal-handover.md`, `plan.md`, `data-guide.md`, `research-notes.md`, `CLAUDE.md`, and from `tests/` the files `README.md`, `nasa.json` and `orbits.mjs`. Then paste:
+Copy these files into the new project's folder `Docs/`: `unreal-handover.md`, `plan.md`, `data-guide.md`, `research-notes.md`, `CLAUDE.md`, and from `tests/` the files `README.md`, `nasa.json` and `orbits.mjs`. Copy `.claude/settings.json` to the same place in the new project: it keeps links to chats out of the commits. Start the chat in the new project's own folder (in the cloud: with only its repository chosen), or that file is not read. Then paste:
 
-> Read Docs/unreal-handover.md completely, then the chapters "Rules", "Rules for sources", "How the owner works" and "What went wrong before" in Docs/CLAUDE.md. They hold here too. Don't build anything yet. Tell me in everyday words what you understood, what step 1 is and how we will both see that it is right, and ask me the first of the open decisions.
+> Read Docs/unreal-handover.md completely, then the chapters "Rules", "Rules for sources", "How the owner works", "The documents move along" and "What went wrong before" in Docs/CLAUDE.md. They hold here too. Don't build anything yet. Tell me in everyday words what you understood, what step 1 is and how we will both see that it is right, and ask me the first of the open decisions.
 
 ## What it is to become
 
@@ -216,7 +216,7 @@ For the final version go back to the original maps. The files here are squeezed 
 
 ## Rules for the new project
 
-Copy "Rules", "Rules for sources", "How the owner works" and "What went wrong before" from `CLAUDE.md` word for word into its own. Replace "Technical map", "Limits", "Try it" and "After every change" with this, and let it grow:
+Copy "Rules", "Rules for sources", "How the owner works", "The documents move along" (with the names of the new project's own files) and "What went wrong before" from `CLAUDE.md` word for word into its own. Replace "Technical map", "Limits", "Try it" and "After every change" with this, and let it grow:
 
 - Everything that calculates lives in `SkyCore`, has a test, and knows nothing of Unreal. Run all tests after every change.
 - Kilometres and days inside, centimetres only behind the one function that converts.

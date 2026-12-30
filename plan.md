@@ -2,13 +2,15 @@
 
 This file holds everything needed to build the project again from nothing: what was asked for, what was decided, where every number comes from, how each part works, and what went wrong on the way. It can be given to Claude as it is.
 
-State of the project on 29 December 2026: the solar system, its events, missions, sharp close-ups, the view from the ground, controls that feel like Google Maps and a new camera are finished and live, and the page opens without internet. The website is at https://wintoroperator.github.io/solar-system-simulation/. What comes next is under "What comes next", what the makers of three games taught us under "What other studios taught us", and how to move all this to another engine under "If it is rebuilt in Unreal Engine 5".
+State of the project on 30 December 2026: the solar system, its events, missions, sharp close-ups, the view from the ground, controls that feel like Google Maps and a new camera are finished and live, the page opens without internet, every source is traced and credited, and eleven programs test it all. The website is at https://wintoroperator.github.io/solar-system-simulation/. What comes next is under "What comes next", what the makers of three games taught us under "What other studios taught us", and how to move all this to another engine under "If it is rebuilt in Unreal Engine 5".
 
 ## How to use this file
 
 1. Start a new session with Claude in an empty folder or repository, and attach this file.
 2. Say: "Build this project by following plan.md. Do one stage at a time. After each stage show me a page I can open, and a short list of what is done and what is next, with an estimate of when it will be ready."
 3. Claude needs internet access to the addresses under "Where the data comes from", Python 3, Node, ffmpeg, a browser that can draw WebGL for tests, and about 40 GB of free disk for downloads. The downloads are never saved in the repository.
+
+**To go on with this project** instead of building it anew: start a chat with only this repository chosen. Claude Code then reads `CLAUDE.md` and `.claude/settings.json` by itself; added later, the settings are not read. Whatever a new chat has to know stands in the documents here, because it does not see older chats.
 
 If only the page needs changing, skip the downloads. `data/`, `maps/` and `finest/` already hold the finished results, and `build/` holds the scripts that made them. What is inside each file, number by number, is in `data-guide.md`.
 
@@ -161,16 +163,18 @@ Plain JavaScript modules, no build step, so the files in the folder are the page
 | `index.html`, `style.css` | The page, the About text and the design |
 | `js/` | 42 modules: `time` `ephemeris` `events` `timeline` (when and where), `stage` `worlds` `globe` `land` `far` `far-worker` `banks` `air` `ground` `shaders` `render` `graphics` (drawing), `view` `feel` `brake` `horizon` `labels` `panels` `link` `main` (handling), `weather` `storms` `nature` `aurora` `satellites` (Earth), `sunlife` `elsewhere` (Sun and other worlds), `flights` `missions` `models` `edges` `visitors` (spacecraft, comets and the far edge), `keep` (use without internet), `swaps` `hole` `portraits` (stand-ins), `sound` `speech` |
 | `data/` | Orbits, spins, names, stars, spacecraft paths, events and records, 15 MB |
-| `maps/` | Pictures of the worlds and the cloud films, 231 MB |
-| `places/` | Close-ups of twelve famous places, for High and Best. `places/index.json` lists them |
-| `finest/` | The biggest maps, 420 MB. Medium and High use them too. The page works without them |
+| `maps/` | Pictures of the worlds and the cloud films, 242 MB |
+| `places/` | Close-ups of twelve famous places, for High and Best, 38 MB. `places/index.json` lists them |
+| `finest/` | The biggest maps, 463 MB. Medium and High use them too. The page works without them |
 | `audio/` | Three pieces of music and their credits, 11 MB |
 | `offline.js`, `offline.json` | Opening without internet: the service worker, and the list of all files |
 | `manifest.json`, `icon-192.png`, `icon-512.png` | What a phone needs to put the page among its apps |
 | `data-guide.md` | How every file in `data/`, `maps/`, `finest/` and `places/` is built inside, with a tested reader in Python and test values. For any other program that is to use them |
 | `research-notes.md` | Formulas, settings, sizes and timings from other studios, by subject, with the page of each and with values to check a new version against |
 | `unreal-handover.md` | The first file for a new project in Unreal Engine: decisions, build order with tests, numbers to set, what Unreal does by itself, where everything is |
-| `CLAUDE.md`, `README.md`, `pictures/` | Rules for working on the project, and the introduction on GitHub with its pictures |
+| `CLAUDE.md`, `README.md`, `pictures/` | Rules for working on the project, among them which document is updated when, and the introduction on GitHub with its pictures |
+| `.claude/settings.json` | Tells Claude Code not to put links to chats into commits |
+| `preview/` | Previews of features, each with its own copy of the code: see "Previews that are online" |
 | `build/` | Python and Node scripts that made `data/`, `maps/` and `finest/`. Not needed to run the page |
 | `tests/` | Eleven programs that use the page like a visitor, compare it with NASA's numbers and with Google Maps, and measure its speed. `tests/README.md` explains them |
 
@@ -179,7 +183,7 @@ Plain JavaScript modules, no build step, so the files in the folder are the page
 The page keeps its own files on the device, so that it opens without a connection. This works on its own address, or on `localhost`. Inside another page's frame it switches itself off, and the switch and the paragraph about it disappear.
 
 - After the first visit, 26 MB are kept: the code, all records and the smallest map of every world. From then on every map that was seen is kept too.
-- The switch "Keep everything on this device" under Settings fetches the rest: 267 MB, or 457 MB on Best, with a running count. It carries on after a break and stops when the device is full. Switching it off frees the room.
+- The switch "Keep everything on this device" under Settings fetches the rest: 768 MB in all, or 305 MB on Low, which leaves out the finest maps, with a running count. It carries on after a break and stops when the device is full. Switching it off frees the room.
 - `offline.json` lists every file with its size and a fingerprint of what is in it. **Run `python build/offline/list.py` after every change to the page**, or visitors keep the old version for use without internet. It runs `build/sources.py` first: if a file has no source, or a source no proof, nothing is written.
 - Files are kept under name and fingerprint, and checked against it when they arrive. A new version is fetched completely before the page switches to it, so old and new never mix.
 - `offline.js` hands the files out. Code and records come from the internet when there is one, so a new version shows at once. Maps, films and music come from the device when they are there. Music is asked for in parts, and has to be answered in parts.
@@ -248,7 +252,7 @@ Civil clocks follow Earth's uneven spin. The gap (delta T) comes from Stephenson
 
 ### The camera
 
-- Closest approach depends on how sharp the maps are, about 100 km above the Moon on Best. It goes by the maps a world will get, not by what has loaded: links to close-ups once opened too far away because of that.
+- Closest approach depends on how sharp the maps are. On High and Best it is 3 km above the Earth, 4 above Mars, 27 above the Moon and 76 above Mercury, away from the famous places; on Low 890, 480, 240 and 610. It goes by the maps a world will get, not by what has loaded: links to close-ups once opened too far away because of that.
 - It moves round the spot it looks at up to 80 degrees close to the ground, less from farther out, and not at all from beyond about 12 radii. Whatever is leant beyond that turns the camera itself (`pitch` in `js/view.js`), up to straight up.
 - One wheel click takes away 16% of the distance (a factor of 1.19), + and − half of it. The measures are in `js/feel.js`. Pinches are followed directly.
 - Zooming in: a world within 28 px of the pointer, or 34 px of the middle of two fingers, takes over. Zooming out: a planet gives way to the Sun at 1.3 times its distance from the Sun, a moon to its planet at 2.6 times the size of its orbit.
@@ -429,7 +433,7 @@ Checked against NASA's own software (SPICE) on 24 dates from 1550 to 2650, again
 
 ## Where it lives, and the limits there
 
-- **Repository:** everything, including `build/` and `finest/`. GitHub allows 100 MB per file, and a GitHub Pages website may be up to 1 GB. The project is about 770 MB. Keep it under 1 GB in total, and save big files only once, when they are final, because every version stays in the history.
+- **Repository:** everything, including `build/` and `finest/`. GitHub allows 100 MB per file, and a GitHub Pages website may be up to 1 GB. The project is about 770 MB. Keep it under 1 GB in total, and save big files only once, when they are final, because every version stays in the history. The repository was set up anew on 30 December 2026 with its whole history and the original dates; commits have had new numbers since then, so numbers noted elsewhere before that day lead nowhere. Address of the website and name of the repository stayed the same.
 - **GitHub Pages** serves a project from a folder below the address, so every path in the page is relative.
 
 ## Stages
@@ -458,6 +462,10 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 18. **Fast close-ups.** Zooming onto Earth, the Moon, Mars and the others no longer stutters: see "Keeping it fast". A switch shows FPS. On the way down to the Alps on High the processor needed 82 ms for a typical picture and up to 217 before, and 5 and up to 27 after. Drawing Earth from 1,500 km takes a sixth of the work on High, and a fortieth on Best.
 19. **The new camera.** Done. Whole worlds, larger, with light from the side; a film look beside the natural one; black space; softer flights. The camera turns two to four times more gently between worlds than before.
 20. **The feel of Google Maps.** Done. Zooming, turning, gliding and tilting measured on the real thing, with sliders for their strength; Graphics and Settings in panels of their own; a sign for being offline.
+21. **Tidier panels.** Done, 26 and 27 December 2026. See-through panels, a list of events with a drop-down and dates, sharing in the bar at the bottom, a box for the moons, swaps on the card of facts.
+22. **Sources.** Done, 29 December 2026. Every file traced to its source, each with the sentence that allows its use and a credit, checked by `build/sources.py`. Eight are still open: see the letters under "After the steps, or in between".
+23. **Papers for the next project.** Done, 28 to 30 December 2026. `data-guide.md`, `research-notes.md`, `unreal-handover.md`, and the two pages for the owner.
+24. **Tests in the repository.** Done, 30 December 2026. They found two faults, both put right the same day: the December solstice of 1582 was missing (`js/events.js`), and drags over a pole could jerk (`js/view.js`).
 
 ## What comes next
 
@@ -536,6 +544,21 @@ After step 4 comes a plan of its own for flying a ship, landing and walking.
 - The sign for being offline must then mention live weather too.
 - **New cloud pictures every month**, as history, belong to this plan (decided 26 December 2026). A scheduled GitHub Actions job early in each month fetches the month before from NOAA (`noaa-gmgsi-pds`, about 2 GB, not kept), makes one film of about 5 MB, checks it, commits it and updates the website. Free for a public repository. To solve first: `js/weather.js` expects the films to be exactly one year; commits made by such a job do not start a Pages build by themselves; and GitHub switches a schedule off after 60 days without any activity. About 57 MB a year, so there is room for about four years.
 
+### Previews that are online
+
+They stay until the owner says to take them down. Merged branches may be deleted by the owner on GitHub; the previews don't need them.
+
+| Address | What it shows | Branch | On the website? |
+|---|---|---|---|
+| `/preview/sky-and-light/` | Evening sky, sunset band, GT7's tone mapping (step 1b) | `sky-and-light`, **not merged: keep it** | No. Waits for a yes |
+| `/preview/pole-jerk/` | No more jerks above the poles | `pole-jerk`, merged | Since 30 December 2026 |
+| `/preview/camera-look/` | The new camera, film look, Google Maps' feel, settings | `camera-look`, merged | Since 28 December 2026 |
+| `/preview/share-and-glass/` | See-through panels, sharing, new list of events | `share-and-glass`, merged | Since 27 December 2026 |
+| `/preview/family-box/` | The box of moons | `family-box`, merged | Since 27 December 2026 |
+| `/preview/faster-close-ups/` | Smooth zooming, FPS | `faster-close-ups`, merged | Since 27 December 2026 |
+| `/preview/smooth-controls/` | Turning without walls | `smooth-controls`, merged | Since 27 December 2026 |
+| `/preview/` | Facts read aloud | `read-aloud`, merged | Since 26 December 2026 |
+
 ### After the steps, or in between
 
 - **Ship, landing and walking.** Its own plan after step 4. Known so far: a separate space inside each ship (Star Citizen), ground that is solid to the touch, engine sounds. GT7 can calculate engine sounds instead of recording them, about 0.2 MB each.
@@ -544,11 +567,12 @@ After step 4 comes a plan of its own for flying a ship, landing and walking.
 - **Measured shapes** for Ceres, Vesta, Eros, Bennu, Ryugu and comet 67P. Wanted. The archive that holds them refuses automatic downloads, so another source is needed.
 - **A slow fly-in at the first visit.** Liked, to be discussed.
 - **Eruptions from NOAA, only if the Smithsonian declines.** The owner asks the Smithsonian for written permission for commercial use. Until the answer its list stays. If it declines and the owner says so, NOAA's list takes its place; that is agreed already (29 December 2026). How: `eruptions()` in `build/earth/events.py` reads NOAA's `volcanoes` today for deaths only. Make it the list itself: 740 since 1550, without the 74 entries whose `eruption` is false. Keep the names, exact hours and hand-made entries from `curated_events.json`. NOAA lacks nine of size 5, to be looked up in open papers: Agua de Pau 1563, Melebingoy 1640, Sheveluch 1652, Shikotsu 1667 and 1739, Tangkoko 1680, Agung 1843, Ksudach 1907, Cerro Azul 1916. It has no end dates, so an eruption then stays marked for 3 days (`HOLD` in `js/nature.js`). Afterwards change About, `data-guide.md` and the numbers here.
+- **Letters to sources.** Ten are drafted, on the owner's page "Solar System Future Plans". Seven are ready for the owner to send: Smithsonian (eruptions), NOAA (hurricane tracks), NOAA (old quakes and tsunamis), CDAW (clouds of gas), NASA Exoplanet Archive, Esri (service for the photos of Mars), Lockheed Martin's solar laboratory (places of 347 flares). The one to NASA about logos waits for pictures of new models; the one to the film studios waits for a lawyer; the one about NASA's sunspot page is no longer needed. No answer is known yet. What each answer changes: `data-guide.md`, "What each source allows" and "Still open".
 - **A link for donations.** Off since 29 December 2026. Before it comes back: answers from the Smithsonian, from SOHO's catalogue CDAW and from Esri, and the final address from the owner.
 
 ### Offers that have not been answered
 
-None of these is a yes: a copy of Three.js inside the project instead of loading it from jsDelivr; a lower card of facts on phones.
+None of these is a yes: the new sky of step 1b on the website; a copy of Three.js inside the project instead of loading it from jsDelivr; a lower card of facts on phones.
 
 ## What other studios taught us
 
@@ -692,7 +716,7 @@ Suggested: the first column, and full sharpness only where people land. A hundre
 | Eight rules for sources, and a program that checks them | The owner had the rules written for a later project applied here too (29 December 2026). They stand in `CLAUDE.md`. Reason: about ten sources had been missing, and two lists were in use for five days before their licence was read |
 | Only sources that allow commercial use | The owner's wish of 29 December 2026. The dates of the Sun's cycles (SILSO) and the storm index Dst (Kyoto) did not allow it and were replaced that day. The Smithsonian's eruptions stay while permission is asked for |
 | Raised ground and heavy light only on High and Best | Phones stay smooth, and a good computer still gets a stunning picture |
-| The finest maps in their own folder | They don't fit in the preview, and the page can do without them |
+| The finest maps in their own folder | The page can do without them, so Low never fetches them |
 | GitHub Pages for the website | The owner wants one account for everything, and no Cloudflare or Netlify |
 | Real distances and sizes at first | The owner's choice. Squeezing them stays available under Layers |
 | Controls copied from the globe of Google Maps, but no top speed for a flick | Known to everyone, and measured instead of guessed. The top speed is the one thing the owner did not want |
@@ -701,6 +725,9 @@ Suggested: the first column, and full sharpness only where people land. A hundre
 | Techniques for the best picture are Claude's choice | The owner's words on 29 December 2026. The choices and their reasons are under "What other studios taught us" |
 | Measured maps decide where stones, dust and sand lie | Star Citizen has to invent them, for real worlds they exist. Accuracy comes first |
 | Air true to scale in both looks | Its edge gains from haze and sunset band first. Taller air can still be asked for |
+| The owner is the author of every commit, Claude the co-author | The owner's wish, 30 December 2026. The website and `README.md` say "by WintorOperator" too |
+| No links to chats in commits, pull requests or files | The owner's strong rule, 30 December 2026: the repository is public, the chats are not |
+| Documents change in the same commit as the feature or source | Asked for by the owner, 30 December 2026. The list of what to update when is in `CLAUDE.md`, "The documents move along" |
 | A new engine only after a test page on the owner's own computer | It costs the most of all steps, and only their graphics card can say whether it is worth it |
 
 ## Lessons from the first build
@@ -726,6 +753,7 @@ Suggested: the first column, and full sharpness only where people land. A hundre
 - Settings the owner can turn themselves (sliders) settle questions of taste faster than new versions.
 - Previews are for looking at, so a yes to merging is not a yes to taking them down.
 - While a plan is being discussed, "I agree" and "let's do this first" are about the plan. A new sky was built on such words, and the owner had thought we were writing documents. Before the first line of code, ask: build it now, or only plan it?
+- Explanations of GitHub, branches or cloud sessions in technical words don't help, and one word for several things ("project") confuses everybody. What worked: a table that sets the unknown beside something familiar, one example to open, and the exact place to click.
 
 ### Data
 
@@ -767,6 +795,8 @@ Suggested: the first column, and full sharpness only where people land. A hundre
 - Keep drawing only while something moves, to save battery. Anything that arrives late, such as a map tile, has to wake the page.
 - A ration of work per picture has to follow the time a picture has. One made for 60 pictures a second is four times too big at 240, and shows as short dips.
 - Glows, discs and rings belong to a world when the camera frames it. The black hole's disc was cut off until it was counted in.
+- **What a commit message carries along.** Tools add lines of their own. Links to chats got into commit messages that way, unnoticed for days. Taking such lines out later means writing the whole history anew, and a new repository as well. Read one finished commit message as a stranger would before the first push.
+- To move a repository with everything in it: push all branches to a new, empty one (same hash type, SHA-1), test its website there, then swap the names. Dates, authors and the website's address stay; deployments, Activity and settings don't come along.
 - GitHub Pages sometimes answers 404 or 503 for a minute after a push, and once got stuck until the next one. Compare each file with the project before calling a preview ready.
 
 ### Testing
@@ -785,7 +815,7 @@ Suggested: the first column, and full sharpness only where people land. A hundre
 
 ## What needs a yes first
 
-**Approved so far:** `CLAUDE.md`, `README.md`, the public repository and GitHub Pages (24 December 2026). Photos from EOX, heights from Amazon's open data, photos of Mars from Esri, of the Moon and Mercury from NASA, and the radar map of Venus from the US Geological Survey (25 December 2026). The order of the steps under "What comes next", as a plan only (28 December 2026). `data-guide.md` (29 December 2026). The tests in the repository (30 December 2026). What the owner said about sky, ground, spacecraft and streaming on 29 December 2026 was for the plan as well, not a yes to building. On the same day they left the choice of techniques to Claude: which method a step uses need not be asked any more, whether to build it does.
+**Approved so far:** `CLAUDE.md`, `README.md`, the public repository and GitHub Pages (24 December 2026). Photos from EOX, heights from Amazon's open data, photos of Mars from Esri, of the Moon and Mercury from NASA, and the radar map of Venus from the US Geological Survey (25 December 2026). The order of the steps under "What comes next", as a plan only (28 December 2026). `data-guide.md` (29 December 2026). The tests in the repository, the repair above the poles on the website, and the new authors and history of the repository (30 December 2026). What the owner said about sky, ground, spacecraft and streaming on 29 December 2026 was for the plan as well, not a yes to building. On the same day they left the choice of techniques to Claude: which method a step uses need not be asked any more, whether to build it does.
 
 **Still to be asked, each on its own:** building any of the steps, merging a preview, taking a preview down, live weather and other live data, forecasts and future projections, any other outside service or account, materials from outside (such as Poly Haven or ambientCG), and removing anything that can't be brought back.
 

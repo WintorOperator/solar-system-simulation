@@ -3,7 +3,7 @@
 What is inside every data file of this project, and how to turn it back into numbers and pictures, so that another program can read it. It was written with a later version in Unreal Engine in mind.
 
 - **What the project is, where the numbers come from, how exact they are:** `plan.md`, chapters "Where the data comes from" and "How accurate it is".
-- **State:** 29 December 2026.
+- **State:** 30 December 2026.
 - **The pieces of Python work.** Copied out one after the other and run in the project's folder, they are a complete reader. They were taken out of this text and compared with the page's own code ("How this guide was checked", at the end). Numbers need only Python, satellites also the library `sgp4`, pictures also `numpy` and `Pillow`.
 
 ## What lies where
@@ -746,7 +746,7 @@ def heights(file, h):                               # a numpy array of km, for m
 
 ## Famous places: `places/`
 
-Twelve places with deeper levels of the same squares, only where the place is. Here every square is a file of its own: `places/earth/c8-300-88.webp` (1,040 × 1,040) and `n8-300-88.webp` (1,040 × 2,080, on Earth 3,120), counted as above at that level.
+Twelve places with deeper levels of the same squares, only where the place is. Here every square is a file of its own: `places/earth/c8-300-85.webp` (1,040 × 1,040) and `n8-300-85.webp` (1,040 × 2,080, on Earth 3,120), counted as above at that level.
 
 | Field in `places/index.json` | What |
 |---|---|
@@ -919,7 +919,7 @@ Read on the sources' own pages on 29 December 2026. It is a careful reading, not
 
 | Data | What the source says | Ways out |
 |---|---|---|
-| Eruptions in `events/earth.json` (679 of 681) | Smithsonian, Global Volcanism Program: free for personal, educational and other non-commercial purposes. Commercial use needs [written permission](https://volcano.si.edu/gvp_termsofuse.cfm) | They are being asked (December 2026), and the list stays until the answer. After a no: [NOAA's list](https://www.ngdc.noaa.gov/hazel/), free of conditions: 740 eruptions since 1550 that killed people, did damage, set off a tsunami or reached size 6. It does not know when an eruption ended, and lacks about 435 of ours, among them nine of size 5 |
+| Eruptions in `events/earth.json` (679 of 681) | Smithsonian, Global Volcanism Program: free for personal, educational and other non-commercial purposes. Commercial use needs [written permission](https://volcano.si.edu/gvp_termsofuse.cfm) | A letter is drafted (December 2026), and the list stays until the answer. After a no: [NOAA's list](https://www.ngdc.noaa.gov/hazel/), free of conditions: 740 eruptions since 1550 that killed people, did damage, set off a tsunami or reached size 6. It does not know when an eruption ended, and lacks about 435 of ours, among them nine of size 5 |
 | Clouds of gas from the Sun: `cmes` in `sunstorms.json` (1,036) | [CDAW](https://cdaw.gsfc.nasa.gov/CME_list/) asks for a credit. But [SOHO](https://soho.nascom.nasa.gov/data/summary/copyright.html), whose pictures it is made from, allows its data without asking only for "public education efforts and non-commercial purposes" | A letter to the makers is drafted. After a no: the 207 clouds that reached the Earth, from Richardson and Cane's list (CC0) |
 
 **Allowed, but worth one question first**
@@ -1043,7 +1043,7 @@ For every source: the words on its own page that allow commercial use, copied on
 
 | Name | Files and addresses | What is open | Read |
 |---|---|---|---|
-| **Global Volcanism Program**, Smithsonian | `data/events/earth.json` | **Open.** Commercial use only with written permission. The page turns programs away, so its words are known from a search engine only. Permission is being asked for. [page](https://volcano.si.edu/gvp_termsofuse.cfm) | 2026-12-29 |
+| **Global Volcanism Program**, Smithsonian | `data/events/earth.json` | **Open.** Commercial use only with written permission. The page turns programs away, so its words are known from a search engine only. A letter is drafted. [page](https://volcano.si.edu/gvp_termsofuse.cfm) | 2026-12-29 |
 | **IBTrACS**, NOAA | `data/storms.json` | **Open.** "We also use the World Meteorological Organization's Resolution 40 policy as the guide for commercial use of IBTrACS data." A letter with the question is drafted. [page](https://www.ncei.noaa.gov/products/international-best-track-archive) | 2026-12-29 |
 | **Heliophysics Events Knowledgebase** | `data/sunstorms.json` | **Open.** Names no terms. Only numbers were taken: day, class and place of 347 flares that NOAA did not place. A letter is drafted. [page](https://www.lmsal.com/hek/) | 2026-12-29 |
 | **CDAW** | `data/sunstorms.json` | **Open.** Not without asking. The notice of SOHO, the spacecraft behind this catalogue: "The use of SOHO images or data for public education efforts and non-commercial purposes is strongly encouraged and requires no expressed authorization." [SOHO](https://soho.nascom.nasa.gov/data/summary/copyright.html) The catalogue itself asks for a credit: "If you use data from this catalog, we would an acknowledgment as follows" [page](https://cdaw.gsfc.nasa.gov/CME_list/). A letter is drafted | 2026-12-29 |
@@ -1166,4 +1166,4 @@ What the text says about pictures and directions was tested on things that are k
 
 This check also found a mistake in the project: the heights of Mercury were twice as large as they should be, because the original file counts in half metres. They were corrected on the same day.
 
-**Sources and texts.** Also on 29 December 2026, every file was traced back through the script that made it, and each got its line in "Which file comes from where". The exact sentences were copied the same day and compared with the saved pages word for word: all 46 matched. Since then `build/sources.py` checks files, sentences, credits, notices and outside addresses before every change goes online. With `--pages` it also opens every page and looks for the words again; the first time it found all 65, on 57 of 62 pages. The other five did not open (JPL, Smithsonian, two of NOAA, AERONET). It was tried with six faults made on purpose, and stopped at each. The 746 short texts of cards and events were compared with the articles behind them, word by word: 635 share not even five words in a row with them, and the longest match was twelve words. The six closest were reworded. Thirty texts about spaceflight rest only on pages of NASA, which are free. The three cards of the space stations and Hubble were compared the same way: the longest match was five words.
+**Sources and texts.** Also on 29 December 2026, every file was traced back through the script that made it, and each got its line in "Which file comes from where". The exact sentences were copied the same day and compared with the saved pages word for word: all 46 matched. Since then `build/sources.py` checks files, sentences, credits, notices and outside addresses before every change goes online. With `--pages` it also opens every page and looks for the words again; the first time it found all 65, on 57 of 62 pages. The other five did not open (JPL, Smithsonian, two of NOAA, AERONET). On 30 December it found all 72 sentences it could look for; five pages did not open (JPL, Smithsonian, NOAA's ETOPO 2022, the UK Solar System Data Centre, CDAW). It was tried with six faults made on purpose, and stopped at each. The 746 short texts of cards and events were compared with the articles behind them, word by word: 635 share not even five words in a row with them, and the longest match was twelve words. The six closest were reworded. Thirty texts about spaceflight rest only on pages of NASA, which are free. The three cards of the space stations and Hubble were compared the same way: the longest match was five words.

@@ -20,11 +20,11 @@ It runs on phones and computers, with nothing to install.
 - **Follow 40 spacecraft,** from Mariner 2 to Artemis II, and ride along with the International Space Station and Hubble.
 - **Zoom in anywhere on Earth, the Moon, Mars, Mercury and Venus,** down to streets, dunes, small craters and lava flows, on sharp maps that arrive as you go.
 - **Come down to famous places.** The Grand Canyon, Everest, the pyramids, Tycho, the Apollo 11 landing site and Olympus Mons, from measured heights and sharp photos.
-- **Look up from the ground.** Stand in any city, watch things rise and set, and see an eclipse darken the sky. Then pick up the telescope.
+- **Look up from the ground.** Stand in any city under the real stars, watch things rise and set, and see an eclipse darken the sky. Then pick up the telescope.
 - **Meet comets and asteroids.** Halley's comet on every visit since 1607, visitors from other stars, and Apophis skimming past Earth in 2029.
 - **Watch the weather.** Real clouds from satellite pictures, every recorded tropical storm since 1842, quakes, eruptions, solar storms and the northern lights they caused.
 - **Compare sizes.** Put a black hole, a giant star or another planet in any world's place.
-- **Look up.** See the sky from a place on Earth, with real stars and eclipses as they looked from there.
+- **Have the facts read aloud,** in your device's own voice.
 - **Share a view.** A link brings others to the same moment and the same spot.
 - **Use it without internet.** It opens offline after your first visit. A switch under Settings keeps everything on your device.
 
