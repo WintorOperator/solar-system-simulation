@@ -304,7 +304,7 @@ Everything here serves one aim: the closer you come, the less may be wasted, and
 - **Squares of ground** (`js/globe.js`): every square that is complete, with colours, hills and shadows, is shown at once. Where one is still missing, the nearest complete one above it fills in, but only that part of it, and the new one fades in over it. Before, a square stayed until all four of its quarters were ready, so one new quarter at the edge of the view turned sharp ground coarse again: 251 times in one short move over the Grand Canyon, by up to 8 levels. Now it never does. The maps of the squares above are kept, so what fills in is only a little coarser. After a sudden jump, coarser squares at every third level come first, as stepping stones, and the ground sharpens in a few steps. At most two new ones are made per picture while moving, the nearest first. Meshes are used again for one square after another, and all squares share their triangles. Where triangles would be tiny, every second or fourth point is enough, because each dot on an edge between two triangles is coloured in twice.
 - **Heights and shadows** (`js/land.js`) are worked out in steps with a fixed budget per picture (`work` in `js/graphics.js`): 10 million looks at a map on High, 40 million on Best, four times that at rest. On the first visit to a world its ground shows before any heights are ready. Its corners then come from one small map, or there would be cliffs between squares, and all of it rises at the same moment.
 - **Clouds and air** cost nothing where they can't be seen. Clouds that fade away end at exactly 0. The rim of air is drawn after the ground, only where it stands out past it. Six steps through the air down to the ground are within 1 of 255 of six hundred. 3D clouds are a program of their own, made in the background when somebody keeps clouds on close up or follows a storm. Drawn for every dot of the screen, they were 10 to 20 times the work of everything else and drove a strong desktop card to its limit. In a picture of their own, with the way to the Sun looked up at every second step, a view of Earth takes a fifth to a sixth of that, and less still on large screens. It is only drawn again when something has changed.
-- **Fast screens:** every picture the screen can show is drawn. A browser never shows more than that. For one day screens of 200 a second or more got only every second one, to spare the graphics card; the owner saw 120 FPS and wanted it unlocked.
+- **Fast screens:** every picture the screen can show is drawn. A browser never shows more than that. For one day screens of 200 a second or more got only every second one, to spare the graphics card; that was taken out again at the owner's wish.
 - **Maps** go to the graphics chip in pieces, about a million dots per picture. What has been passed on the way is dropped.
 - **Fewer dots while moving** (`Picture.fit` and `pace` in `js/render.js`): there is always room for every screen dot, but a picture may use only a corner of it, and the last step stretches it. That costs nothing, so it follows the device within a third of a second. If fewer dots don't help, it goes back. At rest every dot is drawn again.
 - **FPS** counts how often per second the picture is brought up to date. At rest nothing is drawn again when nothing has changed, and that counts as being on time.
@@ -550,12 +550,6 @@ After step 4 comes a plan of its own for flying a ship, landing and walking.
 
 None of these is a yes: a copy of Three.js inside the project instead of loading it from jsDelivr; a lower card of facts on phones.
 
-### Small faults that are known
-
-Found by the tests on 30 December 2026, not put right yet. The tests name them every time.
-
-- **A jerk right over a pole.** A drag across a pole could turn the picture by 13 to 26° at once: 13 to 30 times in a million random moves, also in slow drags when the picture was still straightening itself. Two causes in `js/view.js`: `#carry` pulled the held spot back under the finger, and `straighten` corrected angles that the hand had just made, both without a limit. Now the pull has a limit for turning (`WHIRL`), and a hand that drags ends the straightening, which fades out. Repaired on the branch `pole-jerk`, none left in ten million random moves; online at `/preview/pole-jerk/`, waits for a yes to the merge.
-
 ## What other studios taught us
 
 Read in December 2026, for looks, speed, building worlds and design. Official pages: [Polyphony Digital](https://www.polyphony.co.jp/publications/) (Gran Turismo 7, all talks as free downloads), [Asobo's terrain talk](https://www.asobostudio.com/news/asobo-gdc-2022) and the [developer documentation](https://docs.flightsimulator.com/msfs2024/) (Microsoft Flight Simulator), and Cloud Imperium's [monthly reports](https://robertsspaceindustries.com/en/comm-link?text=Monthly%20Report) (Star Citizen, which has published no papers or slides that could be found).
@@ -564,7 +558,7 @@ Ranked by relevance and feasibility together. Feasibility is meant for this webs
 
 **Who decided.** On 29 December 2026 the owner agreed to the haze, the tone mapping, the sunset band, loading by connection speed, and better models and materials for spacecraft before anything else. About the rest they said: "For techniques I wasn't so sure of what techniques you use to produce the best graphical results is up to your discretion." So the choices without "the owner" below are Claude's. They settle **how** a step is built. **Whether and when** still needs a yes for each step.
 
-**How the choices were made,** in this order: measurements before inventions; the best picture on the owner's computer, with a cheaper version for phones; no effect that breaks an even 240 pictures a second there (4.2 ms for everything); and nothing that would be a dead end for Unreal.
+**How the choices were made,** in this order: measurements before inventions; the best picture on a fast computer, with a cheaper version for phones; no effect that breaks an even 240 pictures a second there (4.2 ms for everything); and nothing that would be a dead end for Unreal.
 
 | # | Technique | Source | Relevance | Feasibility | Step | Decision |
 |---|---|---|---|---|---|---|
@@ -753,6 +747,7 @@ Suggested: the first column, and full sharpness only where people land. A hundre
 
 ### Code
 
+- **A jerk right over a pole.** A drag across a pole could turn the picture by 13 to 26° at once: 13 to 30 times in a million random moves, also in slow drags when the picture was still straightening itself. Two causes in `js/view.js`: `#carry` pulled the held spot back under the finger, and `straighten` corrected angles that the hand had just made, both without a limit. Now the pull has a limit for turning (`WHIRL`), and a hand that drags ends the straightening, which fades out. Merged on 30 December 2026: none left in ten million random moves.
 - A picture that has been handed to the graphics chip and closed reports a width of 0. Remember the width yourself.
 - In GLSL, `cast` and `out` are reserved words, `smoothstep` needs its edges in rising order, and a uniform must have the same type in the vertex and the fragment part.
 - Each of two fingers reports its own move. Wait for both before deciding whether they lean or pinch the view.

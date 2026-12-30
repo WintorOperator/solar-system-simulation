@@ -40,7 +40,7 @@ export class Satellites {
 
   // ---- words
   tell(c, u, day) {
-    const { high } = this.below(c, u), a = this.place(c, u - 1e-4), b = this.place(c, u + 1e-4), v = Math.hypot(...a.map((x, k) => b[k] - x)) / 17.28, n = x => Math.round(x).toLocaleString('en-AU'), size = c.size && c.size >= 1 ? `, ${c.size >= 20 ? Math.round(c.size) : c.size} m ${c.kind === 'communication' && c.size > 20 ? 'across' : 'from end to end'}` : '', turnTime = TAU / c.el.n * 24;
+    const { high } = this.below(c, u), a = this.place(c, u - 1e-4), b = this.place(c, u + 1e-4), v = Math.hypot(...a.map((x, k) => b[k] - x)) / 17.28, n = x => Math.round(x).toLocaleString('en-GB'), size = c.size && c.size >= 1 ? `, ${c.size >= 20 ? Math.round(c.size) : c.size} m ${c.kind === 'communication' && c.size > 20 ? 'across' : 'from end to end'}` : '', turnTime = TAU / c.el.n * 24;
     return [c.what, `Now ${n(high < 2000 ? Math.round(high) : Math.round(high / 100) * 100)} km up, moving at ${v.toFixed(1)} km a second. Once round Earth takes ${turnTime < 3 ? `${Math.round(turnTime * 60)} minutes` : `${turnTime.toFixed(turnTime < 20 ? 1 : 0)} hours`}`, `Launched on ${day(c.up)}${c.down !== null ? `, fell to Earth on ${day(c.down)}` : ''}${size}`, ...(this.sure(c, u) ? [] : ['Its height and tilt are right for this satellite, but where it is along its path on this date is an estimate'])];
   }
 

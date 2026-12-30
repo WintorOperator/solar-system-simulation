@@ -417,6 +417,32 @@ export default await test(import.meta.url, {
       await page.mouse.up();
       say('a drag during a flight is felt at once', sum(l, 'turn') > 20, `200 px turned the view by ${one(sum(l, 'turn'))}°`);
       await still();
+      // the compass, and a hand that drags over the North Pole before it is done: the hand wins, and the straightening fades out
+      let most = 0;
+      for (const [dx, dy] of [
+        [8, 0],
+        [0, 8],
+        [-8, 0],
+        [0, -8],
+      ]) {
+        await visit('earth', { range: 12000, lat: 85 / 57.29578, lon: 0, frame: 'ground', heading: 2.1, tilt: 0 });
+        await page.click('#compass');
+        await page.mouse.move(cx, cy);
+        await page.mouse.down();
+        l = await record(async () => {
+          for (let i = 1; i <= 35; i++) {
+            await page.mouse.move(cx + dx * i, cy + dy * i);
+            await wait(14);
+          }
+        });
+        await page.mouse.up();
+        most = Math.max(most, ...l.map(q => Math.abs(q.roll)));
+      }
+      say(
+        'dragging over a pole while the compass turns: no swing',
+        most < 4,
+        `the picture turns by ${one(most)}° at most from one to the next; it was 11° until 30 December 2026`,
+      );
       const ruler = await (await page.$('#ruler')).boundingBox();
       const [x, y] = [ruler.x + ruler.width / 2, ruler.y + 30];
       await visit('earth');

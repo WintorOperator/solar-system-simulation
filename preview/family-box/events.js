@@ -79,7 +79,7 @@ export function describe(r) {
   return base;
 }
 
-const count = n => n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(/\.0$/, '')} million` : n.toLocaleString('en-AU'), died = n => n ? `. ${n >= 20 ? 'About ' : ''}${count(n >= 1e4 ? Math.round(n / 1e3) * 1e3 : n >= 1e3 ? Math.round(n / 100) * 100 : n)} ${n === 1 ? 'person' : 'people'} died` : '';
+const count = n => n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(/\.0$/, '')} million` : n.toLocaleString('en-GB'), died = n => n ? `. ${n >= 20 ? 'About ' : ''}${count(n >= 1e4 ? Math.round(n / 1e3) * 1e3 : n >= 1e3 ? Math.round(n / 100) * 100 : n)} ${n === 1 ? 'person' : 'people'} died` : '';
 /** Words for one of Earth's natural events. */
 function nature(r) {
   const [, kind, p, la, lo, a, b, c, d] = r, place = la === null || la === undefined ? undefined : [la, lo], loose = p;

@@ -12,7 +12,7 @@ export function el(tag, props = {}, ...kids) { const e = document.createElement(
 const cross = () => { const b = el('button', { type: 'button', class: 'close', 'aria-label': 'Close' }); b.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg>'; return b; };
 /** Keep each number on the same line as its unit. */
 export const glue = s => s.replace(/(\d) (?=[^\s\d(])/g, '$1\u00a0').replace(/(million|billion) (?=km)/g, '$1\u00a0');
-const comma = (n, d = 0) => n.toLocaleString('en-AU', { maximumFractionDigits: d, minimumFractionDigits: 0 });
+const comma = (n, d = 0) => n.toLocaleString('en-GB', { maximumFractionDigits: d, minimumFractionDigits: 0 });
 
 /** A distance in words: km when near, millions of km further out. */
 export function distance(km) { return km < 1e6 ? `${comma(km < 1e4 ? Math.round(km) : Math.round(km / 100) * 100)} km` : km < 1e9 ? `${comma(km / 1e6, km < 1e7 ? 2 : 1)} million km` : `${comma(km / 1e9, 2)} billion km`; }

@@ -14,7 +14,7 @@ const after = (list, u, at) => { let a = 0, b = list.length; while (a < b) { con
 const SPOTS = 420, FLARES = 6, LOOPS = 220, CLOUDS = 6, OPEN = .766;                         // OPEN: sine of a storm cloud's half-width, 50°
 const strength = c => ({ C: 1, M: 10, X: 100 }[c?.[0]] ?? 0) * (parseFloat(c?.slice(1)) || 1);
 const day = u => { const c = calendar(u + 2451545); return `${c.day} ${MONTHS[c.month - 1]} ${c.year}`; };
-const span = h => h < 1.5 ? `${Math.round(h * 60)} minutes` : h < 40 ? `${Math.round(h)} hours` : `${(h / 24).toFixed(1).replace('.0', '')} days`, thousands = v => Math.round(v).toLocaleString('en-AU');
+const span = h => h < 1.5 ? `${Math.round(h * 60)} minutes` : h < 40 ? `${Math.round(h)} hours` : `${(h / 24).toFixed(1).replace('.0', '')} days`, thousands = v => Math.round(v).toLocaleString('en-GB');
 
 export class SunLife {
   constructor({ flares, cmes, storms }) {

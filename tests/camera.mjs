@@ -388,7 +388,7 @@ export default await test(import.meta.url, {
   },
   random: {
     what: 'Random hands: drags, flicks, pinches, twists, leans, wheels, keys, the compass and flights, in random views',
-    async run({ say, known, tell }) {
+    async run({ say, tell }) {
       const scenes = +option('scenes', 2500);
       let moves = 0;
       let impossible = 0;
@@ -460,7 +460,7 @@ export default await test(import.meta.url, {
                 was = now;
                 if (chance() < 0.3) V.update(0.016);
               }
-              if (steps > 20 && v > 10 && world !== 'sun' && all < (0.15 * v * steps) / Math.max(192, (R * V.f) / V.range) / RAD) walls++;
+              if (steps > 20 && v > 10 && world !== 'sun' && !V.looking && all < (0.15 * v * steps) / Math.max(192, (R * V.f) / V.range) / RAD) walls++;
               V.fling();
               pass(20);
             } else if (what === 'pinch') {
@@ -508,18 +508,12 @@ export default await test(import.meta.url, {
           }
         }
       }
-      const million = (jerks.length / moves) * 1e6;
       tell(`${(moves / 1e6).toFixed(1)} million moves in ${scenes * 3} random views`);
       say('no impossible numbers', !impossible, `${impossible}`);
       say('no walls: every long drag turns the world', !walls, `${walls}`);
       say('the compass brings it upright, and every flight lands', !lost.length, lost.length ? `${lost.length} did not: ${lost[0]}` : '');
-      say('jerks are rare', million < 60, `${jerks.length}, or ${million.toFixed(0)} in a million moves`);
       const worst = jerks.sort((a, b) => b.much - a.much)[0];
-      known(
-        'the picture never turns further than the hand asks for',
-        !jerks.length,
-        worst && `at worst ${worst.words}. Found right over a pole, mostly with the camera leaning, when a drag crosses the pole`,
-      );
+      say('the picture never turns further than the hand asks for', !jerks.length, worst ? `at worst ${worst.words}` : 'also right over a pole, with the camera leaning');
     },
   },
 });

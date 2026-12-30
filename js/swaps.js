@@ -110,7 +110,7 @@ export const meanRadius = r => Math.cbrt(r[0] * r[1] * r[2]);
 /** Names as they stand in a sentence. */
 export const the = name => name === 'Sun' || name === 'Moon' || name.startsWith('International ') || name.startsWith('Hubble ') ? `the ${name}` : name.replace(/^A /, 'a ');
 export const start = s => s[0].toUpperCase() + s.slice(1), owner = s => `${the(s)}’s`;
-const round = x => { const k = 10 ** Math.max(0, Math.floor(Math.log10(x)) - 1); return (Math.round(x / k) * k).toLocaleString('en-AU'); };
+const round = x => { const k = 10 ** Math.max(0, Math.floor(Math.log10(x)) - 1); return (Math.round(x / k) * k).toLocaleString('en-GB'); };
 /** How wide one thing is beside another, in words. Without a name it leaves out what it is compared with. */
 export function widthWords(ratio, name) {
   const as = name ? ` as ${the(name)}` : ''; if (ratio >= .97 && ratio <= 1.03) return `${name ? '' : 'just '}as wide${as}`; if (ratio >= 9.95) return `${round(ratio)} times as wide${as}`; if (ratio > 1.95 && ratio < 2.05) return `twice as wide${as}`; if (ratio >= 1.25) return `${ratio.toFixed(1).replace('.0', '')} times as wide${as}`;

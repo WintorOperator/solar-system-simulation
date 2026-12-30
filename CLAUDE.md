@@ -26,7 +26,7 @@ The owner reads two pages of their own. "Solar System Future Plans" is the easy 
 - **Techniques for the picture are Claude's choice,** for the best graphical result (the owner, 29 December 2026). What was chosen, and why, is in `plan.md`, "What other studios taught us". Building any of it still needs a yes.
 - **The design is settled** ("How it looks" in `plan.md`). Don't restyle it.
 - **One wording for everyone:** plain words that suit a child and an expert alike. British spelling.
-- **Nothing personal** in any file or commit message. The repository is public.
+- **Nothing personal** in any file or commit message: no names, addresses, places, devices or accounts, and no links to Claude sessions (leave the `Claude-Session` line out). The repository is public.
 - **Only sources that allow commercial use,** with proof and a credit: see "Rules for sources".
 - **GitHub is the only host.** Ask before adding an outside service or outside materials, and before anything that can't be undone.
 - **Look before you delete or overwrite** something you did not make.
@@ -46,8 +46,8 @@ From the owner, 29 December 2026. They hold for data, maps, pictures, music, mod
 
 ## How the owner works
 
-- They judge by trying things on the website, on a phone and on a computer with a fast graphics card and screen. Show a preview instead of describing one.
-- They are not a graphics engineer or designer and say so. Explain with everyday words, short tables and real units: "one click takes you 160 km closer", never "1.19 times". Give a reason for every number you choose.
+- They judge by trying things on the website, on phones and computers. Show a preview instead of describing one.
+- Explain with everyday words, short tables and real units: "one click takes you 160 km closer", never "1.19 times". Give a reason for every number you choose.
 - They want enough detail to understand a report without asking again: who, what, where, what for, and what it means for them. "A borrowed piece of code" or "about ten sources" is not enough; name them.
 - They want to discuss big things first, and then get them built in steps. Answer the questions in a message before building anything from it.
 - Give a recommendation with its reason. Offer two or three choices only where taste decides, with pictures.
