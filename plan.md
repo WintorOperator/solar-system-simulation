@@ -169,6 +169,7 @@ Plain JavaScript modules, no build step, so the files in the folder are the page
 | `manifest.json`, `icon-192.png`, `icon-512.png` | What a phone needs to put the page among its apps |
 | `data-guide.md` | How every file in `data/`, `maps/`, `finest/` and `places/` is built inside, with a tested reader in Python and test values. For any other program that is to use them |
 | `research-notes.md` | Formulas, settings, sizes and timings from other studios, by subject, with the page of each and with values to check a new version against |
+| `unreal-handover.md` | The first file for a new project in Unreal Engine: decisions, build order with tests, numbers to set, what Unreal does by itself, where everything is |
 | `CLAUDE.md`, `README.md`, `pictures/` | Rules for working on the project, and the introduction on GitHub with its pictures |
 | `build/` | Python and Node scripts that made `data/`, `maps/` and `finest/`. Not needed to run the page |
 
@@ -623,7 +624,7 @@ Ranked by relevance and feasibility together. Feasibility is meant for this webs
 
 ## If it is rebuilt in Unreal Engine 5
 
-The owner may do that later. This is what carries over, what Unreal does by itself, and where it will hurt. Checked against Unreal Engine 5.9 in December 2026.
+The owner may do that later. **The file to give the new project first is `unreal-handover.md`:** open decisions, build order with a test for each step, numbers to set, and where everything lies. This chapter says what carries over, what Unreal does by itself, and where it will hurt. Checked against Unreal Engine 5.9 in December 2026.
 
 | Part | In Unreal |
 |---|---|
@@ -632,7 +633,7 @@ The owner may do that later. This is what carries over, what Unreal does by itse
 | Paths of spacecraft and comets (`data/flights.json`, `visitors.json`; `js/flights.js`) | **Carry over** |
 | Maps and heights (`maps/`, `finest/`, `places/`) | **Carry over the sources and scripts** in `build/`, not the packed files. Unreal wants its own formats, and there is no limit of 1 GB |
 | Exact shadows of eclipses and rings, black holes, northern lights, matched colours | **Carry over the formulas.** They become materials |
-| Air | Built in (Sky Atmosphere, from the ground to space). Take over our values per world, with the measured haze |
+| Air | Built in (Sky Atmosphere, from the ground to space), but for one world at a time. Take over our values per world, with the measured haze. All other worlds in the picture need our own air |
 | Clouds and fog | Built in (Volumetric Cloud). Ours only decides where clouds are |
 | Ground, stones, shadows, bounce light, reflections, HDR, upscaling | Built in (Nanite, Virtual Shadow Maps, Lumen, hardware ray tracing) |
 | Sharp ground while zooming in | Cesium for Unreal streams Earth, the Moon and Mars. Ask before opening an account |
@@ -640,6 +641,8 @@ The owner may do that later. This is what carries over, what Unreal does by itse
 | Panels, timeline, look | Build again, after "How it looks" |
 
 **Where it will hurt**
+- **Version 6 is coming.** Epic has announced it without Blueprints and without today's Actors, first for trying at the end of 2027. So everything that calculates belongs in plain C++ that knows nothing of Unreal.
+- **One atmosphere, one direction of sunlight.** Unreal has one of each for the whole picture. Right for the world the camera is at, wrong for every other planet in view: those need light and air in their own material.
 - **Size of space.** Unreal's largest world is 88 million km. The Earth is 150 million km from the Sun. So positions stay in our own double precision, and the world is moved so that the camera is at its middle. Far worlds are drawn nearer and smaller, or in slices, as here.
 - **Brightness.** Here white paper in the Sun is 1 on every world. Unreal works in real units (lux). Decide on one before the first planet, or every exposure has to be done twice.
 - **Axes.** Unreal counts in centimetres, z up, left-handed. Here it is kilometres, z to ecliptic north, right-handed. Convert in one place only.

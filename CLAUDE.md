@@ -12,7 +12,7 @@ This file is read at the start of every session, so it holds only what is needed
 | What to build next, with methods and numbers | `plan.md`: "What comes next", "What other studios taught us" |
 | Formulas, settings, sizes and timings published by the makers of Gran Turismo 7, Flight Simulator, Star Citizen and others, with check values | `research-notes.md` (21 chapters by subject: open only the one you need) |
 | Why something is the way it is, and what went wrong before | `plan.md`: "Decisions and why", "Lessons from the first build" |
-| How to move it to Unreal Engine | `plan.md`: "If it is rebuilt in Unreal Engine 5" |
+| How to move it to Unreal Engine | `unreal-handover.md` first, then `plan.md`: "If it is rebuilt in Unreal Engine 5" |
 | Which file comes from where, what each source allows (also in something that is sold), the wording of the credits | `data-guide.md`: "Which file comes from where" and the three chapters after it |
 | What visitors are told | `README.md`, and About in `index.html` |
 

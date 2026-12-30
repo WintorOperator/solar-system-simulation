@@ -3,6 +3,7 @@
 What the makers of Gran Turismo 7, Microsoft Flight Simulator, Star Citizen, Unreal Engine's sky, OpenSpace and Gaia Sky have published about how they do it, written down so that nobody has to read some 1,900 slides again. With formulas, sizes, timings, and the page each number is on.
 
 - **What was chosen from this, and why:** `plan.md`, "What other studios taught us". This file holds the details behind that table.
+- **How to use it in Unreal Engine:** `unreal-handover.md`.
 - **State:** 30 December 2026.
 
 **How to read it.** `(Sky 174)` means page 174 of the PDF named "Sky" in the list below. *Ours* marks what this project worked out, measured or concluded itself; everything else is the source's own statement in our words. Brightness is in **nits** (candela per square metre): a white page in an office has about 100, the Sun more than a billion. An **EV** or **step** is a factor of 2 in light. A **table** is a small picture that holds results worked out beforehand.

@@ -47,6 +47,7 @@ Download the files, start a small web server in the folder, for example with `py
 | `plan.md` | How it all works, where every number comes from, what comes next, and how to build it again |
 | `data-guide.md` | How the data and map files are built inside, for anyone who wants to read them with another program |
 | `research-notes.md` | What other studios have published about skies, clouds, light, materials and ground: formulas, settings and timings, each with its source |
+| `unreal-handover.md` | The first thing to read if this is ever rebuilt in Unreal Engine |
 | `CLAUDE.md` | Working rules for Claude, which helps to build it |
 
 ## Sources and thanks
