@@ -24,6 +24,8 @@ const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 function placed(n, h, x = [1, 0, 0], y = [0, 1, 0], z = [0, 0, 1]) { const a = dot(n, x), b = dot(n, y), lon = Math.atan2(b, a), e = add(mul(x, -Math.sin(lon)), y, Math.cos(lon)); return [Math.atan2(dot(n, z), Math.hypot(a, b)), lon, Math.atan2(dot(h, e), dot(h, cross(n, e)))]; }
 /** From 1 to 0 with a soft start and a soft end. */
 const settling = (t, pace) => (1 + pace * t) * Math.exp(-pace * t);
+/** Next to a pole the picture turns round it. That may go as fast as this, in radians for every pixel the hand moves: about 19° for 100 pixels. */
+const WHIRL = 1 / 300;
 /** Two directions square to z. */
 const beside = z => { const x = unit(cross(Math.abs(z[0]) < .9 ? [1, 0, 0] : [0, 1, 0], z)); return [x, cross(z, x)]; };
 /** An axis that points up on the screen: ahead along h, and as steep over the ground as another axis with this sine. */
@@ -203,12 +205,12 @@ export class View {
   #stands({ n, h, v, c }, Z) { const up = (o, w) => dot(Z, w) ** 2 / Math.max(1e-18, 1 - dot(Z, o) ** 2); return smooth(.5, .97, Math.min(up(n, h), up(c, v))); }
 
   /** Turn the globe: the ground moves right, and the camera climbs up, both as angles. This never comes to an end. A sideways turn goes about the upright axis, so nothing climbs or sinks by itself. Close to a pole the ground just follows the hand. The globe may lean after that, and straightens up while it is turned further on. p: the spot in the hand; a globe held closer to its pole has to turn more to keep up. firm: that spot must not slip. */
-  #roll(right, up, p = null, firm = false) {
+  #roll(right, up, p = null, firm = false, round = Infinity) {
     let all = Math.hypot(right, up); if (!(all > 0 && all < Infinity)) return; if (all > 1.5) { right *= 1.5 / all; up *= 1.5 / all; all = 1.5; } this.quiet = 0; this.landed = true; const Z = this.#upright(), [x, y] = beside(Z), steps = Math.ceil(all / .06), size = all / steps, { cos, sin, sign, abs, PI } = Math, plate = this.#plate; right /= steps; up /= steps; let a = this.#axes(); this.gone ??= [0, 0];
     for (let i = 0; i < steps; i++) {
       const { r, c, v } = a, w = this.#firm(a, Z), roll = turned(unit(cross(c, add(mul(r, -right), v, up))), size); let n = roll(a.n), h = roll(a.h), went = right, straight = 0;                    // rolling freely
       if (w) {                                                                                                             // turning about the axis, as far as it stands upright
-        let [lat, lon, H] = placed(a.n, a.h, x, y, Z); const k = plate ? 1 : w * this.#stands(a, Z), cH = cos(H), sH = sin(H), { lead, use } = this.#lever(a, Z, p), spin = plate ? right : right / use, turn = plate ? right : clamp(spin * dot(Z, a.h), -2 * size, 2 * size), H1 = k < 1 ? placed(n, h, x, y, Z)[2] : H;
+        let [lat, lon, H] = placed(a.n, a.h, x, y, Z); const k = plate ? 1 : w * this.#stands(a, Z), cH = cos(H), sH = sin(H), { lead, use } = this.#lever(a, Z, p), fast = Math.min(round / steps, size * Math.max(9, this.#big * WHIRL)), spin = plate ? right : clamp(right / use, -fast, fast), turn = plate ? right : clamp(spin * dot(Z, a.h), -2 * size, 2 * size), H1 = k < 1 ? placed(n, h, x, y, Z)[2] : H;
         lat += up * cH + turn * sH; lon += (up * sH - turn * cH) / (plate ? 1 : Math.max(1e-6, cos(lat))); if (!plate) went = k * spin * lead + (1 - k) * right;
         if (abs(lat) > PI / 2) { lat = sign(lat) * PI - lat; lon += PI; H += PI; }          // over the top
         H = H1 + k * wrap(H - H1); const lean = H - Math.round(H / PI) * PI; if (lean) { straight = sign(lean) * Math.min(abs(lean), w * size * (1.4 * sin(2 * abs(lean)) + .04)); this.poise.loose = abs(lean - straight) > .07; }
@@ -221,10 +223,10 @@ export class View {
   }
 
   /** Bring a place under a pixel, turning the globe by no more than this angle. */
-  #carry(g, x, y, most = Infinity, rim = .92) {
+  #carry(g, x, y, most = Infinity, rim = .92, round = Infinity) {
     for (let i = 0; i < 6 && most > 0; i++) {
       const u = this.#under(x, y, rim), { p } = u, a = this.#axes(), Z = this.#upright(), k = this.#firm(a, Z) * this.#stands(a, Z), { hand, use } = this.#lever(a, Z, u), sure = clamp(k * hand / use + 1 - k, 0, 1);              // beyond its pole the ground moves the other way, so there a turn can't put things right
-      const right = (p[0] - dot(g, a.r)) / p[2] * sure, up = (dot(g, a.v) - p[1]) / p[2], far = Math.hypot(right, up), part = Math.min(1, most / far); if (far < 1e-11) return; this.#roll(right * part, up * part, u, true); most -= far * part;
+      const right = (p[0] - dot(g, a.r)) / p[2] * sure, up = (dot(g, a.v) - p[1]) / p[2], far = Math.hypot(right, up), spin = Math.abs(right / use) * k, part = Math.min(1, most / far, spin ? round / spin : 1); if (far < 1e-11 || part < 1e-6) return; round -= spin * part; this.#roll(right * part, up * part, u, true); most -= far * part;
     }
   }
 
@@ -232,8 +234,8 @@ export class View {
   #follow(dx, dy, x, y) {
     const big = this.#big, near = smooth(900, 2600, big), rim = this.#rim(near), n = Math.min(16, Math.ceil(Math.hypot(dx, dy) / 10)), slow = Math.min(1, big / 192), loose = () => { const a = this.#axes(), Z = this.#upright(); return 1 - this.#firm(a, Z) * this.#stands(a, Z); }; let all = 0;
     if (!near && (slow < 1 || !loose())) this.held = null; else if (!this.held) { const u = this.#under(x - dx, y - dy, rim); if (u.b < rim) this.held = this.#place(u); }
-    for (let i = 0; i < n; i++) { const k = 1 - (i + .5) / n, u = this.#under(x - dx * k, y - dy * k, rim), g = slow / u.p[2], s = u.move(dx / n, 0), t = u.move(0, dy / n), right = (s[0] + near * t[0]) * g, up = -(t[1] + near * s[1]) * g; this.#roll(right, up, u, !!this.held); all += Math.hypot(right, up); }
-    if (this.held && this.#under(x, y, rim).b >= rim) this.held = null; if (this.held) this.#carry(this.held, x, y, all * Math.max(.6 * near, 1.75 * loose()), rim);
+    for (let i = 0; i < n; i++) { const k = 1 - (i + .5) / n, u = this.#under(x - dx * k, y - dy * k, rim), g = slow / u.p[2], s = u.move(dx / n, 0), t = u.move(0, dy / n), right = (s[0] + near * t[0]) * g, up = -(t[1] + near * s[1]) * g; this.#roll(right, up, u, !!this.held, Math.hypot(dx, dy) / n * (WHIRL + 4 / Math.max(192, big))); all += Math.hypot(right, up); }
+    if (this.held && this.#under(x, y, rim).b >= rim) this.held = null; if (this.held) this.#carry(this.held, x, y, all * Math.max(.6 * near, 1.75 * loose()), rim, Math.hypot(dx, dy) * WHIRL);
   }
 
   /** A finger or the mouse takes hold here. On a globe it holds that spot of ground. The flat plate of orbits is only turned: its far half moves the other way, but the same swipe has to do the same thing wherever it begins, or it feels inverted. */
@@ -433,7 +435,8 @@ export class View {
       const R = this.body().R; if (this.body().type === 'craft') this.#ride(dt); else if (this.focus !== 'sun') { if (this.range < R * 2.4) this.#reframe('ground'); else if (this.range > R * 3.2) this.#reframe('space'); }
       if (this.straighten) {
         const q = this.straighten, was = settling(q.t, q.pace), now = settling(q.t += dt, q.pace), k = now / was, end = now < 2e-3; let left = wrap(this.heading - q.to); if (Math.abs(wrap(left - q.left)) > Math.PI / 2) { q.to += Math.PI; left = wrap(this.heading - q.to); }                    // dragged over a pole meanwhile: upright is now the other way up
-        q.left = end && Math.abs(left) < .05 ? 0 : left * k; this.heading = q.to + q.left; if (q.tilt) { this.tilt = end ? 0 : clamp(this.tilt, 0, this.steepest()) * k; this.pitch = end ? 0 : this.pitch * k; } this.moved = 1; if (end) { this.straighten = 0; this.poise = null; }
+        const own = Math.min(Math.abs(left), Math.abs(q.left)) * Math.sign(left);                    // it straightens what was crooked when it began; what a hand adds meanwhile, above all next to a pole, belongs to the hand
+        q.left = end && Math.abs(left) < .05 ? 0 : own * k; this.heading = end && Math.abs(left) < .05 ? q.to : q.to + left - own + q.left; if (q.tilt) { this.tilt = end ? 0 : clamp(this.tilt, 0, this.steepest()) * k; this.pitch = end ? 0 : this.pitch * k; } this.moved = 1; if (end) { this.straighten = 0; this.poise = null; }
       }
     }
     if (!this.flight && this.focus !== 'sun') { const least = this.closest(this.focus); if (this.range < least * .999) { this.range = Math.min(least, this.range + (least - this.range) * (1 - Math.exp(-dt * 9)) + least * 1e-4); if (this.goal?.range < least) this.goal = null; this.moved = 1; } }            // on leaving a famous place the maps get coarser, so the camera rises
