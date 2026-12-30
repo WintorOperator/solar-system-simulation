@@ -6,6 +6,7 @@ This file is read at the start of every session, so it holds only what is needed
 
 | You want to know | Look in |
 |---|---|
+| What is half finished, and the very next step | `plan.md`: "Right now", at the top. **Read it at the start of every chat** |
 | What the project does, how it looks, how each part works | `plan.md`: "What it does", "How it looks", "How it is built" |
 | Where a number or a picture comes from | `plan.md`: "Where the data comes from" |
 | How a file in `data/`, `maps/`, `finest/` or `places/` is built inside | `data-guide.md` |
@@ -117,8 +118,9 @@ Asked for by the owner, 30 December 2026: **no new feature and no new source wit
 
 | What happened | What to update |
 |---|---|
+| Work on a feature starts, pauses or ends, or a chat is about to end | `plan.md`: "Right now". The feature and its branch, what is done, what is missing, what did not work, the very next step. Save the half-finished work on its branch too. When the feature is finished, clear the section |
 | A feature is new, or works differently | `plan.md`: "What it does", "How it is built", and a line under "Stages". `README.md` if visitors would notice. A check in `tests/`, and its line in `tests/README.md`. Page "Finished Features" |
-| It is on a preview only | `plan.md`: "Previews that are online", and the state of its step in "What comes next". Both pages of the owner |
+| It is on a preview only | `plan.md`: "Right now", "Previews that are online", and the state of its step in "What comes next". Both pages of the owner |
 | It was merged, or taken out again | The same places, and "Decisions and why" with the reason |
 | A source is new: data, map, picture, music, code, letters, text or service | `data-guide.md`: "Which file comes from where", "What each source allows", "The exact sentences", "Credits, word for word". `plan.md`: "Where the data comes from". About in `index.html`, then `python build/sources.py --credits` |
 | A source is gone, or its terms or its answer to a letter changed | The same places, and page "Future Plans" |

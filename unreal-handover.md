@@ -66,7 +66,7 @@ Source/SolarSystem/   Unreal: placing, worlds, light, camera, timeline, panels
 Data/                 data/ from here, unchanged
 Tools/                scripts that turn maps into Unreal's assets, and check the sources
 Content/              what the scripts and the editor make
-Docs/                 the files from here, and a plan and working rules of its own
+Docs/                 the files from here, and a plan (with "Right now" at the top) and working rules of its own
 ```
 
 - **One place converts.** `SkyCore` counts in kilometres and days, z to ecliptic north, right-handed, 64 bit. Unreal counts in centimetres, z up, left-handed (docs). One function does it: X = x, Y = −y, Z = z, times 100,000 (`data-guide.md`, "In Unreal Engine").

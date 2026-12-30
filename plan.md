@@ -4,6 +4,18 @@ This file holds everything needed to build the project again from nothing: what 
 
 State of the project on 30 December 2026: the solar system, its events, missions, sharp close-ups, the view from the ground, controls that feel like Google Maps and a new camera are finished and live, the page opens without internet, every source is traced and credited, and eleven programs test it all. The website is at https://wintoroperator.github.io/solar-system-simulation/. What comes next is under "What comes next", what the makers of three games taught us under "What other studios taught us", and how to move all this to another engine under "If it is rebuilt in Unreal Engine 5".
 
+## Right now
+
+For whoever goes on with the work: what is half finished, and the very next step. Kept up to date as `CLAUDE.md` says ("The documents move along").
+
+**As of 30 December 2026: nothing is half finished.**
+
+- **Being worked on:** nothing. No branch is open for work.
+- **Waiting for the owner's yes:** the new sky (step 1b), finished on branch `sky-and-light` and at `/preview/sky-and-light/`. Which step gets built next is the owner's choice: "What comes next".
+- **Very next step:** ask the owner what to do next. Build nothing before that.
+
+While something is being built, this stands here instead: the feature and its branch; what is done; what is still missing; what was tried and did not work; the very next step.
+
 ## How to use this file
 
 1. Start a new session with Claude in an empty folder or repository, and attach this file.
