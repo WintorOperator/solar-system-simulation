@@ -11,7 +11,7 @@ import fnmatch, html, os, re, sys
 P = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 def read(p):
     with open(os.path.join(P, p), encoding='utf-8') as f: return f.read()
-every = sorted(os.path.relpath(os.path.join(d, n), P).replace(os.sep, '/') for d, _, names in os.walk(P) for n in names if '/.git' not in d.replace(os.sep, '/') and '__pycache__' not in d)
+every = sorted(os.path.relpath(os.path.join(d, n), P).replace(os.sep, '/') for d, _, names in os.walk(P) for n in names if not re.search(r'/\.(git|claude)\b', d.replace(os.sep, '/')) and '__pycache__' not in d)
 KIND = re.compile(r'\.(webp|jpe?g|png|gif|svg|avif|tiff?|exr|hdr|ktx2?|mp3|ogg|wav|m4a|flac|mp4|webm|woff2?|ttf|otf|glb|gltf|usdz?|obj|fbx|bin|json|csv|txt|xml|wasm|zip|gz)$', re.I)  # what can come from somebody else
 FOLDERS = ('data/', 'maps/', 'finest/', 'places/', 'audio/', 'pictures/')
 pages = ['index.html'] + [f for f in every if re.fullmatch(r'preview/([\w-]+/)?index\.html', f)]
