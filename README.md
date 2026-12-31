@@ -45,11 +45,11 @@ Download the files, start a small web server in the folder, for example with `py
 | `data/`, `maps/`, `finest/`, `audio/` | Records, maps, the largest maps, and music |
 | `build/` | The scripts that made the data and the maps from their sources |
 | `tests/` | Programs that use the page like a visitor, and compare the orbits with NASA's numbers |
-| `plan.md` | How it all works, where every number comes from, what comes next, and how to build it again |
+| `docs/PLAN.md` | How it all works, where every number comes from, what comes next, and how to build it again |
 | `CHANGELOG.md` | What was added, changed and repaired, version by version |
-| `data-guide.md` | How the data and map files are built inside, for anyone who wants to read them with another program |
-| `research-notes.md` | What other studios have published about skies, clouds, light, materials and ground: formulas, settings and timings, each with its source |
-| `unreal-handover.md` | The first thing to read if this is ever rebuilt in Unreal Engine |
+| `docs/DATA-GUIDE.md` | How the data and map files are built inside, for anyone who wants to read them with another program |
+| `docs/RESEARCH-NOTES.md` | What other studios have published about skies, clouds, light, materials and ground: formulas, settings and timings, each with its source |
+| `docs/UNREAL-HANDOVER.md` | The first thing to read if this is ever rebuilt in Unreal Engine |
 | `CLAUDE.md` | Working rules for Claude, which helps to build it |
 
 ## Sources and thanks
@@ -62,6 +62,6 @@ Music: "Lightless Dawn", "Dreams Become Real" and "Frozen Star" by Kevin MacLeod
 
 ## Terms
 
-Data, pictures and music stay under the terms of their sources. The star list in `data/stars.json` comes from the HYG list by David Nash and is shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), the finest height maps of Mars under CC BY-SA 3.0 IGO. The texts are our own words; some of their facts come from Wikipedia. What each source allows is listed in [data-guide.md](data-guide.md#what-each-source-allows). The code has no open licence yet, so please ask before reusing it.
+Data, pictures and music stay under the terms of their sources. The star list in `data/stars.json` comes from the HYG list by David Nash and is shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), the finest height maps of Mars under CC BY-SA 3.0 IGO. The texts are our own words; some of their facts come from Wikipedia. What each source allows is listed in [docs/DATA-GUIDE.md](docs/DATA-GUIDE.md#what-each-source-allows). The code has no open licence yet, so please ask before reusing it.
 
 Built by [WintorOperator](https://github.com/WintorOperator). Contributor: [Claude](https://claude.com/claude-code).

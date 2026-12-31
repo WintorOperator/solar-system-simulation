@@ -1,6 +1,6 @@
 # Changelog
 
-Everything that has reached the website, the newest first. Put together on 31 December 2026 from the history of this repository, and kept up with every change since. What comes next is in `plan.md`, "What comes next".
+Everything that has reached the website, the newest first. Put together on 31 December 2026 from the history of this repository, and kept up with every change since. What comes next is in `docs/PLAN.md`, "What comes next".
 
 **How the numbers work.** The first number changes with a new foundation: 1 is today's engine, 2 will be the new one. The second changes when a feature goes live. The third is for repairs and small changes. All times are UTC.
 
@@ -33,6 +33,8 @@ Everything that has reached the website, the newest first. Put together on 31 De
 **Smaller**
 - Two fingers sliding up a touchpad come closer, sliding down go away. It was the other way round. The timeline follows the same rule. The wheel of a mouse and a pinch stay as they were.
 
+**Behind the scenes:** four documents moved into the folder `docs` and got names in capitals.
+
 ## 1.14 · 31 December 2026 · A new sky
 
 **New**
@@ -44,7 +46,7 @@ Everything that has reached the website, the newest first. Put together on 31 De
 - A streak of glare on the land below a low Sun, old haze on the light of the Sun, the stars and the land, and a sky that looked washed out towards the Sun.
 
 **Known weak spot**
-- The band of sunset is an effect laid on clouds, set by eye. The real band is strong from low orbit towards the Sun and faint from above; ours is the same from everywhere. Measured from above, against the weather satellite Himawari-9, clouds at sunset are 5 to 8 times too bright and nearly all of them orange, where the satellite shows about 2 spots in 100. The glow of the air above the sea is about half as strong as it should be. The sky is rebuilt in step 2 of the plan. Numbers: `research-notes.md`, chapter 22.
+- The band of sunset is an effect laid on clouds, set by eye. The real band is strong from low orbit towards the Sun and faint from above; ours is the same from everywhere. Measured from above, against the weather satellite Himawari-9, clouds at sunset are 5 to 8 times too bright and nearly all of them orange, where the satellite shows about 2 spots in 100. The glow of the air above the sea is about half as strong as it should be. The sky is rebuilt in step 2 of the plan. Numbers: `docs/RESEARCH-NOTES.md`, chapter 22.
 
 **Behind the scenes:** a test that compares the sky seen from the ground with rays of light followed one by one. Typically 9% off in brightness and 3% in colour, before 24 and 16%.
 
@@ -54,7 +56,7 @@ Everything that has reached the website, the newest first. Put together on 31 De
 - The December solstice of 1582 was missing from the list of events, because that year changed its calendar.
 - Dragging across a pole could swing the picture round by up to 26 degrees at once.
 
-**Behind the scenes:** eleven test programs that use the page like a visitor; they found both faults. Formulas and settings from other studios (`research-notes.md`), the first file for a version in Unreal Engine (`unreal-handover.md`), and the rule that documents change together with the feature. The repository was set up anew, with its whole history and the original dates.
+**Behind the scenes:** eleven test programs that use the page like a visitor; they found both faults. Formulas and settings from other studios (`docs/RESEARCH-NOTES.md`), the first file for a version in Unreal Engine (`docs/UNREAL-HANDOVER.md`), and the rule that documents change together with the feature. The repository was set up anew, with its whole history and the original dates.
 
 ## 1.13.1 · 29 December 2026 · Repairs, and every source credited
 
@@ -69,7 +71,7 @@ Everything that has reached the website, the newest first. Put together on 31 De
 **Taken out**
 - The link for donations, added in 1.12, because three sources allow only non-commercial use without asking.
 
-**Behind the scenes:** how every data file is built inside (`data-guide.md`), eight rules for sources, and a program that stops a change whose source is missing (`build/sources.py`).
+**Behind the scenes:** how every data file is built inside (`docs/DATA-GUIDE.md`), eight rules for sources, and a program that stops a change whose source is missing (`build/sources.py`).
 
 ## 1.13 · 28 December 2026 · The new camera
 

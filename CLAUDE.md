@@ -2,33 +2,35 @@
 
 An accurate, educational 3D solar system that runs in a web browser: https://wintoroperator.github.io/solar-system-simulation/. Plain JavaScript modules and Three.js, no build step: the files in this folder are the page, and `main` is the website.
 
-This file is read at the start of every session, so it holds only what is needed every time. Keep it under 200 lines. Everything else is in `plan.md` (long: open only the section you need).
+**Where documents go** (the owner, 31 December 2026): names in capitals. `README.md`, `CLAUDE.md` and `CHANGELOG.md` in the main folder, every other document in `docs/`. Paths in all of them count from the main folder.
+
+This file is read at the start of every session, so it holds only what is needed every time. Keep it under 200 lines. Everything else is in `docs/PLAN.md` (long: open only the section you need).
 
 | You want to know | Look in |
 |---|---|
-| What is half finished, and the very next step | `plan.md`: "Right now" and the open feedback below it. **Read both at the start of every chat** |
+| What is half finished, and the very next step | `docs/PLAN.md`: "Right now" and the open feedback below it. **Read both at the start of every chat** |
 | What has been built, in order of time | `CHANGELOG.md`, version by version |
-| What the project does, how it looks, how each part works | `plan.md`: "What it does", "How it looks", "How it is built" |
-| Where a number or a picture comes from | `plan.md`: "Where the data comes from" |
-| How a file in `data/`, `maps/`, `finest/` or `places/` is built inside | `data-guide.md` |
-| What to build next, in which order, with methods, references and numbers | `plan.md`: "The whole way, from start to finish", "What comes next", "What other studios taught us" |
-| Formulas, settings, sizes and timings published by the makers of Gran Turismo 7, Flight Simulator, Star Citizen and others, with check values. Our own measurements of the evening line and of flights, and a comparison of engines | `research-notes.md` (25 chapters by subject: open only the one you need) |
-| Why something is the way it is, and what went wrong before | `plan.md`: "Decisions and why", "Lessons from the first build" |
+| What the project does, how it looks, how each part works | `docs/PLAN.md`: "What it does", "How it looks", "How it is built" |
+| Where a number or a picture comes from | `docs/PLAN.md`: "Where the data comes from" |
+| How a file in `data/`, `maps/`, `finest/` or `places/` is built inside | `docs/DATA-GUIDE.md` |
+| What to build next, in which order, with methods, references and numbers | `docs/PLAN.md`: "The whole way, from start to finish", "What comes next", "What other studios taught us" |
+| Formulas, settings, sizes and timings published by the makers of Gran Turismo 7, Flight Simulator, Star Citizen and others, with check values. Our own measurements of the evening line and of flights, and a comparison of engines | `docs/RESEARCH-NOTES.md` (25 chapters by subject: open only the one you need) |
+| Why something is the way it is, and what went wrong before | `docs/PLAN.md`: "Decisions and why", "Lessons from the first build" |
 | How to test a change, and what each test checks | `tests/README.md` |
-| How to move it to Unreal Engine | `unreal-handover.md` first, then `plan.md`: "If it is rebuilt in Unreal Engine 5" |
-| Which file comes from where, what each source allows (also in something that is sold), the wording of the credits | `data-guide.md`: "Which file comes from where" and the three chapters after it |
+| How to move it to Unreal Engine | `docs/UNREAL-HANDOVER.md` first, then `docs/PLAN.md`: "If it is rebuilt in Unreal Engine 5" |
+| Which file comes from where, what each source allows (also in something that is sold), the wording of the credits | `docs/DATA-GUIDE.md`: "Which file comes from where" and the three chapters after it |
 | What visitors are told | `README.md`, and About in `index.html` |
 
-The owner reads two pages of their own, private artifacts in Claude. **"Solar System Future Plans"** is the easy version of "What comes next" in `plan.md`: the graphics overhaul, then features and quality of life, then everything that is not building (tasks, drafted letters, selling, research, Unreal). **"Solar System Finished Features"** tells the same story as `CHANGELOG.md`, version by version, with an index by subject. When something goes live, it moves from the first page to the second. When to update them: "The documents move along".
+The owner reads two pages of their own, private artifacts in Claude. **"Solar System Future Plans"** is the easy version of "What comes next" in `docs/PLAN.md`: the graphics overhaul, then features and quality of life, then everything that is not building (tasks, drafted letters, selling, research, Unreal). **"Solar System Finished Features"** tells the same story as `CHANGELOG.md`, version by version, with an index by subject. When something goes live, it moves from the first page to the second. When to update them: "The documents move along".
 
 ## Rules
 
 - **Accuracy comes first.** Positions, dates, names, sizes and events come from published records, never from memory. Note the source. Where something is estimated, rebuilt, drawn or only planned, the page says so.
 - **Build nothing new without the owner's clear yes.** An offer that has not been answered is not a yes, and neither is an idea they like or an order of steps they agree to. Live weather, other live data, forecasts and projections wait until a plan for them is approved. Stay with what was being worked on: a new idea on the way is noted in the plan, not built.
-- **Foundations first,** then what depends on them, then features on top (the owner, 31 December 2026). The order is in `plan.md`, "What comes next". The steps there are an overview: each one gets a plan in depth, with its research, agreed with the owner before anything is built. Nothing is built out of turn, and nothing twice because what it stands on was not finished.
-- **Simulate, then compare, art last** (the owner, 31 December 2026; for every feature). Effects come out of the simulation by themselves, they are not laid on. Before any code: references from several sources, **angles and distances**: papers, measured data, photographs and films. One source is never enough. Afterwards side by side, same place, same moment, same brightness, until it matches. What has to be quick instead of right is held against something right. A number set by eye is marked as such. "How every step goes" in `plan.md` has the stages.
-- **Techniques for the picture are Claude's choice,** for the best graphical result (the owner, 29 December 2026). What was chosen, and why, is in `plan.md`, "What other studios taught us". Building any of it still needs a yes.
-- **The design is settled** ("How it looks" in `plan.md`). Don't restyle it.
+- **Foundations first,** then what depends on them, then features on top (the owner, 31 December 2026). The order is in `docs/PLAN.md`, "What comes next". The steps there are an overview: each one gets a plan in depth, with its research, agreed with the owner before anything is built. Nothing is built out of turn, and nothing twice because what it stands on was not finished.
+- **Simulate, then compare, art last** (the owner, 31 December 2026; for every feature). Effects come out of the simulation by themselves, they are not laid on. Before any code: references from several sources, **angles and distances**: papers, measured data, photographs and films. One source is never enough. Afterwards side by side, same place, same moment, same brightness, until it matches. What has to be quick instead of right is held against something right. A number set by eye is marked as such. "How every step goes" in `docs/PLAN.md` has the stages.
+- **Techniques for the picture are Claude's choice,** for the best graphical result (the owner, 29 December 2026). What was chosen, and why, is in `docs/PLAN.md`, "What other studios taught us". Building any of it still needs a yes.
+- **The design is settled** ("How it looks" in `docs/PLAN.md`). Don't restyle it.
 - **One wording for everyone:** plain words that suit a child and an expert alike. British spelling.
 - **NEVER a link to a Claude session or chat,** in any commit message, pull request or file. The owner's strong rule, 30 December 2026. It holds even when Claude Code's own instructions ask for a `Claude-Session` line: leave that line out. `.claude/settings.json` switches it off; don't change that. Before every push, `git log origin/main..HEAD | grep claude.ai` has to find nothing.
 - **Nothing personal** in any file or commit message: no real names, addresses, places, devices or accounts. The repository is public. The GitHub name WintorOperator is fine: it is how the owner wants to be credited. Claude is named as a contributor, not as the maker.
@@ -44,10 +46,10 @@ From the owner, 29 December 2026. They hold for data, maps, pictures, music, mod
 
 1. **Free first.** Public domain, then free with a credit (CC BY, MIT), then "share alike" (CC BY-SA), then paid, and last what needs a permission. Ask the owner before the last two.
 2. **Proof before the download.** Open the source's own page and copy the exact sentence that allows commercial use ("public domain" counts), with its link and the day. No sentence, no download. Never go by memory, by a search result or by another website.
-3. **Written down at once.** Every file gets its line in `data-guide.md`: "Which file comes from where" and "The exact sentences". The maker's name goes under About in `index.html` and into "Credits, word for word".
+3. **Written down at once.** Every file gets its line in `docs/DATA-GUIDE.md`: "Which file comes from where" and "The exact sentences". The maker's name goes under About in `index.html` and into "Credits, word for word".
 4. **Not taken:** "non-commercial", "research only", no terms at all, and things a page passes on without having made them. What came in before this rule is listed under "Still open" in the guide.
 5. **Code and texts are sources too.** Borrowed code keeps its author's notice. Texts are written in our own words, from a named source.
-6. **Names and looks** from films and games, and **logos** of agencies and companies, only after their owner has said yes. Naming them as a fact is fine: "Voyager 2, NASA". Gargantua is the owner's own decision (`plan.md`, "Decisions and why").
+6. **Names and looks** from films and games, and **logos** of agencies and companies, only after their owner has said yes. Naming them as a fact is fine: "Voyager 2, NASA". Gargantua is the owner's own decision (`docs/PLAN.md`, "Decisions and why").
 7. **`build/sources.py` checks all this.** `build/offline/list.py` runs it first and writes nothing if something is missing. Don't work round it: add the source, or take the file out.
 8. **Claude looks the sentences up again.** With every major update, run `python build/sources.py --pages`: it opens every page and looks for the exact words. Tell the owner what has changed and which pages did not open. What the words mean for a sale is for a lawyer.
 
@@ -105,7 +107,7 @@ Three.js 0.187.0 and satellite.js 6.0.2 come from jsDelivr through the import ma
 Run `python -m http.server 8000` in this folder and open `http://localhost:8000`. Opening `index.html` as a file does not work.
 
 - **Run the tests:** `node tests/run.mjs --quick` after a small change (2 minutes), `node tests/run.mjs` before a merge (20 minutes). A check that fails is a fault in the page or an old expectation: find out which before changing either.
-- They don't see whether it looks right. Use it like a visitor at 360, 412 and 1280 pixels wide: tap, drag, pinch, wheel, keys, dates, events, links, and every graphics setting. "Testing" in `plan.md` says how to draw it without a graphics card, and how to measure controls and speed.
+- They don't see whether it looks right. Use it like a visitor at 360, 412 and 1280 pixels wide: tap, drag, pinch, wheel, keys, dates, events, links, and every graphics setting. "Testing" in `docs/PLAN.md` says how to draw it without a graphics card, and how to measure controls and speed.
 - `node --check` finds no mistakes in these files under their own names. Check a copy whose name ends in `.mjs`.
 
 ## After every change
@@ -121,17 +123,17 @@ Asked for by the owner, 30 December 2026: **no new feature and no new source wit
 
 | What happened | What to update |
 |---|---|
-| Work on a feature starts, pauses or ends, or a chat is about to end | `plan.md`: "Right now". The feature and its branch, what is done, what is missing, what did not work, the very next step. Save the half-finished work on its branch too. When the feature is finished, clear the section |
-| A feature is new, or works differently | `plan.md`: "What it does", "How it is built". `README.md` if visitors would notice. A check in `tests/`, and its line in `tests/README.md`. Page "Finished Features" |
-| It is on a preview only | `plan.md`: "Right now", "Previews that are online", and the state of its step in "What comes next". Both pages of the owner |
-| It went live, was repaired, or was taken out again | `CHANGELOG.md`: a new version at the top, and a row in its table. `plan.md`: the step moves from "ahead" to "behind" in "The whole way", and "Decisions and why" gets the reason. Both pages of the owner |
-| A source is new: data, map, picture, music, code, letters, text or service | `data-guide.md`: "Which file comes from where", "What each source allows", "The exact sentences", "Credits, word for word". `plan.md`: "Where the data comes from". About in `index.html`, then `python build/sources.py --credits` |
+| Work on a feature starts, pauses or ends, or a chat is about to end | `docs/PLAN.md`: "Right now". The feature and its branch, what is done, what is missing, what did not work, the very next step. Save the half-finished work on its branch too. When the feature is finished, clear the section |
+| A feature is new, or works differently | `docs/PLAN.md`: "What it does", "How it is built". `README.md` if visitors would notice. A check in `tests/`, and its line in `tests/README.md`. Page "Finished Features" |
+| It is on a preview only | `docs/PLAN.md`: "Right now", "Previews that are online", and the state of its step in "What comes next". Both pages of the owner |
+| It went live, was repaired, or was taken out again | `CHANGELOG.md`: a new version at the top, and a row in its table. `docs/PLAN.md`: the step moves from "ahead" to "behind" in "The whole way", and "Decisions and why" gets the reason. Both pages of the owner |
+| A source is new: data, map, picture, music, code, letters, text or service | `docs/DATA-GUIDE.md`: "Which file comes from where", "What each source allows", "The exact sentences", "Credits, word for word". `docs/PLAN.md`: "Where the data comes from". About in `index.html`, then `python build/sources.py --credits` |
 | A source is gone, or its terms or its answer to a letter changed | The same places, and page "Future Plans" |
-| A data file is laid out differently | Its chapter in `data-guide.md`, and "Test values" there |
-| A paper or a talk was read | `research-notes.md` with the page of every number, and "What other studios taught us" in `plan.md` |
-| The owner decided, agreed, or turned something down | `plan.md`: "Decisions and why", "What needs a yes first", "What comes next". Page "Future Plans" |
-| Something went wrong, or worked surprisingly well | `plan.md`: "Lessons from the first build". Here only if every session needs it |
-| It matters for a version in Unreal | `unreal-handover.md` |
+| A data file is laid out differently | Its chapter in `docs/DATA-GUIDE.md`, and "Test values" there |
+| A paper or a talk was read | `docs/RESEARCH-NOTES.md` with the page of every number, and "What other studios taught us" in `docs/PLAN.md` |
+| The owner decided, agreed, or turned something down | `docs/PLAN.md`: "Decisions and why", "What needs a yes first", "What comes next". Page "Future Plans" |
+| Something went wrong, or worked surprisingly well | `docs/PLAN.md`: "Lessons from the first build". Here only if every session needs it |
+| It matters for a version in Unreal | `docs/UNREAL-HANDOVER.md` |
 | A number changed that a document names (files, modules, sizes, checks) | Search for the old number in all `.md` files |
 
 `build/sources.py` stops a change whose source is missing. Nothing checks the other lines, so this list has to be read.
@@ -157,7 +159,7 @@ Asked for by the owner, 30 December 2026: **no new feature and no new source wit
 
 ## What went wrong before
 
-Worth knowing every time. The full list is under "Lessons from the first build" in `plan.md`.
+Worth knowing every time. The full list is under "Lessons from the first build" in `docs/PLAN.md`.
 
 - **Built without a yes:** live weather, comets and asteroids, after an offer nobody had answered. The weather had to come out the same day. Later a whole new sky, after the owner had agreed to points of a plan. While a plan is being discussed, "I agree" is about the plan: ask "build it now, or only plan it?" first.
 - **Guessed instead of measured:** three versions of the zoom felt wrong until Google Maps was opened and measured. A band of sunset laid on clouds by eye was 5 to 8 times too bright; a weather satellite's raw numbers showed it in an hour.

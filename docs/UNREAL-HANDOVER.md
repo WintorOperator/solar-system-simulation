@@ -6,9 +6,9 @@ Nothing of this has been tried in Unreal yet. What is marked **(docs)** was read
 
 ## The first message
 
-Copy these files into the new project's folder `Docs/`: `unreal-handover.md`, `plan.md`, `data-guide.md`, `research-notes.md`, `CLAUDE.md`, and from `tests/` the files `README.md`, `nasa.json` and `orbits.mjs`. Copy `.claude/settings.json` to the same place in the new project: it keeps links to chats out of the commits. Start the chat in the new project's own folder (in the cloud: with only its repository chosen), or that file is not read. Then paste:
+Copy these files into the new project's folder `Docs/`: `docs/UNREAL-HANDOVER.md`, `docs/PLAN.md`, `docs/DATA-GUIDE.md`, `docs/RESEARCH-NOTES.md`, `CLAUDE.md`, and from `tests/` the files `README.md`, `nasa.json` and `orbits.mjs`. Copy `.claude/settings.json` to the same place in the new project: it keeps links to chats out of the commits. Start the chat in the new project's own folder (in the cloud: with only its repository chosen), or that file is not read. Then paste:
 
-> Read Docs/unreal-handover.md completely, then the chapters "Rules", "Rules for sources", "How the owner works", "The documents move along" and "What went wrong before" in Docs/CLAUDE.md. They hold here too. Don't build anything yet. Tell me in everyday words what you understood, what step 1 is and how we will both see that it is right, and ask me the first of the open decisions.
+> Read Docs/UNREAL-HANDOVER.md completely, then the chapters "Rules", "Rules for sources", "How the owner works", "The documents move along" and "What went wrong before" in Docs/CLAUDE.md. They hold here too. Don't build anything yet. Tell me in everyday words what you understood, what step 1 is and how we will both see that it is right, and ask me the first of the open decisions.
 
 ## What it is to become
 
@@ -16,11 +16,11 @@ An accurate, educational and beautiful solar system, as on [the website](https:/
 
 **Decided already by the owner, and still true there:**
 
-- As many sharp photos as possible in the program's own files. No rented servers at first (`plan.md`, "Photos").
+- As many sharp photos as possible in the program's own files. No rented servers at first (`docs/PLAN.md`, "Photos").
 - The haze as it was measured, Gran Turismo 7's tone mapping, spacecraft with better models and materials early on.
 - Air stays true to scale. Distances and sizes are real unless someone switches them.
 - The photo alone decides the colour of the ground, from orbit down to your feet.
-- Gargantua keeps its name and its look from the film. What that needs from the studios is in `data-guide.md`.
+- Gargantua keeps its name and its look from the film. What that needs from the studios is in `docs/DATA-GUIDE.md`.
 - Sources: free ones first, with proof and credit. The eight rules are in `CLAUDE.md`.
 - One wording for children and experts, British spelling.
 - **Nothing is built without a clear yes.** An unanswered offer is not one, and agreeing to a plan is not one either.
@@ -69,8 +69,8 @@ Content/              what the scripts and the editor make
 Docs/                 the files from here, and a plan (with "Right now" at the top) and working rules of its own
 ```
 
-- **One place converts.** `SkyCore` counts in kilometres and days, z to ecliptic north, right-handed, 64 bit. Unreal counts in centimetres, z up, left-handed (docs). One function does it: X = x, Y = −y, Z = z, times 100,000 (`data-guide.md`, "In Unreal Engine").
-- **The camera's world is the middle.** Unreal's world ends at 88 million km (docs); the Earth alone is 150 million km from the Sun. So subtract first, in 64 bit, and hand over only the difference to the world or ship the camera is with (*ours*, after OpenSpace: `research-notes.md`, chapter 17).
+- **One place converts.** `SkyCore` counts in kilometres and days, z to ecliptic north, right-handed, 64 bit. Unreal counts in centimetres, z up, left-handed (docs). One function does it: X = x, Y = −y, Z = z, times 100,000 (`docs/DATA-GUIDE.md`, "In Unreal Engine").
+- **The camera's world is the middle.** Unreal's world ends at 88 million km (docs); the Earth alone is 150 million km from the Sun. So subtract first, in 64 bit, and hand over only the difference to the world or ship the camera is with (*ours*, after OpenSpace: `docs/RESEARCH-NOTES.md`, chapter 17).
 - **What is too far is drawn nearer and smaller** (*ours*). Direction and size in the picture stay exact, and so does the order from near to far:
 
 ```
@@ -88,34 +88,34 @@ check:      Sun from Earth -> 22.0 million km;  Voyager 1 -> 47.7;  one light ye
 Each step ends with something to look at or a list of numbers, a short report, and a question. The next one starts after a yes. No times are given: nobody has tried it yet.
 
 **1. The numbers.** Clock, 31 worlds, spins, spacecraft, comets, in `SkyCore`. Nothing is drawn.
-- Read: `data-guide.md` from "Rules that hold in all files" to "Satellites round Earth"; `js/time.js`, `js/ephemeris.js`, `js/flights.js`.
-- Right when: every number under "Test values" in `data-guide.md` comes out the same, and the errors are no larger than in `plan.md`, "How accurate it is" (planets within 2 km between 1550 and 2650). NASA's own numbers for that are in `tests/nasa.json`: places and turning of 31 worlds on 24 dates, and 88 eclipses. `tests/orbits.mjs` shows how they are compared, and with which limits; its 70 checks can be rewritten in C++ line by line.
+- Read: `docs/DATA-GUIDE.md` from "Rules that hold in all files" to "Satellites round Earth"; `js/time.js`, `js/ephemeris.js`, `js/flights.js`.
+- Right when: every number under "Test values" in `docs/DATA-GUIDE.md` comes out the same, and the errors are no larger than in `docs/PLAN.md`, "How accurate it is" (planets within 2 km between 1550 and 2650). NASA's own numbers for that are in `tests/nasa.json`: places and turning of 31 worlds on 24 dates, and 88 eclipses. `tests/orbits.mjs` shows how they are compared, and with which limits; its 70 checks can be rewritten in C++ line by line.
 - Trap: `t` and `u` are about a minute apart. In that minute the Earth moves 2,000 km.
 
 **2. Space.** Points and circles for all worlds in Unreal, in their true places and sizes.
 - Right when: at five dates and views the points lie where the website shows them (every view there has a link that reopens it), and a cube of one metre on Neptune's moon Triton stands perfectly still with the camera two metres away. That is the hardest place there is, 4.5 billion km from the Sun.
 
 **3. The Moon.** The first real world, because it has no air, no clouds and no water: whatever looks wrong is ground or light.
-- Squares of map and height that sharpen on the way down. Lunar-Lambert for its light (`plan.md`, "Drawing the worlds").
-- Read: `data-guide.md`, "Maps"; `js/globe.js`, `js/land.js`. This is also the trial for decision 3.
+- Squares of map and height that sharpen on the way down. Lunar-Lambert for its light (`docs/PLAN.md`, "Drawing the worlds").
+- Read: `docs/DATA-GUIDE.md`, "Maps"; `js/globe.js`, `js/land.js`. This is also the trial for decision 3.
 - Right when: nothing jumps between 400,000 km and the ground, the full Moon is as bright as measured (geometric albedo .12), and Tycho and the Apollo 11 site look as they do on the website.
 - Trap: what is on show stays until something better is complete.
 
 **4. Light and picture.** Sun in lux, one rule for exposure, GT7's tone mapping, exact eclipse shadows. Numbers below.
-- Right when: a white sheet facing the Sun looks the same on Mercury, Earth and Neptune, and the check values in `research-notes.md`, chapter 7, come out to three digits.
+- Right when: a white sheet facing the Sun looks the same on Mercury, Earth and Neptune, and the check values in `docs/RESEARCH-NOTES.md`, chapter 7, come out to three digits.
 - Measure the time for a picture now, before anything is added.
 
-**5. The camera.** The owner notices its feel before any picture. Every number is measured and written down: `plan.md`, "Getting around" and "The camera"; `js/feel.js`, `js/view.js`.
+**5. The camera.** The owner notices its feel before any picture. Every number is measured and written down: `docs/PLAN.md`, "Getting around" and "The camera"; `js/feel.js`, `js/view.js`.
 - Right when: one wheel click takes away 16% of the distance, turning has no end and no wall, over the poles too, and flights start and settle softly.
 
 **6. The Earth.** Air, sea, today's cloud film, night side.
-- Right when: the table of sunlight in `research-notes.md`, chapter 1, comes out; the sunset from the ground is not green; the line between day and night matches the references in `research-notes.md`, chapter 22, from every distance: hardly any colour from far away and from straight above, a strong orange band from the height of the Space Station towards the Sun. **Do not carry over** the website's band of sunset on clouds (`SIDES`) nor its thinned air (`clear`): both were set by eye and are wrong.
+- Right when: the table of sunlight in `docs/RESEARCH-NOTES.md`, chapter 1, comes out; the sunset from the ground is not green; the line between day and night matches the references in `docs/RESEARCH-NOTES.md`, chapter 22, from every distance: hardly any colour from far away and from straight above, a strong orange band from the height of the Space Station towards the Sun. **Do not carry over** the website's band of sunset on clouds (`SIDES`) nor its thinned air (`clear`): both were set by eye and are wrong.
 
-**7. Time and what happens.** Timeline, events, cards, links to a moment. Panels after "How it looks" in `plan.md`; its rules came from many rounds with the owner.
+**7. Time and what happens.** Timeline, events, cards, links to a moment. Panels after "How it looks" in `docs/PLAN.md`; its rules came from many rounds with the owner.
 
 **8. Everything else in the sky.** The other worlds, rings, the Sun, stars, northern lights, black holes, swaps.
 
-**9. Spacecraft and comets.** Models with real materials: NASA's measured values are in `research-notes.md`, chapter 10. Flight paths exist already.
+**9. Spacecraft and comets.** Models with real materials: NASA's measured values are in `docs/RESEARCH-NOTES.md`, chapter 10. Flight paths exist already.
 
 **10. Clouds to fly through, weather, ground up close, landing, walking, a ship.** Each needs a plan made with the owner first.
 
@@ -159,11 +159,11 @@ Turn on "Extend default luminance range in Auto Exposure settings" in the projec
 | Absorption (ozone) scale, colour | .002614; 1 .64 0; tip 25 km, width 15 | 0 | 0 | 0 | 0 |
 | Ground albedo | .1 .1 .12 | .24 .14 .07 | .75 .68 .58 | .28 .21 .11 | .5 .45 .35 |
 
-- **The Earth's haze.** Unreal has one number for the direction of haze, the same for all colours. Measured haze needs three lobes (`research-notes.md`, chapter 2). With the values above, .6 is within 30% of the measurement from 10° to 135° from the Sun; Unreal's usual .8 is up to three times off there (*ours*). It is too weak close to the Sun, half at 5°. That is good enough to begin with. The exact way is a change in the engine's own shader; Epic shares the engine's source on GitHub.
+- **The Earth's haze.** Unreal has one number for the direction of haze, the same for all colours. Measured haze needs three lobes (`docs/RESEARCH-NOTES.md`, chapter 2). With the values above, .6 is within 30% of the measurement from 10° to 135° from the Sun; Unreal's usual .8 is up to three times off there (*ours*). It is too weak close to the Sun, half at 5°. That is good enough to begin with. The exact way is a change in the engine's own shader; Epic shares the engine's source on GitHub.
 - **On the Sun's light:** Atmosphere Sun Light, and **Per Pixel Atmosphere Transmittance**, or the ground is lit as if one always stood on top of the planet (docs).
 - **Away from the ground:** `r.SkyAtmosphere.FastSkyLUT 0` and `r.SkyAtmosphere.AerialPerspectiveLUT.FastApplyOnOpaque 0` for a clean passage into space (docs).
 
-**Eyes that adapt.** Unreal's own exposure does the quick part (3 to 5 steps in a few seconds). The slow part is ours: move its lower and upper limit over minutes, 12 steps in all, as in `research-notes.md`, chapter 8. In fast time it has to settle at once.
+**Eyes that adapt.** Unreal's own exposure does the quick part (3 to 5 steps in a few seconds). The slow part is ours: move its lower and upper limit over minutes, 12 steps in all, as in `docs/RESEARCH-NOTES.md`, chapter 8. In fast time it has to settle at once.
 
 **Tone mapping.** Unreal's own is ACES. A post-process material can stand in its place (blendable location "Replacing the Tonemapper", which Epic calls unfinished). GT7's code is free to use (MIT) and stands ready as a shader in `js/shaders.js`.
 
@@ -176,7 +176,7 @@ All of this from the docs of 5.9.
 | Size of space | 64 bit positions (Large World Coordinates, still called beta) | 88 million km. Materials work in 32 bit pieces: use "camera relative" positions in them | The camera's world as the middle, far things drawn nearer |
 | Air | Sky Atmosphere, from the ground to space | One atmosphere at a time, one lobe for haze, the second light (Moon) without multiple scattering | Our values; our own air for all other worlds |
 | Clouds | Volumetric Cloud, a layer round the whole planet, measured in km. `r.VolumetricRenderTarget.Mode 0` for flights from ground to space | One material makes all of it | Where clouds are, from our films. **Its sign is reversed: g below 0 is forwards** |
-| Comet, ash, jets | Heterogeneous Volumes with sparse volume textures | Experimental | Shapes made after `research-notes.md`, chapter 5 |
+| Comet, ash, jets | Heterogeneous Volumes with sparse volume textures | Experimental | Shapes made after `docs/RESEARCH-NOTES.md`, chapter 5 |
 | Ground up close | Nanite: very large numbers of triangles, with real relief from a material (Nanite Tessellation) | 16 million copies in a scene. Models are prepared for it on import | Squares of our own from orbit down to about 100 m (*ours*) |
 | Landing sites | Mesh Terrain, any shape, overhangs and caves too; the older Landscape, a height for each spot | Mesh Terrain is experimental. A Landscape is flat, but 10 km from the middle of a site the real ground is 7.8 m lower on Earth and 29 m on the Moon (*ours*) | Shapes from measured heights, bent like the world |
 | Stones and plants | PCG, spreading things by rules | | The rules: measured maps of rocks, dust and plants |
@@ -192,7 +192,7 @@ All of this from the docs of 5.9.
 
 | Subject | Numbers and files | How they are read | How it works today | Formulas from others |
 |---|---|---|---|---|
-| Clock, dates before 1582 | `data/clock.json` | `data-guide.md`, "The clock" | `js/time.js` | |
+| Clock, dates before 1582 | `data/clock.json` | `docs/DATA-GUIDE.md`, "The clock" | `js/time.js` | |
 | Sun, planets, moons | `data/planets-*`, `moons` | "Sun, planets and our Moon", "The other moons" | `js/ephemeris.js` | |
 | Size, spin, axes | `data/rotation.json` | "Size, mass and spin" | `js/ephemeris.js` | |
 | 40 spacecraft, 21 comets and asteroids | `data/flights`, `visitors` | "Spacecraft, comets and asteroids" | `js/flights.js`, `missions.js` | |
@@ -206,11 +206,11 @@ All of this from the docs of 5.9.
 | Tone mapping, exposure | | | `js/shaders.js` (`GT7`), `render.js` (`grade`) | Notes, 6 to 9 |
 | Black holes | | | `js/hole.js` | Notes, 18 |
 | Materials for spacecraft | | | `js/models.js` | Notes, 10 |
-| Camera and its feel | | | `js/view.js`, `feel.js` | `plan.md`, "The camera" |
-| Panels, words, design | | | `index.html`, `style.css` | `plan.md`, "How it looks" |
+| Camera and its feel | | | `js/view.js`, `feel.js` | `docs/PLAN.md`, "The camera" |
+| Panels, words, design | | | `index.html`, `style.css` | `docs/PLAN.md`, "How it looks" |
 | What each source allows | | "Which file comes from where" and three more | `build/sources.py` | |
 
-For the final version go back to the original maps. The files here are squeezed for the internet; the scripts in `build/` name every original and turn it the right way round. Room for sharp photos: `plan.md`, "Photos".
+For the final version go back to the original maps. The files here are squeezed for the internet; the scripts in `build/` name every original and turn it the right way round. Room for sharp photos: `docs/PLAN.md`, "Photos".
 
 **Stays behind:** the rationing of work per picture, WebGL's detours, opening without internet, previews, and the list of files. They solve a browser's problems.
 
@@ -236,7 +236,7 @@ Copy "Rules", "Rules for sources", "How the owner works", "The documents move al
 7. **A ready-made calendar** or star plugin will not know dates before 1582, leap seconds or delta T.
 8. **Drop-in packs** ("complete planet system") hide their data and their sources. Ask where every map comes from first.
 
-More, from the website: `plan.md`, "Lessons from the first build", and `data-guide.md`, "Traps".
+More, from the website: `docs/PLAN.md`, "Lessons from the first build", and `docs/DATA-GUIDE.md`, "Traps".
 
 ## What Epic asks for
 

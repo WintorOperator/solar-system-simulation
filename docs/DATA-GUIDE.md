@@ -2,7 +2,7 @@
 
 What is inside every data file of this project, and how to turn it back into numbers and pictures, so that another program can read it. It was written with a later version in Unreal Engine in mind.
 
-- **What the project is, where the numbers come from, how exact they are:** `plan.md`, chapters "Where the data comes from" and "How accurate it is".
+- **What the project is, where the numbers come from, how exact they are:** `docs/PLAN.md`, chapters "Where the data comes from" and "How accurate it is".
 - **State:** 30 December 2026.
 - **The pieces of Python work.** Copied out one after the other and run in the project's folder, they are a complete reader. They were taken out of this text and compared with the page's own code ("How this guide was checked", at the end). Numbers need only Python, satellites also the library `sgp4`, pictures also `numpy` and `Pillow`.
 
@@ -799,7 +799,7 @@ They are in no folder. The page asks these services while you zoom in, for squar
 ## In Unreal Engine
 
 - **Axes.** Unreal is left-handed, with z up, and counts in centimetres. Turn the sign of y, everywhere and in one place only: X = x, Y = −y, Z = z, times 100,000. Do the same to points on a world (`ground`). A turning then stays a turning: with the nine numbers of `turn` written as a table of three rows, change the sign of every number that has y on one side only (the 2nd, 4th, 6th and 8th).
-- **Size of space.** Keep `t` and all places in double precision in your own code. Hand Unreal only what is near the camera, counted from the camera (`plan.md`, "If it is rebuilt in Unreal Engine 5").
+- **Size of space.** Keep `t` and all places in double precision in your own code. Hand Unreal only what is near the camera, counted from the camera (`docs/PLAN.md`, "If it is rebuilt in Unreal Engine 5").
 - **Text files.** Unreal reads JSON, and `FBase64::Decode` gives the raw bytes. Unpack once when the program starts, or turn everything into Unreal's own tables beforehand.
 - **Pictures.** WebP is not on Unreal's list of picture formats ([Textures in Unreal Engine](https://dev.epicgames.com/documentation/unreal-engine/textures-in-unreal-engine)). Turn them into PNG first, without any change of colours. Leave sRGB on for `c` files of worlds, and off for slopes, heights, water, lamps, clouds and tsunamis.
 - **Heights** become one 16-bit grey picture: 256 × red + green.
@@ -983,14 +983,14 @@ Name the maker and the licence, say that it was changed, and pass the changed fi
 **Before anything is sold,** besides the tables:
 
 1. **Own copies of the sharp squares.** The page asks the servers of EOX, Esri, NASA, the US Geological Survey and Amazon for them. None of these promises to serve a product, though EOX writes: "Feel free to use the provided service endpoints (WMTS or WMS) directly in your application." All of the pictures may be copied, Earth's for 2016 only. Room needed, estimated from samples: Earth's land 260 GB (10 m a dot), Mars over 1,000 GB (5 m), Venus 15 GB (73 m), the Moon 4 GB (83 m), Mercury 1 GB (234 m). Packed again as WebP: Earth 144 GB at 10 m, 46 at 19 m, 13 at 38 m; Mars 322 GB at 5 m, 142 at 10 m, 25 at 20 m.
-2. **No signs of agencies or companies** on models or in pictures: NASA, ESA, SpaceX and the like. NASA's need its approval: see step 8 in `plan.md`. There are none on today's models.
+2. **No signs of agencies or companies** on models or in pictures: NASA, ESA, SpaceX and the like. NASA's need its approval: see step 8 in `docs/PLAN.md`. There are none on today's models.
 3. **Gargantua** keeps its name and its look from the film (the owner, 29 December 2026). The equations are free. The film *Interstellar* belongs to Warner Bros. and Paramount, which have both been part of [one company, Skydance](https://cbsnews.com/news/paramount-warner-bros-discovery-deal-skydance), since 6 October 2026. A lawyer has to say whether the name and the reference need their permission; a letter to them is drafted, just in case. No pictures from the film, and its title not in advertising. "Swords of Gargantua" is a registered name of another game, so the word alone should not be the title.
 4. **Copy protection** must not lock away files under Creative Commons; [their own answer](https://creativecommons.org/faq/) is a plain no. Packing them into another format is allowed. Steam's protection is [added by the developer](https://partner.steamgames.com/doc/features/drm), and only to the program file.
 5. **A lawyer** should read this list. Until then there is a way without open questions: NOAA's eruptions instead of the Smithsonian's, only the storm tracks of US agencies, the clock table of 2016, MOLA alone for Mars, the flares without the 347 places that NOAA did not write, only the 207 clouds of gas that reached the Earth, quakes since 1900 from the US Geological Survey alone, no tsunamis, the black hole under a name of its own with no word about the film, and no signs of agencies. The star list can stay, as long as the shortened list is open to everyone, as it is here.
 
 **Taken out for this reason on 29 December 2026:** the dates of the Sun's cycles by [SILSO](https://www.sidc.be/SILSO/datafiles) (CC BY-NC 4.0), and the storm index Dst by the [World Data Center in Kyoto](https://wdc.kugi.kyoto-u.ac.jp/wdc/Sec3.html) ("does not allow commercial applications").
 
-**Looked up for later steps of `plan.md`, not in use:** Poly Haven and ambientCG (CC0), OpenStreetMap (ODbL: a credit, and a changed database stays free), GHSL and the RESOLVE ecoregions (CC BY 4.0), Gran Turismo 7's tone mapping, Hillaire's sky, the clouds by takram, the sea of OceanDemo, the coast of Celeris and `three-mesh-bvh` (all MIT), `libcbt` for the ground (public domain or MIT). No licence was found for `large_cbt`, so its code must not be copied; the paper may be followed.
+**Looked up for later steps of `docs/PLAN.md`, not in use:** Poly Haven and ambientCG (CC0), OpenStreetMap (ODbL: a credit, and a changed database stays free), GHSL and the RESOLVE ecoregions (CC BY 4.0), Gran Turismo 7's tone mapping, Hillaire's sky, the clouds by takram, the sea of OceanDemo, the coast of Celeris and `three-mesh-bvh` (all MIT), `libcbt` for the ground (public domain or MIT). No licence was found for `large_cbt`, so its code must not be copied; the paper may be followed.
 
 **Not opened:** the terms of the Smithsonian and of ESA's Gaia (known from a search engine's extracts), the page of the UK Hydrographic Office, NOAA's page about its lists of quakes and tsunamis (server fault), and `solarcyclescience.com`, which turns programs away. The sunspot records there lie on [NASA's own site](https://solarscience.msfc.nasa.gov/greenwch.shtml) too; the terms of their makers stand in the next chapter.
 

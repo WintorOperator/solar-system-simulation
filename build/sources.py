@@ -4,7 +4,7 @@ python build/sources.py             checks, and says what is missing and what to
 python build/sources.py --pages     opens every page in the table and looks for the exact words again: part of every major update. Takes about half a minute
 python build/sources.py --credits   copies today's credits (About, "Where it all comes from") into every preview; an entry marked <li data-own> in a preview stays
 
-It reads the table "The exact sentences" in data-guide.md: | **name as in About** | `files` `addresses` | "the sentence", [page](link) | day it was read |
+It reads the table "The exact sentences" in docs/DATA-GUIDE.md: | **name as in About** | `files` `addresses` | "the sentence", [page](link) | day it was read |
 A sentence cell that starts with **Open.** passes, but is named every time.
 """
 import fnmatch, html, os, re, sys
@@ -25,7 +25,7 @@ if '--credits' in sys.argv:
         if s != old: open(os.path.join(P, page), 'w', encoding='utf-8').write(s)
         print(page, 'has', len(new), 'credits' + ('' if s != old else ', as before'))
 
-guide = read('data-guide.md'); part = lambda name: re.search(r'\n## ' + re.escape(name) + r'\n(.*?)(?=\n## |\Z)', guide, re.S)[1]
+guide = read('docs/DATA-GUIDE.md'); part = lambda name: re.search(r'\n## ' + re.escape(name) + r'\n(.*?)(?=\n## |\Z)', guide, re.S)[1]
 wrong, still, table, proofs = [], [], [], []
 for line in part('The exact sentences').split('\n'):
     if not line.startswith('| ') or line.startswith('| Name') or re.match(r'\| ?-', line): continue
@@ -41,12 +41,12 @@ for line in part('The exact sentences').split('\n'):
 known = [p for _, ps in table for p in ps]; has = lambda what: any(fnmatch.fnmatchcase(what, p) for p in known)
 
 for f in every:                                                                                                                          # every file has its source
-    if (f.startswith(FOLDERS) or KIND.search(f)) and not has(f): wrong.append(f'{f}: no source. Add it to "The exact sentences" in data-guide.md, or take the file out')
+    if (f.startswith(FOLDERS) or KIND.search(f)) and not has(f): wrong.append(f'{f}: no source. Add it to "The exact sentences" in docs/DATA-GUIDE.md, or take the file out')
 for p in known:                                                                                                                          # and nothing in the table is out of date
     if '/' in p and not fnmatch.filter(every, p): wrong.append(f'{p}: stands in the table, but there is no such file')
 where = re.findall(r'`([^`]+)`', part('Which file comes from where'))
 for f in every:
-    if f.startswith('data/') and not any(fnmatch.fnmatchcase(f[5:], w) for w in where): wrong.append(f'{f}: missing in "Which file comes from where" in data-guide.md')
+    if f.startswith('data/') and not any(fnmatch.fnmatchcase(f[5:], w) for w in where): wrong.append(f'{f}: missing in "Which file comes from where" in docs/DATA-GUIDE.md')
 
 shown = {p: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', read(p)))) for p in pages}; words = part('Credits, word for word')      # everyone is named
 for names, patterns in table:
@@ -54,7 +54,7 @@ for names, patterns in table:
     for n in names:
         for p in (only if alone else pages):
             if n not in shown[p]: wrong.append(f'{n}: not named under About in {p}' + (' (python build/sources.py --credits brings the previews up to date)' if p != 'index.html' else ''))
-        if not alone and n not in words: wrong.append(f'{n}: missing in "Credits, word for word" in data-guide.md')
+        if not alone and n not in words: wrong.append(f'{n}: missing in "Credits, word for word" in docs/DATA-GUIDE.md')
 
 for f in every:                                                                                                                          # borrowed code keeps its notice, and no address is called that nobody has read the terms of
     if f in pages: code = re.sub(r'<a\s[^>]*>', '', read(f))

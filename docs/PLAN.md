@@ -19,12 +19,12 @@ While something is being built, this stands here instead: the feature and its br
 ## How to use this file
 
 1. Start a new session with Claude in an empty folder or repository, and attach this file.
-2. Say: "Build this project by following plan.md. Do one version of CHANGELOG.md at a time, the oldest first. After each one show me a page I can open, and a short list of what is done and what is next, with an estimate of when it will be ready."
+2. Say: "Build this project by following docs/PLAN.md. Do one version of CHANGELOG.md at a time, the oldest first. After each one show me a page I can open, and a short list of what is done and what is next, with an estimate of when it will be ready."
 3. Claude needs internet access to the addresses under "Where the data comes from", Python 3, Node, ffmpeg, a browser that can draw WebGL for tests, and about 40 GB of free disk for downloads. The downloads are never saved in the repository.
 
 **To go on with this project** instead of building it anew: start a chat with only this repository chosen. Claude Code then reads `CLAUDE.md` and `.claude/settings.json` by itself; added later, the settings are not read. Whatever a new chat has to know stands in the documents here, because it does not see older chats.
 
-If only the page needs changing, skip the downloads. `data/`, `maps/` and `finest/` already hold the finished results, and `build/` holds the scripts that made them. What is inside each file, number by number, is in `data-guide.md`.
+If only the page needs changing, skip the downloads. `data/`, `maps/` and `finest/` already hold the finished results, and `build/` holds the scripts that made them. What is inside each file, number by number, is in `docs/DATA-GUIDE.md`.
 
 ## The idea
 
@@ -72,7 +72,7 @@ The owner reads the same list as a page with pictures, "Solar System Future Plan
 
 The owner's rule of 31 December 2026: the simulation does the heavy lifting, references settle the rest, art comes last.
 
-1. **References.** Papers, measured data, photographs and films, from several sources for each effect. They go into `research-notes.md` with their links, before any code. From them comes the measure: what has to come out, in numbers wherever there are numbers.
+1. **References.** Papers, measured data, photographs and films, from several sources for each effect. They go into `docs/RESEARCH-NOTES.md` with their links, before any code. From them comes the measure: what has to come out, in numbers wherever there are numbers.
 2. **A plan in depth, written together with the owner** (31 December 2026). The steps in the two lists below are only an overview. Before a step is built it gets a full plan: what will be seen, which methods and why, its parts and their order, what it is held against, what it may cost in speed and room, what could go wrong, open questions, and how long it takes.
 3. **The owner's yes** to that plan. Nothing is built before it, test pages included.
 4. **The simulation.** Light, movement and matter from their equations, in real units. Where the right way is too slow, a quick one takes its place and is held against the slow one. A number set by eye is marked as such in the code and here, with the reason.
@@ -98,7 +98,7 @@ Order agreed by the owner on 31 December 2026, the sky before the lighting. Time
 | 10 | City lights | 1, 9 | 3–5 h | To be planned together first |
 | 11 | Weather and natural events, history and live | 4, 5, 6 | 6–12 h | **To be planned together first. Live weather is not approved** |
 
-**1. New engine.** Today's, WebGL through Three.js, has no HDR output, no general computing on the graphics card, and gets no large new features. Recommended: **the new engine of Three.js** (`WebGPURenderer`), compared with Babylon.js and PlayCanvas in `research-notes.md`, chapter 24. It keeps the 23 modules that calculate and the way the other 19 build their scene; it brings bounced light, reflections, smoothing in motion, upscaling and HDR; and it falls back to WebGL 2 where WebGPU is missing. Its makers still call it experimental, so a test page comes first.
+**1. New engine.** Today's, WebGL through Three.js, has no HDR output, no general computing on the graphics card, and gets no large new features. Recommended: **the new engine of Three.js** (`WebGPURenderer`), compared with Babylon.js and PlayCanvas in `docs/RESEARCH-NOTES.md`, chapter 24. It keeps the 23 modules that calculate and the way the other 19 build their scene; it brings bounced light, reflections, smoothing in motion, upscaling and HDR; and it falls back to WebGL 2 where WebGPU is missing. Its makers still call it experimental, so a test page comes first.
 - **1a. Test page** (2–4 h). Real waves, a bright Sun in HDR, air, and a speed test started with one click, on a page of its own. It decides on the owner's computer. If it fails, Babylon.js 9 is tried. Computing, compressed maps, timing and the HDR switch have all answered in the test browser, so it can be built and checked in the cloud, only slowly.
 - **1b. The same picture on the new engine.** About 55 shader programs are written again. Held against today's pictures, dot by dot. Today's sky, air and light come along as they are, the band of sunset too (the owner, 31 December 2026); step 2 replaces them.
 - **1c. Light in real units, HDR, eyes that adapt.** One rule of exposure for all worlds. HDR for Chrome, Edge and Safari 26, on screens that can. Tone mapping stays GT7's; only its `PEAK` changes. Eyes adapt at two speeds, as in GT7: a quick part within seconds, a slow one over tens of minutes that sets the limits; in fast time it settles at once. It can be switched off, and rests in the view of the whole solar system. From GT7's makers: HDR is for contrast, not for a brighter picture; on very bright screens automatic exposure and film-like contrast do more harm than good; great brightness near the edge of the picture feels real, in the middle it tires.
@@ -110,15 +110,15 @@ Order agreed by the owner on 31 December 2026, the sky before the lighting. Time
 - About 88% of people have a browser with WebGPU. With no other new features meanwhile.
 
 **2. Sky and atmosphere, rebuilt.** One calculation for every view: from the ground, from an aeroplane, from the Space Station, from far away. The sunset has to come out of it by itself, on land, on the sea, on clouds and in the air.
-- *Why:* the air is calculated today, but the evening on clouds and the clearness straight below were set by eye. Held against a weather satellite, clouds at sunset are 5 to 8 times too bright and the air above the sea half as bright as it should be (`research-notes.md`, chapter 22). Seen at a slant the real band is far stronger, so one setting can never be right.
-- *Held against many sources, from different angles and distances* (list with links: `research-notes.md`, chapter 22): the Earth from the Moon and on the way there (Artemis II, Apollo 17); a weather satellite straight above the evening line and at a slant (Himawari-9, raw measurements); the Space Station towards the Sun, across the line and straight down; the Space Shuttle; the ground (`tests/sky.py`, rays followed one by one, and photographs of evenings). Videos of whole orbits are still to be collected.
+- *Why:* the air is calculated today, but the evening on clouds and the clearness straight below were set by eye. Held against a weather satellite, clouds at sunset are 5 to 8 times too bright and the air above the sea half as bright as it should be (`docs/RESEARCH-NOTES.md`, chapter 22). Seen at a slant the real band is far stronger, so one setting can never be right.
+- *Held against many sources, from different angles and distances* (list with links: `docs/RESEARCH-NOTES.md`, chapter 22): the Earth from the Moon and on the way there (Artemis II, Apollo 17); a weather satellite straight above the evening line and at a slant (Himawari-9, raw measurements); the Space Station towards the Sun, across the line and straight down; the Space Shuttle; the ground (`tests/sky.py`, rays followed one by one, and photographs of evenings). Videos of whole orbits are still to be collected.
 - *What the band has to do:* strong and orange-brown when one looks along it towards the Sun from low orbit, pink and gold on clouds near the line, faint from far away and from straight above. The angle, the distance and the exposure decide, not a number.
 - *What stays:* the method (Hillaire 2020 with three tables), the measured haze, GT7's tone mapping, the values for Mars, Venus, Titan and Pluto.
 - *What is new:* light on clouds from their real shape and height, not from one number; the full air in every direction; light of the sky that changes with cloud cover (the satellite pictures say how much of the sky is covered); several worlds with air in one picture; the other worlds held against photographs too (Curiosity's blue sunset on Mars, Huygens on Titan, New Horizons at Pluto).
 - *Air stays true to scale:* about 50 km of it can be seen, 3 to 4 dots on a full HD screen with the whole Earth in view. Taller air could later be part of the Cinematic look, named as artistic.
 - *Done when:* clouds, land, sea and air are within 20% in brightness and 10% in colour of the satellite, with the Sun from 25° above the horizon to 3° below it, and within 10% of the rays from the ground. These are aims, to be settled once the references are together.
 
-**3. Lighting.** After the sky, because the sky is a lamp itself: with the Sun 60° high it gives 11% of the light on level ground, at 20° 24%, at 5° 69%, at sunset 99% (`research-notes.md`, chapter 22).
+**3. Lighting.** After the sky, because the sky is a lamp itself: with the Sun 60° high it gives 11% of the light on level ground, at 20° 24%, at 5° 69%, at sunset 99% (`docs/RESEARCH-NOTES.md`, chapter 22).
 - *Held against:* photographs from the surface of the Moon (Apollo: one lamp, no sky) and from orbit, and a picture of our own scenes followed ray by ray, slow but right (Three.js has a path tracer among its examples).
 - *Shadows, three kinds together,* as in Flight Simulator: long ones by following the light across the height map (we have that), sharp ones near the camera, tiny ones worked out on the screen. The last two are missing. Eclipses and ring shadows are exact and stay.
 - *Bounced light* from sky and ground, kept in a small grid round the camera and renewed bit by bit. Three ways to do it come with the engine; the benchmark decides.
@@ -167,7 +167,7 @@ Order agreed by the owner on 31 December 2026, the sky before the lighting. Time
 - A script in `build/` turns the files into one small format of our own. The present models stay for Low and for far away. First preview: the space station, Hubble, Webb, Voyager, Cassini and Juno. Then the rest, then rockets.
 
 **9. Buildings.** To be planned together first, best at once with 11: lit windows and street lamps come from the same data.
-- *Two ways:* cities whose own 3D models are free (Tokyo and other Japanese cities from PLATEAU, more to be looked for), and simple blocks from outlines and heights everywhere else (Overture Maps). Sources and what is known of their terms: `research-notes.md`, chapter 25.
+- *Two ways:* cities whose own 3D models are free (Tokyo and other Japanese cities from PLATEAU, more to be looked for), and simple blocks from outlines and heights everywhere else (Overture Maps). Sources and what is known of their terms: `docs/RESEARCH-NOTES.md`, chapter 25.
 - *Room:* the website may hold 1 GB and has 0.77. So a few famous cities in the files, and the rest fetched in pieces, if a free service allows it. Google's 3D cities do not fit: paid, may not be stored, daylight baked in.
 - *Facades* from three simple rules (cut in three, cut evenly, push out), which is how GT7's artists make theirs.
 - *Held against:* photographs of each skyline, and heights of well-known buildings.
@@ -197,7 +197,7 @@ The owner's list, 31 December 2026. The letters are names, not an order: when ea
 | E | Guided tours | A | gets a plan of its own | Wanted, not planned yet |
 
 **A. Camera: flights from one world to another.** Zooming and turning are done and stay as they are. What is left feels "abrupt and jarring" (the owner).
-- *Today, measured:* every flight between planets is squeezed into 5.2 seconds, two to four times the pace that testers liked in the study our path comes from. For up to 2 seconds neither world is more than a dot. Then the new world grows from a tenth to nearly full size within one second (`research-notes.md`, chapter 23).
+- *Today, measured:* every flight between planets is squeezed into 5.2 seconds, two to four times the pace that testers liked in the study our path comes from. For up to 2 seconds neither world is more than a dot. Then the new world grows from a tenth to nearly full size within one second (`docs/RESEARCH-NOTES.md`, chapter 23).
 - *Held against:* flights in Google Earth, NASA's Eyes on the Solar System and OpenSpace, measured the way Google Maps was, and the study itself (.90 units a second).
 - *Parts:* time that follows the length of the way; a path on which something always carries the eye; an arrival that slows down long before the world fills the picture; light and exposure that change along the way; maps of the new world fetched before the camera gets there.
 - *Done when:* no flight has more than half a second without anything to look at, the new world takes at least three seconds from a tenth to full size (both to be settled after measuring the references), a drag still takes over at once, and the owner calls it smooth.
@@ -214,7 +214,7 @@ The owner's list, 31 December 2026. The letters are names, not an order: when ea
 
 ### The version in Unreal Engine
 
-"If it is rebuilt in Unreal Engine 5", below, and `unreal-handover.md`.
+"If it is rebuilt in Unreal Engine 5", below, and `docs/UNREAL-HANDOVER.md`.
 
 ### Previews that are online
 
@@ -233,8 +233,8 @@ They stay until the owner says to take them down. Merged branches may be deleted
 
 ### Waiting for an answer from others
 
-- **Eruptions from NOAA, only if the Smithsonian declines.** The owner asks the Smithsonian for written permission for commercial use. Until the answer its list stays. If it declines and the owner says so, NOAA's list takes its place; that is agreed already (29 December 2026). How: `eruptions()` in `build/earth/events.py` reads NOAA's `volcanoes` today for deaths only. Make it the list itself: 740 since 1550, without the 74 entries whose `eruption` is false. Keep the names, exact hours and hand-made entries from `curated_events.json`. NOAA lacks nine of size 5, to be looked up in open papers: Agua de Pau 1563, Melebingoy 1640, Sheveluch 1652, Shikotsu 1667 and 1739, Tangkoko 1680, Agung 1843, Ksudach 1907, Cerro Azul 1916. It has no end dates, so an eruption then stays marked for 3 days (`HOLD` in `js/nature.js`). Afterwards change About, `data-guide.md` and the numbers here.
-- **Letters to sources.** Ten are drafted, on the owner's page "Solar System Future Plans". Seven are ready for the owner to send: Smithsonian (eruptions), NOAA (hurricane tracks), NOAA (old quakes and tsunamis), CDAW (clouds of gas), NASA Exoplanet Archive, Esri (service for the photos of Mars), Lockheed Martin's solar laboratory (places of 347 flares). The one to NASA about logos waits for pictures of new models; the one to the film studios waits for a lawyer; the one about NASA's sunspot page is no longer needed. No answer is known yet. What each answer changes: `data-guide.md`, "What each source allows" and "Still open".
+- **Eruptions from NOAA, only if the Smithsonian declines.** The owner asks the Smithsonian for written permission for commercial use. Until the answer its list stays. If it declines and the owner says so, NOAA's list takes its place; that is agreed already (29 December 2026). How: `eruptions()` in `build/earth/events.py` reads NOAA's `volcanoes` today for deaths only. Make it the list itself: 740 since 1550, without the 74 entries whose `eruption` is false. Keep the names, exact hours and hand-made entries from `curated_events.json`. NOAA lacks nine of size 5, to be looked up in open papers: Agua de Pau 1563, Melebingoy 1640, Sheveluch 1652, Shikotsu 1667 and 1739, Tangkoko 1680, Agung 1843, Ksudach 1907, Cerro Azul 1916. It has no end dates, so an eruption then stays marked for 3 days (`HOLD` in `js/nature.js`). Afterwards change About, `docs/DATA-GUIDE.md` and the numbers here.
+- **Letters to sources.** Ten are drafted, on the owner's page "Solar System Future Plans". Seven are ready for the owner to send: Smithsonian (eruptions), NOAA (hurricane tracks), NOAA (old quakes and tsunamis), CDAW (clouds of gas), NASA Exoplanet Archive, Esri (service for the photos of Mars), Lockheed Martin's solar laboratory (places of 347 flares). The one to NASA about logos waits for pictures of new models; the one to the film studios waits for a lawyer; the one about NASA's sunspot page is no longer needed. No answer is known yet. What each answer changes: `docs/DATA-GUIDE.md`, "What each source allows" and "Still open".
 - **A link for donations.** Off since 29 December 2026. Before it comes back: answers from the Smithsonian, from SOHO's catalogue CDAW and from Esri, and the final address from the owner.
 
 ### Offers that have not been answered
@@ -383,9 +383,9 @@ Plain JavaScript modules, no build step, so the files in the folder are the page
 | `audio/` | Three pieces of music and their credits, 11 MB |
 | `offline.js`, `offline.json` | Opening without internet: the service worker, and the list of all files |
 | `manifest.json`, `icon-192.png`, `icon-512.png` | What a phone needs to put the page among its apps |
-| `data-guide.md` | How every file in `data/`, `maps/`, `finest/` and `places/` is built inside, with a tested reader in Python and test values. For any other program that is to use them |
-| `research-notes.md` | Formulas, settings, sizes and timings from other studios, by subject, with the page of each and with values to check a new version against |
-| `unreal-handover.md` | The first file for a new project in Unreal Engine: decisions, build order with tests, numbers to set, what Unreal does by itself, where everything is |
+| `docs/DATA-GUIDE.md` | How every file in `data/`, `maps/`, `finest/` and `places/` is built inside, with a tested reader in Python and test values. For any other program that is to use them |
+| `docs/RESEARCH-NOTES.md` | Formulas, settings, sizes and timings from other studios, by subject, with the page of each and with values to check a new version against |
+| `docs/UNREAL-HANDOVER.md` | The first file for a new project in Unreal Engine: decisions, build order with tests, numbers to set, what Unreal does by itself, where everything is |
 | `CHANGELOG.md` | Everything that went live, version by version, the newest first |
 | `CLAUDE.md`, `README.md`, `pictures/` | Rules for working on the project, among them which document is updated when, and the introduction on GitHub with its pictures |
 | `.claude/settings.json` | Tells Claude Code not to put links to chats into commits |
@@ -429,7 +429,7 @@ Civil clocks follow Earth's uneven spin. The gap (delta T) comes from Stephenson
 - **Colours** are matched to measured spectra, so that each world has its true average colour and brightness.
 - **Light on the ground:** McEwen's lunar-Lambert law for airless worlds, Minnaert's law for the giant planets, and a rough-mirror model (GGX) for the sea.
 - **Air** follows Hillaire 2020, with three small tables per world (sunlight left at each height, light scattered many times, daylight from the whole sky). Earth, Mars, Venus, Titan and Pluto have it. It gives blue days, orange sunsets and a glowing edge. Earth's haze is that of a clear day as AERONET measured it (`HAZE` in `js/air.js`): it scatters blue more than red, and in three lobes instead of one. A third of what it scatters goes on nearly straight ahead and counts as not scattered. Straight below the camera only 36% of the air's glow is drawn (`clear` in `js/worlds.js`, `CLEAR` in the shaders), set by eye so that the ground looks crisp. Held against a satellite, the air above the sea now glows about half as strongly as it should. Drawn light on level ground stays at an even 70 to 76% of the measured curve from 10° above the horizon to 4.5° below it; the old haze went from 62 to 75%.
-- **Sunset on clouds** (`onCloud` and `skyShare` in `js/shaders.js`). **Known to be wrong seen from above: 5 to 8 times too bright and far too orange there** (`research-notes.md`, chapter 22; at a slant the real band is strong); step 2 replaces it. How it works today: a low Sun shines past level ground but falls square on the sides of clouds. `SIDES` says how much of a cloud faces a Sun at the horizon (.74, an estimate, tuned against NASA's photo ISS002-E-7377). Thin clouds stand low and redden first, thick ones stand high and keep the light longest. More of the sky's blue light turns gold into apricot. By day nothing changes: 1 of 255 steps on average.
+- **Sunset on clouds** (`onCloud` and `skyShare` in `js/shaders.js`). **Known to be wrong seen from above: 5 to 8 times too bright and far too orange there** (`docs/RESEARCH-NOTES.md`, chapter 22; at a slant the real band is strong); step 2 replaces it. How it works today: a low Sun shines past level ground but falls square on the sides of clouds. `SIDES` says how much of a cloud faces a Sun at the horizon (.74, an estimate, tuned against NASA's photo ISS002-E-7377). Thin clouds stand low and redden first, thick ones stand high and keep the light longest. More of the sky's blue light turns gold into apricot. By day nothing changes: 1 of 255 steps on average.
 - **Eclipses and ring shadows** are worked out exactly: for each spot, how much of the Sun's disc is covered.
 - **Raised ground** (High and Best): relief maps say how steep the ground is, and a small measured map (1024 × 512) says how high it is. The graphics chip combines both into heights, once for the world and again, finer, for each patch in view. The same heights decide where sunlight reaches, how much sky each spot sees, and how much light the slopes around it throw back. Shadows have soft edges that match the Sun's real width in that sky.
 - **Clouds close up** (Best): the line of sight is followed down through the cloud, and from each step another towards the Sun. Tops stand as high as their temperature says. This happens in a picture of its own (`js/banks.js`) with half as many dots each way and never more than 900,000, which is then laid over the ground together with the clouds' shadows and the sunbeams between them.
@@ -576,7 +576,7 @@ Everything sits after the `#`. For example, `#earth-t20270802100700-n2650-e3310-
 
 ## Where the data comes from
 
-Everything here may be used on this free page. What each source allows beyond that, also in something that is sold, is listed in `data-guide.md`: "Which file comes from where" (every single file), "What each source allows", "The exact sentences" (the proof, word for word) and "Credits, word for word". A new source goes into all four, and into About; `build/sources.py` checks that. New sources are taken only if they allow commercial use. Credits that a licence asks for are in the About panel.
+Everything here may be used on this free page. What each source allows beyond that, also in something that is sold, is listed in `docs/DATA-GUIDE.md`: "Which file comes from where" (every single file), "What each source allows", "The exact sentences" (the proof, word for word) and "Credits, word for word". A new source goes into all four, and into About; `build/sources.py` checks that. New sources are taken only if they allow commercial use. Credits that a licence asks for are in the About panel.
 
 | What | Source |
 |---|---|
@@ -664,7 +664,7 @@ Checked against NASA's own software (SPICE) on 24 dates from 1550 to 2650, again
 
 Read in December 2026, for looks, speed, building worlds and design. Official pages: [Polyphony Digital](https://www.polyphony.co.jp/publications/) (Gran Turismo 7, all talks as free downloads), [Asobo's terrain talk](https://www.asobostudio.com/news/asobo-gdc-2022) and the [developer documentation](https://docs.flightsimulator.com/msfs2024/) (Microsoft Flight Simulator), and Cloud Imperium's [monthly reports](https://robertsspaceindustries.com/en/comm-link?text=Monthly%20Report) (Star Citizen, which has published no papers or slides that could be found).
 
-Ranked by relevance and feasibility together. Feasibility is meant for this website; most of it is easier in Unreal. **The formulas, settings and timings behind each line are in `research-notes.md`.**
+Ranked by relevance and feasibility together. Feasibility is meant for this website; most of it is easier in Unreal. **The formulas, settings and timings behind each line are in `docs/RESEARCH-NOTES.md`.**
 
 **Who decided.** On 29 December 2026 the owner agreed to the haze, the tone mapping, the sunset band, loading by connection speed, and better models and materials for spacecraft. On 31 December they put everything into a new order, and asked for a band of sunset that comes out of the simulation by itself. About the rest they had said: "For techniques I wasn't so sure of what techniques you use to produce the best graphical results is up to your discretion." So the choices without "the owner" below are Claude's. They settle **how** a step is built. **Whether and when** still needs a yes for each step.
 
@@ -737,7 +737,7 @@ Ranked by relevance and feasibility together. Feasibility is meant for this webs
 
 ## If it is rebuilt in Unreal Engine 5
 
-The owner may do that later. **The file to give the new project first is `unreal-handover.md`:** open decisions, build order with a test for each step, numbers to set, and where everything lies. This chapter says what carries over, what Unreal does by itself, and where it will hurt. Checked against Unreal Engine 5.9 in December 2026.
+The owner may do that later. **The file to give the new project first is `docs/UNREAL-HANDOVER.md`:** open decisions, build order with a test for each step, numbers to set, and where everything lies. This chapter says what carries over, what Unreal does by itself, and where it will hurt. Checked against Unreal Engine 5.9 in December 2026.
 
 | Part | In Unreal |
 |---|---|
@@ -787,7 +787,7 @@ Suggested: the first column, and full sharpness only where people land. A hundre
 7. **A small program checks** that every file has its line, before every change goes online (here: `build/sources.py`). The credits screen is made from the same list.
 8. **The sentences are looked up again** with every major update: a program opens every page and searches for the exact words (here: `python build/sources.py --pages`). The owner hears what has changed.
 
-**How to read our files there:** `data-guide.md` describes every one of them, with formulas, a reader in Python to translate, values to check it against, a chapter on Unreal's axes and picture formats, and what each source allows if the new project is sold.
+**How to read our files there:** `docs/DATA-GUIDE.md` describes every one of them, with formulas, a reader in Python to translate, values to check it against, a chapter on Unreal's axes and picture formats, and what each source allows if the new project is sold.
 
 ## Decisions and why
 
@@ -800,7 +800,7 @@ Suggested: the first column, and full sharpness only where people land. A hundre
 | Long lists are shown in full | The owner finds a button that only expands a list annoying |
 | Historic weather now, live and forecast weather later | Records can be saved with the page. Live data adds complexity and is to be discussed first |
 | Music by Kevin MacLeod | Free to use with a credit, and it fits |
-| Gargantua keeps its name and its look from the film | The owner's choice, 29 December 2026. What that needs if anything is sold: `data-guide.md`, "What each source allows" |
+| Gargantua keeps its name and its look from the film | The owner's choice, 29 December 2026. What that needs if anything is sold: `docs/DATA-GUIDE.md`, "What each source allows" |
 | Eight rules for sources, and a program that checks them | The owner had the rules written for a later project applied here too (29 December 2026). They stand in `CLAUDE.md`. Reason: about ten sources had been missing, and two lists were in use for five days before their licence was read |
 | Only sources that allow commercial use | The owner's wish of 29 December 2026. The dates of the Sun's cycles (SILSO) and the storm index Dst (Kyoto) did not allow it and were replaced that day. The Smithsonian's eruptions stay while permission is asked for |
 | Raised ground and heavy light only on High and Best | Phones stay smooth, and a good computer still gets a stunning picture |
@@ -816,12 +816,13 @@ Suggested: the first column, and full sharpness only where people land. A hundre
 | Two lists: the graphics overhaul in 11 steps, foundations first, and features and quality of life beside it | Asked for on 31 December 2026. The sky had been worked on before the engine it would have to be rebuilt on, and things had been built that nobody had approved |
 | Simulate first, references for every feature, art last | The owner, 31 December 2026. "How every step goes" says how |
 | The sky is rebuilt in step 2 instead of being patched now | The owner's wish. A patch on today's engine would be thrown away with it |
+| Documents in `docs/`, names in capitals | The owner's wish, 31 December 2026, for order. `README.md`, `CLAUDE.md` and `CHANGELOG.md` stay in the main folder, where GitHub, Claude Code and people look for them |
 | A changelog with versions | The owner's idea, 31 December 2026. It takes the place of the list of stages that stood here |
 | The owner is the author of every commit, Claude the co-author | The owner's wish, 30 December 2026. The website and `README.md` say "by WintorOperator" too |
 | No links to chats in commits, pull requests or files | The owner's strong rule, 30 December 2026: the repository is public, the chats are not |
 | Documents change in the same commit as the feature or source | Asked for by the owner, 30 December 2026. The list of what to update when is in `CLAUDE.md`, "The documents move along" |
 | A new engine only after a test page on the owner's own computer | It costs the most of all steps, and only their graphics card can say whether it is worth it |
-| Three.js's new engine is recommended over Babylon.js | It keeps the most of what works, and brings bounced light, reflections and HDR. Compared in `research-notes.md`, chapter 24 |
+| Three.js's new engine is recommended over Babylon.js | It keeps the most of what works, and brings bounced light, reflections and HDR. Compared in `docs/RESEARCH-NOTES.md`, chapter 24 |
 
 ## Lessons from the first build
 
@@ -913,7 +914,7 @@ Suggested: the first column, and full sharpness only where people land. A hundre
 
 ## What needs a yes first
 
-**Approved so far:** `CLAUDE.md`, `README.md`, the public repository and GitHub Pages (24 December 2026). Photos from EOX, heights from Amazon's open data, photos of Mars from Esri, of the Moon and Mercury from NASA, and the radar map of Venus from the US Geological Survey (25 December 2026). The two lists under "What comes next", as a plan only (31 December 2026; they take the place of the order of 28 December). `data-guide.md` (29 December 2026). The tests in the repository, the repair above the poles on the website, and the new authors and history of the repository (30 December 2026). What the owner said about sky, ground, spacecraft and streaming on 29 December 2026 was for the plan as well, not a yes to building. On the same day they left the choice of techniques to Claude: which method a step uses need not be asked any more, whether to build it does.
+**Approved so far:** `CLAUDE.md`, `README.md`, the public repository and GitHub Pages (24 December 2026). Photos from EOX, heights from Amazon's open data, photos of Mars from Esri, of the Moon and Mercury from NASA, and the radar map of Venus from the US Geological Survey (25 December 2026). The two lists under "What comes next", as a plan only (31 December 2026; they take the place of the order of 28 December). `docs/DATA-GUIDE.md` (29 December 2026). The tests in the repository, the repair above the poles on the website, and the new authors and history of the repository (30 December 2026). What the owner said about sky, ground, spacecraft and streaming on 29 December 2026 was for the plan as well, not a yes to building. On the same day they left the choice of techniques to Claude: which method a step uses need not be asked any more, whether to build it does.
 
 **Still to be asked, each on its own:** building any of the steps, merging a preview, taking a preview down, live weather and other live data, forecasts and future projections, any other outside service or account, materials from outside (such as Poly Haven or ambientCG), and removing anything that can't be brought back.
 

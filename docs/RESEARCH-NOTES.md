@@ -2,8 +2,8 @@
 
 What the makers of Gran Turismo 7, Microsoft Flight Simulator, Star Citizen, Unreal Engine's sky, OpenSpace and Gaia Sky have published about how they do it, written down so that nobody has to read some 1,900 slides again. With formulas, sizes, timings, and the page each number is on.
 
-- **What was chosen from this, and why:** `plan.md`, "What other studios taught us". This file holds the details behind that table.
-- **How to use it in Unreal Engine:** `unreal-handover.md`.
+- **What was chosen from this, and why:** `docs/PLAN.md`, "What other studios taught us". This file holds the details behind that table.
+- **How to use it in Unreal Engine:** `docs/UNREAL-HANDOVER.md`.
 - **State:** 31 December 2026. Chapters 22 to 25 are our own measurements and searches.
 
 **How to read it.** `(Sky 174)` means page 174 of the PDF named "Sky" in the list below. *Ours* marks what this project worked out, measured or concluded itself; everything else is the source's own statement in our words. Brightness is in **nits** (candela per square metre): a white page in an office has about 100, the Sun more than a billion. An **EV** or **step** is a factor of 2 in light. A **table** is a small picture that holds results worked out beforehand.
@@ -523,7 +523,7 @@ Neither gives numbers for waves.
 
 ## 16. Weather as a description
 
-Flight Simulator describes weather in a small file (FS docs, "Weather XML (WPR file) properties"). It is the model for `plan.md`, steps 4 and 11:
+Flight Simulator describes weather in a small file (FS docs, "Weather XML (WPR file) properties"). It is the model for `docs/PLAN.md`, steps 4 and 11:
 
 | Part | Values |
 |---|---|
@@ -559,7 +559,7 @@ So 64 bit is enough for the whole solar system down to a few millimetres, 32 bit
 
 ## 18. Black holes
 
-`js/hole.js` and `BENT` in `js/shaders.js` hold the equations of the paper behind *Interstellar* (Hole): the camera's frame (A.2, A.3), what stays constant along each ray (b and q), the edge of the shadow (A.7, A.8), and how colour and brightness shift. The film followed bundles of rays for hours a picture; here the rays are followed on the graphics card and kept in a table of 464 × 512 (208 × 192 while moving), made again only when distance or height of the camera changes. The equations are free to use. The name Gargantua and the look of the film belong to the studios (`data-guide.md`).
+`js/hole.js` and `BENT` in `js/shaders.js` hold the equations of the paper behind *Interstellar* (Hole): the camera's frame (A.2, A.3), what stays constant along each ray (b and q), the edge of the shadow (A.7, A.8), and how colour and brightness shift. The film followed bundles of rays for hours a picture; here the rays are followed on the graphics card and kept in a table of 464 × 512 (208 × 192 while moving), made again only when distance or height of the camera changes. The equations are free to use. The name Gargantua and the look of the film belong to the studios (`docs/DATA-GUIDE.md`).
 
 ## 19. Sound
 
@@ -567,7 +567,7 @@ So 64 bit is enough for the whole solar system down to a few millimetres, 32 bit
 - **Three ways to place sound** (Sound 76): your own engine, music and buttons in ordinary channels, since the all-round format blurred them; most other sounds in third order Ambisonics; single exact ones, such as raindrops, as objects.
 - **Echo from walls** with its own direction and change of pitch is there to make places feel real (Sound 77).
 
-How sound is handled here: `plan.md`, "Sound".
+How sound is handled here: `docs/PLAN.md`, "Sound".
 
 ## 20. Speed and loading
 
@@ -589,7 +589,7 @@ How sound is handled here: `plan.md`, "Sound".
 
 ## 22. The line between day and night, seen from space
 
-*Ours*, 31 December 2026, after the owner had asked why the band of sunset shows on clouds only and looks exaggerated. It is the measure for step 2 of `plan.md`.
+*Ours*, 31 December 2026, after the owner had asked why the band of sunset shows on clouds only and looks exaggerated. It is the measure for step 2 of `docs/PLAN.md`.
 
 **What was compared.** The Japanese weather satellite Himawari-9 stands 35,786 km above 0° N 140.7° E and measures the light of the whole disc every ten minutes. Its raw numbers are reflectance: 1 is white paper facing the Sun, the same unit as in our picture. Three pictures (15 November 2026 at 09:00 and 21:00 UTC, 22 September 2026 at 09:00) against ours, from the same place at the same minute, on High, taken before any look is applied. Only dots with the satellite more than 45° above their horizon. The satellite's picture is averaged to 12 km; ours has a dot every 25 km.
 
@@ -661,7 +661,7 @@ Photographs are not measurements: exposure and white balance are unknown, so the
 
 ## 23. Flights of the camera between worlds
 
-*Ours*, 31 December 2026, for step A of `plan.md`. The owner finds them "abrupt and jarring". The path follows van Wijk and Nuij, [Smooth and efficient zooming and panning](https://www.win.tue.nl/~vanwijk/zoompan.pdf) (2003): pull back, sweep across, close in. Its testers chose the pace they liked: **.90 units of the path a second** on average (spread .43), with a trade between zooming and panning of ρ = 1.42 (spread .47). Ours has ρ = 1.25 and stops at 5.2 seconds, however far the way (`time` in `#fly`, `js/view.js`):
+*Ours*, 31 December 2026, for step A of `docs/PLAN.md`. The owner finds them "abrupt and jarring". The path follows van Wijk and Nuij, [Smooth and efficient zooming and panning](https://www.win.tue.nl/~vanwijk/zoompan.pdf) (2003): pull back, sweep across, close in. Its testers chose the pace they liked: **.90 units of the path a second** on average (spread .43), with a trade between zooming and panning of ρ = 1.42 (spread .47). Ours has ρ = 1.25 and stops at 5.2 seconds, however far the way (`time` in `#fly`, `js/view.js`):
 
 | Flight, 1600 × 900 | Takes | Pace | At the testers' pace | Neither world larger than a dot | New world grows from 10 to 90% of its size in |
 |---|---|---|---|---|---|
@@ -679,7 +679,7 @@ Photographs are not measurements: exposure and white balance are unknown, so the
 
 ## 24. Engines for the web, December 2026
 
-*Ours*, from the packages themselves and their makers' pages, 31 December 2026. For step 1 of `plan.md`.
+*Ours*, from the packages themselves and their makers' pages, 31 December 2026. For step 1 of `docs/PLAN.md`.
 
 | | Three.js, new engine (`WebGPURenderer`) | Babylon.js 9 | PlayCanvas 2 |
 |---|---|---|---|
@@ -702,7 +702,7 @@ Photographs are not measurements: exposure and white balance are unknown, so the
 
 ## 25. Found for cities, night lights and weather
 
-*Ours*, 31 December 2026, for steps 9 to 11 of `plan.md`. Terms read on the makers' own pages where it says so. **Nothing was downloaded; the eight rules for sources still have to be gone through.**
+*Ours*, 31 December 2026, for steps 9 to 11 of `docs/PLAN.md`. Terms read on the makers' own pages where it says so. **Nothing was downloaded; the eight rules for sources still have to be gone through.**
 
 | What | What it holds | Terms |
 |---|---|---|
