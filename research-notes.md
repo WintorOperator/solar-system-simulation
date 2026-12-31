@@ -4,7 +4,7 @@ What the makers of Gran Turismo 7, Microsoft Flight Simulator, Star Citizen, Unr
 
 - **What was chosen from this, and why:** `plan.md`, "What other studios taught us". This file holds the details behind that table.
 - **How to use it in Unreal Engine:** `unreal-handover.md`.
-- **State:** 30 December 2026.
+- **State:** 31 December 2026. Chapters 22 to 25 are our own measurements and searches.
 
 **How to read it.** `(Sky 174)` means page 174 of the PDF named "Sky" in the list below. *Ours* marks what this project worked out, measured or concluded itself; everything else is the source's own statement in our words. Brightness is in **nits** (candela per square metre): a white page in an office has about 100, the Sun more than a billion. An **EV** or **step** is a factor of 2 in light. A **table** is a small picture that holds results worked out beforehand.
 
@@ -523,7 +523,7 @@ Neither gives numbers for waves.
 
 ## 16. Weather as a description
 
-Flight Simulator describes weather in a small file (FS docs, "Weather XML (WPR file) properties"). It is the model for `plan.md`, steps 6 and 11:
+Flight Simulator describes weather in a small file (FS docs, "Weather XML (WPR file) properties"). It is the model for `plan.md`, steps 5 and 12:
 
 | Part | Values |
 |---|---|
@@ -587,6 +587,108 @@ How sound is handled here: `plan.md`, "Sound".
 - **Expect bad data** (Earth 13, 16): photos with clouds, missing pieces, different seasons side by side. A system for the Earth must bear wrong and changing data and let anything be replaced later.
 - **Do not break other people's work** when the data underneath changes (Earth 15).
 
+## 22. The line between day and night, seen from space
+
+*Ours*, 31 December 2026, after the owner had asked why the band of sunset shows on clouds only and looks exaggerated. It is the measure for step 4 of `plan.md`.
+
+**What was compared.** The Japanese weather satellite Himawari-9 stands 35,786 km above 0° N 140.7° E and measures the light of the whole disc every ten minutes. Its raw numbers are reflectance: 1 is white paper facing the Sun, the same unit as in our picture. Three pictures (15 November 2026 at 09:00 and 21:00 UTC, 22 September 2026 at 09:00) against ours, from the same place at the same minute, on High, taken before any look is applied. Only dots with the satellite more than 45° above their horizon. The satellite's picture is averaged to 12 km; ours has a dot every 25 km.
+
+| Sun above the horizon | Clouds, satellite: brightness, red/blue | Clouds, ours | Sea and air, satellite | Sea and air, ours |
+|---|---|---|---|---|
+| 20 to 25° | .374, 1.00 | .372, 1.02 | .053, .67 | .030, .59 |
+| 12 to 15° | .193, .98 | .259, 1.01 | .032, .46 | .015, .40 |
+| 8 to 10° | .114, .98 | .356, 1.21 | .023, .40 | .010, .32 |
+| 4 to 6° | .059, .93 | .269, 1.66 | .014, .42 | .007, .35 |
+| 2 to 3° | .035, 1.02 | .249, 2.30 | .009, .50 | .004, .46 |
+| 1 to 2° | .026, .93 | .203, 2.87 | .006, .44 | .003, .34 |
+| 0 to 1° | .019, .71 | .130, 4.12 | .003, .32 | .002, .34 |
+| −1 to 0° | .013, .66 | .082, 6.71 | .002, .26 | .001, .33 |
+
+Clouds: the brightest 5% of all dots. Sea and air: the darkest 5%. Red/blue: 1 is white, above 1.3 looks warm.
+
+- **Clouds near the evening line are 5 to 8 times too bright in our picture.** Of the brighter half of the dots with the Sun 0 to 6° high, 0 to 2% are warm on all three satellite pictures, and 99 to 100% in ours. By day, with the Sun above 20°, clouds are right.
+- **The air above the sea glows about half as strongly as it should.**
+- **The satellite does see warm light:** on the sides of high clouds that face the Sun, in small spots. At 2 km a dot the reddest hundredth reaches a red/blue of 1.5 to 1.7. The clouds as a whole turn grey, then bluish, and go dark.
+- **Bare ground** (inland Australia, darker 40% of the dots) does not turn orange either: red/blue .61 with the Sun at 12°, .55 at 3°, .58 at 0.5°.
+
+**Why.** The air is calculated (chapters 1 and 2), and that part is right. Two numbers on top of it were set by eye: `SIDES` = .74 in `js/shaders.js` treats every cloud as if three quarters of it faced a Sun at the horizon, tuned against one astronaut's photo; `clear` = .36 in `js/worlds.js` leaves only 36% of the air's glow straight below, so that the ground looks crisp. The check with `tests/sky.py` had only looked at the sky from the ground.
+
+**Why level ground does not glow.** Light on level ground, worked out with the same air by following rays (`tests/sky.py`, 14 bounces):
+
+| Sun above the horizon | Straight from the Sun | From the whole sky | Share of the sky | Red/blue of both together |
+|---|---|---|---|---|
+| 60° | .692 | .088 | 11% | 1.06 |
+| 20° | .196 | .062 | 24% | 1.13 |
+| 5° | .013 | .029 | 69% | .93 |
+| 1° | .000 | .011 | 99% | .58 |
+
+So at sunset nearly all light on level ground is the bluish light of the sky, and only what stands upright towards the Sun turns red. This is also why shadows, bounced light and reflections have to know the sky first.
+
+**From close by it looks different,** and both have to come out of one calculation. From the Space Station, about 400 km up and looking along the horizon, the air itself glows: "Deep oranges and yellows are visible in the troposphere", then "pink to white", then blue (NASA, photo ISS023-E-057948). Looking down across the line: "The highest cloud tops have a reddish glow from the direct light of the setting sun while lower clouds are in twilight" (NASA, photo ISS027-E-012224).
+
+**To do it again.** Free of restrictions, with credit to JMA and NOAA ([terms](https://registry.opendata.aws/noaa-himawari/): "NOAA has rights to distribute this data freely and openly to the public"; changed pictures may not be called original):
+
+- `https://noaa-himawari9.s3.amazonaws.com/AHI-L1b-FLDK/2026/11/15/0900/HS_H09_20261115_0900_B01_FLDK_R10_S0110.DAT.bz2`, ten strips `S0110` to `S1010`; bands `B01` (blue, .47 µm) and `B02` (green, .51) in `R10` (1 km), `B03` (red, .64) in `R05` (0.5 km). About 280 MB for one moment.
+- Each file starts with eleven blocks; byte 0 of a block is its number, bytes 1 and 2 its length (little-endian). From byte 3 on: block 2 holds bits, columns, lines (three 16-bit numbers); block 3 the longitude (double), CFAC, LFAC (32-bit), COFF, LOFF (float); block 5 band, wavelength, valid bits, mark for errors, mark for outside (`<HdHHH`), then as doubles gain, constant and c, then a time, and the newer gain and constant, which count if they are above 0; block 7 the strip's first line (16-bit, after two bytes). Then the picture as 16-bit numbers. Reflectance = (number × gain + constant) × c.
+- To screen colours (linear sRGB): red = 1.1619 R + .1542 G − .2168 B, green = −.0271 R + .8749 G + .1295 B, blue = −.0202 R − .1103 G + 1.0634 B (Murata and others 2018, doi:10.2151/jmsj.2018-049, values for Himawari-9).
+- Column and row to angles: x = (column − COFF) / (CFAC / 65536) degrees, the same for y; then against an ellipsoid of 6,378.137 and 6,356.752 km from 42,164 km away.
+- Ours: the link `#earth-t20261115090500-n0-e14070-d35786-g-realdistances-realsizes`, then read `solar.picture.main` with `readRenderTargetPixels` (half floats).
+
+## 23. Flights of the camera between worlds
+
+*Ours*, 31 December 2026, for step 1 of `plan.md`. The owner finds them "abrupt and jarring". The path follows van Wijk and Nuij, [Smooth and efficient zooming and panning](https://www.win.tue.nl/~vanwijk/zoompan.pdf) (2003): pull back, sweep across, close in. Its testers chose the pace they liked: **.90 units of the path a second** on average (spread .43), with a trade between zooming and panning of ρ = 1.42 (spread .47). Ours has ρ = 1.25 and stops at 5.2 seconds, however far the way (`time` in `#fly`, `js/view.js`):
+
+| Flight, 1600 × 900 | Takes | Pace | At the testers' pace | Neither world larger than a dot | New world grows from 10 to 90% of its size in |
+|---|---|---|---|---|---|
+| Solar system to Earth | 4.3 s | 1.8 | 9 s | 1.2 s | 1.1 s |
+| Earth to Moon | 3.5 s | 1.7 | 7 s | 0 | 1.0 s |
+| Earth to Mars | 5.2 s | 2.7 | 15 s | 1.6 s | 1.1 s |
+| Earth to Jupiter | 5.2 s | 2.7 | 15 s | 1.5 s | 1.1 s |
+| Mars to Saturn | 5.2 s | 3.0 | 17 s | 1.7 s | 1.0 s |
+| Earth to Pluto | 5.2 s | 3.8 | 22 s | 2.0 s | 1.0 s |
+| Jupiter to Io | 3.0 s | 1.5 | 5 s | 0 | 1.0 s |
+
+- **Three faults:** two to four times as fast as people like; up to two seconds in which there is nothing to look at; and the new world bursts into view within one second at the end.
+- **What the maths alone does not settle.** The paper is about flat maps, where something is always in view. In space the middle of the way is empty, so 15 seconds of the same path would be dull. Something has to carry the eye: the orbit lines, the Sun, the new world as a growing point of light, an arc that shows both worlds.
+- **To be measured before anything is built,** as was done with Google Maps for zooming: flights in Google Earth, in NASA's Eyes on the Solar System and in [OpenSpace](https://docs.openspaceproject.com/latest/using-openspace/navigation/camera-paths.html), whose makers note that some kinds of path "can cause fast rotations". OpenSpace is MIT and shows its code.
+
+## 24. Engines for the web, December 2026
+
+*Ours*, from the packages themselves and their makers' pages, 31 December 2026. For step 2 of `plan.md`.
+
+| | Three.js, new engine (`WebGPURenderer`) | Babylon.js 9 | PlayCanvas 2 |
+|---|---|---|---|
+| Version looked at | r188, 21 December 2026 | 9.40.0, 14 December 2026 | 2.25.0, 17 December 2026 |
+| Licence | MIT | Apache 2.0, by Microsoft | MIT |
+| HDR screens | Yes: `outputType: HalfFloatType` switches the canvas to `extended` | Yes: `canvasToneMapping` | Yes: `DISPLAYFORMAT_HDR` |
+| Bounced light | Three ways: from the screen (`SSGINode`), from a grid of cubes (`VXGINode`), from a grid of probes (`LightProbeGrid`) | From the Sun's shadow map (`giRSM`), shadows from the surroundings | Not looked at |
+| Reflections, contact shadows, smoothing in motion, upscaling | `SSRNode`, `SSSNode`, `GTAONode`, `TRAANode`, `TAAUNode`, `FSR1Node` | Reflections, smoothing in motion, FSR 1, soft shadows | Not looked at |
+| Light shafts, fog | `GodraysNode`, examples with volumes | Volumetric lighting, new in 9.0 | Not looked at |
+| Huge distances | Our own (`js/stage.js`), depth stored the other way round is built in | Built in: "Large World Rendering", the camera stays at the origin | Our own |
+| Air of a planet | [three-geospatial](https://github.com/takram-design-engineering/three-geospatial) 0.19.1 (MIT), with a version for the new engine; its clouds (0.7.6) only for the old one | Its own add-on, same method as ours, marked `@experimental` | Our own |
+| Browsers without WebGPU | Falls back to WebGL 2 by itself | WebGL 2 as well | WebGL 2 as well |
+| What of ours stays | All of `js/` that calculates (23 of 42 modules, 59% of the code), and the way the other 19 build their scene. 55 shader programs are written again | The 23 modules. The 19 that draw are written again whole | The same |
+
+- **Three.js about itself** ([manual](https://threejs.org/manual/pages/webgpurenderer)): the new renderer "is still in an experimental state although its maturity level has been greatly improved in the last years"; for the old one "there are no plans to add larger new features".
+- **Reach** ([Can I use](https://caniuse.com/webgpu), use in November 2026): 86.7% of people have a browser with WebGPU, 1.7% one with parts of it. Off by default in Firefox.
+- **HDR** reaches Chrome and Edge since version 129, and Safari 26. Everybody else sees the ordinary picture.
+- **Ray tracing cores** cannot be used from a web page by any of them. Rays can be followed with ordinary computing, for single pictures or a few rays a dot. Three.js has a path tracer among its examples (`webgpu_renderer_pathtracer`): slow, but right, and so a reference to hold the fast light of step 3 against.
+- **Conclusion:** Three.js's new engine. It keeps the most of what works, and brings bounced light, reflections and HDR. Babylon.js is the second choice, if the test page of step 2 fails.
+
+## 25. Found for cities, night lights and weather
+
+*Ours*, 31 December 2026, for steps 10 to 12 of `plan.md`. Terms read on the makers' own pages where it says so. **Nothing was downloaded; the eight rules for sources still have to be gone through.**
+
+| What | What it holds | Terms |
+|---|---|---|
+| [ERA5](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels) (Copernicus, ECMWF) | The weather of every hour since 1940 for the whole Earth, 31 km apart: clouds, rain, snow, wind, waves. "Updated daily with a latency of about 5 days"; final after 2 to 3 months | CC BY, read. An account is needed |
+| [Twentieth Century Reanalysis V3](https://gdex.ucar.edu/datasets/d131003/) (NOAA, CIRES, DOE) | The same idea from 1836 to 2015, coarser | CC BY 4.0, from a search result: read the page first |
+| [Overture Maps, buildings](https://docs.overturemaps.org/guides/buildings/) | Outlines of the world's buildings, many with a height | ODbL (share alike for the data), read |
+| [PLATEAU](https://www.mlit.go.jp/plateau/site-policy/) (Japan's ministry of land) | Tokyo and many other Japanese cities in 3D | Users may follow CC BY 4.0, read (in Japanese) |
+| GlobalBuildingAtlas (TU Munich) | 2.7 billion buildings as simple blocks with heights | Page did not open: not known |
+| [Black Marble](https://www.earthdata.nasa.gov/data/projects/black-marble) (NASA) | Night lights with a dot every 500 m, each night since 2012 | NASA, to be read |
+| SDGSAT-1 (Chinese Academy of Sciences) | City lights with a dot every 10 to 40 m | Free "for scientific research": does not fit |
+
 ## Code that may be borrowed
 
 Licences read in the files themselves on 30 December 2026. The notice stays with the code.
@@ -607,4 +709,4 @@ Licences read in the files themselves on 30 December 2026. The notice stays with
 - Values the talks show only as a curve or not at all: how GT7's ground leans with the view (chapter 11), a and p of its fog (chapter 4), its 240 values for glare (chapter 8), the limit between its two sky layouts (chapter 3), shares of its five light meters (chapter 8).
 - Star Citizen publishes reports, no papers. What stands here is what they say they did, not how it is written. Their talks at CitizenCon are videos and were not watched.
 - "Continuous World Generation in No Man's Sky" (GDC 2017) is a video and was not watched. The papers behind OpenSpace's zero point (Dynamic Scene Graph, EuroVis 2017) and globes (Globe Browsing, IEEE 2018) were only looked at in OpenSpace's own summary.
-- Waves need a source of their own before step 5: none of these gives a formula.
+- Waves need a source of their own before step 7: none of these gives a formula.

@@ -6,12 +6,13 @@ This file is read at the start of every session, so it holds only what is needed
 
 | You want to know | Look in |
 |---|---|
-| What is half finished, and the very next step | `plan.md`: "Right now", at the top. **Read it at the start of every chat** |
+| What is half finished, and the very next step | `plan.md`: "Right now" and the open feedback below it. **Read both at the start of every chat** |
+| What has been built, in order of time | `CHANGELOG.md`, version by version |
 | What the project does, how it looks, how each part works | `plan.md`: "What it does", "How it looks", "How it is built" |
 | Where a number or a picture comes from | `plan.md`: "Where the data comes from" |
 | How a file in `data/`, `maps/`, `finest/` or `places/` is built inside | `data-guide.md` |
-| What to build next, with methods and numbers | `plan.md`: "What comes next", "What other studios taught us" |
-| Formulas, settings, sizes and timings published by the makers of Gran Turismo 7, Flight Simulator, Star Citizen and others, with check values | `research-notes.md` (21 chapters by subject: open only the one you need) |
+| What to build next, in which order, with methods, references and numbers | `plan.md`: "The whole way, from start to finish", "What comes next", "What other studios taught us" |
+| Formulas, settings, sizes and timings published by the makers of Gran Turismo 7, Flight Simulator, Star Citizen and others, with check values. Our own measurements of the evening line and of flights, and a comparison of engines | `research-notes.md` (25 chapters by subject: open only the one you need) |
 | Why something is the way it is, and what went wrong before | `plan.md`: "Decisions and why", "Lessons from the first build" |
 | How to test a change, and what each test checks | `tests/README.md` |
 | How to move it to Unreal Engine | `unreal-handover.md` first, then `plan.md`: "If it is rebuilt in Unreal Engine 5" |
@@ -24,6 +25,8 @@ The owner reads two pages of their own, private artifacts in Claude. **"Solar Sy
 
 - **Accuracy comes first.** Positions, dates, names, sizes and events come from published records, never from memory. Note the source. Where something is estimated, rebuilt, drawn or only planned, the page says so.
 - **Build nothing new without the owner's clear yes.** An offer that has not been answered is not a yes, and neither is an idea they like or an order of steps they agree to. Live weather, other live data, forecasts and projections wait until a plan for them is approved. Stay with what was being worked on: a new idea on the way is noted in the plan, not built.
+- **Foundations first,** then what depends on them, then features on top (the owner, 31 December 2026). The order is in `plan.md`, "What comes next". Nothing is built out of turn, and nothing twice because what it stands on was not finished.
+- **Simulate, then compare, art last** (the owner, 31 December 2026; for every feature). Effects come out of the simulation by themselves, they are not laid on. Before any code: references from several sources, papers, measured data, photographs and films. Afterwards side by side, same place, same moment, same brightness, until it matches. What has to be quick instead of right is held against something right. A number set by eye is marked as such. "How every step goes" in `plan.md` has the six stages.
 - **Techniques for the picture are Claude's choice,** for the best graphical result (the owner, 29 December 2026). What was chosen, and why, is in `plan.md`, "What other studios taught us". Building any of it still needs a yes.
 - **The design is settled** ("How it looks" in `plan.md`). Don't restyle it.
 - **One wording for everyone:** plain words that suit a child and an expert alike. British spelling.
@@ -119,9 +122,9 @@ Asked for by the owner, 30 December 2026: **no new feature and no new source wit
 | What happened | What to update |
 |---|---|
 | Work on a feature starts, pauses or ends, or a chat is about to end | `plan.md`: "Right now". The feature and its branch, what is done, what is missing, what did not work, the very next step. Save the half-finished work on its branch too. When the feature is finished, clear the section |
-| A feature is new, or works differently | `plan.md`: "What it does", "How it is built", and a line under "Stages". `README.md` if visitors would notice. A check in `tests/`, and its line in `tests/README.md`. Page "Finished Features" |
+| A feature is new, or works differently | `plan.md`: "What it does", "How it is built". `README.md` if visitors would notice. A check in `tests/`, and its line in `tests/README.md`. Page "Finished Features" |
 | It is on a preview only | `plan.md`: "Right now", "Previews that are online", and the state of its step in "What comes next". Both pages of the owner |
-| It was merged, or taken out again | The same places, and "Decisions and why" with the reason |
+| It went live, was repaired, or was taken out again | `CHANGELOG.md`: a new version at the top, and a row in its table. `plan.md`: the step moves from "ahead" to "behind" in "The whole way", and "Decisions and why" gets the reason. Both pages of the owner |
 | A source is new: data, map, picture, music, code, letters, text or service | `data-guide.md`: "Which file comes from where", "What each source allows", "The exact sentences", "Credits, word for word". `plan.md`: "Where the data comes from". About in `index.html`, then `python build/sources.py --credits` |
 | A source is gone, or its terms or its answer to a letter changed | The same places, and page "Future Plans" |
 | A data file is laid out differently | Its chapter in `data-guide.md`, and "Test values" there |
@@ -157,7 +160,8 @@ Asked for by the owner, 30 December 2026: **no new feature and no new source wit
 Worth knowing every time. The full list is under "Lessons from the first build" in `plan.md`.
 
 - **Built without a yes:** live weather, comets and asteroids, after an offer nobody had answered. The weather had to come out the same day. Later a whole new sky, after the owner had agreed to points of a plan. While a plan is being discussed, "I agree" is about the plan: ask "build it now, or only plan it?" first.
-- **Guessed instead of measured:** three versions of the zoom felt wrong until Google Maps was opened and measured.
+- **Guessed instead of measured:** three versions of the zoom felt wrong until Google Maps was opened and measured. A band of sunset laid on clouds by eye was 5 to 8 times too bright; a weather satellite's raw numbers showed it in an hour.
+- **Checked from one side only:** the new sky passed its test from the ground, and nobody had measured it from space.
 - **Invisible, but not free:** faded-out clouds never reached exactly 0 and cost forty times the rest of the picture.
 - **A step back in sharpness:** new squares of ground replaced sharp ones before they were complete. What is on show stays until something better is ready.
 - **Walls in turning:** working from where the pointer is, or in latitude, fails at the edge and at the poles. Work from how far it moved, as a real rotation.

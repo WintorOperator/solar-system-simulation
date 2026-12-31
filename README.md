@@ -46,6 +46,7 @@ Download the files, start a small web server in the folder, for example with `py
 | `build/` | The scripts that made the data and the maps from their sources |
 | `tests/` | Programs that use the page like a visitor, and compare the orbits with NASA's numbers |
 | `plan.md` | How it all works, where every number comes from, what comes next, and how to build it again |
+| `CHANGELOG.md` | What was added, changed and repaired, version by version |
 | `data-guide.md` | How the data and map files are built inside, for anyone who wants to read them with another program |
 | `research-notes.md` | What other studios have published about skies, clouds, light, materials and ground: formulas, settings and timings, each with its source |
 | `unreal-handover.md` | The first thing to read if this is ever rebuilt in Unreal Engine |
