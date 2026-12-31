@@ -73,7 +73,7 @@ The owner reads the same list as a page with pictures, "Solar System Future Plan
 The owner's rule of 31 December 2026: the simulation does the heavy lifting, references settle the rest, art comes last.
 
 1. **References.** Papers, measured data, photographs and films, from several sources for each effect. They go into `research-notes.md` with their links, before any code. From them comes the measure: what has to come out, in numbers wherever there are numbers.
-2. **A plan in depth, written together with the owner** (31 December 2026). What stands under "The steps" is only an overview. Before a step is built it gets a full plan: what will be seen, which methods and why, its parts and their order, what it is held against, what it may cost in speed and room, what could go wrong, open questions, and how long it takes.
+2. **A plan in depth, written together with the owner** (31 December 2026). The steps in the two lists below are only an overview. Before a step is built it gets a full plan: what will be seen, which methods and why, its parts and their order, what it is held against, what it may cost in speed and room, what could go wrong, open questions, and how long it takes.
 3. **The owner's yes** to that plan. Nothing is built before it, test pages included.
 4. **The simulation.** Light, movement and matter from their equations, in real units. Where the right way is too slow, a quick one takes its place and is held against the slow one. A number set by eye is marked as such in the code and here, with the reason.
 5. **Side by side.** Same place, same moment, same brightness, beside each reference, until it matches. The result goes into `tests/` as a check, so that it stays right.
