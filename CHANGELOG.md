@@ -38,7 +38,7 @@ Everything that has reached the website, the newest first. Put together on 31 De
 - A streak of glare on the land below a low Sun, old haze on the light of the Sun, the stars and the land, and a sky that looked washed out towards the Sun.
 
 **Known weak spot**
-- The band of sunset is an effect laid on clouds, set by eye. Measured on the day it went live against the weather satellite Himawari-9, clouds at sunset are 5 to 8 times too bright and nearly all of them orange, where the satellite shows about 2 spots in 100. The glow of the air above the sea is about half as strong as it should be. The sky is rebuilt in step 4 of the plan. Numbers: `research-notes.md`, chapter 22.
+- The band of sunset is an effect laid on clouds, set by eye. The real band is strong from low orbit towards the Sun and faint from above; ours is the same from everywhere. Measured from above, against the weather satellite Himawari-9, clouds at sunset are 5 to 8 times too bright and nearly all of them orange, where the satellite shows about 2 spots in 100. The glow of the air above the sea is about half as strong as it should be. The sky is rebuilt in step 2 of the plan. Numbers: `research-notes.md`, chapter 22.
 
 **Behind the scenes:** a test that compares the sky seen from the ground with rays of light followed one by one. Typically 9% off in brightness and 3% in colour, before 24 and 16%.
 
@@ -79,7 +79,7 @@ Everything that has reached the website, the newest first. Put together on 31 De
 - A small sign tells when the page is offline.
 
 **Known weak spot**
-- Flights from one world to another still feel abrupt: the new world grows from a tenth to nearly full size within one second, after up to two seconds of empty space. Step 1 of the plan.
+- Flights from one world to another still feel abrupt: the new world grows from a tenth to nearly full size within one second, after up to two seconds of empty space. Step A of the plan.
 
 ## 1.12 · 27 December 2026 · See-through panels, sharing, a new list of events
 
@@ -178,7 +178,7 @@ Everything that has reached the website, the newest first. Put together on 31 De
 - The screen went black for a split second now and then. A sideways drag could throw the view up or down.
 
 **Taken out**
-- Live weather, live earthquakes and other live data. They were online from 03:53 to 05:14 that morning and came out again, because the owner had not approved them. Step 12 of the plan.
+- Live weather, live earthquakes and other live data. They were online from 03:53 to 05:14 that morning and came out again, because the owner had not approved them. Step 11 of the plan.
 
 ## 1.1 · 24 December 2026 · Comets and asteroids
 
@@ -186,7 +186,7 @@ Everything that has reached the website, the newest first. Put together on 31 De
 - **21 visitors on NASA's paths:** ten comets with tails of dust and gas, three objects from other stars, six asteroids that pass close to the Earth, and Ceres and Vesta.
 
 **Known weak spot**
-- Close up the tails are flat ribbons. Step 6 of the plan.
+- Close up the tails are flat ribbons. Step 5 of the plan.
 
 ## 1.0 · 24 December 2026 · The website goes online
 

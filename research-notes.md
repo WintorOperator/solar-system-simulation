@@ -523,7 +523,7 @@ Neither gives numbers for waves.
 
 ## 16. Weather as a description
 
-Flight Simulator describes weather in a small file (FS docs, "Weather XML (WPR file) properties"). It is the model for `plan.md`, steps 5 and 12:
+Flight Simulator describes weather in a small file (FS docs, "Weather XML (WPR file) properties"). It is the model for `plan.md`, steps 4 and 11:
 
 | Part | Values |
 |---|---|
@@ -589,7 +589,7 @@ How sound is handled here: `plan.md`, "Sound".
 
 ## 22. The line between day and night, seen from space
 
-*Ours*, 31 December 2026, after the owner had asked why the band of sunset shows on clouds only and looks exaggerated. It is the measure for step 4 of `plan.md`.
+*Ours*, 31 December 2026, after the owner had asked why the band of sunset shows on clouds only and looks exaggerated. It is the measure for step 2 of `plan.md`.
 
 **What was compared.** The Japanese weather satellite Himawari-9 stands 35,786 km above 0° N 140.7° E and measures the light of the whole disc every ten minutes. Its raw numbers are reflectance: 1 is white paper facing the Sun, the same unit as in our picture. Three pictures (15 November 2026 at 09:00 and 21:00 UTC, 22 September 2026 at 09:00) against ours, from the same place at the same minute, on High, taken before any look is applied. Only dots with the satellite more than 45° above their horizon. The satellite's picture is averaged to 12 km; ours has a dot every 25 km.
 
@@ -606,7 +606,7 @@ How sound is handled here: `plan.md`, "Sound".
 
 Clouds: the brightest 5% of all dots. Sea and air: the darkest 5%. Red/blue: 1 is white, above 1.3 looks warm.
 
-- **Clouds near the evening line are 5 to 8 times too bright in our picture.** Of the brighter half of the dots with the Sun 0 to 6° high, 0 to 2% are warm on all three satellite pictures, and 99 to 100% in ours. By day, with the Sun above 20°, clouds are right.
+- **Seen from above, clouds near the evening line are 5 to 8 times too bright in our picture.** Of the brighter half of the dots with the Sun 0 to 6° high, 0 to 2% are warm on all three satellite pictures, and 99 to 100% in ours. By day, with the Sun above 20°, clouds are right.
 - **The air above the sea glows about half as strongly as it should.**
 - **The satellite does see warm light:** on the sides of high clouds that face the Sun, in small spots. At 2 km a dot the reddest hundredth reaches a red/blue of 1.5 to 1.7. The clouds as a whole turn grey, then bluish, and go dark.
 - **Bare ground** (inland Australia, darker 40% of the dots) does not turn orange either: red/blue .61 with the Sun at 12°, .55 at 3°, .58 at 0.5°.
@@ -626,6 +626,31 @@ So at sunset nearly all light on level ground is the bluish light of the sky, an
 
 **From close by it looks different,** and both have to come out of one calculation. From the Space Station, about 400 km up and looking along the horizon, the air itself glows: "Deep oranges and yellows are visible in the troposphere", then "pink to white", then blue (NASA, photo ISS023-E-057948). Looking down across the line: "The highest cloud tops have a reddish glow from the direct light of the setting sun while lower clouds are in twilight" (NASA, photo ISS027-E-012224).
 
+**The band is real, and it depends on where one stands** (added the same day, after the owner had said: "That's just one source. Use multiple for reference and from different angles and distances. The sunset band does exist"). The table above looks almost straight down. The same satellite, the same evening, later:
+
+| Himawari-9, 15 November 2026 | Sun | Line seen from | Bright dots, red/blue | Warm among the brighter half |
+|---|---|---|---|---|
+| 09:00 UTC | 1 to 2° above | above 45° | .93 | 2% |
+| 13:00 UTC | 1 to 2° above | 14° above its horizon | 1.08 | 2% |
+| 13:00 UTC | 1 to 2° below | 17° | 1.54 | 29% |
+| 13:00 UTC | 2 to 4° below | 18° | 2.15 | 69% |
+
+So looking along the line towards the Sun, through much more air, the band is there, just past the line, and it is dim: a camera set for the day does not show it, one set for the evening does.
+
+| Seen from | Reference (NASA) | What it shows |
+|---|---|---|
+| The way to the Moon, tens of thousands of km | [art002e000190](https://images.nasa.gov/details/art002e000190), Artemis II, April 2026 | A soft grey edge into the dark, hardly any colour |
+| The Moon, 400,000 km | [art002e009286](https://images.nasa.gov/details/art002e009286), Artemis II; [as17-152-23274](https://images.nasa.gov/details/as17-152-23274), Apollo 17 | A white and blue crescent |
+| Space Station, towards the Sun | [iss068e068975](https://images.nasa.gov/details/iss068e068975), 2023; [iss071e439624](https://images.nasa.gov/details/iss071e439624), 2024 | **The band at its strongest:** wide, orange to brown, from the bright horizon into the dark |
+| Space Station, across the line | [iss059e025207](https://images.nasa.gov/details/iss059e025207), 2019; [iss027e012224](https://images.nasa.gov/details/iss027e012224), 2011 | Clouds near the line glow orange, the sea beside them is dark blue |
+| Space Station, straight down | [iss069e030924](https://images.nasa.gov/details/iss069e030924), 2023; [iss072e742575](https://images.nasa.gov/details/iss072e742575), 2025 | Pink and cream sides of clouds, long shadows, blue sea |
+| Space Station, edge on | [iss023e057948](https://images.nasa.gov/details/iss023e057948), 2010; [iss074e0046371](https://images.nasa.gov/details/iss074e0046371), 2026 | The air in layers: orange, white, blue |
+| Space Shuttle, towards the Sun | [sts093-708-037](https://images.nasa.gov/details/sts093-708-037), 1999 | Sea and low clouds red and gold in the glitter of the Sun |
+
+Photographs are not measurements: exposure and white balance are unknown, so they say what is where and which colour comes next to which. Numbers come from the satellite and from the rays. Still missing: films of a whole orbit, photographs from aeroplanes and high balloons, and a second weather satellite.
+
+**Clouds.** The owner also noticed how much sharper the real ones are. Himawari: 0.5 km a dot in red, 1 km in blue and green, 2 km at night. Our film: 1536 dots round the Earth, 26 km a dot at the equator. Its source, NOAA's GMGSI, has about 8 km.
+
 **To do it again.** Free of restrictions, with credit to JMA and NOAA ([terms](https://registry.opendata.aws/noaa-himawari/): "NOAA has rights to distribute this data freely and openly to the public"; changed pictures may not be called original):
 
 - `https://noaa-himawari9.s3.amazonaws.com/AHI-L1b-FLDK/2026/11/15/0900/HS_H09_20261115_0900_B01_FLDK_R10_S0110.DAT.bz2`, ten strips `S0110` to `S1010`; bands `B01` (blue, .47 µm) and `B02` (green, .51) in `R10` (1 km), `B03` (red, .64) in `R05` (0.5 km). About 280 MB for one moment.
@@ -636,7 +661,7 @@ So at sunset nearly all light on level ground is the bluish light of the sky, an
 
 ## 23. Flights of the camera between worlds
 
-*Ours*, 31 December 2026, for step 1 of `plan.md`. The owner finds them "abrupt and jarring". The path follows van Wijk and Nuij, [Smooth and efficient zooming and panning](https://www.win.tue.nl/~vanwijk/zoompan.pdf) (2003): pull back, sweep across, close in. Its testers chose the pace they liked: **.90 units of the path a second** on average (spread .43), with a trade between zooming and panning of ρ = 1.42 (spread .47). Ours has ρ = 1.25 and stops at 5.2 seconds, however far the way (`time` in `#fly`, `js/view.js`):
+*Ours*, 31 December 2026, for step A of `plan.md`. The owner finds them "abrupt and jarring". The path follows van Wijk and Nuij, [Smooth and efficient zooming and panning](https://www.win.tue.nl/~vanwijk/zoompan.pdf) (2003): pull back, sweep across, close in. Its testers chose the pace they liked: **.90 units of the path a second** on average (spread .43), with a trade between zooming and panning of ρ = 1.42 (spread .47). Ours has ρ = 1.25 and stops at 5.2 seconds, however far the way (`time` in `#fly`, `js/view.js`):
 
 | Flight, 1600 × 900 | Takes | Pace | At the testers' pace | Neither world larger than a dot | New world grows from 10 to 90% of its size in |
 |---|---|---|---|---|---|
@@ -654,7 +679,7 @@ So at sunset nearly all light on level ground is the bluish light of the sky, an
 
 ## 24. Engines for the web, December 2026
 
-*Ours*, from the packages themselves and their makers' pages, 31 December 2026. For step 2 of `plan.md`.
+*Ours*, from the packages themselves and their makers' pages, 31 December 2026. For step 1 of `plan.md`.
 
 | | Three.js, new engine (`WebGPURenderer`) | Babylon.js 9 | PlayCanvas 2 |
 |---|---|---|---|
@@ -673,11 +698,11 @@ So at sunset nearly all light on level ground is the bluish light of the sky, an
 - **Reach** ([Can I use](https://caniuse.com/webgpu), use in November 2026): 86.7% of people have a browser with WebGPU, 1.7% one with parts of it. Off by default in Firefox.
 - **HDR** reaches Chrome and Edge since version 129, and Safari 26. Everybody else sees the ordinary picture.
 - **Ray tracing cores** cannot be used from a web page by any of them. Rays can be followed with ordinary computing, for single pictures or a few rays a dot. Three.js has a path tracer among its examples (`webgpu_renderer_pathtracer`): slow, but right, and so a reference to hold the fast light of step 3 against.
-- **Conclusion:** Three.js's new engine. It keeps the most of what works, and brings bounced light, reflections and HDR. Babylon.js is the second choice, if the test page of step 2 fails.
+- **Conclusion:** Three.js's new engine. It keeps the most of what works, and brings bounced light, reflections and HDR. Babylon.js is the second choice, if the test page of step 1 fails.
 
 ## 25. Found for cities, night lights and weather
 
-*Ours*, 31 December 2026, for steps 10 to 12 of `plan.md`. Terms read on the makers' own pages where it says so. **Nothing was downloaded; the eight rules for sources still have to be gone through.**
+*Ours*, 31 December 2026, for steps 9 to 11 of `plan.md`. Terms read on the makers' own pages where it says so. **Nothing was downloaded; the eight rules for sources still have to be gone through.**
 
 | What | What it holds | Terms |
 |---|---|---|
@@ -709,4 +734,4 @@ Licences read in the files themselves on 30 December 2026. The notice stays with
 - Values the talks show only as a curve or not at all: how GT7's ground leans with the view (chapter 11), a and p of its fog (chapter 4), its 240 values for glare (chapter 8), the limit between its two sky layouts (chapter 3), shares of its five light meters (chapter 8).
 - Star Citizen publishes reports, no papers. What stands here is what they say they did, not how it is written. Their talks at CitizenCon are videos and were not watched.
 - "Continuous World Generation in No Man's Sky" (GDC 2017) is a video and was not watched. The papers behind OpenSpace's zero point (Dynamic Scene Graph, EuroVis 2017) and globes (Globe Browsing, IEEE 2018) were only looked at in OpenSpace's own summary.
-- Waves need a source of their own before step 7: none of these gives a formula.
+- Waves need a source of their own before step 6: none of these gives a formula.

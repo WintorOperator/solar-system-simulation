@@ -8,53 +8,13 @@ State of the project on 31 December 2026: version 1.14 is live at https://wintor
 
 For whoever goes on with the work: what is half finished, and the very next step. Kept up to date as `CLAUDE.md` says ("The documents move along").
 
-**As of 31 December 2026: no code is half finished. All development is on hold until the owner has agreed to the new order.**
+**As of 31 December 2026: nothing is half finished.**
 
-- **Being worked on:** the plan itself. The review the owner asked for is done: the history is in `CHANGELOG.md`, the owner's 13 steps are the new order under "What comes next".
-- **Last finished:** version 1.14, the evening sky. The owner has since called it not good enough; it is rebuilt in step 4, not patched now.
-- **Very next step:** the owner's answer to the order and to the new layout of the two pages (both described to them on 31 December). Then the two pages are rewritten. Then step 1, the camera, after a yes of its own.
+- **Last finished:** version 1.14, the evening sky. It stays as it is until step 2 of the graphics overhaul replaces it.
+- **Agreed on 31 December:** the order of the graphics overhaul, and a second list for features and quality of life. Both under "What comes next".
+- **Very next step:** step 1a, the test page for the new engine. Ask for the yes to build it first.
 
 While something is being built, this stands here instead: the feature and its branch; what is done; what is still missing; what was tried and did not work; the very next step.
-
-## Open feedback from the owner, 31 December 2026
-
-Kept in the owner's own words, until every point is dealt with. **Nothing is developed before the plan and the two pages are reviewed and the new order is agreed.**
-
-**A. The sky is "not good enough".** "Why does the sunset band only show on the clouds? Shouldn't it also show on the land and in the air? Also why does it seem exaggerated? It seems as though you are adding this sunset band as an afterthought after I mentioned it was missing."
-
-"I want you to rework or build the entire sky and atmosphere system once we rebuild this with the new engine. The new engine will use simulated mathematics and physics calculations that accurately simulate physics, lighting, scattering and anything relevant so that this 'SIMULATION' is as accurate as possible and the sunrise/sunset band should appear as a result of light and atmosphere being simulated. Once an accurate foundation has been build only then should may we add creative liberty with the art direction."
-
-**B. References, for every feature.** "The simulation should handle most of the heavy lifting in terms of accuracy but if you're trying to replicate something by eye that would be impossible to replicate e.g. too performance heavy then use reference, IMPORTANT USE REFERENCES. Research papers and source imagery of real life photography, videos from a multitude of sources and compare to your results until yours matches, this goes for every feature we add to this project."
-
-**C. The order of work.** "What is with our order of operations? It's illogical. Like why are we editing the sky & atmosphere now instead of implementing a new engine first? Foundations, first then dependencies and then features on top of them. I think the order and content of the Plan & Artifacts is wrong and potentially outdated and constant working on things I never approved and then walking them back is causing a lot of problems with this project."
-
-**D. The order the owner proposes** ("let me know if you agree"; "do some research"):
-
-1. **Camera controls.** Rotation and zoom feel "amazing" and are done. Left: the camera's path from one object to another, which feels "abrupt and jarring and detracts from what should feel like a premium experience".
-2. **New engine** with better graphics, performance, scalability and feature support: HDR displays, HDR tone mapping, eye adaptation. A better graphics menu with a multitude of settings. "A good base to work on" that is futureproof until the move to Unreal Engine. A thorough benchmark mode.
-3. **Lighting.** Global illumination, shadows and reflections, in better quality; look into ray tracing.
-4. **Sky and atmosphere,** rebuilt with proper simulation of light, how it gets through and scatters, "so that it illuminates the surrounding atmosphere, fog, clouds, land etc."
-5. **Volumetric clouds, fog, light shafts** that build on 4.
-6. **Visual effects.** Look hard at all of them and improve them: the poor comet tails, solar flares, black holes (the disc could move), eruptions and so on.
-7. **Surface shaders.** Look hard at the moving ones, such as the Sun's surface and the Earth's water. Beautiful and fast waves, and tsunamis made from them with historical data if possible.
-8. **PBR environments.** Surfaces of planets, moons, comets and asteroids closer to photographs, with high-resolution, physically based materials.
-9. **High-quality spacecraft.** Models and PBR materials from accurate sources and references.
-10. **Buildings.** 3D shapes of major cities, in the game files or streamed.
-11. **City lights.** A high-resolution map of light on the night side of the Earth.
-12. **Better weather and natural events, and live weather.** Better effects and better data, on the Earth and on other worlds where there is data: volumetric clouds, thunderstorms, aurora, hurricanes, rain, wind, snow, eruptions, earthquakes, tsunamis. Historical weather up to December 2026 as the base, then updated from time to time, for example every month. How live and future weather work beside it, without conflict, has to be planned.
-13. **Polish of the panels.** A solid base that could use better looks, more intuitive places and handling.
-
-**E. What the owner asked for before any development:** review `plan.md`, the two pages and these proposals; lay out every major feature, built and planned, in order of time; smaller noteworthy changes too, perhaps in a section of their own; perhaps a changelog with versions, made from the history in Git and kept up from then on; say how the two pages will be restructured, so that they flow logically "in terms of presentation, urgency, importance and chronology".
-
-**What has been done with it** (31 December 2026):
-
-| Point | State |
-|---|---|
-| A. Sky | Answered with measurements: `research-notes.md`, chapter 22. The owner is right on both counts. Rebuilt in step 4 |
-| B. References | A rule now: "How every step goes" below, and `CLAUDE.md` |
-| C. Order | The old order is gone. Foundations first is a rule in `CLAUDE.md` |
-| D. The 13 steps | They are the plan now, in the owner's order. Every open point of the old plan has its place in one of them. One change is suggested, not made: 4 before 3 |
-| E. Review and changelog | `CHANGELOG.md` holds every version since the first day. The two pages wait for the owner's answer |
 
 ## How to use this file
 
@@ -82,7 +42,7 @@ It is for families, curious people and anyone learning about space.
 
 ## The whole way, from start to finish
 
-In order of time. What is behind us stands in full in `CHANGELOG.md`, version by version. What is ahead is the order the owner laid down on 31 December 2026: **foundations first, then what depends on them, then features on top.** The next chapter describes every step.
+In order of time. What is behind us stands in full in `CHANGELOG.md`, version by version. What is ahead stands in two lists, both from the owner, 31 December 2026: **the graphics overhaul,** foundations first, and **features and quality of life.** The next chapter describes every step.
 
 | | When | What |
 |---|---|---|
@@ -93,19 +53,16 @@ In order of time. What is behind us stands in full in `CHANGELOG.md`, version by
 | | 27 December, 1.9 to 1.12 | Turning without walls. Fast close-ups. The box of moons. See-through panels, sharing, a new list of events |
 | | 28 December, 1.13 | The new camera, the feel of Google Maps, settings |
 | | 29 and 30 December, 1.13.1 and 1.13.2 | Repairs. Every source traced. Documents and tests |
-| | 31 December, 1.14 | A new sky. Not good enough: it is rebuilt in step 4 |
-| **Ahead of us** | Next, 1.15 | **1.** Camera: flights from one world to another |
-| Foundation | then 2.0 | **2.** New engine, HDR, eyes that adapt, graphics menu, benchmark, speed |
-| Light and air | | **3.** Lighting: shadows, bounced light, reflections · **4.** Sky and atmosphere · **5.** Clouds, fog, light shafts |
-| What moves in it | | **6.** Visual effects · **7.** Moving surfaces: the Sun, the sea, tsunamis |
-| What stands in it | | **8.** Ground of worlds · **9.** Spacecraft · **10.** Buildings · **11.** City lights |
-| What happens in it | | **12.** Weather and natural events, history and live |
-| How one uses it | | **13.** Polish of the panels |
-| Later | | **14.** Learning: tours, a slow first fly-in · **15.** Flying a ship, landing, walking · **16.** The version in Unreal Engine |
+| | 31 December, 1.14 | A new sky. Not good enough: it is rebuilt in step 2 |
+| **Ahead of us** | Graphics overhaul, foundation, 2.0 | **1.** New engine, HDR, eyes that adapt, graphics menu, benchmark, speed |
+| | Light and air | **2.** Sky and atmosphere · **3.** Lighting: shadows, bounced light, reflections · **4.** Clouds, fog, light shafts |
+| | What moves in it | **5.** Visual effects · **6.** Moving surfaces: the Sun, the sea, tsunamis |
+| | What stands in it | **7.** Ground of worlds · **8.** Spacecraft · **9.** Buildings · **10.** City lights |
+| | What happens in it | **11.** Weather and natural events, history and live |
+| | Features and quality of life | **A.** Camera path · **B.** Polish of the panels · **C.** Space travel · **D.** EVA · **E.** Guided tours |
+| | Later | The version in Unreal Engine |
 
-**One change Claude suggests, not answered yet:** step 4 before step 3, sky before lighting. The sky is a lamp itself. With the Sun 60° high it gives 11% of the light on level ground, at 20° 24%, at 5° 69% and at sunset 99% (worked out for this plan: `research-notes.md`, chapter 22). Shadows, bounced light and reflections all have to know that lamp; done first, they would be set once without it and once more with it. Airless worlds don't mind either order. Until the owner has answered, the numbers stay as they gave them.
-
-**One thing that could come early:** the cloud pictures end on 22 December 2026, so the Earth of today has no clouds, and every visitor sees that first. Bringing them up to date each month is a small job with data, not with graphics, and does not depend on the engine. The owner decided on 26 December that it belongs to the weather plan (step 12); whether it may come sooner has not been asked.
+**One thing that could come early:** the cloud pictures end on 22 December 2026, so the Earth of today has no clouds, and every visitor sees that first. Bringing them up to date each month is a small job with data, not with graphics, and does not depend on the engine. The owner decided on 26 December that it belongs to the weather plan (step 11); whether it may come sooner has not been asked.
 
 ## What comes next
 
@@ -122,45 +79,45 @@ The owner's rule of 31 December 2026: the simulation does the heavy lifting, ref
 5. **Art direction, only now,** as a layer of its own that the look Natural leaves out.
 6. **Preview, benchmark, the owner's yes, merge.** Tests on phone and desktop sizes. Then `CHANGELOG.md`, the documents and the owner's two pages in the same commit. A short message says what is done, what is next and when it should be ready.
 
-### The steps
+### List 1: the graphics overhaul
 
-Times are Claude's own working time, estimated from earlier features (1 to 3 hours each with tests) and with the work on references added. All together 60 to 100 hours.
+Order agreed by the owner on 31 December 2026, the sky before the lighting. Times are Claude's own working time, estimated from earlier features (1 to 3 hours each with tests) and with the work on references added. All together 55 to 93 hours.
 
 | Step | What | Builds on | Time | State |
 |---|---|---|---|---|
-| 1 | Camera: flights between worlds | nothing | 2–3 h | Waits for a yes |
-| 2 | New engine, HDR, graphics menu, benchmark, speed | a test page first | 10–18 h | Waits for a yes |
-| 3 | Lighting: shadows, bounced light, reflections | 2 (and better on 4) | 4–6 h | Waits for a yes |
-| 4 | Sky and atmosphere, rebuilt | 2 | 4–6 h | Waits for a yes |
-| 5 | Clouds, fog, light shafts | 4 | 5–8 h | Waits for a yes |
-| 6 | Visual effects | 5 | 5–8 h | Waits for a yes |
-| 7 | Moving surfaces: Sun, sea, tsunamis | 3, 4 | 5–8 h | Waits for a yes |
-| 8 | Ground of worlds, comets and asteroids | 3 | 5–8 h | Waits for a yes |
-| 9 | Spacecraft | 3 | 4–7 h | Waits for a yes |
-| 10 | Buildings | 3, 8 | 4–7 h | To be planned together first |
-| 11 | City lights | 2, 10 | 3–5 h | To be planned together first |
-| 12 | Weather and natural events, history and live | 5, 6, 7 | 6–12 h | **To be planned together first. Live weather is not approved** |
-| 13 | Polish of the panels | all before it | 3–5 h | Waits for a yes |
+| 1 | New engine, HDR, graphics menu, benchmark, speed | a test page first | 10–18 h | Waits for a yes |
+| 2 | Sky and atmosphere, rebuilt | 1 | 4–6 h | Waits for a yes |
+| 3 | Lighting: shadows, bounced light, reflections | 2 | 4–6 h | Waits for a yes |
+| 4 | Clouds, fog, light shafts | 2 | 5–8 h | Waits for a yes |
+| 5 | Visual effects | 4 | 5–8 h | Waits for a yes |
+| 6 | Moving surfaces: Sun, sea, tsunamis | 2, 3 | 5–8 h | Waits for a yes |
+| 7 | Ground of worlds, comets and asteroids | 3 | 5–8 h | Waits for a yes |
+| 8 | Spacecraft | 3 | 4–7 h | Waits for a yes |
+| 9 | Buildings | 3, 7 | 4–7 h | To be planned together first |
+| 10 | City lights | 1, 9 | 3–5 h | To be planned together first |
+| 11 | Weather and natural events, history and live | 4, 5, 6 | 6–12 h | **To be planned together first. Live weather is not approved** |
 
-**1. Camera: flights from one world to another.** Zooming and turning are done and stay as they are. What is left feels "abrupt and jarring" (the owner).
-- *Today, measured:* every flight between planets is squeezed into 5.2 seconds, two to four times the pace that testers liked in the study our path comes from. For up to 2 seconds neither world is more than a dot. Then the new world grows from a tenth to nearly full size within one second (`research-notes.md`, chapter 23).
-- *Held against:* flights in Google Earth, NASA's Eyes on the Solar System and OpenSpace, measured the way Google Maps was, and the study itself (.90 units a second).
-- *Parts:* time that follows the length of the way; a path on which something always carries the eye; an arrival that slows down long before the world fills the picture; light and exposure that change along the way; maps of the new world fetched before the camera gets there.
-- *Done when:* no flight has more than half a second without anything to look at, the new world takes at least three seconds from a tenth to full size (both to be settled after measuring the references), a drag still takes over at once, and the owner calls it smooth.
-- It is worked out on the processor (`js/view.js`), so it moves to the new engine unchanged.
-
-**2. New engine.** Today's, WebGL through Three.js, has no HDR output, no general computing on the graphics card, and gets no large new features. Recommended: **the new engine of Three.js** (`WebGPURenderer`), compared with Babylon.js and PlayCanvas in `research-notes.md`, chapter 24. It keeps the 23 modules that calculate and the way the other 19 build their scene; it brings bounced light, reflections, smoothing in motion, upscaling and HDR; and it falls back to WebGL 2 where WebGPU is missing. Its makers still call it experimental, so a test page comes first.
-- **2a. Test page** (2–4 h). Real waves, a bright Sun in HDR, air, and a speed test started with one click, on a page of its own. It decides on the owner's computer. If it fails, Babylon.js 9 is tried. Computing, compressed maps, timing and the HDR switch have all answered in the test browser, so it can be built and checked in the cloud, only slowly.
-- **2b. The same picture on the new engine.** About 55 shader programs are written again. Held against today's pictures, dot by dot, with two exceptions: the band of sunset on clouds and the thinned air (`SIDES` and `clear`, `research-notes.md`, chapter 22) are left behind.
-- **2c. Light in real units, HDR, eyes that adapt.** One rule of exposure for all worlds. HDR for Chrome, Edge and Safari 26, on screens that can. Tone mapping stays GT7's; only its `PEAK` changes. Eyes adapt at two speeds, as in GT7: a quick part within seconds, a slow one over tens of minutes that sets the limits; in fast time it settles at once. It can be switched off, and rests in the view of the whole solar system. From GT7's makers: HDR is for contrast, not for a brighter picture; on very bright screens automatic exposure and film-like contrast do more harm than good; great brightness near the edge of the picture feels real, in the middle it tires.
-- **2d. Laid out for what comes.** Positions near the camera are counted from the camera, in double precision on the processor, with depth stored the other way round; today each world has its own slice of depth instead. Every layer of a map square is a piece with its own state (asked for, being prepared, ready, failed), version and list of what it depends on; a new version is prepared beside the old one and swapped in when ready, so that city lights, seasons and buildings can change with the date without gaps. Ground from triangles that grow finer smoothly (Concurrent Binary Trees, under 0.2 ms in its makers' tests).
-- **2e. Speed.** From 4,000 to 20 km, 688 MB of map pictures go to the graphics card, up to 13 MB within one picture; the ration was sized for 60 pictures a second. Tried on a copy: new squares per picture 6/5/2 → 2/2/1 (`js/globe.js`), map dots per picture × .25 while moving instead of up to 3 (`tiles.tick` in `js/main.js`), a quarter of the budget for heights (`land.serve` in `js/stage.js`): slowest tenth 11.4 → 7.8 ms, slowest hundredth 24.1 → 13.1 ms, typical 4.7 → 5.2 ms. Make the ration follow the measured time per picture. Compressed maps need a quarter to an eighth of the room. Sharpness follows the speed of the connection, as in Flight Simulator: squares one level coarser while it is slow, chosen by what is on the screen, how large it is there, and what arrives in time. Names cause bursts of up to 10 ms: work them out in small portions. What mountains hide is not drawn.
-- **2f. Graphics menu.** A row for every effect, each with its measured cost on this computer, and presets that set all rows at once. Every later step adds its own row, and gets its share of the 4.2 ms that a picture has at 240 a second; what does not keep to its share runs at half size, or on Best only. The page of future plans has a mock-up to click.
-- **2g. Benchmark.** One fixed flight, always the same: orbit, down through clouds to the ground, a city at night, Saturn's rings, a black hole. It shows average FPS, the slowest hundredth and thousandth, the time of each effect, memory and loading, keeps earlier results to compare with, and has a button that copies them.
+**1. New engine.** Today's, WebGL through Three.js, has no HDR output, no general computing on the graphics card, and gets no large new features. Recommended: **the new engine of Three.js** (`WebGPURenderer`), compared with Babylon.js and PlayCanvas in `research-notes.md`, chapter 24. It keeps the 23 modules that calculate and the way the other 19 build their scene; it brings bounced light, reflections, smoothing in motion, upscaling and HDR; and it falls back to WebGL 2 where WebGPU is missing. Its makers still call it experimental, so a test page comes first.
+- **1a. Test page** (2–4 h). Real waves, a bright Sun in HDR, air, and a speed test started with one click, on a page of its own. It decides on the owner's computer. If it fails, Babylon.js 9 is tried. Computing, compressed maps, timing and the HDR switch have all answered in the test browser, so it can be built and checked in the cloud, only slowly.
+- **1b. The same picture on the new engine.** About 55 shader programs are written again. Held against today's pictures, dot by dot. Today's sky, air and light come along as they are, the band of sunset too (the owner, 31 December 2026); step 2 replaces them.
+- **1c. Light in real units, HDR, eyes that adapt.** One rule of exposure for all worlds. HDR for Chrome, Edge and Safari 26, on screens that can. Tone mapping stays GT7's; only its `PEAK` changes. Eyes adapt at two speeds, as in GT7: a quick part within seconds, a slow one over tens of minutes that sets the limits; in fast time it settles at once. It can be switched off, and rests in the view of the whole solar system. From GT7's makers: HDR is for contrast, not for a brighter picture; on very bright screens automatic exposure and film-like contrast do more harm than good; great brightness near the edge of the picture feels real, in the middle it tires.
+- **1d. Laid out for what comes.** Positions near the camera are counted from the camera, in double precision on the processor, with depth stored the other way round; today each world has its own slice of depth instead. Every layer of a map square is a piece with its own state (asked for, being prepared, ready, failed), version and list of what it depends on; a new version is prepared beside the old one and swapped in when ready, so that city lights, seasons and buildings can change with the date without gaps. Ground from triangles that grow finer smoothly (Concurrent Binary Trees, under 0.2 ms in its makers' tests).
+- **1e. Speed.** From 4,000 to 20 km, 688 MB of map pictures go to the graphics card, up to 13 MB within one picture; the ration was sized for 60 pictures a second. Tried on a copy: new squares per picture 6/5/2 → 2/2/1 (`js/globe.js`), map dots per picture × .25 while moving instead of up to 3 (`tiles.tick` in `js/main.js`), a quarter of the budget for heights (`land.serve` in `js/stage.js`): slowest tenth 11.4 → 7.8 ms, slowest hundredth 24.1 → 13.1 ms, typical 4.7 → 5.2 ms. Make the ration follow the measured time per picture. Compressed maps need a quarter to an eighth of the room. Sharpness follows the speed of the connection, as in Flight Simulator: squares one level coarser while it is slow, chosen by what is on the screen, how large it is there, and what arrives in time. Names cause bursts of up to 10 ms: work them out in small portions. What mountains hide is not drawn.
+- **1f. Graphics menu.** A row for every effect, each with its measured cost on this computer, and presets that set all rows at once. Every later step adds its own row, and gets its share of the 4.2 ms that a picture has at 240 a second; what does not keep to its share runs at half size, or on Best only. The page of future plans has a mock-up to click.
+- **1g. Benchmark.** One fixed flight, always the same: orbit, down through clouds to the ground, a city at night, Saturn's rings, a black hole. It shows average FPS, the slowest hundredth and thousandth, the time of each effect, memory and loading, keeps earlier results to compare with, and has a button that copies them.
 - *Done when:* the picture is the same or better in every view of the tests, nothing is slower at the same quality, the benchmark runs on a phone and on a computer, and old browsers still open the page.
 - About 88% of people have a browser with WebGPU. With no other new features meanwhile.
 
-**3. Lighting.** (Claude suggests after 4, see above.)
+**2. Sky and atmosphere, rebuilt.** One calculation for every view: from the ground, from an aeroplane, from the Space Station, from far away. The sunset has to come out of it by itself, on land, on the sea, on clouds and in the air.
+- *Why:* the air is calculated today, but the evening on clouds and the clearness straight below were set by eye. Held against a weather satellite, clouds at sunset are 5 to 8 times too bright and the air above the sea half as bright as it should be (`research-notes.md`, chapter 22). Seen at a slant the real band is far stronger, so one setting can never be right.
+- *Held against many sources, from different angles and distances* (list with links: `research-notes.md`, chapter 22): the Earth from the Moon and on the way there (Artemis II, Apollo 17); a weather satellite straight above the evening line and at a slant (Himawari-9, raw measurements); the Space Station towards the Sun, across the line and straight down; the Space Shuttle; the ground (`tests/sky.py`, rays followed one by one, and photographs of evenings). Videos of whole orbits are still to be collected.
+- *What the band has to do:* strong and orange-brown when one looks along it towards the Sun from low orbit, pink and gold on clouds near the line, faint from far away and from straight above. The angle, the distance and the exposure decide, not a number.
+- *What stays:* the method (Hillaire 2020 with three tables), the measured haze, GT7's tone mapping, the values for Mars, Venus, Titan and Pluto.
+- *What is new:* light on clouds from their real shape and height, not from one number; the full air in every direction; light of the sky that changes with cloud cover (the satellite pictures say how much of the sky is covered); several worlds with air in one picture; the other worlds held against photographs too (Curiosity's blue sunset on Mars, Huygens on Titan, New Horizons at Pluto).
+- *Air stays true to scale:* about 50 km of it can be seen, 3 to 4 dots on a full HD screen with the whole Earth in view. Taller air could later be part of the Cinematic look, named as artistic.
+- *Done when:* clouds, land, sea and air are within 20% in brightness and 10% in colour of the satellite, with the Sun from 25° above the horizon to 3° below it, and within 10% of the rays from the ground. These are aims, to be settled once the references are together.
+
+**3. Lighting.** After the sky, because the sky is a lamp itself: with the Sun 60° high it gives 11% of the light on level ground, at 20° 24%, at 5° 69%, at sunset 99% (`research-notes.md`, chapter 22).
 - *Held against:* photographs from the surface of the Moon (Apollo: one lamp, no sky) and from orbit, and a picture of our own scenes followed ray by ray, slow but right (Three.js has a path tracer among its examples).
 - *Shadows, three kinds together,* as in Flight Simulator: long ones by following the light across the height map (we have that), sharp ones near the camera, tiny ones worked out on the screen. The last two are missing. Eclipses and ring shadows are exact and stay.
 - *Bounced light* from sky and ground, kept in a small grid round the camera and renewed bit by bit. Three ways to do it come with the engine; the benchmark decides.
@@ -168,36 +125,29 @@ Times are Claude's own working time, estimated from earlier features (1 to 3 hou
 - *Ray tracing:* a switch for strong graphics cards, a few rays a dot worked out with ordinary computing, for spacecraft and stones close by. Web pages cannot use the ray tracing cores of a graphics card; the first proposals date from October 2026.
 - *Done when:* the fast light is within a few per cent of the slow one in ten chosen views.
 
-**4. Sky and atmosphere, rebuilt.** One calculation for every view: from the ground, from an aeroplane, from the Space Station, from far away. The sunset has to come out of it by itself, on land, on the sea, on clouds and in the air.
-- *Why:* the air is calculated today, but the evening on clouds and the clearness straight below were set by eye. Held against a weather satellite, clouds at sunset are 5 to 8 times too bright and the air above the sea half as bright as it should be (`research-notes.md`, chapter 22).
-- *Held against, from far away:* raw measurements of Himawari-9, evening and morning, in three colours. *From orbit:* NASA's photos from the Space Station, along the horizon and down across the evening line. *From the ground:* `tests/sky.py`, rays followed one by one, and photographs of evenings. *All of them:* the table of light on level ground.
-- *What stays:* the method (Hillaire 2020 with three tables), the measured haze, GT7's tone mapping, the values for Mars, Venus, Titan and Pluto.
-- *What is new:* light on clouds from their real shape and height, not from one number; the full air in every direction; light of the sky that changes with cloud cover (the satellite pictures say how much of the sky is covered); several worlds with air in one picture; the other worlds held against photographs too (Curiosity's blue sunset on Mars, Huygens on Titan, New Horizons at Pluto).
-- *Air stays true to scale:* about 50 km of it can be seen, 3 to 4 dots on a full HD screen with the whole Earth in view. Taller air could later be part of the Cinematic look, named as artistic.
-- *Done when:* clouds, land, sea and air are within 20% in brightness and 10% in colour of the satellite, with the Sun from 25° above the horizon to 3° below it, and within 10% of the rays from the ground. These are aims, to be settled once the references are together.
-
-**5. Clouds, fog, light shafts.** On top of 4.
+**4. Clouds, fog, light shafts.** On top of the sky.
+- *Sharper clouds:* the owner noticed how much finer the real ones are. Our film has a dot every 26 km at the equator (1536 round the Earth); its source has one about every 8 km, and weather satellites every 0.5 to 2 km. To look into: the full sharpness of the source, sharper pictures for the part in view, and fine shape added by the simulation between the measured dots.
 - *Held against:* satellite pictures from above, photographs and time-lapse films from the ground and from aeroplanes, and the published clouds of Guerrilla (Nubis), GT7 and Star Citizen.
 - *Three ways by distance:* from orbit today's film of real clouds, given height; in flight one ray that collects air, fog, cloud and rain together, at half size first, with the reuse of earlier pictures last; from the ground GT7's way, the whole sky worked out in the background over about six seconds, with shape and light kept apart (0.18 ms a picture on a PlayStation 5).
 - *One description of weather,* as Flight Simulator writes it: layers of cloud with bottom, top, density and scatter, layers of wind, haze, rain and snow. From this step on it is the only one; history, hurricanes and live weather all use it.
 - *Fog and shafts:* morning fog in valleys, dust over Mars, the haze of Titan, beams through gaps in the clouds.
-- *Done when:* nobody notices where one way takes over from the other, clouds shade ground and air, and the evening line still passes the test of step 4.
+- *Done when:* nobody notices where one way takes over from the other, clouds shade ground and air, and the evening line still passes the test of step 2.
 
-**6. Visual effects.** Every one of them is looked at again. One method for all that glows or billows: a rough shape, fine detail carved in with noise, darker edges for depth, light scattered forwards and backwards (Star Citizen's gas clouds).
+**5. Visual effects.** Every one of them is looked at again. One method for all that glows or billows: a rough shape, fine detail carved in with noise, darker edges for depth, light scattered forwards and backwards (Star Citizen's gas clouds).
 - *Comets:* the tail is a flat ribbon with a cut-off edge and covers half the screen close up. Wanted: a glowing cloud round the body, jets on the sunny side, two tails with depth. Held against photographs of Hale–Bopp and NEOWISE and Rosetta's pictures of comet 67P.
 - *Sun:* flares and loops with depth, threads that move, eruptions that lift off the edge. Held against the films of NASA's Solar Dynamics Observatory.
 - *Black holes:* a disc that turns and swirls. Held against published simulations and the pictures of the Event Horizon Telescope. Bent light stays as it is.
-- *Eruptions:* ash clouds with the clouds of step 5, held against satellite films (Hunga Tonga 2022, by Himawari). The fountains of Io and Enceladus as real sprays, held against New Horizons, Juno and Cassini.
+- *Eruptions:* ash clouds with the clouds of step 4, held against satellite films (Hunga Tonga 2022, by Himawari). The fountains of Io and Enceladus as real sprays, held against New Horizons, Juno and Cassini.
 - *Launches, meteors, impacts:* exhaust, smoke and trails.
 - The northern lights stay as they are.
 
-**7. Moving surfaces.**
+**6. Moving surfaces.**
 - *Sea:* waves from the wind (sums of many waves, worked out on the graphics card), foam, glitter that follows calm and windy patches. The same waves serve from the beach up to orbit: far away their shape turns into roughness. Near coasts the distance to the shore steers foam, flow and colour; lakes have to be flattened. Ripples only where something touches the water. Held against measured sizes of waves for each wind, photographs of glitter from orbit, and films.
 - *Tsunamis,* from historical data: the open sea stays as it is (honest: under a metre), the drama at the coast needs a water simulation over real seabed (Celeris does it in a browser). Held against measured heights along the coast. Shown soberly.
 - *Sun's surface:* cells of gas, spots and arches again, sharper. Held against the Inouye Solar Telescope and the Solar Dynamics Observatory.
 - *Gas giants:* clouds that drift with the measured winds of each latitude. Lava on Io.
 
-**8. Ground of worlds, comets and asteroids.** Photos end at 10 m a dot on Earth, 5 on Mars and 83 on the Moon; everything finer is invented and has to be named so in About.
+**7. Ground of worlds, comets and asteroids.** Photos end at 10 m a dot on Earth, 5 on Mars and 83 on the Moon; everything finer is invented and has to be named so in About.
 - *Order:* the Moon and Mars first, then a decision about the Earth, then icy moons, asteroids and comets.
 - *Held against:* photographs by Apollo, Curiosity, Perseverance and Huygens, and by Rosetta, OSIRIS-REx and Hayabusa2.
 - *Method:* Flight Simulator's leads here, because people come down from orbit and land (the owner, 29 December 2026). The shader recognises from colour and slope what the ground is, and lays matching fine material over it at three distances. Measured maps join in: how rocky the Moon is, how dusty and how sandy Mars is (sources under "What other studios taught us"). Stones and plants are spread by a Halton sequence, one point each, tinted by the photo below, drawn as flat pictures taken from all sides when far away. GT7's formulas for rough ground make gravel look rough at any distance.
@@ -206,7 +156,7 @@ Times are Claude's own working time, estimated from earlier features (1 to 3 hou
 - *Earth, if wanted:* the public map of 846 ecoregions (RESOLVE 2017, CC BY 4.0) says which plants belong where.
 - *Measured shapes* for Ceres, Vesta, Eros, Bennu, Ryugu and comet 67P. The archive that holds them refuses automatic downloads, so another source is needed.
 
-**9. Spacecraft.** The way of working has to serve invented ships as well (the owner, 29 December 2026: "apply this to our fictional upcoming spacecraft").
+**8. Spacecraft.** The way of working has to serve invented ships as well (the owner, 29 December 2026: "apply this to our fictional upcoming spacecraft").
 - *Held against:* photographs of each craft before launch and in space, NASA's table of coatings, published sizes.
 - *Today:* 30 models built in code (`js/models.js`) serve 40 craft and three stations. A paint is a colour and one number for shine; only foil has crinkles. The other famous satellites are dots. Rockets have no body at all, only a light and a trail.
 - *Shapes:* NASA gives away its own 3D models ([NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources), generally free of copyright, NASA named as the source, no hint that NASA endorses the page). There are shapes for Voyager, Pioneer 10, Galileo, Ulysses, Cassini and Huygens, Rosetta, MESSENGER, Dawn, Juno, OSIRIS-REx, Parker Solar Probe, Webb, Hubble, the space station, Apollo's lunar module and Saturn V, and for many satellites (Terra, Aqua, Landsat 8, TDRS). Not found there: Mariner 2, New Horizons, Lucy, Psyche, Europa Clipper, Orion, BepiColombo, Solar Orbiter, JUICE, Hayabusa2 and Tiangong. Those stay our own work, refined.
@@ -215,17 +165,17 @@ Times are Claude's own working time, estimated from earlier features (1 to 3 hou
 - *NASA's logos:* only after approval by its merchandise and brand team (nasa-merchandise-&-brand-team@mail.nasa.gov, no other address; [rules](https://www.nasa.gov/nasa-brand-center/merchandise-approvals/)). It wants a PDF of at most 10 MB with pictures of the marked models. There is no fee, its e-mail is the approval, and changed models go there again. Logos never appear in advertising, on websites or on invented ships. So the models are built without them first, and markings are a layer that can be switched off.
 - A script in `build/` turns the files into one small format of our own. The present models stay for Low and for far away. First preview: the space station, Hubble, Webb, Voyager, Cassini and Juno. Then the rest, then rockets.
 
-**10. Buildings.** To be planned together first, best at once with 11: lit windows and street lamps come from the same data.
+**9. Buildings.** To be planned together first, best at once with 11: lit windows and street lamps come from the same data.
 - *Two ways:* cities whose own 3D models are free (Tokyo and other Japanese cities from PLATEAU, more to be looked for), and simple blocks from outlines and heights everywhere else (Overture Maps). Sources and what is known of their terms: `research-notes.md`, chapter 25.
 - *Room:* the website may hold 1 GB and has 0.77. So a few famous cities in the files, and the rest fetched in pieces, if a free service allows it. Google's 3D cities do not fit: paid, may not be stored, daylight baked in.
 - *Facades* from three simple rules (cut in three, cut evenly, push out), which is how GT7's artists make theirs.
 - *Held against:* photographs of each skyline, and heights of well-known buildings.
 
-**11. City lights.** To be planned together first. What bothers the owner: the lights are inaccurate for the past, when cities were far less developed, and coarse close up. Today one map (`maps/earth_night`, about 5 km a dot) is dimmed for earlier years and off before 1880, so every city of today is there from the start.
-- *From orbit:* NASA's night lights with a dot every 500 m, ten times finer. *Close up:* light along the streets of OpenStreetMap and from the buildings of step 10. *Through time:* built-up areas in five-year steps from 1975 (GHSL), a coarse reconstruction before that, with the arrival of gas and electric light, marked as an estimate.
+**10. City lights.** To be planned together first. What bothers the owner: the lights are inaccurate for the past, when cities were far less developed, and coarse close up. Today one map (`maps/earth_night`, about 5 km a dot) is dimmed for earlier years and off before 1880, so every city of today is there from the start.
+- *From orbit:* NASA's night lights with a dot every 500 m, ten times finer. *Close up:* light along the streets of OpenStreetMap and from the buildings of step 9. *Through time:* built-up areas in five-year steps from 1975 (GHSL), a coarse reconstruction before that, with the arrival of gas and electric light, marked as an estimate.
 - *Held against:* night photographs from the Space Station.
 
-**12. Weather and natural events, history and live.** To be planned together first. Live weather, forecasts and projections are not built before the owner has approved that plan; a first version was built without approval and taken out again the same day (commit `af49cb7` and before).
+**11. Weather and natural events, history and live.** To be planned together first. Live weather, forecasts and projections are not built before the owner has approved that plan; a first version was built without approval and taken out again the same day (commit `af49cb7` and before).
 - *What it is to have* (the owner, 31 December 2026): volumetric clouds, thunderstorms with lightning, aurora, hurricanes, rain, wind and snow, eruptions, earthquakes, tsunamis, on the Earth and on other worlds where there is data. History up to December 2026 first, then brought up to date regularly.
 - *A first idea against conflicts, to be discussed:* every date shows the best that is known about it, and says which. Long ago: records and typical weather. Since 1940: a reconstruction of every hour's weather (ERA5, CC BY). On top of it, satellite pictures where there are any. The last days: the newest analysis, replaced by ERA5 about five days later. The next two weeks: forecast, marked as such. After that: climate, shown apart.
 - *New cloud pictures every month,* as history. A scheduled GitHub Actions job early in each month fetches the month before from NOAA (`noaa-gmgsi-pds`, about 2 GB, not kept), makes one film of about 5 MB, checks it, commits it and updates the website. Free for a public repository. To solve first: `js/weather.js` expects the films to be exactly one year; commits made by such a job do not start a Pages build by themselves; and GitHub switches a schedule off after 60 days without any activity. About 57 MB a year, so there is room for about four years.
@@ -233,13 +183,37 @@ Times are Claude's own working time, estimated from earlier features (1 to 3 hou
 - *Hurricanes:* eye, wall, bands and turning, from the recorded track and wind. *Northern and southern lights* in the view from the ground, wanted since 26 December.
 - The sign for being offline must then mention live weather too.
 
-**13. Polish of the panels.** Last, because every step before it adds switches and rows. Better looks, more intuitive places and handling, on phones and computers. The design itself ("How it looks") was chosen by the owner, so a change to it is shown in pictures first. A lower card of facts on phones belongs here; it was offered and not answered.
+### List 2: features and quality of life
 
-### After the thirteen steps
+The owner's list, 31 December 2026. The letters are names, not an order: when each one comes is not decided yet.
 
-- **14. Learning.** Guided tours, such as Apollo 11, Voyager 2, the comet that struck Jupiter, or the 2024 eclipse. A slow fly-in at the first visit: liked, to be discussed.
-- **15. Ship, landing and walking.** Gets a plan of its own. Known so far: a separate space inside each ship (Star Citizen), ground that is solid to the touch, engine sounds. GT7 can calculate engine sounds instead of recording them, about 0.2 MB each. Step 2d lays the foundation.
-- **16. The version in Unreal Engine.** "If it is rebuilt in Unreal Engine 5", below, and `unreal-handover.md`.
+| | What | Builds on | Time | State |
+|---|---|---|---|---|
+| A | Camera path from one world to another | nothing | 2–3 h | Waits for a yes |
+| B | Polish of the panels | best after most of list 1, because every step adds switches | 3–5 h | Waits for a yes |
+| C | Space travel | 1, 7, 8 | gets a plan of its own | To be planned together first |
+| D | EVA | C, 7 | gets a plan of its own | To be planned together first |
+| E | Guided tours | A | gets a plan of its own | Wanted, not planned yet |
+
+**A. Camera: flights from one world to another.** Zooming and turning are done and stay as they are. What is left feels "abrupt and jarring" (the owner).
+- *Today, measured:* every flight between planets is squeezed into 5.2 seconds, two to four times the pace that testers liked in the study our path comes from. For up to 2 seconds neither world is more than a dot. Then the new world grows from a tenth to nearly full size within one second (`research-notes.md`, chapter 23).
+- *Held against:* flights in Google Earth, NASA's Eyes on the Solar System and OpenSpace, measured the way Google Maps was, and the study itself (.90 units a second).
+- *Parts:* time that follows the length of the way; a path on which something always carries the eye; an arrival that slows down long before the world fills the picture; light and exposure that change along the way; maps of the new world fetched before the camera gets there.
+- *Done when:* no flight has more than half a second without anything to look at, the new world takes at least three seconds from a tenth to full size (both to be settled after measuring the references), a drag still takes over at once, and the owner calls it smooth.
+- It is worked out on the processor (`js/view.js`), so it can be done before or after the new engine.
+- A slow fly-in at the first visit belongs here as well: liked, to be discussed.
+
+**B. Polish of the panels.** Best late, because every step of the overhaul adds switches and rows. Better looks, more intuitive places and handling, on phones and computers. The design itself ("How it looks") was chosen by the owner, so a change to it is shown in pictures first. A lower card of facts on phones belongs here; it was offered and not answered.
+
+**C. Space travel.** Flying a ship through the solar system and landing. Known so far: a separate space inside each ship (Star Citizen), ground that is solid to the touch, engine sounds. GT7 can calculate engine sounds instead of recording them, about 0.2 MB each. Step 1d lays the foundation: positions counted from the camera.
+
+**D. EVA.** Leaving the ship in a suit: floating outside it, and walking on planets and moons. This is Claude's reading of the word; to be settled with the owner. Held against films from the Space Station and from the Moon.
+
+**E. Guided tours,** such as Apollo 11, Voyager 2, the comet that struck Jupiter, or the 2024 eclipse. The records, paths and dates are there; what is missing is the storytelling.
+
+### The version in Unreal Engine
+
+"If it is rebuilt in Unreal Engine 5", below, and `unreal-handover.md`.
 
 ### Previews that are online
 
@@ -264,7 +238,7 @@ They stay until the owner says to take them down. Merged branches may be deleted
 
 ### Offers that have not been answered
 
-None of these is a yes: a copy of Three.js inside the project instead of loading it from jsDelivr (settled with step 2); a lower card of facts on phones (step 13); clouds borrowed from last year for the days after the last satellite picture (offered on 31 December 2026; the owner answered with a rebuilt sky instead).
+None of these is a yes: a copy of Three.js inside the project instead of loading it from jsDelivr (settled with step 1); a lower card of facts on phones (item B); clouds borrowed from last year for the days after the last satellite picture (offered on 31 December 2026; the owner answered with a rebuilt sky instead).
 
 ## What it does
 
@@ -453,7 +427,7 @@ Civil clocks follow Earth's uneven spin. The gap (delta T) comes from Stephenson
 - **Colours** are matched to measured spectra, so that each world has its true average colour and brightness.
 - **Light on the ground:** McEwen's lunar-Lambert law for airless worlds, Minnaert's law for the giant planets, and a rough-mirror model (GGX) for the sea.
 - **Air** follows Hillaire 2020, with three small tables per world (sunlight left at each height, light scattered many times, daylight from the whole sky). Earth, Mars, Venus, Titan and Pluto have it. It gives blue days, orange sunsets and a glowing edge. Earth's haze is that of a clear day as AERONET measured it (`HAZE` in `js/air.js`): it scatters blue more than red, and in three lobes instead of one. A third of what it scatters goes on nearly straight ahead and counts as not scattered. Straight below the camera only 36% of the air's glow is drawn (`clear` in `js/worlds.js`, `CLEAR` in the shaders), set by eye so that the ground looks crisp. Held against a satellite, the air above the sea now glows about half as strongly as it should. Drawn light on level ground stays at an even 70 to 76% of the measured curve from 10° above the horizon to 4.5° below it; the old haze went from 62 to 75%.
-- **Sunset on clouds** (`onCloud` and `skyShare` in `js/shaders.js`). **Known to be wrong: 5 to 8 times too bright and far too orange** (`research-notes.md`, chapter 22); step 4 replaces it. How it works today: a low Sun shines past level ground but falls square on the sides of clouds. `SIDES` says how much of a cloud faces a Sun at the horizon (.74, an estimate, tuned against NASA's photo ISS002-E-7377). Thin clouds stand low and redden first, thick ones stand high and keep the light longest. More of the sky's blue light turns gold into apricot. By day nothing changes: 1 of 255 steps on average.
+- **Sunset on clouds** (`onCloud` and `skyShare` in `js/shaders.js`). **Known to be wrong seen from above: 5 to 8 times too bright and far too orange there** (`research-notes.md`, chapter 22; at a slant the real band is strong); step 2 replaces it. How it works today: a low Sun shines past level ground but falls square on the sides of clouds. `SIDES` says how much of a cloud faces a Sun at the horizon (.74, an estimate, tuned against NASA's photo ISS002-E-7377). Thin clouds stand low and redden first, thick ones stand high and keep the light longest. More of the sky's blue light turns gold into apricot. By day nothing changes: 1 of 255 steps on average.
 - **Eclipses and ring shadows** are worked out exactly: for each spot, how much of the Sun's disc is covered.
 - **Raised ground** (High and Best): relief maps say how steep the ground is, and a small measured map (1024 × 512) says how high it is. The graphics chip combines both into heights, once for the world and again, finer, for each patch in view. The same heights decide where sunlight reaches, how much sky each spot sees, and how much light the slopes around it throw back. Shadows have soft edges that match the Sun's real width in that sky.
 - **Clouds close up** (Best): the line of sight is followed down through the cloud, and from each step another towards the Sun. Tops stand as high as their temperature says. This happens in a picture of its own (`js/banks.js`) with half as many dots each way and never more than 900,000, which is then laid over the ground together with the clouds' shadows and the sunbeams between them.
@@ -676,7 +650,7 @@ Checked against NASA's own software (SPICE) on 24 dates from 1550 to 2650, again
 | Apollo flights against JPL's paths of their upper stages | 1 to 5 km after the burn for the Moon |
 | Raised ground against the measured heights | typically 45 to 90 m |
 | Sky seen from the ground, against rays of light followed one by one | typically 9% in brightness, 3% in colour |
-| Evening line seen from space, against the weather satellite Himawari-9 | **Wrong:** clouds with a Sun below 6° are 5 to 8 times too bright and orange instead of grey, the air above the sea half as bright as measured. Step 4 |
+| Evening line seen from straight above, against the weather satellite Himawari-9 | **Wrong:** clouds with a Sun below 6° are 5 to 8 times too bright and orange instead of grey, the air above the sea half as bright as measured. Step 2 |
 | Black holes against rays followed exactly | sky within about 0.05°, and the edge of the shadow right in 134 to 139 of 140 directions |
 
 ## Where it lives, and the limits there
@@ -698,41 +672,41 @@ Ranked by relevance and feasibility together. Feasibility is meant for this webs
 
 | # | Technique | Source | Relevance | Feasibility | Step | Decision |
 |---|---|---|---|---|---|---|
-| 1 | Haze as it was measured, instead of one formula | GT7: Realistic Real-time Sky Dome Rendering, GDC 2023 | High | High, tried | 1.14, 4 | **Yes**, the owner |
-| 2 | Tone mapping that keeps bright colours, for ordinary and HDR screens | GT7: Driving Toward Reality, SIGGRAPH 2025, code under MIT | High | High, tried | 1.14, 2 | **Yes**, the owner |
-| 3 | Load only what is seen, by measured speed of the connection and time per picture | Flight Simulator: Designing the Terrain System, GDC 2022; Xbox Wire, September 2024 | High | High | 2 | **Yes**, the owner |
-| 4 | Fine ground chosen from the photo's own colours | Flight Simulator: Designing the Terrain System, GDC 2022 | High | High | 8 | Yes, the heart of step 8 |
-| 5 | Stones and plants spread evenly, tinted by the photo, flat pictures far away | Flight Simulator: Designing the Terrain System, GDC 2022 | High | High | 8 | Yes, their number from measured maps (13) |
-| 6 | Positions counted from the camera | Flight Simulator: Designing the Terrain System, GDC 2022 | High, for landing | High | 2 | Yes, nothing stands still without it |
-| 7 | Weather described in layers | Flight Simulator: documentation, weather file properties | High | High | 5, 12 | Yes, the only description of weather from step 5 on |
-| 8 | Shore, foam and flow from the distance to the water's edge | Flight Simulator: Designing the Terrain System, GDC 2022 | High | High | 7 | Yes |
-| 9 | Eyes that adapt at two speeds | GT7: Driving Toward Reality, SIGGRAPH 2025; Star Citizen: report September 2019 | High | High | 2 | Yes, GT7's way: its numbers are published |
-| 10 | One ray for air, fog, clouds and rain | Star Citizen: monthly report August 2019 | High | Medium | 5 | Yes, in flight and close to clouds, at half size first |
-| 11 | Two kinds of clouds: near free from the ground, full in flight | GT7: Sky Dome Rendering, GDC 2023; Star Citizen: report September 2026 | High | Medium | 5 | Yes, both, and today's film from orbit |
-| 12 | A sky that knows its clouds | Star Citizen: reports October 2024 and October 2026 | High | Medium | 5, 12 | Yes, fed by the satellite pictures |
-| 13 | Ground that follows rules (climate, slope, soil) | Star Citizen: CitizenCon 2024 and 2025; Flight Simulator: documentation, biomes | High | Medium | 8 | Yes, but with measured maps where Star Citizen invents them |
-| 14 | Large waves everywhere, ripples only where touched | Star Citizen: reports February 2019 and February 2023 | High | Medium | 7 | Yes. Ripples come with ships |
-| 15 | Gas clouds carved from a rough shape | Star Citizen: reports March 2025 and May 2026 | Medium | High | 6 | Yes, one method for comets, ash and jets |
+| 1 | Haze as it was measured, instead of one formula | GT7: Realistic Real-time Sky Dome Rendering, GDC 2023 | High | High, tried | 1.14, 2 | **Yes**, the owner |
+| 2 | Tone mapping that keeps bright colours, for ordinary and HDR screens | GT7: Driving Toward Reality, SIGGRAPH 2025, code under MIT | High | High, tried | 1.14, 1 | **Yes**, the owner |
+| 3 | Load only what is seen, by measured speed of the connection and time per picture | Flight Simulator: Designing the Terrain System, GDC 2022; Xbox Wire, September 2024 | High | High | 1 | **Yes**, the owner |
+| 4 | Fine ground chosen from the photo's own colours | Flight Simulator: Designing the Terrain System, GDC 2022 | High | High | 7 | Yes, the heart of step 7 |
+| 5 | Stones and plants spread evenly, tinted by the photo, flat pictures far away | Flight Simulator: Designing the Terrain System, GDC 2022 | High | High | 7 | Yes, their number from measured maps (13) |
+| 6 | Positions counted from the camera | Flight Simulator: Designing the Terrain System, GDC 2022 | High, for landing | High | 1 | Yes, nothing stands still without it |
+| 7 | Weather described in layers | Flight Simulator: documentation, weather file properties | High | High | 4, 11 | Yes, the only description of weather from step 4 on |
+| 8 | Shore, foam and flow from the distance to the water's edge | Flight Simulator: Designing the Terrain System, GDC 2022 | High | High | 6 | Yes |
+| 9 | Eyes that adapt at two speeds | GT7: Driving Toward Reality, SIGGRAPH 2025; Star Citizen: report September 2019 | High | High | 1 | Yes, GT7's way: its numbers are published |
+| 10 | One ray for air, fog, clouds and rain | Star Citizen: monthly report August 2019 | High | Medium | 4 | Yes, in flight and close to clouds, at half size first |
+| 11 | Two kinds of clouds: near free from the ground, full in flight | GT7: Sky Dome Rendering, GDC 2023; Star Citizen: report September 2026 | High | Medium | 4 | Yes, both, and today's film from orbit |
+| 12 | A sky that knows its clouds | Star Citizen: reports October 2024 and October 2026 | High | Medium | 4, 11 | Yes, fed by the satellite pictures |
+| 13 | Ground that follows rules (climate, slope, soil) | Star Citizen: CitizenCon 2024 and 2025; Flight Simulator: documentation, biomes | High | Medium | 7 | Yes, but with measured maps where Star Citizen invents them |
+| 14 | Large waves everywhere, ripples only where touched | Star Citizen: reports February 2019 and February 2023 | High | Medium | 6 | Yes. Ripples come with ships |
+| 15 | Gas clouds carved from a rough shape | Star Citizen: reports March 2025 and May 2026 | Medium | High | 5 | Yes, one method for comets, ash and jets |
 | 16 | Three kinds of shadow together | Flight Simulator: Designing the Terrain System, GDC 2022 | Medium | High | 3 | Yes |
-| 17 | Map squares made of pieces with state and version | Flight Simulator: Designing the Terrain System, GDC 2022 | Medium | High | 2, 11 | Yes, from the first day of the new engine |
-| 18 | Rough ground at any distance | GT7: Ray tracing and mesoscale materials, CEDEC+KYUSHU 2022 | Medium | High | 8 | Yes, for all fine ground |
-| 19 | One colour from orbit to ground | Star Citizen: report September 2019 | Medium | High | 8 | Yes, as a rule: the photo alone decides the colour |
-| 20 | Buildings from three simple rules | GT7: design variations for buildings, CEDEC 2019 | Medium | High | 10 | Yes. That step is planned with the owner first |
-| 21 | Ridges kept when ground is simplified | GT7: procedural bootcamp, CEDEC 2022 | Medium | Medium | 8 | Yes, as a rule for 23: an error against the sky counts more |
+| 17 | Map squares made of pieces with state and version | Flight Simulator: Designing the Terrain System, GDC 2022 | Medium | High | 1, 10 | Yes, from the first day of the new engine |
+| 18 | Rough ground at any distance | GT7: Ray tracing and mesoscale materials, CEDEC+KYUSHU 2022 | Medium | High | 7 | Yes, for all fine ground |
+| 19 | One colour from orbit to ground | Star Citizen: report September 2019 | Medium | High | 7 | Yes, as a rule: the photo alone decides the colour |
+| 20 | Buildings from three simple rules | GT7: design variations for buildings, CEDEC 2019 | Medium | High | 9 | Yes. That step is planned with the owner first |
+| 21 | Ridges kept when ground is simplified | GT7: procedural bootcamp, CEDEC 2022 | Medium | Medium | 7 | Yes, as a rule for 23: an error against the sky counts more |
 | 22 | Reflections from very few rays | GT7: Rendering Technologies, SIGGRAPH 2023; Star Citizen: report May 2023 | Low until there are ships | Medium | 3 | Later, with ships. Until then what is on the screen, then a picture of the sky |
-| 23 | Triangles that grow finer smoothly, worked out on the graphics card | [Concurrent Binary Trees for Large-Scale Game Components](https://arxiv.org/abs/2407.02215), Intel, High-Performance Graphics 2024, with [code](https://github.com/AnisB/large_cbt) to look at, not to copy (it names no licence) | High | Medium, needs the new engine | 2, 8 | Yes. No jumps between levels, and made for whole planets |
+| 23 | Triangles that grow finer smoothly, worked out on the graphics card | [Concurrent Binary Trees for Large-Scale Game Components](https://arxiv.org/abs/2407.02215), Intel, High-Performance Graphics 2024, with [code](https://github.com/AnisB/large_cbt) to look at, not to copy (it names no licence) | High | Medium, needs the new engine | 1, 7 | Yes. No jumps between levels, and made for whole planets |
 
 **What the choices mean, where a line is not enough:**
 
 - **Stones where stones were measured (4, 5, 13).** Star Citizen's planets follow five invented maps. Ours can follow measured ones. For the Moon, the share of ground covered by rocks from NASA's Diviner instrument, 128 dots a degree or about 240 m a dot, from 70° south to 70° north ([Bandfield and others 2011](https://doi.org/10.1029/2011JE003866), [PDS](https://pds-geosciences.wustl.edu/missions/lro/diviner.htm)). For Mars, how thickly dust covers the ground ([Ruff and Christensen 2002](https://www.mars.asu.edu/~ruff/DCI/dci.html), 3.5 km a dot), how well the ground holds its warmth, which tells sand from rock ([TES](https://www.mars.asu.edu/data/tes_ti/)), and rocks larger than 15 cm from Viking ([Arizona State University](https://www.mars.asu.edu/data)). For Earth, the 846 ecoregions. Finer than these maps, slope and height decide. Found, but not yet downloaded or checked. About says which part is measured and which is spread by rule.
 - **The photo keeps the colour (19).** Fine material only brings differences from its own mean, so nothing changes colour on the way down, and the measured brightness of a whole world stays as it is. The rule for airless ground (lunar-Lambert) stays for everything wider than a dot of the photo; GT7's formulas (18) take over below that.
-- **Three kinds of clouds by distance (10, 11).** From orbit today's film with relief, lit by the sky of step 4. In flight one ray at half size. Standing on the ground GT7's whole sky, worked out in the background. Reusing earlier pictures, which made one developer's clouds three times as fast, comes last and only if no bright edges stay: Cloud Imperium was still removing them in summer 2026.
-- **Air stays true to scale, in both looks.** The owner found it thin and was not sure whether accuracy or beauty should win. The sky of step 4 brings the full glow back without making the air taller. If it still looks thin in Cinematic then, taller air is one number and gets asked.
+- **Three kinds of clouds by distance (10, 11).** From orbit today's film with relief, lit by the sky of step 2. In flight one ray at half size. Standing on the ground GT7's whole sky, worked out in the background. Reusing earlier pictures, which made one developer's clouds three times as fast, comes last and only if no bright edges stay: Cloud Imperium was still removing them in summer 2026.
+- **Air stays true to scale, in both looks.** The owner found it thin and was not sure whether accuracy or beauty should win. The sky of step 2 brings the full glow back without making the air taller. If it still looks thin in Cinematic then, taller air is one number and gets asked.
 - **Eyes that adapt (9)** can be switched off, and rest in the view of the whole solar system, where brightness is a matter of reading the picture.
 
 **Ways of working worth copying.** GT7: measure the real thing first (tracks by laser and drone, car paints by their colour). Invented tracks get a real place, a purpose for every building and a check of what may be built there; do the same for landing sites. Every step of making data gives the same result for the same input and is remembered by a fingerprint, so only what changed is made again. Flight Simulator: real data plus rules fills the gaps; expect data that is missing, wrong or clouded, and plan for its replacement; never edit the source data, lay changes over it. The 2020 version had many single activities that rarely felt connected (so says a review on Xbox's own site), and the 2024 one ties them together with a career; keep that in mind for tours and missions here.
 
-**Physically based materials.** Vehicles were agreed by the owner (step 9); how is Claude's choice, and so is everything about ground.
+**Physically based materials.** Vehicles were agreed by the owner (step 8); how is Claude's choice, and so is everything about ground.
 
 | For | What | Source | Decision |
 |---|---|---|---|
@@ -836,10 +810,10 @@ Suggested: the first column, and full sharpness only where people land. A hundre
 | Planets are never cut off on arrival | The owner turned down a sketch in which they were |
 | Techniques for the best picture are Claude's choice | The owner's words on 29 December 2026. The choices and their reasons are under "What other studios taught us" |
 | Measured maps decide where stones, dust and sand lie | Star Citizen has to invent them, for real worlds they exist. Accuracy comes first |
-| Air true to scale in both looks | Accuracy first. Taller air can still be asked for after step 4 |
-| The owner's order of 13 steps: foundations, then what depends on them, then features | Asked for on 31 December 2026. The sky had been worked on before the engine it would have to be rebuilt on, and things had been built that nobody had approved |
+| Air true to scale in both looks | Accuracy first. Taller air can still be asked for after step 2 |
+| Two lists: the graphics overhaul in 11 steps, foundations first, and features and quality of life beside it | Asked for on 31 December 2026. The sky had been worked on before the engine it would have to be rebuilt on, and things had been built that nobody had approved |
 | Simulate first, references for every feature, art last | The owner, 31 December 2026. "How every step goes" says how |
-| The sky is rebuilt in step 4 instead of being patched now | The owner's wish. A patch on today's engine would be thrown away with it |
+| The sky is rebuilt in step 2 instead of being patched now | The owner's wish. A patch on today's engine would be thrown away with it |
 | A changelog with versions | The owner's idea, 31 December 2026. It takes the place of the list of stages that stood here |
 | The owner is the author of every commit, Claude the co-author | The owner's wish, 30 December 2026. The website and `README.md` say "by WintorOperator" too |
 | No links to chats in commits, pull requests or files | The owner's strong rule, 30 December 2026: the repository is public, the chats are not |
@@ -872,7 +846,8 @@ Suggested: the first column, and full sharpness only where people land. A hundre
 - While a plan is being discussed, "I agree" and "let's do this first" are about the plan. A new sky was built on such words, and the owner had thought we were writing documents. Before the first line of code, ask: build it now, or only plan it?
 - Explanations of GitHub, branches or cloud sessions in technical words don't help, and one word for several things ("project") confuses everybody. What worked: a table that sets the unknown beside something familiar, one example to open, and the exact place to click.
 
-- **An effect set by eye shows.** The band of sunset was laid on clouds only, with a strength tuned against one photo. The owner saw at once that it was missing on land and in the air, looked exaggerated, and felt like an afterthought. A satellite's measurements proved them right. Let the simulation produce it, or leave it out.
+- **An effect set by eye shows.** The band of sunset was laid on clouds only, with a strength tuned against one photo. The owner saw at once that it was missing on land and in the air, looked exaggerated, and felt like an afterthought. Photographs and a satellite's measurements proved them right. Let the simulation produce it, or leave it out.
+- **One reference is not enough.** A satellite straight above the evening line shows hardly any orange. The conclusion "the band is mostly not real" was wrong: the same satellite, looking at a slant two hours later, and astronauts looking towards the Sun, show a strong one. Collect several sources, angles and distances before saying how something looks.
 - **Order matters.** Working on the sky before the engine it stands on meant doing it twice. Ask of every step: what does it stand on, and is that finished?
 
 ### Data
@@ -936,7 +911,7 @@ Suggested: the first column, and full sharpness only where people land. A hundre
 
 ## What needs a yes first
 
-**Approved so far:** `CLAUDE.md`, `README.md`, the public repository and GitHub Pages (24 December 2026). Photos from EOX, heights from Amazon's open data, photos of Mars from Esri, of the Moon and Mercury from NASA, and the radar map of Venus from the US Geological Survey (25 December 2026). The owner's own order of 13 steps, as a plan only (31 December 2026; it takes the place of the order of 28 December). `data-guide.md` (29 December 2026). The tests in the repository, the repair above the poles on the website, and the new authors and history of the repository (30 December 2026). What the owner said about sky, ground, spacecraft and streaming on 29 December 2026 was for the plan as well, not a yes to building. On the same day they left the choice of techniques to Claude: which method a step uses need not be asked any more, whether to build it does.
+**Approved so far:** `CLAUDE.md`, `README.md`, the public repository and GitHub Pages (24 December 2026). Photos from EOX, heights from Amazon's open data, photos of Mars from Esri, of the Moon and Mercury from NASA, and the radar map of Venus from the US Geological Survey (25 December 2026). The two lists under "What comes next", as a plan only (31 December 2026; they take the place of the order of 28 December). `data-guide.md` (29 December 2026). The tests in the repository, the repair above the poles on the website, and the new authors and history of the repository (30 December 2026). What the owner said about sky, ground, spacecraft and streaming on 29 December 2026 was for the plan as well, not a yes to building. On the same day they left the choice of techniques to Claude: which method a step uses need not be asked any more, whether to build it does.
 
 **Still to be asked, each on its own:** building any of the steps, merging a preview, taking a preview down, live weather and other live data, forecasts and future projections, any other outside service or account, materials from outside (such as Poly Haven or ambientCG), and removing anything that can't be brought back.
 

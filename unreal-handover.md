@@ -109,7 +109,7 @@ Each step ends with something to look at or a list of numbers, a short report, a
 - Right when: one wheel click takes away 16% of the distance, turning has no end and no wall, over the poles too, and flights start and settle softly.
 
 **6. The Earth.** Air, sea, today's cloud film, night side.
-- Right when: the table of sunlight in `research-notes.md`, chapter 1, comes out; the sunset from the ground is not green; from far away the line between day and night matches the measurements of the weather satellite Himawari-9 (`research-notes.md`, chapter 22: clouds turn grey and dark there, warm only in small spots on sides that face the Sun), and from the height of the Space Station the air glows orange along the horizon. **Do not carry over** the website's band of sunset on clouds (`SIDES`) nor its thinned air (`clear`): both were set by eye and are wrong.
+- Right when: the table of sunlight in `research-notes.md`, chapter 1, comes out; the sunset from the ground is not green; the line between day and night matches the references in `research-notes.md`, chapter 22, from every distance: hardly any colour from far away and from straight above, a strong orange band from the height of the Space Station towards the Sun. **Do not carry over** the website's band of sunset on clouds (`SIDES`) nor its thinned air (`clear`): both were set by eye and are wrong.
 
 **7. Time and what happens.** Timeline, events, cards, links to a moment. Panels after "How it looks" in `plan.md`; its rules came from many rounds with the owner.
 
