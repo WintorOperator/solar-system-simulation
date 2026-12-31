@@ -67,7 +67,7 @@ export function describe(r) {
   if (kind === 'gathering') return { ...base, title: 'Five planets gather', detail: `Mercury, Venus, Mars, Jupiter and Saturn within ${Math.round(a)}° in Earth’s sky`, weight: 5 };
   if (NATURAL.has(kind)) return { ...base, ...nature(r) };
   if (kind === 'storm') { const i = a, tr = stormWords.track(i), lines = stormWords.tell(i, tr.u0 - 1).filter(s => !s.startsWith('Its winds')); return { ...base, title: stormWords.title(i), detail: lines.at(-1).replace(/\.$/, ''), weight: b }; }
-  if (kind === 'solarstorm') { const [, , title, text, kp, dst, left, loose] = r; return { ...base, loose: loose ? 1 : 0, title, detail: `${text.replace(/\.$/, '')}${left !== null ? `. The cloud from the Sun took ${Math.round((civilJD(t) - 2451545 - left) * 24)} hours to arrive` : ''}`, weight: /Carrington|1921|Quebec|May 2024|Halloween/.test(title) ? 4.7 : 3 }; }
+  if (kind === 'solarstorm') { const [, , title, text, hours, loose] = r; return { ...base, loose: loose ? 1 : 0, title, detail: `${text.replace(/\.$/, '')}${hours !== null ? `. The cloud from the Sun took ${Math.round(hours)} hours to arrive` : ''}`, weight: /Carrington|1921|Quebec|May 2024|Halloween/.test(title) ? 4.7 : 3 }; }
   if (kind === 'flare') { const n = +a.slice(1); return { ...base, title: `${a.replace('.0', '')} solar flare`, detail: `One of the strongest explosions measured on the Sun, ${n >= 20 ? 'off the usual scale' : 'where X is the top class'}. Its X-rays disturbed radio on Earth’s daytime side`, weight: n >= 20 ? 3.4 : 2.2 }; }
   if (kind === 'world') {
     const [, , world, what, loose, la, lo, size, , words, text, , late] = r, own = name(world), place = la === null ? undefined : [la, lo]; let title = words, detail = text.replace(/\.$/, '');
@@ -79,7 +79,7 @@ export function describe(r) {
   return base;
 }
 
-const count = n => n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(/\.0$/, '')} million` : n.toLocaleString('en-AU'), died = n => n ? `. ${n >= 20 ? 'About ' : ''}${count(n >= 1e4 ? Math.round(n / 1e3) * 1e3 : n >= 1e3 ? Math.round(n / 100) * 100 : n)} ${n === 1 ? 'person' : 'people'} died` : '';
+const count = n => n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(/\.0$/, '')} million` : n.toLocaleString('en-GB'), died = n => n ? `. ${n >= 20 ? 'About ' : ''}${count(n >= 1e4 ? Math.round(n / 1e3) * 1e3 : n >= 1e3 ? Math.round(n / 100) * 100 : n)} ${n === 1 ? 'person' : 'people'} died` : '';
 /** Words for one of Earth's natural events. */
 function nature(r) {
   const [, kind, p, la, lo, a, b, c, d] = r, place = la === null || la === undefined ? undefined : [la, lo], loose = p;
@@ -96,7 +96,7 @@ function root(f, a, b) { let fa = f(a), fb = f(b); if (fa * fb > 0) return null;
 /** The Sun as Earth sees it, on Earth's true equator of date: sine of declination and hour-free angle. */
 function sunward(t) { const e = position('earth', t); let s = position('sun', t); s = sub(position('sun', t - len(sub(s, e)) / LIGHT), e); const v = position('earth', t + .01), u = position('earth', t - .01), k = [0, 1, 2].map(i => (v[i] - u[i]) / .02 / LIGHT), d = len(s), n = s.map((x, i) => x / d + k[i]), M = orientation('earth', t); return dot(n, [M[6], M[7], M[8]]) / len(n); }
 function yearSeasons(y) {
-  if (seasons.has(y)) return seasons.get(y); const out = [], at = (m, d) => fromCivilJD(julianDate(y, m, d)), julian = y < 1583 ? -10 : 0, eq = (m, d) => root(sunward, at(m, d + julian - 6 > 0 ? d + julian - 6 : 1), at(m, d + julian + 6)), sol = (m, d) => root(t => sunward(t + .5) - sunward(t - .5), at(m, Math.max(1, d + julian - 7)), at(m, d + julian + 7));
+  if (seasons.has(y)) return seasons.get(y); const out = [], at = (m, d) => fromCivilJD(julianDate(y, m, d)), old = m => y < 1582 || y === 1582 && m < 10 ? -10 : 0, eq = (m, d, julian = old(m)) => root(sunward, at(m, d + julian - 6 > 0 ? d + julian - 6 : 1), at(m, d + julian + 6)), sol = (m, d, julian = old(m)) => root(t => sunward(t + .5) - sunward(t - .5), at(m, Math.max(1, d + julian - 7)), at(m, d + julian + 7));
   if (!ready(at(1, 3)) || !ready(at(12, 28))) return []; for (const [t, title, detail] of [[eq(3, 20), 'March equinox', 'Day and night are nearly equal. Spring in the north, autumn in the south'], [sol(6, 21), 'June solstice', 'Longest day in the north, shortest in the south'], [eq(9, 23), 'September equinox', 'Day and night are nearly equal. Autumn in the north, spring in the south'], [sol(12, 21), 'December solstice', 'Shortest day in the north, longest in the south']]) if (t !== null) out.push({ t, kind: 'season', group: 'season', title, detail, weight: 1.6 });
   seasons.set(y, out); return out;
 }

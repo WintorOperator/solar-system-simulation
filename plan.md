@@ -2,7 +2,19 @@
 
 This file holds everything needed to build the project again from nothing: what was asked for, what was decided, where every number comes from, how each part works, and what went wrong on the way. It can be given to Claude as it is.
 
-State of the project on 28 December 2026: the solar system, its events, missions, sharp close-ups, the view from the ground, controls that feel like Google Maps and a new camera are finished and live, and the page opens without internet. The website is at https://wintoroperator.github.io/solar-system-simulation/. What comes next is under "What comes next", what the makers of three games taught us under "What other studios taught us", and how to move all this to another engine under "If it is rebuilt in Unreal Engine 5".
+State of the project on 30 December 2026: the solar system, its events, missions, sharp close-ups, the view from the ground, controls that feel like Google Maps and a new camera are finished and live, the page opens without internet, every source is traced and credited, and eleven programs test it all. The website is at https://wintoroperator.github.io/solar-system-simulation/. What comes next is under "What comes next", what the makers of three games taught us under "What other studios taught us", and how to move all this to another engine under "If it is rebuilt in Unreal Engine 5".
+
+## Right now
+
+For whoever goes on with the work: what is half finished, and the very next step. Kept up to date as `CLAUDE.md` says ("The documents move along").
+
+**As of 30 December 2026: nothing is half finished.**
+
+- **Being worked on:** nothing. No branch is open for work.
+- **Waiting for the owner's yes:** the new sky (step 1b), finished on branch `sky-and-light` and at `/preview/sky-and-light/`. Which step gets built next is the owner's choice: "What comes next".
+- **Very next step:** ask the owner what to do next. Build nothing before that.
+
+While something is being built, this stands here instead: the feature and its branch; what is done; what is still missing; what was tried and did not work; the very next step.
 
 ## How to use this file
 
@@ -10,7 +22,9 @@ State of the project on 28 December 2026: the solar system, its events, missions
 2. Say: "Build this project by following plan.md. Do one stage at a time. After each stage show me a page I can open, and a short list of what is done and what is next, with an estimate of when it will be ready."
 3. Claude needs internet access to the addresses under "Where the data comes from", Python 3, Node, ffmpeg, a browser that can draw WebGL for tests, and about 40 GB of free disk for downloads. The downloads are never saved in the repository.
 
-If only the page needs changing, skip the downloads. `data/`, `maps/` and `finest/` already hold the finished results, and `build/` holds the scripts that made them.
+**To go on with this project** instead of building it anew: start a chat with only this repository chosen. Claude Code then reads `CLAUDE.md` and `.claude/settings.json` by itself; added later, the settings are not read. Whatever a new chat has to know stands in the documents here, because it does not see older chats.
+
+If only the page needs changing, skip the downloads. `data/`, `maps/` and `finest/` already hold the finished results, and `build/` holds the scripts that made them. What is inside each file, number by number, is in `data-guide.md`.
 
 ## The idea
 
@@ -69,7 +83,7 @@ It is for families, curious people and anyone learning about space.
 - **From the ground:** "See from Earth" puts you in the main city of your time zone, or anywhere else you pick from the list, under the sky of that moment: blue, orange or full of stars. Hills on the horizon and the points of the compass show which way you look. Drag to look around.
 - First you see with bare eyes. "Telescope" zooms in, with a round eyepiece. If daylight or the horizon hides what you want to see, a button takes you to when it can be seen. Eclipses and planets meeting are shown from a place where they can be seen, and the sky goes dark in a total eclipse.
 - Links that reopen an exact date, place and angle, from the share button at the right end of the bottom bar. A small window above it shows the link, with a button that copies it and then shows a tick. On a phone it can also be sent with an app.
-- A link for donations, on Ko-fi. The address is a placeholder until the owner gives the final one. It stands in `index.html` (About), `README.md` and `.github/FUNDING.yml` (the Sponsor button on GitHub).
+- No link for donations. The one to Ko-fi was taken off on 29 December 2026 at the owner's wish (About, `README.md`, the Sponsor button on GitHub), because three sources allow only non-commercial use without asking. It is in the history of the files (commit `44f5c45`).
 
 ### Panels
 
@@ -161,22 +175,28 @@ Plain JavaScript modules, no build step, so the files in the folder are the page
 | `index.html`, `style.css` | The page, the About text and the design |
 | `js/` | 42 modules: `time` `ephemeris` `events` `timeline` (when and where), `stage` `worlds` `globe` `land` `far` `far-worker` `banks` `air` `ground` `shaders` `render` `graphics` (drawing), `view` `feel` `brake` `horizon` `labels` `panels` `link` `main` (handling), `weather` `storms` `nature` `aurora` `satellites` (Earth), `sunlife` `elsewhere` (Sun and other worlds), `flights` `missions` `models` `edges` `visitors` (spacecraft, comets and the far edge), `keep` (use without internet), `swaps` `hole` `portraits` (stand-ins), `sound` `speech` |
 | `data/` | Orbits, spins, names, stars, spacecraft paths, events and records, 15 MB |
-| `maps/` | Pictures of the worlds and the cloud films, 231 MB |
-| `places/` | Close-ups of twelve famous places, for High and Best. `places/index.json` lists them |
-| `finest/` | The biggest maps, 420 MB. Medium and High use them too. The page works without them |
+| `maps/` | Pictures of the worlds and the cloud films, 242 MB |
+| `places/` | Close-ups of twelve famous places, for High and Best, 38 MB. `places/index.json` lists them |
+| `finest/` | The biggest maps, 463 MB. Medium and High use them too. The page works without them |
 | `audio/` | Three pieces of music and their credits, 11 MB |
 | `offline.js`, `offline.json` | Opening without internet: the service worker, and the list of all files |
 | `manifest.json`, `icon-192.png`, `icon-512.png` | What a phone needs to put the page among its apps |
-| `CLAUDE.md`, `README.md`, `pictures/` | Rules for working on the project, and the introduction on GitHub with its pictures |
+| `data-guide.md` | How every file in `data/`, `maps/`, `finest/` and `places/` is built inside, with a tested reader in Python and test values. For any other program that is to use them |
+| `research-notes.md` | Formulas, settings, sizes and timings from other studios, by subject, with the page of each and with values to check a new version against |
+| `unreal-handover.md` | The first file for a new project in Unreal Engine: decisions, build order with tests, numbers to set, what Unreal does by itself, where everything is |
+| `CLAUDE.md`, `README.md`, `pictures/` | Rules for working on the project, among them which document is updated when, and the introduction on GitHub with its pictures |
+| `.claude/settings.json` | Tells Claude Code not to put links to chats into commits |
+| `preview/` | Previews of features, each with its own copy of the code: see "Previews that are online" |
 | `build/` | Python and Node scripts that made `data/`, `maps/` and `finest/`. Not needed to run the page |
+| `tests/` | Eleven programs that use the page like a visitor, compare it with NASA's numbers and with Google Maps, and measure its speed. `tests/README.md` explains them |
 
 ### Without internet
 
 The page keeps its own files on the device, so that it opens without a connection. This works on its own address, or on `localhost`. Inside another page's frame it switches itself off, and the switch and the paragraph about it disappear.
 
 - After the first visit, 26 MB are kept: the code, all records and the smallest map of every world. From then on every map that was seen is kept too.
-- The switch "Keep everything on this device" under Settings fetches the rest: 267 MB, or 457 MB on Best, with a running count. It carries on after a break and stops when the device is full. Switching it off frees the room.
-- `offline.json` lists every file with its size and a fingerprint of what is in it. **Run `python build/offline/list.py` after every change to the page**, or visitors keep the old version for use without internet.
+- The switch "Keep everything on this device" under Settings fetches the rest: 768 MB in all, or 305 MB on Low, which leaves out the finest maps, with a running count. It carries on after a break and stops when the device is full. Switching it off frees the room.
+- `offline.json` lists every file with its size and a fingerprint of what is in it. **Run `python build/offline/list.py` after every change to the page**, or visitors keep the old version for use without internet. It runs `build/sources.py` first: if a file has no source, or a source no proof, nothing is written.
 - Files are kept under name and fingerprint, and checked against it when they arrive. A new version is fetched completely before the page switches to it, so old and new never mix.
 - `offline.js` hands the files out. Code and records come from the internet when there is one, so a new version shows at once. Maps, films and music come from the device when they are there. Music is asked for in parts, and has to be answered in parts.
 - `js/keep.js` does the fetching, four files at a time.
@@ -245,7 +265,7 @@ Civil clocks follow Earth's uneven spin. The gap (delta T) comes from Stephenson
 
 ### The camera
 
-- Closest approach depends on how sharp the maps are, about 100 km above the Moon on Best. It goes by the maps a world will get, not by what has loaded: links to close-ups once opened too far away because of that.
+- Closest approach depends on how sharp the maps are. On High and Best it is 3 km above the Earth, 4 above Mars, 27 above the Moon and 76 above Mercury, away from the famous places; on Low 890, 480, 240 and 610. It goes by the maps a world will get, not by what has loaded: links to close-ups once opened too far away because of that.
 - It moves round the spot it looks at up to 80 degrees close to the ground, less from farther out, and not at all from beyond about 12 radii. Whatever is leant beyond that turns the camera itself (`pitch` in `js/view.js`), up to straight up.
 - One wheel click takes away 16% of the distance (a factor of 1.19), + and − half of it. The measures are in `js/feel.js`. Pinches are followed directly.
 - Zooming in: a world within 28 px of the pointer, or 34 px of the middle of two fingers, takes over. Zooming out: a planet gives way to the Sun at 1.3 times its distance from the Sun, a moon to its planet at 2.6 times the size of its orbit.
@@ -285,7 +305,7 @@ Civil clocks follow Earth's uneven spin. The gap (delta T) comes from Stephenson
 
 ### The Sun and solar storms
 
-- Sunspot groups are placed from daily records. The arrangement of spots inside a group is drawn. The page also holds 1,385 flares (since 1976), 1,036 clouds of gas and 39 famous storms. Outside the records, the same part of another 11-year cycle is borrowed.
+- Sunspot groups are placed from daily records. The arrangement of spots inside a group is drawn. The page also holds 1,385 flares (since 1976), 1,036 clouds of gas and 39 famous storms. Each storm stands at the first three hours in which Kp was at its highest. Outside the records, the same part of another 11-year cycle is borrowed.
 - Close up the gas boils in cells about 1,000 km wide, their real size and speed on the page's clock, with arches over large groups. Nothing on the page moves on its own time: when the owner watched in real time, sped-up movement looked wrong.
 - Clouds of gas leave at their recorded speed, are dragged towards the speed of the solar wind, and reach Earth at the recorded hour, where they set off auroras.
 - Auroras: two ovals round the magnetic poles (IGRF), sized by the Kp index. Faint on most nights, bright and wide only in magnetic storms.
@@ -301,7 +321,7 @@ Everything here serves one aim: the closer you come, the less may be wasted, and
 - **Squares of ground** (`js/globe.js`): every square that is complete, with colours, hills and shadows, is shown at once. Where one is still missing, the nearest complete one above it fills in, but only that part of it, and the new one fades in over it. Before, a square stayed until all four of its quarters were ready, so one new quarter at the edge of the view turned sharp ground coarse again: 251 times in one short move over the Grand Canyon, by up to 8 levels. Now it never does. The maps of the squares above are kept, so what fills in is only a little coarser. After a sudden jump, coarser squares at every third level come first, as stepping stones, and the ground sharpens in a few steps. At most two new ones are made per picture while moving, the nearest first. Meshes are used again for one square after another, and all squares share their triangles. Where triangles would be tiny, every second or fourth point is enough, because each dot on an edge between two triangles is coloured in twice.
 - **Heights and shadows** (`js/land.js`) are worked out in steps with a fixed budget per picture (`work` in `js/graphics.js`): 10 million looks at a map on High, 40 million on Best, four times that at rest. On the first visit to a world its ground shows before any heights are ready. Its corners then come from one small map, or there would be cliffs between squares, and all of it rises at the same moment.
 - **Clouds and air** cost nothing where they can't be seen. Clouds that fade away end at exactly 0. The rim of air is drawn after the ground, only where it stands out past it. Six steps through the air down to the ground are within 1 of 255 of six hundred. 3D clouds are a program of their own, made in the background when somebody keeps clouds on close up or follows a storm. Drawn for every dot of the screen, they were 10 to 20 times the work of everything else and drove a strong desktop card to its limit. In a picture of their own, with the way to the Sun looked up at every second step, a view of Earth takes a fifth to a sixth of that, and less still on large screens. It is only drawn again when something has changed.
-- **Fast screens:** every picture the screen can show is drawn. A browser never shows more than that. For one day screens of 200 a second or more got only every second one, to spare the graphics card; the owner saw 120 FPS and wanted it unlocked.
+- **Fast screens:** every picture the screen can show is drawn. A browser never shows more than that. For one day screens of 200 a second or more got only every second one, to spare the graphics card; that was taken out again at the owner's wish.
 - **Maps** go to the graphics chip in pieces, about a million dots per picture. What has been passed on the way is dropped.
 - **Fewer dots while moving** (`Picture.fit` and `pace` in `js/render.js`): there is always room for every screen dot, but a picture may use only a corner of it, and the last step stretches it. That costs nothing, so it follows the device within a third of a second. If fewer dots don't help, it goes back. At rest every dot is drawn again.
 - **FPS** counts how often per second the picture is brought up to date. At rest nothing is drawn again when nothing has changed, and that counts as being on time.
@@ -347,14 +367,17 @@ Everything sits after the `#`. For example, `#earth-t20270802100700-n2650-e3310-
 
 ## Where the data comes from
 
-Everything here is free to use. Credits that a licence asks for are in the About panel.
+Everything here may be used on this free page. What each source allows beyond that, also in something that is sold, is listed in `data-guide.md`: "Which file comes from where" (every single file), "What each source allows", "The exact sentences" (the proof, word for word) and "Credits, word for word". A new source goes into all four, and into About; `build/sources.py` checks that. New sources are taken only if they allow commercial use. Credits that a licence asks for are in the About panel.
 
 | What | Source |
 |---|---|
 | Planets, Sun, Moon | JPL DE440: `naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de440.bsp` |
 | Moons | JPL, same site, `spk/satellites/`: `mar099`, `jup365` (and `jup365_2200_2600`), `sat441xl` parts 1 and 2, `ura184` part 3, `nep097`, `plu060` |
 | Spin, sizes, masses | `pck00011.tpc` and `gm_de440.tpc`, same site, `pck/` |
-| Clock drift | Tables packaged with the Python library Skyfield |
+| Clock drift | Morrison, Stephenson, Hohenkerk and Zawilski (2020), and the IERS, packaged with the Python library Skyfield |
+| Facts on the cards | NASA's planetary fact sheets (NSSDCA), NASA's pages, JPL |
+| Famous places on Earth | Copernicus Sentinel-2 photos of 2023 and the Copernicus height map GLO-30, found through Element 84's Earth Search |
+| Famous places on the Moon and Mars | Kaguya (ISAS/JAXA), LRO's narrow camera, SLDEM2015; Context Camera (Murray Lab), HRSC and MOLA, TES |
 | Eclipse checks | NASA's catalogues by Espenak and Meeus: `eclipse.gsfc.nasa.gov/5MCSE/5MKSEcatalog.txt` and `5MCLE/5MKLEcatalog.txt` |
 | The Moon | Colour: LRO, `svs.gsfc.nasa.gov/4720`. Heights: SLDEM2015 (`pds-geosciences.wustl.edu`), and LOLA near the poles |
 | Mercury, Venus, Mars, Io, Europa, Ganymede, Callisto, Titan, Triton, Pluto, Charon, Phobos | US Geological Survey global mosaics and height maps (`planetarymaps.usgs.gov/mosaic`, also at `asc-pds-services.s3.us-west-2.amazonaws.com/mosaic`): MESSENGER, Magellan, Viking, MOLA, Voyager, Galileo, Cassini, New Horizons, Mars Express |
@@ -373,16 +396,16 @@ Everything here is free to use. Credits that a licence asks for are in the About
 | Stars | HYG 4.1 by David Nash, CC BY-SA 4.0 |
 | Milky Way | NASA Deep Star Maps 2020: `svs.gsfc.nasa.gov/4851` |
 | Colours | Karkoschka 1998 (NASA PDS), and Madden and Kaltenegger 2018, CC BY 4.0 (Zenodo 3930987) |
-| Saturn's ring brightness | Björn Jónsson: `bjj.mmedia.is/data/s_rings` |
+| Rings | Saturn: Björn Jónsson, `bjj.mmedia.is/data/s_rings`. Uranus and Neptune: NASA's ring fact sheets |
 | Cloud pictures | NOAA on Amazon's open data: `noaa-gmgsi-pds`, `noaa-cdr-gridsat-b1-pds`, `noaa-goes16` |
 | Tropical storms | IBTrACS v04r01, `www.ncei.noaa.gov` |
 | Quakes | US Geological Survey, `earthquake.usgs.gov/fdsnws/event/1/` |
-| Historic quakes, tsunamis, eruptions | NOAA NCEI `www.ngdc.noaa.gov/hazel`, and the Smithsonian Global Volcanism Program |
+| Historic quakes, tsunamis, eruptions | NOAA NCEI `www.ngdc.noaa.gov/hazel`, and the Smithsonian Global Volcanism Program. The Smithsonian's list of eruptions is the one source that asks for written permission if something is sold; NOAA's own list is the free substitute |
 | Meteors in the air | NASA/JPL fireball list, `ssd-api.jpl.nasa.gov/fireball.api` |
 | Meteor showers | International Meteor Organization calendars |
-| Sunspots | Royal Greenwich Observatory, US Air Force and NOAA, gathered at `solarcyclescience.com`, and SILSO, Brussels |
-| Solar flares | NOAA GOES X-ray lists. Classes before 1995 are rescaled to today's scale |
-| Clouds of gas from the Sun | CDAW catalogue. Arrivals at Earth by Richardson and Cane |
+| Sunspots | Royal Greenwich Observatory, US Air Force and NOAA, gathered at `solarcyclescience.com`. The dates of the Sun's cycles: David Hathaway, "The Solar Cycle" (2015), CC BY 4.0, and NOAA for cycle 25 (`build/sun/cycles.json`) |
+| Solar flares | NOAA GOES X-ray lists. Places on the Sun: NOAA until 2017, and the Heliophysics Events Knowledgebase (Lockheed Martin Solar and Astrophysics Laboratory). Classes before 1995 are rescaled to today's scale |
+| Clouds of gas from the Sun | CDAW catalogue. Arrivals at Earth by Richardson and Cane, for 1859, 1972 and 1989 from published studies, named in `data/sunstorms.json` |
 | Kp index | GFZ Potsdam, CC BY 4.0: `kp.gfz.de` |
 | Satellites | CelesTrak |
 | Spacecraft paths | JPL Horizons, `ssd.jpl.nasa.gov/api/horizons_file.api`, asked in December 2026 |
@@ -391,9 +414,10 @@ Everything here is free to use. Credits that a licence asks for are in the About
 | Spacecraft shapes | Built in code from published sizes and pictures. No finished models are used |
 | Edge of the Sun's bubble | Where Voyager 1 and 2 crossed it (2012 and 2018), and IBEX |
 | Mars dust | Montabone's daily maps from Mars Global Surveyor, and OpenMARS (Holmes and others), CC BY 4.0 |
-| Moonquakes | Nakamura's Apollo catalogue, NASA PDS |
+| Moonquakes, flashes on the Moon | Nakamura's Apollo catalogue, NASA PDS; papers by Suggs, Madiedo and others |
+| Events on other worlds | 81 numbered sources in `build/worlds/events.py` and `moon.py`: papers, NASA, ESA, ESO, observers' networks, Wikipedia |
 | Far-off planets | NASA Exoplanet Archive |
-| Stories of events | Partly Wikipedia, CC BY-SA 4.0 |
+| Stories of events | Our own words. Facts partly from Wikipedia (CC BY-SA 4.0) |
 | Music | Kevin MacLeod, `incompetech.com`, CC BY 4.0: "Lightless Dawn", "Dreams Become Real" and "Frozen Star" |
 
 Known gaps: some deaths and magnitudes in old records are uncertain, and the page leaves out what isn't recorded. Two very small solar eclipses of NASA's list (1639 and 1935) are missing. Parts of the moons of Uranus, and of Triton, Pluto, Charon and Deimos, have never been photographed well enough, so they are plain.
@@ -422,7 +446,7 @@ Checked against NASA's own software (SPICE) on 24 dates from 1550 to 2650, again
 
 ## Where it lives, and the limits there
 
-- **Repository:** everything, including `build/` and `finest/`. GitHub allows 100 MB per file, and a GitHub Pages website may be up to 1 GB. The project is about 770 MB. Keep it under 1 GB in total, and save big files only once, when they are final, because every version stays in the history.
+- **Repository:** everything, including `build/` and `finest/`. GitHub allows 100 MB per file, and a GitHub Pages website may be up to 1 GB. The project is about 770 MB. Keep it under 1 GB in total, and save big files only once, when they are final, because every version stays in the history. The repository was set up anew on 30 December 2026 with its whole history and the original dates; commits have had new numbers since then, so numbers noted elsewhere before that day lead nowhere. Address of the website and name of the repository stayed the same.
 - **GitHub Pages** serves a project from a folder below the address, so every path in the page is relative.
 
 ## Stages
@@ -451,18 +475,23 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 18. **Fast close-ups.** Zooming onto Earth, the Moon, Mars and the others no longer stutters: see "Keeping it fast". A switch shows FPS. On the way down to the Alps on High the processor needed 82 ms for a typical picture and up to 217 before, and 5 and up to 27 after. Drawing Earth from 1,500 km takes a sixth of the work on High, and a fortieth on Best.
 19. **The new camera.** Done. Whole worlds, larger, with light from the side; a film look beside the natural one; black space; softer flights. The camera turns two to four times more gently between worlds than before.
 20. **The feel of Google Maps.** Done. Zooming, turning, gliding and tilting measured on the real thing, with sliders for their strength; Graphics and Settings in panels of their own; a sign for being offline.
+21. **Tidier panels.** Done, 26 and 27 December 2026. See-through panels, a list of events with a drop-down and dates, sharing in the bar at the bottom, a box for the moons, swaps on the card of facts.
+22. **Sources.** Done, 29 December 2026. Every file traced to its source, each with the sentence that allows its use and a credit, checked by `build/sources.py`. Eight are still open: see the letters under "After the steps, or in between".
+23. **Papers for the next project.** Done, 28 to 30 December 2026. `data-guide.md`, `research-notes.md`, `unreal-handover.md`, and the two pages for the owner.
+24. **Tests in the repository.** Done, 30 December 2026. They found two faults, both put right the same day: the December solstice of 1582 was missing (`js/events.js`), and drags over a pole could jerk (`js/view.js`).
 
 ## What comes next
 
-Everything still to do, in order. The owner reads the same list as a page with pictures, "Solar System Future Plans"; when one of the two changes, change the other as well. Each step gets a branch, a preview, a performance analysis and its own yes. **Agreeing to the order was not a yes to building a step.**
+Everything still to do, in order. The owner reads the same list as a page with pictures, "Solar System Future Plans"; when one of the two changes, change the other as well. What is done moves to their other page, "Solar System Finished Features". Each step gets a branch, a preview, a performance analysis and its own yes. **Agreeing to the order was not a yes to building a step.**
 
 Times are Claude's own working time, estimated from earlier features. "Today's engine" is WebGL through Three.js.
 
 | Step | What | Needs first | Time | State |
 |---|---|---|---|---|
 | 1 | Camera and look | | | Done, live since 28 December 2026 |
-| 1b | Evening sky, sunset seen from space, GT7's tone mapping | | 2–3 h | Tried on a copy, waits for a yes |
-| 2 | Smoother zooming | | 1–2 h | Tried on a copy, waits for a yes |
+| 1b | Evening sky, sunset seen from space, GT7's tone mapping | | 2–3 h | Agreed for the plan. Built too early on 29 December 2026, by a misunderstanding: on branch `sky-and-light` and at `/preview/sky-and-light/`, not on the website. The owner on the same day: the preview stays, nothing is merged |
+| V | Spacecraft: high-quality models with physically based materials | | 2–3 h for the first six | Agreed for the plan on 29 December 2026, before the other steps. Waits for a yes to building |
+| 2 | Smoother zooming, sharpness that follows the connection | | 1–2 h | Tried on a copy. Agreed as important, for the plan. Waits for a yes to building |
 | C | A new comet | | 1–2 h | Waits for a yes |
 | 3 | Test page for the new engine (WebGPU) | | 2–4 h | Waits for a yes |
 | 4 | New engine, full graphics panel, eyes that adapt | 3, and a decision | 6–10 h | Waits for the result of 3 |
@@ -483,12 +512,22 @@ After step 4 comes a plan of its own for flying a ship, landing and walking.
 - The direction of the scattering is a sum of three Henyey–Greenstein lobes, for red, green and blue: weights `.0930 .0697 .0446`, `.8926 .9226 .9521`, `.0144 .0077 .0032`, with g `.9569 .9624 .9697`, `.5466 .5718 .6154`, `-.6358 -.6933 -.7623`.
 - They come from Mie's equations for the clear-day particles of Dubovik and others 2002 (AERONET, Goddard, optical depth 0.10 at 440 nm). Check them against the original table first. From orbit the picture stays the same.
 - GT7's tone mapping replaces the Natural look; Cinematic stays. The code is public under the MIT licence (`gt7_tone_mapping.cpp`, on the SIGGRAPH 2025 shading course page). For ordinary screens: 1 in our picture = 100 nits × 2.3, paper white 250 nits, alpha .25, mid point .538, linear section .444, toe 1.28, blend .6, fade from .98 to 1.16. Mars hardly changes, evenings gain most.
+- **What the preview ended up with** (`preview/sky-and-light/air.js`): a third of what haze scatters goes on nearly straight ahead and must not count as lost, or twilight is too dark. So `haze` became `[.02078, .02499, .03252]`, the weights `.1372 .1068 .0735`, `.8415 .8814 .9211`, `.0212 .0118 .0053`, and Natural takes 1 as 290 nits, the view from the ground as 230. Why, with values to check: `research-notes.md`, chapters 2 and 7.
 
 **1b, continued: the sunset seen from space.** Noticed by the owner on 28 December 2026: along the line between day and night the Earth has no warm band. It is a fault. NASA's photo ISS002-E-7377 shows clouds glowing apricot and pink there; ours fade from grey to black. The sunlight is right (`sunAt` at 8 km up with the Sun at the horizon: red .27, green .16, blue .03), but clouds are lit like flat sheets: `sunUp` in `js/shaders.js` (and the same term in the far view's cloud line) is .09 there, so blue light from the sky wins. Real clouds have sides that face a low Sun squarely.
 - Tried: `sunUp = max(height, 0.) + .7 * sqrt(1. - height * height) * smoothstep(-.075, -.02, height) * (1. - smoothstep(0., .55, height))`, never less than today. The band appears. Still too yellow and too narrow against the photo: tune colour and width, let it vary with the relief of the clouds, and check that noon and the whole-Earth view stay as they are.
-- The thickness of the air is true to scale. About 50 km of it can be seen, 3 to 4 dots on a full HD screen with the whole Earth in view. Star Citizen's planets are about six times smaller, by players' estimates, so the same air looks thicker there. Taller air could be an option of the Cinematic look, named as artistic. **Not decided.**
+- The thickness of the air is true to scale. About 50 km of it can be seen, 3 to 4 dots on a full HD screen with the whole Earth in view. Star Citizen's planets are about six times smaller, by players' estimates, so the same air looks thicker there. Taller air could be an option of the Cinematic look, named as artistic. Decided on 29 December 2026: not now, the air stays true to scale ("What other studios taught us" says why).
 
-**2. Smoother zooming.** From 4,000 to 20 km, 688 MB of map pictures go to the graphics card, up to 13 MB within one picture. The ration per picture was sized for 60 pictures a second. The trial: new squares per picture 6/5/2 → 2/2/1 (`js/globe.js`), map dots per picture × .25 while moving instead of up to 3 (`tiles.tick` in `js/main.js`), and a quarter of the budget for heights (`land.serve` in `js/stage.js`). Slowest tenth 11.4 → 7.8 ms, slowest hundredth 24.1 → 13.1 ms, typical 4.7 → 5.2 ms. Make the ration follow the measured time per picture, not a fixed share. From Flight Simulator: measure the speed of the connection too, and ask for coarser squares while it is slow. Names cause bursts of up to 10 ms: work them out in small portions.
+**V. Spacecraft.** The owner's words: "Let's upgrade our existing satellites and rockets with high quality models and PBR materials first and apply this to our fictional upcoming spacecraft." So the way of working has to serve invented ships as well.
+- Today: 30 models built in code (`js/models.js`) serve 40 craft and three stations. A paint is a colour and one number for shine; only foil has crinkles. The other famous satellites are dots. Rockets have no body at all, only a light and a trail.
+- NASA gives away its own 3D models ([NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources), generally free of copyright, NASA named as the source, no hint that NASA endorses the page). There are shapes for Voyager, Pioneer 10, Galileo, Ulysses, Cassini and Huygens, Rosetta, MESSENGER, Dawn, Juno, OSIRIS-REx, Parker Solar Probe, Webb, Hubble, the space station, Apollo's lunar module and Saturn V, and for many satellites (Terra, Aqua, Landsat 8, TDRS). Not found there: Mariner 2, New Horizons, Lucy, Psyche, Europa Clipper, Orion, BepiColombo, Solar Orbiter, JUICE, Hayabusa2 and Tiangong. Those stay our own work, refined.
+- Measured: Juno 30,000 triangles, Dawn 32,000, Webb 99,000, Galileo 13,000, all without roughness or bumps. Only the newest space station has full materials (2.7 million triangles, 220 pictures, 96 MB), so it has to be cut down a lot. Shapes come from NASA where they are better, materials from us.
+- Materials: base colour, metallic, roughness, clear coat, bumps and ambient occlusion for foil (crinkled gold, silver and black), solar cells under glass, white paint, bare metal, carbon fibre, engine bells. One small shared set for all craft, its values from NASA's table of spacecraft coatings. Foil turns from bumps into roughness with distance. The table of materials under "What other studios taught us" says what was chosen and why. Reflections of the planet beside them exist already.
+- NASA's logos: only after approval by its merchandise and brand team (nasa-merchandise-&-brand-team@mail.nasa.gov, no other address; [rules](https://www.nasa.gov/nasa-brand-center/merchandise-approvals/)). It wants a PDF of at most 10 MB with pictures of the marked models. There is no fee, its e-mail is the approval, and changed models go there again. Logos never appear in advertising, on websites or on invented ships. So the models are built without them first, and markings are a layer that can be switched off.
+- For the invented ships later: the same set, plus flakes under clear coat, and wear in layers. Nothing of V has to be done again for them.
+- A script in `build/` turns the files into one small format of our own. The present models stay for Low and for far away. First preview: the space station, Hubble, Webb, Voyager, Cassini and Juno. Then the rest, then rockets.
+
+**2. Smoother zooming.** From 4,000 to 20 km, 688 MB of map pictures go to the graphics card, up to 13 MB within one picture. The ration per picture was sized for 60 pictures a second. The trial: new squares per picture 6/5/2 → 2/2/1 (`js/globe.js`), map dots per picture × .25 while moving instead of up to 3 (`tiles.tick` in `js/main.js`), and a quarter of the budget for heights (`land.serve` in `js/stage.js`). Slowest tenth 11.4 → 7.8 ms, slowest hundredth 24.1 → 13.1 ms, typical 4.7 → 5.2 ms. Make the ration follow the measured time per picture, not a fixed share. From Flight Simulator, agreed by the owner: measure the speed of the connection too, and ask for squares one level coarser while it is slow. This is for ground and maps; the choice between them follows what is on the screen, how large it is there, and what arrives in time. Names cause bursts of up to 10 ms: work them out in small portions.
 
 **C. A new comet.** The tail is a flat ribbon with a cut-off edge, and covers half the screen close up. Wanted: a glowing cloud round the body, jets on the sunny side, and two tails with depth that grow out of it. Method: Star Citizen's gas clouds (a rough shape, fine detail carved in with noise, darker edges for depth, light scattered forwards and backwards).
 
@@ -498,23 +537,40 @@ After step 4 comes a plan of its own for flying a ship, landing and walking.
 - Positions near the camera are counted from the camera ("anchor space" in Flight Simulator), in double precision on the processor, with depth stored the other way round. Today each world has its own slice of depth instead.
 - Every layer of a map square is a piece with its own state (asked for, being prepared, ready, failed), version and list of what it depends on. A new version is prepared beside the old one and swapped in when ready. That lets city lights, seasons and buildings change with the date without gaps.
 - Eyes that adapt at two speeds, as in GT7: a quick part within seconds, a slow one over tens of minutes that sets the limits. In fast time it settles at once.
+- Ground from triangles that grow finer smoothly (Concurrent Binary Trees, under 0.2 ms in its makers' tests), instead of squares that jump from one level to the next. An error counts more where a ridge stands against the sky.
+- Every effect gets its share of the 4.2 ms after step 3 has measured what it costs on the owner's computer. What does not keep to its share runs at half size, or on Best only.
 
-**5. Sea.** Waves from the wind (sums of many waves, worked out on the graphics card), foam, glitter that follows calm and windy patches. Near coasts the distance to the shore, worked out from outlines, steers foam, flow and colour, as in Flight Simulator; lakes have to be flattened. Ripples only where something touches the water, switched off when calm, as in Star Citizen. Tsunamis: the open sea stays as it is (honest: under a metre), the drama at the coast needs a water simulation over real seabed (Celeris does it in a browser). Show it soberly.
+**5. Sea.** Waves from the wind (sums of many waves, worked out on the graphics card), foam, glitter that follows calm and windy patches. The same waves serve from the beach up to orbit: far away their shape turns into roughness, like the crinkles of foil. Near coasts the distance to the shore, worked out from outlines, steers foam, flow and colour, as in Flight Simulator; lakes have to be flattened. Ripples only where something touches the water, switched off when calm, as in Star Citizen. Tsunamis: the open sea stays as it is (honest: under a metre), the drama at the coast needs a water simulation over real seabed (Celeris does it in a browser). Show it soberly.
 
-**6. Clouds and fog.** One ray collects air, fog, cloud and rain together, at half size first, with the reuse of earlier pictures later. A second, almost free kind for the view from the ground: the whole sky worked out in the background over about six seconds, with shape and light kept apart (GT7: 0.18 ms a picture on a PlayStation 5). Describe weather the way Flight Simulator does: layers of cloud with bottom, top, density and scatter, layers of wind, haze in the air, rain and snow. The same description then serves history, hurricanes and live weather. Cloud cover changes the light of whole regions. Hurricanes: eye, wall, bands and turning, from the recorded track and wind.
+**6. Clouds and fog.** Three ways by distance: from orbit today's film with relief, in flight one ray, from the ground a sky worked out in the background. The one ray collects air, fog, cloud and rain together, at half size first, with the reuse of earlier pictures last. A second, almost free kind for the view from the ground: the whole sky worked out in the background over about six seconds, with shape and light kept apart (GT7: 0.18 ms a picture on a PlayStation 5). Describe weather the way Flight Simulator does: layers of cloud with bottom, top, density and scatter, layers of wind, haze in the air, rain and snow. The same description then serves history, hurricanes and live weather. Cloud cover changes the light of whole regions: the satellite pictures say how much of the sky is covered around a place, and that sets how much light comes straight from the Sun and how much from the whole sky. Hurricanes: eye, wall, bands and turning, from the recorded track and wind.
 
-**7. Ground up close.** Photos end at 10 m a dot on Earth, 5 on Mars and 83 on the Moon; everything finer is invented and has to be named so in About. Flight Simulator's recipe: the shader recognises from colour and slope what the ground is, and lays matching fine material over it at three distances. Stones and plants are spread by a Halton sequence (even at any density), one point each, tinted by the photo below, drawn as flat pictures taken from all sides when far away, one call per kind and square. That way they fade into the photo without a seam. GT7's formulas for rough ground (mesoscale shadowing) make gravel look rough at any distance. Material sets: about 1 MB each at 1,024 dots, some 20 of them, plus calculated patterns. Coarse squares should keep the ridges of mountains, or silhouettes melt (GT7 marks them as untouchable). Earth, if wanted: the public map of 846 ecoregions (RESOLVE 2017, CC BY 4.0), which Flight Simulator uses too, says which plants belong where.
+**7. Ground up close.** Flight Simulator's methods lead here, because people come down from orbit and land (the owner, 29 December 2026); GT7 adds its formulas for rough ground. Photos end at 10 m a dot on Earth, 5 on Mars and 83 on the Moon; everything finer is invented and has to be named so in About. Flight Simulator's recipe: the shader recognises from colour and slope what the ground is, and lays matching fine material over it at three distances. Measured maps join in: how rocky the Moon is, how dusty and how sandy Mars is (sources under "What other studios taught us"). Asking for the yes to this step includes these NASA maps. Stones and plants are spread by a Halton sequence (even at any density), one point each, tinted by the photo below, drawn as flat pictures taken from all sides when far away, one call per kind and square. That way they fade into the photo without a seam. GT7's formulas for rough ground (mesoscale shadowing) make gravel look rough at any distance. Material sets: about 1 MB each at 1,024 dots, some 20 of them, plus calculated patterns. Coarse squares should keep the ridges of mountains, or silhouettes melt (GT7 marks them as untouchable). Earth, if wanted: the public map of 846 ecoregions (RESOLVE 2017, CC BY 4.0), which Flight Simulator uses too, says which plants belong where.
 
-**8. Shadows, reflections, bounce light.** Flight Simulator uses three kinds of shadow together: long ones by following the light across the height map (we have that), sharp ones near the camera, and tiny ones worked out on the screen. The last two are missing here. Reflections: what is on screen first, then a picture of the sky. Ray tracing waits for ships; web pages cannot use the ray tracing cores of a graphics card.
+**8. Shadows, reflections, bounce light.** Flight Simulator uses three kinds of shadow together: long ones by following the light across the height map (we have that), sharp ones near the camera, and tiny ones worked out on the screen. The last two are missing here. Bounce light: light from sky and ground kept in a small grid round the camera and renewed bit by bit. Reflections: what is on screen first, then a picture of the sky; rays only with ships. Ray tracing waits for ships; web pages cannot use the ray tracing cores of a graphics card.
 
-**9. Effects.** Flares and loops on the Sun with depth, ash clouds made with the new clouds, real sprays on Io and Enceladus. The northern lights stay as they are.
+**9. Effects.** Flares and loops on the Sun with depth, ash clouds made with the new clouds, real sprays on Io and Enceladus, all with the method of the new comet (a rough shape, fine detail carved in). The northern lights stay as they are.
 
 **10. Cities by period.** To be planned again with the owner before live weather (their wish, 27 December 2026). What bothers them: the lights are inaccurate for the past, when cities were far less developed, and coarse close up. Today one map (`maps/earth_night`, about 5 km a dot) is dimmed for earlier years and off before 1880, so every city of today is there from the start. Ideas: NASA's night map at 500 m; light along the streets of OpenStreetMap; built-up areas in five-year steps from 1975 (GHSL) and a coarse reconstruction before that, with the arrival of gas and electric light. Buildings from OpenStreetMap outlines; facades from three simple rules (cut in three, cut evenly, push out), which is how GT7's artists make theirs. Google's 3D cities do not fit: paid, may not be stored, daylight baked in.
 
-**11. Live data, live and forecast weather, and projections.** To be planned together first. Nothing of it is built before the owner has approved that plan. A first version was built without approval and taken out again the same day (commit `1802042` and before).
+**11. Live data, live and forecast weather, and projections.** To be planned together first. Nothing of it is built before the owner has approved that plan. A first version was built without approval and taken out again the same day (commit `af49cb7` and before).
 - Facts for the plan: Flight Simulator's weather comes from meteoblue, 250 million cells with 60 layers, refreshed every 15 minutes to an hour. Free instead: NOAA's global model, a value about every 25 km, 504 MB a file, so a scheduled job would cut out small maps. It looks about two weeks ahead. Anything later is climate and has to be shown apart.
 - The sign for being offline must then mention live weather too.
 - **New cloud pictures every month**, as history, belong to this plan (decided 26 December 2026). A scheduled GitHub Actions job early in each month fetches the month before from NOAA (`noaa-gmgsi-pds`, about 2 GB, not kept), makes one film of about 5 MB, checks it, commits it and updates the website. Free for a public repository. To solve first: `js/weather.js` expects the films to be exactly one year; commits made by such a job do not start a Pages build by themselves; and GitHub switches a schedule off after 60 days without any activity. About 57 MB a year, so there is room for about four years.
+
+### Previews that are online
+
+They stay until the owner says to take them down. Merged branches may be deleted by the owner on GitHub; the previews don't need them.
+
+| Address | What it shows | Branch | On the website? |
+|---|---|---|---|
+| `/preview/sky-and-light/` | Evening sky, sunset band, GT7's tone mapping (step 1b) | `sky-and-light`, **not merged: keep it** | No. Waits for a yes |
+| `/preview/pole-jerk/` | No more jerks above the poles | `pole-jerk`, merged | Since 30 December 2026 |
+| `/preview/camera-look/` | The new camera, film look, Google Maps' feel, settings | `camera-look`, merged | Since 28 December 2026 |
+| `/preview/share-and-glass/` | See-through panels, sharing, new list of events | `share-and-glass`, merged | Since 27 December 2026 |
+| `/preview/family-box/` | The box of moons | `family-box`, merged | Since 27 December 2026 |
+| `/preview/faster-close-ups/` | Smooth zooming, FPS | `faster-close-ups`, merged | Since 27 December 2026 |
+| `/preview/smooth-controls/` | Turning without walls | `smooth-controls`, merged | Since 27 December 2026 |
+| `/preview/` | Facts read aloud | `read-aloud`, merged | Since 26 December 2026 |
 
 ### After the steps, or in between
 
@@ -523,56 +579,73 @@ After step 4 comes a plan of its own for flying a ship, landing and walking.
 - **Northern and southern lights in the view from the ground.** Wanted.
 - **Measured shapes** for Ceres, Vesta, Eros, Bennu, Ryugu and comet 67P. Wanted. The archive that holds them refuses automatic downloads, so another source is needed.
 - **A slow fly-in at the first visit.** Liked, to be discussed.
-- **The final address for donations.** The Ko-fi link is a placeholder until the owner says otherwise.
+- **Eruptions from NOAA, only if the Smithsonian declines.** The owner asks the Smithsonian for written permission for commercial use. Until the answer its list stays. If it declines and the owner says so, NOAA's list takes its place; that is agreed already (29 December 2026). How: `eruptions()` in `build/earth/events.py` reads NOAA's `volcanoes` today for deaths only. Make it the list itself: 740 since 1550, without the 74 entries whose `eruption` is false. Keep the names, exact hours and hand-made entries from `curated_events.json`. NOAA lacks nine of size 5, to be looked up in open papers: Agua de Pau 1563, Melebingoy 1640, Sheveluch 1652, Shikotsu 1667 and 1739, Tangkoko 1680, Agung 1843, Ksudach 1907, Cerro Azul 1916. It has no end dates, so an eruption then stays marked for 3 days (`HOLD` in `js/nature.js`). Afterwards change About, `data-guide.md` and the numbers here.
+- **Letters to sources.** Ten are drafted, on the owner's page "Solar System Future Plans". Seven are ready for the owner to send: Smithsonian (eruptions), NOAA (hurricane tracks), NOAA (old quakes and tsunamis), CDAW (clouds of gas), NASA Exoplanet Archive, Esri (service for the photos of Mars), Lockheed Martin's solar laboratory (places of 347 flares). The one to NASA about logos waits for pictures of new models; the one to the film studios waits for a lawyer; the one about NASA's sunspot page is no longer needed. No answer is known yet. What each answer changes: `data-guide.md`, "What each source allows" and "Still open".
+- **A link for donations.** Off since 29 December 2026. Before it comes back: answers from the Smithsonian, from SOHO's catalogue CDAW and from Esri, and the final address from the owner.
 
 ### Offers that have not been answered
 
-None of these is a yes: a copy of Three.js inside the project instead of loading it from jsDelivr; a lower card of facts on phones; the test programs in the repository.
+None of these is a yes: the new sky of step 1b on the website; a copy of Three.js inside the project instead of loading it from jsDelivr; a lower card of facts on phones.
 
 ## What other studios taught us
 
 Read in December 2026, for looks, speed, building worlds and design. Official pages: [Polyphony Digital](https://www.polyphony.co.jp/publications/) (Gran Turismo 7, all talks as free downloads), [Asobo's terrain talk](https://www.asobostudio.com/news/asobo-gdc-2022) and the [developer documentation](https://docs.flightsimulator.com/msfs2024/) (Microsoft Flight Simulator), and Cloud Imperium's [monthly reports](https://robertsspaceindustries.com/en/comm-link?text=Monthly%20Report) (Star Citizen, which has published no papers or slides that could be found).
 
-Ranked by relevance and feasibility together. Feasibility is meant for this website; most of it is easier in Unreal.
+Ranked by relevance and feasibility together. Feasibility is meant for this website; most of it is easier in Unreal. **The formulas, settings and timings behind each line are in `research-notes.md`.**
 
-| # | Technique | Source | Relevance | Feasibility | Step |
-|---|---|---|---|---|---|
-| 1 | Haze as it was measured, instead of one formula | GT7: Realistic Real-time Sky Dome Rendering, GDC 2023 | High | High, tried | 1b |
-| 2 | Tone mapping that keeps bright colours, for ordinary and HDR screens | GT7: Driving Toward Reality, SIGGRAPH 2025, code under MIT | High | High, tried | 1b, 3 |
-| 3 | Load only what is seen, by measured speed of the connection and time per picture | Flight Simulator: Designing the Terrain System, GDC 2022; Xbox Wire, September 2024 | High | High | 2 |
-| 4 | Fine ground chosen from the photo's own colours | Flight Simulator: Designing the Terrain System, GDC 2022 | High | High | 7 |
-| 5 | Stones and plants spread evenly, tinted by the photo, flat pictures far away | Flight Simulator: Designing the Terrain System, GDC 2022 | High | High | 7 |
-| 6 | Positions counted from the camera | Flight Simulator: Designing the Terrain System, GDC 2022 | High, for landing | High | 4 |
-| 7 | Weather described in layers | Flight Simulator: documentation, weather file properties | High | High | 6, 11 |
-| 8 | Shore, foam and flow from the distance to the water's edge | Flight Simulator: Designing the Terrain System, GDC 2022 | High | High | 5 |
-| 9 | Eyes that adapt at two speeds | GT7: Driving Toward Reality, SIGGRAPH 2025; Star Citizen: report September 2019 | High | High | 4 |
-| 10 | One ray for air, fog, clouds and rain | Star Citizen: monthly report August 2019 | High | Medium | 6 |
-| 11 | Two kinds of clouds: near free from the ground, full in flight | GT7: Sky Dome Rendering, GDC 2023; Star Citizen: report September 2026 | High | Medium | 6 |
-| 12 | A sky that knows its clouds | Star Citizen: reports October 2024 and October 2026 | High | Medium | 6, 11 |
-| 13 | Ground that follows rules (climate, slope, soil) | Star Citizen: CitizenCon 2024 and 2025; Flight Simulator: documentation, biomes | High | Medium | 7 |
-| 14 | Large waves everywhere, ripples only where touched | Star Citizen: reports February 2019 and February 2023 | High | Medium | 5 |
-| 15 | Gas clouds carved from a rough shape | Star Citizen: reports March 2025 and May 2026 | Medium | High | C |
-| 16 | Three kinds of shadow together | Flight Simulator: Designing the Terrain System, GDC 2022 | Medium | High | 8 |
-| 17 | Map squares made of pieces with state and version | Flight Simulator: Designing the Terrain System, GDC 2022 | Medium | High | 4, 10 |
-| 18 | Rough ground at any distance | GT7: Ray tracing and mesoscale materials, CEDEC+KYUSHU 2022 | Medium | High | 7 |
-| 19 | One colour from orbit to ground | Star Citizen: report September 2019 | Medium | High | 7 |
-| 20 | Buildings from three simple rules | GT7: design variations for buildings, CEDEC 2019 | Medium | High | 10 |
-| 21 | Ridges kept when ground is simplified | GT7: procedural bootcamp, CEDEC 2022 | Medium | Medium | 7 |
-| 22 | Reflections from very few rays | GT7: Rendering Technologies, SIGGRAPH 2023; Star Citizen: report May 2023 | Low until there are ships | Medium | 8 |
+**Who decided.** On 29 December 2026 the owner agreed to the haze, the tone mapping, the sunset band, loading by connection speed, and better models and materials for spacecraft before anything else. About the rest they said: "For techniques I wasn't so sure of what techniques you use to produce the best graphical results is up to your discretion." So the choices without "the owner" below are Claude's. They settle **how** a step is built. **Whether and when** still needs a yes for each step.
+
+**How the choices were made,** in this order: measurements before inventions; the best picture on a fast computer, with a cheaper version for phones; no effect that breaks an even 240 pictures a second there (4.2 ms for everything); and nothing that would be a dead end for Unreal.
+
+| # | Technique | Source | Relevance | Feasibility | Step | Decision |
+|---|---|---|---|---|---|---|
+| 1 | Haze as it was measured, instead of one formula | GT7: Realistic Real-time Sky Dome Rendering, GDC 2023 | High | High, tried | 1b | **Yes**, the owner |
+| 2 | Tone mapping that keeps bright colours, for ordinary and HDR screens | GT7: Driving Toward Reality, SIGGRAPH 2025, code under MIT | High | High, tried | 1b, 3 | **Yes**, the owner |
+| 3 | Load only what is seen, by measured speed of the connection and time per picture | Flight Simulator: Designing the Terrain System, GDC 2022; Xbox Wire, September 2024 | High | High | 2 | **Yes**, the owner |
+| 4 | Fine ground chosen from the photo's own colours | Flight Simulator: Designing the Terrain System, GDC 2022 | High | High | 7 | Yes, the heart of step 7 |
+| 5 | Stones and plants spread evenly, tinted by the photo, flat pictures far away | Flight Simulator: Designing the Terrain System, GDC 2022 | High | High | 7 | Yes, their number from measured maps (13) |
+| 6 | Positions counted from the camera | Flight Simulator: Designing the Terrain System, GDC 2022 | High, for landing | High | 4 | Yes, nothing stands still without it |
+| 7 | Weather described in layers | Flight Simulator: documentation, weather file properties | High | High | 6, 11 | Yes, the only description of weather from step 6 on |
+| 8 | Shore, foam and flow from the distance to the water's edge | Flight Simulator: Designing the Terrain System, GDC 2022 | High | High | 5 | Yes |
+| 9 | Eyes that adapt at two speeds | GT7: Driving Toward Reality, SIGGRAPH 2025; Star Citizen: report September 2019 | High | High | 4 | Yes, GT7's way: its numbers are published |
+| 10 | One ray for air, fog, clouds and rain | Star Citizen: monthly report August 2019 | High | Medium | 6 | Yes, in flight and close to clouds, at half size first |
+| 11 | Two kinds of clouds: near free from the ground, full in flight | GT7: Sky Dome Rendering, GDC 2023; Star Citizen: report September 2026 | High | Medium | 6 | Yes, both, and today's film from orbit |
+| 12 | A sky that knows its clouds | Star Citizen: reports October 2024 and October 2026 | High | Medium | 6, 11 | Yes, fed by the satellite pictures |
+| 13 | Ground that follows rules (climate, slope, soil) | Star Citizen: CitizenCon 2024 and 2025; Flight Simulator: documentation, biomes | High | Medium | 7 | Yes, but with measured maps where Star Citizen invents them |
+| 14 | Large waves everywhere, ripples only where touched | Star Citizen: reports February 2019 and February 2023 | High | Medium | 5 | Yes. Ripples come with ships |
+| 15 | Gas clouds carved from a rough shape | Star Citizen: reports March 2025 and May 2026 | Medium | High | C, 9 | Yes, one method for comets, ash and jets |
+| 16 | Three kinds of shadow together | Flight Simulator: Designing the Terrain System, GDC 2022 | Medium | High | 8 | Yes |
+| 17 | Map squares made of pieces with state and version | Flight Simulator: Designing the Terrain System, GDC 2022 | Medium | High | 4, 10 | Yes, from the first day of the new engine |
+| 18 | Rough ground at any distance | GT7: Ray tracing and mesoscale materials, CEDEC+KYUSHU 2022 | Medium | High | 7 | Yes, for all fine ground |
+| 19 | One colour from orbit to ground | Star Citizen: report September 2019 | Medium | High | 7 | Yes, as a rule: the photo alone decides the colour |
+| 20 | Buildings from three simple rules | GT7: design variations for buildings, CEDEC 2019 | Medium | High | 10 | Yes, if step 10 brings buildings. That step is planned with the owner first |
+| 21 | Ridges kept when ground is simplified | GT7: procedural bootcamp, CEDEC 2022 | Medium | Medium | 7 | Yes, as a rule for 23: an error against the sky counts more |
+| 22 | Reflections from very few rays | GT7: Rendering Technologies, SIGGRAPH 2023; Star Citizen: report May 2023 | Low until there are ships | Medium | 8 | Later, with ships. Until then what is on the screen, then a picture of the sky |
+| 23 | Triangles that grow finer smoothly, worked out on the graphics card | [Concurrent Binary Trees for Large-Scale Game Components](https://arxiv.org/abs/2407.02215), Intel, High-Performance Graphics 2024, with [code](https://github.com/AnisB/large_cbt) to look at, not to copy (it names no licence) | High | Medium, needs the new engine | 4, 7 | Yes. No jumps between levels, and made for whole planets |
+
+**What the choices mean, where a line is not enough:**
+
+- **Stones where stones were measured (4, 5, 13).** Star Citizen's planets follow five invented maps. Ours can follow measured ones. For the Moon, the share of ground covered by rocks from NASA's Diviner instrument, 128 dots a degree or about 240 m a dot, from 70° south to 70° north ([Bandfield and others 2011](https://doi.org/10.1029/2011JE003866), [PDS](https://pds-geosciences.wustl.edu/missions/lro/diviner.htm)). For Mars, how thickly dust covers the ground ([Ruff and Christensen 2002](https://www.mars.asu.edu/~ruff/DCI/dci.html), 3.5 km a dot), how well the ground holds its warmth, which tells sand from rock ([TES](https://www.mars.asu.edu/data/tes_ti/)), and rocks larger than 15 cm from Viking ([Arizona State University](https://www.mars.asu.edu/data)). For Earth, the 846 ecoregions. Finer than these maps, slope and height decide. Found, but not yet downloaded or checked. About says which part is measured and which is spread by rule.
+- **The photo keeps the colour (19).** Fine material only brings differences from its own mean, so nothing changes colour on the way down, and the measured brightness of a whole world stays as it is. The rule for airless ground (lunar-Lambert) stays for everything wider than a dot of the photo; GT7's formulas (18) take over below that.
+- **Three kinds of clouds by distance (10, 11).** From orbit today's film with relief, plus the sunset band. In flight one ray at half size. Standing on the ground GT7's whole sky, worked out in the background. Reusing earlier pictures, which made one developer's clouds three times as fast, comes last and only if no bright edges stay: Cloud Imperium was still removing them in summer 2026.
+- **Air stays true to scale, in both looks.** The owner found it thin and was not sure whether accuracy or beauty should win. Haze and sunset band already make the edge of the Earth fuller without making it taller. If it still looks thin in Cinematic once they are live, taller air is one number and gets asked then.
+- **Eyes that adapt (9)** can be switched off, and rest in the view of the whole solar system, where brightness is a matter of reading the picture.
 
 **Ways of working worth copying.** GT7: measure the real thing first (tracks by laser and drone, car paints by their colour). Invented tracks get a real place, a purpose for every building and a check of what may be built there; do the same for landing sites. Every step of making data gives the same result for the same input and is remembered by a fingerprint, so only what changed is made again. Flight Simulator: real data plus rules fills the gaps; expect data that is missing, wrong or clouded, and plan for its replacement; never edit the source data, lay changes over it. The 2020 version had many single activities that rarely felt connected (so says a review on Xbox's own site), and the 2024 one ties them together with a career; keep that in mind for tours and missions here.
 
-**Physically based materials.**
+**Physically based materials.** Vehicles were agreed by the owner (step V); how is Claude's choice, and so is everything about ground.
 
-| For | What | Source |
-|---|---|---|
-| Vehicles | Paint samples measured with two instruments, then fitted to the Disney (principled) model with the open renderer Mitsuba 3, about 20 seconds each. Four values matter most: base colour, metallic, roughness, clear coat | GT7: reproducing a car's material with a differentiable renderer, CEDEC 2023 |
-| Vehicles | Flakes below, clear coat on top: two reflections | GT7: rendering techniques, CEDEC 2022 |
-| Vehicles | One layered material with wear for all ships; shared colour palettes instead of copies | Star Citizen: reports January 2022, February 2023, July 2019 |
-| Vehicles | A full list of values for aircraft: clear coat, decals, dirt, ice, thin-film glass | Flight Simulator: documentation, material parameters |
-| Ground | Measure a real 3D bump model once; then, with the angle of view, tilt the normal, lower the roughness and raise the ambient occlusion. Shadow = clamp(N·L − α(1 − AO) + .5). Parallax mapping failed for grass and far away | GT7: ray tracing and mesoscale materials, CEDEC+KYUSHU 2022 |
-| Ground | Fine detail scaled and blended to fit the large shapes; finished mixtures kept instead of mixed again | Star Citizen: reports April 2019, August 2024 |
-| Both | How the formulas work, from light waves to GGX | Polyphony: introduction to microfacet BRDFs, CEDEC 2023 |
+| For | What | Source | Decision |
+|---|---|---|---|
+| Vehicles | Paint samples measured with two instruments, then fitted to the Disney (principled) model with the open renderer Mitsuba 3, about 20 seconds each. Four values matter most: base colour, metallic, roughness, clear coat | GT7: reproducing a car's material with a differentiable renderer, CEDEC 2023 | The four values, for every part of every craft. We have no samples to measure, so the values come from NASA's own table of spacecraft coatings, with some curves by wavelength ([RP-1121](https://ntrs.nasa.gov/citations/19840015630), Henninger 1984; opened and checked): white and black paints, anodised aluminium, bare metals, gold, foils and Kapton films. Example: the white paint Z-93 takes in 17% of sunlight |
+| Vehicles | Flakes below, clear coat on top: two reflections | GT7: rendering techniques, CEDEC 2022 | Two reflections for solar cells: dark cell below, glass on top. Flakes only for invented ships |
+| Vehicles | One layered material with wear for all ships; shared colour palettes instead of copies | Star Citizen: reports January 2022, February 2023, July 2019 | One shared set for all craft, from the first six on. Wear only where photos show it, and on invented ships |
+| Vehicles | A full list of values for aircraft: clear coat, decals, dirt, ice, thin-film glass | Flight Simulator: documentation, material parameters | The checklist. From it now: flags and markings as decals (agencies' logos only with their permission), the blue-violet film on solar cells, glowing engine bells |
+| Vehicles | Far away, bumps turn into roughness ([Toksvig 2004](https://developer.download.nvidia.com/whitepapers/2006/Mipmapping_Normal_Maps.pdf)) | Nvidia | For crinkled foil: it glints from afar and does not flicker |
+| Vehicles | Corners that light hardly reaches (ambient occlusion) | Usual practice | Worked out once for each model by the script that converts it |
+| Ground | Measure a real 3D bump model once; then, with the angle of view, tilt the normal, lower the roughness and raise the ambient occlusion. Shadow = clamp(N·L − α(1 − AO) + .5). Parallax mapping failed for grass and far away | GT7: ray tracing and mesoscale materials, CEDEC+KYUSHU 2022 | Yes: Moon dust, sand, gravel, lava |
+| Ground | Fine detail scaled and blended to fit the large shapes; finished mixtures kept instead of mixed again | Star Citizen: reports April 2019, August 2024 | Yes, both. The finished mixture is kept for each square of ground |
+| Both | How the formulas work, from light waves to GGX | Polyphony: introduction to microfacet BRDFs, CEDEC 2023 | GGX for everything that shines, as today |
 
 **Other space simulators.** They solve the same problem: huge distances and tiny details in one picture.
 
@@ -589,7 +662,7 @@ Ranked by relevance and feasibility together. Feasibility is meant for this webs
 
 ## If it is rebuilt in Unreal Engine 5
 
-The owner may do that later. This is what carries over, what Unreal does by itself, and where it will hurt. Checked against Unreal Engine 5.9 in December 2026.
+The owner may do that later. **The file to give the new project first is `unreal-handover.md`:** open decisions, build order with a test for each step, numbers to set, and where everything lies. This chapter says what carries over, what Unreal does by itself, and where it will hurt. Checked against Unreal Engine 5.9 in December 2026.
 
 | Part | In Unreal |
 |---|---|
@@ -598,7 +671,7 @@ The owner may do that later. This is what carries over, what Unreal does by itse
 | Paths of spacecraft and comets (`data/flights.json`, `visitors.json`; `js/flights.js`) | **Carry over** |
 | Maps and heights (`maps/`, `finest/`, `places/`) | **Carry over the sources and scripts** in `build/`, not the packed files. Unreal wants its own formats, and there is no limit of 1 GB |
 | Exact shadows of eclipses and rings, black holes, northern lights, matched colours | **Carry over the formulas.** They become materials |
-| Air | Built in (Sky Atmosphere, from the ground to space). Take over our values per world, with the measured haze |
+| Air | Built in (Sky Atmosphere, from the ground to space), but for one world at a time. Take over our values per world, with the measured haze. All other worlds in the picture need our own air |
 | Clouds and fog | Built in (Volumetric Cloud). Ours only decides where clouds are |
 | Ground, stones, shadows, bounce light, reflections, HDR, upscaling | Built in (Nanite, Virtual Shadow Maps, Lumen, hardware ray tracing) |
 | Sharp ground while zooming in | Cesium for Unreal streams Earth, the Moon and Mars. Ask before opening an account |
@@ -606,6 +679,8 @@ The owner may do that later. This is what carries over, what Unreal does by itse
 | Panels, timeline, look | Build again, after "How it looks" |
 
 **Where it will hurt**
+- **Version 6 is coming.** Epic has announced it without Blueprints and without today's Actors, first for trying at the end of 2027. So everything that calculates belongs in plain C++ that knows nothing of Unreal.
+- **One atmosphere, one direction of sunlight.** Unreal has one of each for the whole picture. Right for the world the camera is at, wrong for every other planet in view: those need light and air in their own material.
 - **Size of space.** Unreal's largest world is 88 million km. The Earth is 150 million km from the Sun. So positions stay in our own double precision, and the world is moved so that the camera is at its middle. Far worlds are drawn nearer and smaller, or in slices, as here.
 - **Brightness.** Here white paper in the Sun is 1 on every world. Unreal works in real units (lux). Decide on one before the first planet, or every exposure has to be done twice.
 - **Axes.** Unreal counts in centimetres, z up, left-handed. Here it is kilometres, z to ecliptic north, right-handed. Convert in one place only.
@@ -616,7 +691,28 @@ The owner may do that later. This is what carries over, what Unreal does by itse
 
 **Order that worked here, and should again:** numbers first (orbits checked against NASA), then one world that looks right from near and far, then the camera and controls, then time and events, and only then more worlds and effects. Unreal has an experimental link (MCP) through which Claude can work in the editor on the owner's own computer.
 
-**Not written down yet:** how the packed files in `data/` and `maps/` are laid out inside. Only the code that reads them says so (`decode` in `js/ephemeris.js`, `js/flights.js`, `source` in `js/worlds.js`). It has to be described before the data can be read by anything else.
+**Photos (the owner, 29 December 2026):** as many as possible go into the program's own files. No rented servers at first. Room they need, land only for Earth, packed as WebP (estimated from 16 squares each):
+
+| | Whole world | Sharper | Sharpest |
+|---|---|---|---|
+| Earth | 38 m a dot, 13 GB | 19 m, 46 GB | 10 m, 144 GB |
+| Mars | 20 m, 25 GB | 10 m, 142 GB | 5 m, 322 GB |
+| Moon, Mercury, Venus | all there is, about 20 GB | | |
+
+Suggested: the first column, and full sharpness only where people land. A hundred areas of 100 × 100 km add 1 GB for Earth and 2 for Mars, about 60 GB in all, without heights. The files have to be unpacked while flying, as the web page does it: ready-made textures (half a byte a dot) need five to twelve times as much. The sharpest set could be a download of its own.
+
+**Rules for sources there (the owner, 29 December 2026):** free ones first, paid ones later, those that need a permission last. For whoever collects them, above all an AI:
+
+1. **Order.** Public domain (most of NASA, USGS and NOAA), then free with a credit (CC BY, MIT), then "share alike" (CC BY-SA), then paid, and last on request.
+2. **Proof before the download.** Open the source's own page and copy the exact sentence that allows commercial use ("public domain" counts), with its link and the day. No such sentence, no download. Never go by memory, by a search result or by another website.
+3. **One line for each file, at once:** maker, link, licence, that sentence, what was changed, the wording of the credit. Keep a copy of the licence page.
+4. **Not taken:** "non-commercial", "research only", no terms at all, and things a page passes on without having made them.
+5. **Code and texts are sources too.** Borrowed code keeps its author's notice. Texts are written in own words, from a named source.
+6. **Names and looks** from films and games, and **logos** of agencies and companies, only after their owner has said yes. Naming them as a fact is fine: "Voyager 2, NASA".
+7. **A small program checks** that every file has its line, before every change goes online (here: `build/sources.py`). The credits screen is made from the same list.
+8. **The sentences are looked up again** with every major update: a program opens every page and searches for the exact words (here: `python build/sources.py --pages`). The owner hears what has changed.
+
+**How to read our files there:** `data-guide.md` describes every one of them, with formulas, a reader in Python to translate, values to check it against, a chapter on Unreal's axes and picture formats, and what each source allows if the new project is sold.
 
 ## Decisions and why
 
@@ -629,13 +725,22 @@ The owner may do that later. This is what carries over, what Unreal does by itse
 | Long lists are shown in full | The owner finds a button that only expands a list annoying |
 | Historic weather now, live and forecast weather later | Records can be saved with the page. Live data adds complexity and is to be discussed first |
 | Music by Kevin MacLeod | Free to use with a credit, and it fits |
+| Gargantua keeps its name and its look from the film | The owner's choice, 29 December 2026. What that needs if anything is sold: `data-guide.md`, "What each source allows" |
+| Eight rules for sources, and a program that checks them | The owner had the rules written for a later project applied here too (29 December 2026). They stand in `CLAUDE.md`. Reason: about ten sources had been missing, and two lists were in use for five days before their licence was read |
+| Only sources that allow commercial use | The owner's wish of 29 December 2026. The dates of the Sun's cycles (SILSO) and the storm index Dst (Kyoto) did not allow it and were replaced that day. The Smithsonian's eruptions stay while permission is asked for |
 | Raised ground and heavy light only on High and Best | Phones stay smooth, and a good computer still gets a stunning picture |
-| The finest maps in their own folder | They don't fit in the preview, and the page can do without them |
+| The finest maps in their own folder | The page can do without them, so Low never fetches them |
 | GitHub Pages for the website | The owner wants one account for everything, and no Cloudflare or Netlify |
 | Real distances and sizes at first | The owner's choice. Squeezing them stays available under Layers |
 | Controls copied from the globe of Google Maps, but no top speed for a flick | Known to everyone, and measured instead of guessed. The top speed is the one thing the owner did not want |
 | Cinematic is the look at first, Natural beside it | The owner wants film-like beauty; the measured colours stay one tap away |
 | Planets are never cut off on arrival | The owner turned down a sketch in which they were |
+| Techniques for the best picture are Claude's choice | The owner's words on 29 December 2026. The choices and their reasons are under "What other studios taught us" |
+| Measured maps decide where stones, dust and sand lie | Star Citizen has to invent them, for real worlds they exist. Accuracy comes first |
+| Air true to scale in both looks | Its edge gains from haze and sunset band first. Taller air can still be asked for |
+| The owner is the author of every commit, Claude the co-author | The owner's wish, 30 December 2026. The website and `README.md` say "by WintorOperator" too |
+| No links to chats in commits, pull requests or files | The owner's strong rule, 30 December 2026: the repository is public, the chats are not |
+| Documents change in the same commit as the feature or source | Asked for by the owner, 30 December 2026. The list of what to update when is in `CLAUDE.md`, "The documents move along" |
 | A new engine only after a test page on the owner's own computer | It costs the most of all steps, and only their graphics card can say whether it is worth it |
 
 ## Lessons from the first build
@@ -660,11 +765,18 @@ The owner may do that later. This is what carries over, what Unreal does by itse
 - Do not hide clever behaviour. Zooming used to speed up with fast scrolling; the owner had never been told, and it only made the wheel hard to learn.
 - Settings the owner can turn themselves (sliders) settle questions of taste faster than new versions.
 - Previews are for looking at, so a yes to merging is not a yes to taking them down.
+- While a plan is being discussed, "I agree" and "let's do this first" are about the plan. A new sky was built on such words, and the owner had thought we were writing documents. Before the first line of code, ask: build it now, or only plan it?
+- Explanations of GitHub, branches or cloud sessions in technical words don't help, and one word for several things ("project") confuses everybody. What worked: a table that sets the unknown beside something familiar, one example to open, and the exact place to click.
 
 ### Data
 
 - Every map has its own starting longitude and direction. Check each against known landmarks, and check heights against colours. Charon's heights were half a turn off at first.
 - Relief maps hold the lean of the ground, which points down the slope.
+- A height file may count in half metres. It says so itself (`scales` in rasterio), but only if one asks. Mercury's hills and basins stood twice as high as they should until 29 December 2026, although the relief maps had the right scale. Compare the lowest and the highest point of every world with published ones, and heights with slopes.
+- The hours a cloud from the Sun took were counted to the deepest point of the storm instead of to its arrival: 78 hours for March 1989 instead of 54. Two moments that lie close together need two columns.
+- A list of sources written from memory has holes. Tracing every file back through its script found about ten that were missing, a borrowed function without its licence, and a table of Io's volcanoes without any source, with four of ten in the wrong place.
+- A program that checks beats a rule that is only written down. `build/sources.py` found a stray file, five names missing in the ready-made credits, and two credits that a careless copy had just wiped out, all within its first minutes.
+- Read the licence on the source's own page before using a list. "Free to download" can still mean "not for anything that is sold".
 - Count what a list ought to hold. Every fifth full or new Moon was missing for days, because the mean new Moon was half a day off and the search looked too close around it. A year has 24 or 25.
 - Cities far apart may share a name. Keeping only the first of each once left Los Angeles in Chile and Sydney in Canada.
 - Pluto's great ice plain is flat, but its height map shows 100 to 200 m of noise there. Smooth the plain and keep the ice mountains.
@@ -676,6 +788,7 @@ The owner may do that later. This is what carries over, what Unreal does by itse
 
 ### Code
 
+- **A jerk right over a pole.** A drag across a pole could turn the picture by 13 to 26° at once: 13 to 30 times in a million random moves, also in slow drags when the picture was still straightening itself. Two causes in `js/view.js`: `#carry` pulled the held spot back under the finger, and `straighten` corrected angles that the hand had just made, both without a limit. Now the pull has a limit for turning (`WHIRL`), and a hand that drags ends the straightening, which fades out. Merged on 30 December 2026: none left in ten million random moves.
 - A picture that has been handed to the graphics chip and closed reports a width of 0. Remember the width yourself.
 - In GLSL, `cast` and `out` are reserved words, `smoothstep` needs its edges in rising order, and a uniform must have the same type in the vertex and the fragment part.
 - Each of two fingers reports its own move. Wait for both before deciding whether they lean or pinch the view.
@@ -695,23 +808,27 @@ The owner may do that later. This is what carries over, what Unreal does by itse
 - Keep drawing only while something moves, to save battery. Anything that arrives late, such as a map tile, has to wake the page.
 - A ration of work per picture has to follow the time a picture has. One made for 60 pictures a second is four times too big at 240, and shows as short dips.
 - Glows, discs and rings belong to a world when the camera frames it. The black hole's disc was cut off until it was counted in.
+- **What a commit message carries along.** Tools add lines of their own. Links to chats got into commit messages that way, unnoticed for days. Taking such lines out later means writing the whole history anew, and a new repository as well. Read one finished commit message as a stranger would before the first push.
+- To move a repository with everything in it: push all branches to a new, empty one (same hash type, SHA-1), test its website there, then swap the names. Dates, authors and the website's address stay; deployments, Activity and settings don't come along.
 - GitHub Pages sometimes answers 404 or 503 for a minute after a push, and once got stuck until the next one. Compare each file with the project before calling a preview ready.
 
 ### Testing
 
+- **The tests are in `tests/`** since 30 December 2026: eleven programs, put together from about 30 that had been written beside the project. `node tests/run.mjs --quick` takes 2 minutes, everything 20. They bring their own server and browser, always see the sky of the same moment, and ask no other website.
+- **Test the tests.** Seven copies of the page were broken on purpose, and each was caught. An old program had been testing an old copy of the camera for three days without anybody noticing, because it had the path of that copy written into it.
+- **Previews can break by themselves.** Two of them, `family-box` and `smooth-controls`, did not start any more after the new camera was merged on 28 December: they borrowed the real page's newer code, which expected a panel they do not have. Found a day later, by chance. Since then every preview carries its own code, and all of them are opened after a merge.
 - Controls can be tested at full speed without a graphics card: put `solar.picture.draw = () => {}` in the page first. Measure what a hand would feel: does it go on, at an even speed, only the way it is dragged, and does the ground stay under the pointer? Old faults only showed in long drags, at the poles, on worlds with rings and over mountains.
 - Speed without a graphics card: time the processor's work per picture during a zoom, and count how many looks at a map each picture asks of the graphics chip. Times of drawing in software only serve to compare before and after. Paint the ground white and count dots that aren't, to find gaps while moving.
 - Use it as a person would: taps, drags, pinches, wheel, keys, dates, events and links, at 360, 412 and 1280 px wide, on every graphics setting.
 - Look at pictures of every world, near and far, by day and by night, and on dates with famous events (28 August 2005 for Katrina, 24 October 2014 for sunspots, 2 August 2027 for a total eclipse).
 - Compare numbers with JPL's own after every change to the astronomy.
 - To measure another website's controls, use the real page: send wheel steps, drags and flicks of known size, and read the result from its address or from a film of the screen. Google Maps shows a flat map instead of its globe when it finds no graphics card.
-- The tests used so far (some 30 small programs for controls, panels, links, places, comets, swaps, tilt, zoom and speed) were written beside the project and are not in the repository. They have to be written again if the working folder is lost.
 - For use without internet: visit once, stop the server, open again. Then keep everything and stop the server halfway, change a file and its line in the list, and switch it off again.
 - A computer without a graphics card can still draw the page, slowly, with Chromium's options `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`. Speed can only be judged on real phones and computers, and the sounds only by ear.
 
 ## What needs a yes first
 
-**Approved so far:** `CLAUDE.md`, `README.md`, the public repository and GitHub Pages (24 December 2026). Photos from EOX, heights from Amazon's open data, photos of Mars from Esri, of the Moon and Mercury from NASA, and the radar map of Venus from the US Geological Survey (25 December 2026). The order of the steps under "What comes next", as a plan only (28 December 2026).
+**Approved so far:** `CLAUDE.md`, `README.md`, the public repository and GitHub Pages (24 December 2026). Photos from EOX, heights from Amazon's open data, photos of Mars from Esri, of the Moon and Mercury from NASA, and the radar map of Venus from the US Geological Survey (25 December 2026). The order of the steps under "What comes next", as a plan only (28 December 2026). `data-guide.md` (29 December 2026). The tests in the repository, the repair above the poles on the website, and the new authors and history of the repository (30 December 2026). What the owner said about sky, ground, spacecraft and streaming on 29 December 2026 was for the plan as well, not a yes to building. On the same day they left the choice of techniques to Claude: which method a step uses need not be asked any more, whether to build it does.
 
 **Still to be asked, each on its own:** building any of the steps, merging a preview, taking a preview down, live weather and other live data, forecasts and future projections, any other outside service or account, materials from outside (such as Poly Haven or ambientCG), and removing anything that can't be brought back.
 

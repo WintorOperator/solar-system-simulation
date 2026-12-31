@@ -6,7 +6,7 @@ from rasterio.enums import Resampling
 from PIL import Image
 sys.path.insert(0, str(pathlib.Path(__file__).parent)); from plain import ice_plain
 D, M = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]); STEP = 10
-SOURCES = {'moon': ('nasa/ldem_64.tif', 1000, 0), 'mars': ('usgs/Mars_MGS_MOLA_DEM_mosaic_global_463m.tif', 1, 0), 'earth': ('earth/etopo60s.tif', 1, 0), 'mercury': ('usgs/Mercury_Messenger_USGS_DEM_Global_665m_v2.tif', 1, 1),
+SOURCES = {'moon': ('nasa/ldem_64.tif', 1000, 0), 'mars': ('usgs/Mars_MGS_MOLA_DEM_mosaic_global_463m.tif', 1, 0), 'earth': ('earth/etopo60s.tif', 1, 0), 'mercury': ('usgs/Mercury_Messenger_USGS_DEM_Global_665m_v2.tif', .5, 1),
            'venus': ('usgs/Venus_Magellan_Topography_Global_4641m_v02.tif', 1, 0), 'pluto': ('usgs/Pluto_NewHorizons_Global_DEM_300m_Jul2017_16bit.tif', 1, 1), 'charon': ('usgs/Charon_NewHorizons_Global_DEM_300m_Jul2017_16bit.tif', 1, 0)}      # file, metres per unit, starts at 0 rather than 180 degrees
 index = json.loads((M / 'index.json').read_text())
 for name, (file, unit, turned) in SOURCES.items():

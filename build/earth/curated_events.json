@@ -468,7 +468,7 @@
 "lat": 38.58,
 "lon": -121.49,
 "title": "Great Flood of 1862",
-"text": "Weeks of rain caused the largest flood in the recorded history of California, Oregon and Nevada.",
+"text": "It rained for weeks. California, Oregon and Nevada have no larger flood on record.",
 "type": "flood",
 "end": null
 },
@@ -576,7 +576,7 @@
 "lat": 40.0,
 "lon": -95.0,
 "title": "North American heat wave",
-"text": "One of the most severe heat waves in modern North American history. More than 5,000 people died.",
+"text": "Few heat waves in North America have been worse since. More than 5,000 people died.",
 "type": "heat",
 "end": null
 },
@@ -729,7 +729,7 @@
 "lat": 0.0,
 "lon": -110.0,
 "title": "El Niño of 1997 to 1998",
-"text": "One of the most powerful El Niño events on record, linked with droughts and floods around the world.",
+"text": "Warm water spread over the Pacific as rarely before, and brought droughts and floods to many parts of the world.",
 "type": "ocean",
 "end": "1998-05"
 },
@@ -855,7 +855,7 @@
 "lat": 0.0,
 "lon": -130.0,
 "title": "El Niño of 2015 to 2016",
-"text": "One of the strongest El Niño events on record warmed the central and eastern Pacific.",
+"text": "The central and eastern Pacific grew almost as warm as in 1997 and 1998.",
 "type": "ocean",
 "end": "2016-05"
 },

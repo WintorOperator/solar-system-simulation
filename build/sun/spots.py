@@ -118,36 +118,19 @@ order = sorted(range(len(out)), key=lambda i: (out[i][0], out[i][1], out[i][2]))
 out = [out[i] for i in order]
 kept = [kept[i] for i in order]
 
-# cycles (SILSO)
-ms = []
-for line in open(DL + '/silso/SN_ms.csv'):
-    p = line.split(';')
-    v = float(p[3])
-    if v >= 0:
-        ms.append((int(p[0]), int(p[1]), v))
-tab = []
-for line in open(DL + '/silso/TableCyclesMiMa.txt'):
-    p = line.split()
-    if p and p[0].isdigit() and 1 <= int(p[0]) <= 25:
-        tab.append(p)
-def mid(y, m):
-    return u(dt.datetime(int(y), int(m), 15, 12))
-cycles = []
-for p in tab:
-    n = int(p[0])
-    if len(p) >= 7 and n < 25:
-        cycles.append([n, mid(p[1], p[2]), mid(p[4], p[5]), float(p[6])])
-    else:  # cycle 25: maximum taken from the smoothed monthly series
-        best = max((x for x in ms if (x[0], x[1]) >= (int(p[1]), int(p[2]))), key=lambda x: x[2])
-        cycles.append([n, mid(p[1], p[2]), mid(best[0], best[1]), best[2]])
-        print('cycle 25 max', best)
+# cycles: from a table in this folder, because the usual one (SILSO, Brussels) may not be used commercially
+def mid(month):
+    y, m = map(int, month.split('-'))
+    return u(dt.datetime(y, m, 15, 12))
+table = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cycles.json'), encoding='utf-8'))
+cycles = [[n, mid(low), mid(high), v] for n, low, high, v in table['rows']]
 
 last = max(d for d, _ in obs)
 last_obs = max(have)
 obj = {
     'source': ('Royal Observatory Greenwich and USAF/NOAA daily sunspot group files (D. Hathaway, '
                f'solarcyclescience.com) to {last_file.isoformat()}, then NOAA SWPC Solar Region Summaries. '
-               f'USAF/NOAA areas after 1976 multiplied by {FACTOR}. Solar cycles from SILSO, Royal Observatory of Belgium, Brussels.'),
+               f'USAF/NOAA areas after 1976 multiplied by {FACTOR}. Solar cycles 1 to 24 from D. Hathaway, The Solar Cycle (2015), CC BY 4.0, and 25 from NOAA SWPC.'),
     'from': min(r[0] for r in out),
     'until': u(dt.datetime(last_obs.year, last_obs.month, last_obs.day)),
     'rows': out,

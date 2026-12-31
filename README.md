@@ -20,11 +20,11 @@ It runs on phones and computers, with nothing to install.
 - **Follow 40 spacecraft,** from Mariner 2 to Artemis II, and ride along with the International Space Station and Hubble.
 - **Zoom in anywhere on Earth, the Moon, Mars, Mercury and Venus,** down to streets, dunes, small craters and lava flows, on sharp maps that arrive as you go.
 - **Come down to famous places.** The Grand Canyon, Everest, the pyramids, Tycho, the Apollo 11 landing site and Olympus Mons, from measured heights and sharp photos.
-- **Look up from the ground.** Stand in any city, watch things rise and set, and see an eclipse darken the sky. Then pick up the telescope.
+- **Look up from the ground.** Stand in any city under the real stars, watch things rise and set, and see an eclipse darken the sky. Then pick up the telescope.
 - **Meet comets and asteroids.** Halley's comet on every visit since 1607, visitors from other stars, and Apophis skimming past Earth in 2029.
 - **Watch the weather.** Real clouds from satellite pictures, every recorded tropical storm since 1842, quakes, eruptions, solar storms and the northern lights they caused.
 - **Compare sizes.** Put a black hole, a giant star or another planet in any world's place.
-- **Look up.** See the sky from a place on Earth, with real stars and eclipses as they looked from there.
+- **Have the facts read aloud,** in your device's own voice.
 - **Share a view.** A link brings others to the same moment and the same spot.
 - **Use it without internet.** It opens offline after your first visit. A switch under Settings keeps everything on your device.
 
@@ -44,12 +44,12 @@ Download the files, start a small web server in the folder, for example with `py
 | `js/`, `index.html`, `style.css` | The page |
 | `data/`, `maps/`, `finest/`, `audio/` | Records, maps, the largest maps, and music |
 | `build/` | The scripts that made the data and the maps from their sources |
+| `tests/` | Programs that use the page like a visitor, and compare the orbits with NASA's numbers |
 | `plan.md` | How it all works, where every number comes from, what comes next, and how to build it again |
+| `data-guide.md` | How the data and map files are built inside, for anyone who wants to read them with another program |
+| `research-notes.md` | What other studios have published about skies, clouds, light, materials and ground: formulas, settings and timings, each with its source |
+| `unreal-handover.md` | The first thing to read if this is ever rebuilt in Unreal Engine |
 | `CLAUDE.md` | Working rules for Claude, which helps to build it |
-
-## Support
-
-The simulation is free. If you enjoy it, you can [support it on Ko-fi](https://ko-fi.com/sandstormmod).
 
 ## Sources and thanks
 
@@ -61,6 +61,6 @@ Music: "Lightless Dawn", "Dreams Become Real" and "Frozen Star" by Kevin MacLeod
 
 ## Terms
 
-Data, pictures and music stay under the terms of their sources. The star list in `data/stars.json` comes from the HYG list by David Nash, and some event stories come from Wikipedia. Both are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The code has no open licence yet, so please ask before reusing it.
+Data, pictures and music stay under the terms of their sources. The star list in `data/stars.json` comes from the HYG list by David Nash and is shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), the finest height maps of Mars under CC BY-SA 3.0 IGO. The texts are our own words; some of their facts come from Wikipedia. What each source allows is listed in [data-guide.md](data-guide.md#what-each-source-allows). The code has no open licence yet, so please ask before reusing it.
 
-Built with [Claude](https://claude.com/claude-code).
+Built by [WintorOperator](https://github.com/WintorOperator). Contributor: [Claude](https://claude.com/claude-code).

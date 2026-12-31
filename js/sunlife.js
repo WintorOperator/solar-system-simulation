@@ -14,13 +14,13 @@ const after = (list, u, at) => { let a = 0, b = list.length; while (a < b) { con
 const SPOTS = 420, FLARES = 6, LOOPS = 220, CLOUDS = 6, OPEN = .766;                         // OPEN: sine of a storm cloud's half-width, 50°
 const strength = c => ({ C: 1, M: 10, X: 100 }[c?.[0]] ?? 0) * (parseFloat(c?.slice(1)) || 1);
 const day = u => { const c = calendar(u + 2451545); return `${c.day} ${MONTHS[c.month - 1]} ${c.year}`; };
-const span = h => h < 1.5 ? `${Math.round(h * 60)} minutes` : h < 40 ? `${Math.round(h)} hours` : `${(h / 24).toFixed(1).replace('.0', '')} days`, thousands = v => Math.round(v).toLocaleString('en-AU');
+const span = h => h < 1.5 ? `${Math.round(h * 60)} minutes` : h < 40 ? `${Math.round(h)} hours` : `${(h / 24).toFixed(1).replace('.0', '')} days`, thousands = v => Math.round(v).toLocaleString('en-GB');
 
 export class SunLife {
   constructor({ flares, cmes, storms }) {
     this.flares = flares; this.storms = storms; this.spots = null; this.groups = []; this.burning = []; this.clouds = []; this.typical = false; this.layouts = new Map(); this.last = null; this.onstart = null;
     // storms from before the space age whose two dates are known set off a cloud too
-    const old = storms.filter(s => s[5] !== null && !cmes.some(c => Math.abs(c[0] - s[5]) < .8)).map(s => [s[5], Math.round(AU / ((s[0] - s[5]) * 86400) * 1.15), null, null, 1, '', s[0]]);
+    const old = storms.filter(s => s[5] !== null && !cmes.some(c => Math.abs(c[0] - s[5]) < .8)).map(s => [s[5], Math.round(AU / (s[2] * 3600) * 1.15), null, null, 1, '', s[5] + s[2] / 24]);
     this.cmes = [...cmes.filter(c => c[6] !== null || c[2] !== null), ...old].sort((a, b) => a[0] - b[0]);
   }
 
@@ -29,7 +29,7 @@ export class SunLife {
 
   /** A date outside the record borrows the same part of the eleven-year cycle from inside it, a whole number of turns away. */
   #lend(u) {
-    const { from, until, cycles } = this.spots; if (u >= from && u <= until + .5) return [u, 1]; const N = cycles.length, step = 4018; let start, length, high = 180;
+    const { from, until, cycles } = this.spots; if (u >= from && u <= until + .5) return [u, 1]; const N = cycles.length, step = 4018; let start, length, high = 113;                                           // 113: the average of the 24 finished cycles
     if (u > until) { const k = Math.floor((u - cycles[N - 1][1]) / step); start = cycles[N - 1][1] + k * step; length = step; }
     else if (u < cycles[0][1]) { const k = Math.ceil((cycles[0][1] - u) / step); start = cycles[0][1] - k * step; length = step; }
     else { const k = cycles.findLastIndex(c => c[1] <= u); start = cycles[k][1]; length = cycles[k + 1][1] - start; high = cycles[k][3]; }
@@ -68,7 +68,7 @@ export class SunLife {
   tellCloud(c) { return [`Billions of tonnes of hot gas, thrown out on ${day(c[0])}${c[5] ? ` with an ${c[5]} flare` : ''}. ${c[2] === null && !c.measured ? 'Its speed is worked out from the time it took' : `It left at about ${thousands(c[1])} km a second`}`, c[6] !== null ? `It reached Earth after ${span((c[6] - c[0]) * 24)}, on ${day(c[6])}` : c[4] ? 'No arrival at Earth was recorded' : 'It left from the far side, away from Earth', 'Real clouds are very thin and hard to see; this one is drawn brighter, with a simple rounded shape']; }
   /** For the list of events: the great geomagnetic storms, and flares of class X10 and more. */
   events() {
-    const flares = this.flares.filter(f => strength(f[1]) >= 1000); return [...this.storms.map((s, i) => [tOf(s[0]), 'solarstorm', s[3], s[4], s[1], s[2], s[5], Math.abs(s[0] - Math.round(s[0])) < 1e-6 && s[0] < -53000]), ...flares.map(f => [tOf(f[0]), 'flare', f[1], f[2], f[3], f[6]])];
+    const flares = this.flares.filter(f => strength(f[1]) >= 1000); return [...this.storms.map((s, i) => [tOf(s[0]), 'solarstorm', s[3], s[4], s[2], Math.abs(s[0] - Math.round(s[0])) < 1e-6 && s[0] < -53000]), ...flares.map(f => [tOf(f[0]), 'flare', f[1], f[2], f[3], f[6]])];
   }
 
   /** Where to look from to see a flare: straight above it, at a distance that shows a third of the disc. */
