@@ -901,7 +901,7 @@ Every file of the page, traced back from the scripts that made it (checked on 29
 | Colours of worlds | `build/colours.py` | Karkoschka (1998), Madden and Kaltenegger (2018), Mallama and others (2017). Colour vision of the eye: Wyman, Sloan and Shirley (2013) |
 | Other stars, far-off planets, black holes | `js/swaps.js` | A paper for each, named at the top of the file. Planets: NASA Exoplanet Archive |
 | Spacecraft models | `js/models.js` | Fact sheets and drawings by NASA, ESA and JAXA |
-| Air | `js/air.js` | Bruneton and Neyret (2008), Hillaire (2020) |
+| Air | `js/air.js` | Bruneton and Neyret (2008), Hillaire (2020). Haze over the Earth: Dubovik and others (2002, AERONET) |
 | View from the ground | `js/horizon.js`, `js/ground.js` | Sæmundsson (1986) for the bending of light |
 | Earth's magnetic pole | `js/aurora.js` | IGRF-14 |
 | Edge of the Sun's bubble | `js/edges.js` | Voyager 1 and 2 (NASA), McComas and others (2015) |
@@ -976,7 +976,7 @@ Name the maker and the licence, say that it was changed, and pass the changed fi
 
 **Only facts:** dates, places and sizes that were read in papers, on Wikipedia (texts about storms, disasters and spaceflight, sizes of satellites), or on the pages of ESA, ESO, JAXA, the British Astronomical Association, ALPO, PVOL and others. Facts belong to nobody, so no licence is needed. The sources are named all the same, and no pictures or sentences were taken: see "Sources and texts" at the end of this guide.
 
-**Code and letters:** three.js, satellite.js and Skyfield are under the MIT licence: keep its text with the code. So is the function for random numbers in `js/shaders.js`, "Hash without Sine" by David Hoskins (Shadertoy, 2014); its licence stands at the top of that file. It is used in seven places: the grains on the Sun, its surface close up, the clouds of gas it throws out, the looks of planets of other stars, crinkled foil on spacecraft, the streaks in the discs of black holes, and the faint noise that keeps every finished picture free of bands. The original page did not open; the licence was read in the shader library LYGIA, which carries the same function. Everything else was written for this page, some of it after published formulas, which are free to use. Newsreader and Hanken Grotesk are under the SIL Open Font License: they may be sold with a program, not on their own.
+**Code and letters:** three.js, satellite.js and Skyfield are under the MIT licence: keep its text with the code. So is the function for random numbers in `js/shaders.js`, "Hash without Sine" by David Hoskins (Shadertoy, 2014); its licence stands at the top of that file. It is used in seven places: the grains on the Sun, its surface close up, the clouds of gas it throws out, the looks of planets of other stars, crinkled foil on spacecraft, the streaks in the discs of black holes, and the faint noise that keeps every finished picture free of bands. The original page did not open; the licence was read in the shader library LYGIA, which carries the same function. The tone mapping of Gran Turismo 7 in the same file is Polyphony Digital's (2025), MIT as well, with its notice beside it. Everything else was written for this page, some of it after published formulas, which are free to use. Newsreader and Hanken Grotesk are under the SIL Open Font License: they may be sold with a program, not on their own.
 
 **A link for donations** may count as income, so the one to Ko-fi was taken off on 29 December 2026. That matters for the sources that allow only non-commercial use without asking: the Smithsonian, SOHO and Esri. None of their pages says a word about donations.
 
@@ -1037,7 +1037,7 @@ For every source: the words on its own page that allow commercial use, copied on
 | **Newsreader** and **Hanken Grotesk** | `fonts.googleapis.com` `fonts.gstatic.com` | "The fonts, including any derivative works, can be bundled, embedded, redistributed and/or sold with any software" [Newsreader](https://raw.githubusercontent.com/google/fonts/main/ofl/newsreader/OFL.txt) [Hanken Grotesk](https://raw.githubusercontent.com/google/fonts/main/ofl/hankengrotesk/OFL.txt). SIL Open Font License, both. | 2026-12-29 |
 | **Kevin MacLeod** | `audio/*` `incompetech.com` `creativecommons.org` | "Licensed under Creative Commons: By Attribution 4.0" [page](https://incompetech.com/music/royalty-free/faq.html) | 2026-12-29 |
 | **Kip Thorne** and others | `js/hole.js` | "Content from this work may be used under the terms of the Creative Commons Attribution 3.0 licence." [page](https://iopscience.iop.org/article/10.1088/0264-9381/32/6/065001). The equations, not the pictures from the film. | 2026-12-29 |
-| **Polyphony Digital** (tone mapping of Gran Turismo 7) | `preview/sky-and-light/shaders.js` | "Permission is hereby granted, free of charge, to any person obtaining a copy" … "to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies" [page](https://blog.selfshadow.com/publications/s2025-shading-course/pdi/supplemental/gt7_tone_mapping.cpp). MIT. Only in the preview of the sky. | 2026-12-29 |
+| **Polyphony Digital** (tone mapping of Gran Turismo 7) | `js/shaders.js` | "Permission is hereby granted, free of charge, to any person obtaining a copy" … "to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies" [page](https://blog.selfshadow.com/publications/s2025-shading-course/pdi/supplemental/gt7_tone_mapping.cpp). MIT. | 2026-12-29 |
 
 **Still open.** These have no such sentence. They came in before this rule. What to do before anything is sold stands in the chapter before this one.
 
@@ -1050,14 +1050,14 @@ For every source: the words on its own page that allow commercial use, copied on
 | **NASA Exoplanet Archive** | `js/swaps.js` | **Open.** Not a word about commercial use, only a wish: "Please include the following standard acknowledgment in any published material that makes use of the NASA Exoplanet Archive's services." [page](https://exoplanetarchive.ipac.caltech.edu/docs/acknowledge.html) A letter is drafted. It is about seven planets, whose values can also be taken from the papers themselves | 2026-12-29 |
 | **National Centers for Environmental Information**, NOAA | `data/events/earth.json` | **Open.** Quakes and tsunamis. NOAA's record asks for a citation and says "Access to this dataset is unrestricted." [record](https://catalog.data.gov/harvest_record/69cdb650-714b-4c96-88c7-0fefdea055b3/raw), but nothing about commercial use. The label CC0 in the catalogue data.gov proves nothing: the hurricane tracks carry it too, although NOAA names conditions for them. A letter is drafted | 2026-12-29 |
 | **Esri**, the service that sends the photos of Mars | `astro.arcgis.com` | **Open.** The photos are free (Murray Lab), the service is not for every use: "solely for your own internal purposes, or for your own noncommercial external purposes unless otherwise specified" [terms](https://www.esri.com/en-us/legal/terms/web-site-service). Noncommercial means there: at no charge, and without generating income. The page has had no link for donations since that day. A letter is drafted. Own copies of the photos do not need the service | 2026-12-29 |
-| **AERONET** (Oleg Dubovik and others, 2002) | `preview/sky-and-light/air.js` | **Open.** Only in the preview of the sky, and only numbers from table 1 of the paper. [page](https://aeronet.gsfc.nasa.gov/) | 2026-12-29 |
 
 **No licence needed**
 
 | Name | Files and addresses | Why | Read |
 |---|---|---|---|
 | Facts, told in our own words | `data/events/worlds.json` `data/events/earth.json` `data/events/flights.json` `build/earth/famous_storms.json` `build/earth/curated_events.json` `build/flights/moments.json` | Dates, places and sizes belong to nobody. Where each was read stands in the files and scripts | |
-| Made here | `pictures/*` `icon-*.png` `manifest.json` `offline.json` `maps/index.json` `maps/small.webp` `maps/titan_haze/*` `finest/index.json` `places/index.json` `data/events/sky.json` | Worked out or drawn by this project | |
+| Numbers from a paper: haze of a clear day | `js/air.js` | Oleg Dubovik and others (2002), table 1, measured by NASA's network AERONET. Our values are worked out from five of its numbers with Mie's equations. [page](https://aeronet.gsfc.nasa.gov/) | 2026-12-29 |
+| Made here | `tests/sky.json` `pictures/*` `icon-*.png` `manifest.json` `offline.json` `maps/index.json` `maps/small.webp` `maps/titan_haze/*` `finest/index.json` `places/index.json` `data/events/sky.json` | Worked out or drawn by this project | |
 | Addresses that are not a source | `wintoroperator.github.io` `www.w3.org` `raw.githubusercontent.com` | This page itself, the name of a file format, and old copies that `js/keep.js` clears away | |
 
 ## Credits, word for word
@@ -1083,7 +1083,7 @@ Ready to copy into another project, for example onto the credits screen of a gam
 - Facts for stories of events, and sizes of satellites: contributors of Wikipedia, https://en.wikipedia.org. CC BY-SA 4.0.
 - "Lightless Dawn", "Dreams Become Real" and "Frozen Star" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/. Made smaller and evened out in volume.
 - Contains modified data from ISAS/JAXA (SELENE/Kaguya).
-- three.js, © 2010–2026 three.js authors. satellite.js, © 2013 Shashwat Kandadai, UCSC Jack Baskin School of Engineering. "Hash without Sine", © 2014 David Hoskins. All three under the MIT licence, whose text has to go along with the code.
+- three.js, © 2010–2026 three.js authors. satellite.js, © 2013 Shashwat Kandadai, UCSC Jack Baskin School of Engineering. "Hash without Sine", © 2014 David Hoskins. Tone mapping of Gran Turismo 7, © 2025 Polyphony Digital Inc. All four under the MIT licence, whose text has to go along with the code.
 - Newsreader, © 2020 The Newsreader Project Authors. Hanken Grotesk, © 2021 The Hanken Grotesk Project Authors. SIL Open Font License 1.1.
 
 **Asked for by the source, or good manners**
