@@ -14,7 +14,7 @@ import { FLEET, VISITORS } from './flights.js';
 import { homeTown, places, nameAt, inSky, crossing, nextGood, bestPlace, eclipsePlace, timeOfDay, wind } from './horizon.js';
 import { uOf, tOf } from './storms.js';
 import { Graphics, SAID, mood as moodOn } from './graphics.js';
-import { feel, levels, closer, lean, twist, HOLD, SLIDE } from './feel.js';
+import { feel, levels, closer, inward, lean, twist, HOLD, SLIDE } from './feel.js';
 
 const json = async url => { const r = await fetch(url); if (!r.ok) throw new Error(`${url} (${r.status})`); return r.json(); };
 const bar = $('bar').firstElementChild, say = s => { $('start-more').textContent = s; };
@@ -395,7 +395,7 @@ async function start(saved = {}) {
   canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift); canvas.addEventListener('contextmenu', e => e.preventDefault());
   // A click of the wheel, a slide on a touchpad or a pinch on it, which arrives as the wheel with Ctrl held down.
   canvas.addEventListener('wheel', e => {
-    e.preventDefault(); const d = e.deltaY * [1, 34, 400][e.deltaMode]; if (d) zoom(closer(-Math.sign(d) * levels(Math.abs(d), e.ctrlKey)), { x: e.clientX, y: e.clientY });
+    e.preventDefault(); const d = inward(e); if (d) zoom(closer(Math.sign(d) * levels(Math.abs(d), e.ctrlKey)), { x: e.clientX, y: e.clientY });
   }, { passive: false });
   // The view fills the window, so its outline runs round the whole page. Only whoever comes to it with the Tab key gets to see that, not whoever clicked it and then pressed any key.
   let tabbing = false; addEventListener('keydown', e => { tabbing = e.key === 'Tab'; }, true); addEventListener('pointerdown', () => { tabbing = false; canvas.classList.remove('tabbed'); }, true); canvas.addEventListener('focus', () => canvas.classList.toggle('tabbed', tabbing));

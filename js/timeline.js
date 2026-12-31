@@ -2,6 +2,7 @@
 import { now, describe, calendar, civilJD, fromCivilJD, julianDate, zoneOffset, firstTime, lastTime, MONTHS } from './time.js';
 import { between, loaded } from './events.js';
 import { brake } from './brake.js';
+import { inward } from './feel.js';
 
 export const SPEEDS = [[1, 'Real time'], [60, '1 minute per second'], [600, '10 minutes per second'], [3600, '1 hour per second'], [21600, '6 hours per second'], [86400, '1 day per second'], [604800, '1 week per second'], [2629746, '1 month per second'], [31556952, '1 year per second'], [157784760, '5 years per second']];
 
@@ -34,7 +35,7 @@ export class Ruler {
     });
     const up = e => { if (!this.pointers.delete(e.pointerId)) return; if (this.pointers.size) return; this.clock.held = false; if (this.travel < 6) { this.speed = 0; this.#tap(e); } else { const { trail } = this, a = trail[0], b = trail.at(-1), n = trail.length; this.speed = n > 1 && e.timeStamp - b[0] < Math.max(50, 2.5 * (b[0] - a[0]) / (n - 1)) ? (b[1] - a[1]) / Math.max(.012, (b[0] - a[0]) / 1000) : 0; } };                    // days a second over the last moments, or none if the hand had come to rest
     canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-    canvas.addEventListener('wheel', e => { e.preventDefault(); if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) this.shift(e.deltaX / this.width * this.span); else this.zoom(Math.exp(e.deltaY * .0016)); }, { passive: false });
+    canvas.addEventListener('wheel', e => { e.preventDefault(); if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) this.shift(e.deltaX / this.width * this.span); else this.zoom(Math.exp(-inward(e) * .0016)); }, { passive: false });
     canvas.addEventListener('keydown', e => { const k = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: -1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[e.key]; if (!k) return; e.preventDefault(); this.speed = 0; this.glide((this.aim ?? this.clock.t) + k * this.tick * (e.repeat ? .35 : 1)); });
   }
 

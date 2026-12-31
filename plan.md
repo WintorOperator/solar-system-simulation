@@ -2,7 +2,7 @@
 
 This file holds everything needed to build the project again from nothing: what was asked for, what was decided, where every number comes from, how each part works, and what went wrong on the way. It can be given to Claude as it is.
 
-State of the project on 31 December 2026: version 1.14 is live at https://wintoroperator.github.io/solar-system-simulation/. The solar system, its events, missions, sharp close-ups, the view from the ground, controls that feel like Google Maps and a new camera are finished, the page opens without internet, every source is traced and credited, and eleven programs test it all. The whole way from the first day to the last step stands under "The whole way, from start to finish", what is built under "What it does" and "How it is built", what the makers of three games taught us under "What other studios taught us", and how to move all this to another engine under "If it is rebuilt in Unreal Engine 5".
+State of the project on 31 December 2026: version 1.14.1 is live at https://wintoroperator.github.io/solar-system-simulation/. The solar system, its events, missions, sharp close-ups, the view from the ground, controls that feel like Google Maps and a new camera are finished, the page opens without internet, every source is traced and credited, and eleven programs test it all. The whole way from the first day to the last step stands under "The whole way, from start to finish", what is built under "What it does" and "How it is built", what the makers of three games taught us under "What other studios taught us", and how to move all this to another engine under "If it is rebuilt in Unreal Engine 5".
 
 ## Right now
 
@@ -10,7 +10,7 @@ For whoever goes on with the work: what is half finished, and the very next step
 
 **As of 31 December 2026: nothing is half finished.**
 
-- **Last finished:** version 1.14, the evening sky. It stays as it is until step 2 of the graphics overhaul replaces it.
+- **Last finished:** version 1.14.1, the direction of zooming on a touchpad. Before it 1.14, the evening sky, which stays as it is until step 2 of the graphics overhaul replaces it.
 - **Agreed on 31 December:** the order of the graphics overhaul, and a second list for features and quality of life. Both under "What comes next".
 - **Very next step:** step 1a, the test page for the new engine. Ask for the yes to build it first.
 
@@ -207,7 +207,7 @@ The owner's list, 31 December 2026. The letters are names, not an order: when ea
 
 **C. Space travel.** Flying a ship through the solar system and landing. Known so far: a separate space inside each ship (Star Citizen), ground that is solid to the touch, engine sounds. GT7 can calculate engine sounds instead of recording them, about 0.2 MB each. Step 1d lays the foundation: positions counted from the camera.
 
-**D. EVA.** Leaving the ship in a suit: floating outside it, and walking on planets and moons. This is Claude's reading of the word; to be settled with the owner. Held against films from the Space Station and from the Moon.
+**D. EVA.** Leaving the ship in a suit: both floating outside it and walking on planets and moons (the owner, 31 December 2026). Held against films from the Space Station and from the Moon.
 
 **E. Guided tours,** such as Apollo 11, Voyager 2, the comet that struck Jupiter, or the 2024 eclipse. The records, paths and dates are there; what is missing is the storytelling.
 
@@ -272,6 +272,7 @@ None of these is a yes: a copy of Three.js inside the project instead of loading
 - Over mountains the camera keeps its height during a drag, like an aeroplane, and the very slope you take hold of stays under the finger.
 - Dragging and zooming also work while the camera is flying somewhere.
 - Zooming goes towards the pointer, or to the spot between two fingers. Zooming goes in levels, each half as far away as the one before. Four clicks of the wheel make a level, and so does one press of + or −, or a double click. The speed of scrolling makes no difference of its own.
+- On a touchpad, two fingers sliding up come closer and sliding down go away, over the globe and over the timeline (the owner, 31 December 2026; Google Maps has it the other way round). The wheel of a mouse and a pinch are as before.
 - The camera never leans by itself. Slide two fingers up or down together, or hold Shift and drag, or drag with the right mouse button, to lean it. It goes from looking straight down on the world, past the horizon, to looking straight up. There it stops at both ends: without them (tried for a day) people lose which way is up. Once the world it circles is out of sight, a drag looks around instead, and the sky follows the pointer.
 - With one thumb: tap twice, keep the thumb down and slide, to zoom.
 - Keys: arrows turn, with Shift they lean and twist. + and − (or Page Up and Page Down) zoom, one step a press or steadily while held. N puts north at the top, the space bar pauses, M mutes, Esc goes back. They work whatever was clicked last.
@@ -883,7 +884,7 @@ Suggested: the first column, and full sharpness only where people land. A hundre
 - A camera whose height follows the ground under the middle of the picture bobs up and down over every ridge.
 - A key that repeats must not repeat a step: 30 zoom steps a second went from 60,000 km to the ground in one second.
 - A button keeps the keyboard after a click. Without letting go of it (`blur`), the space bar presses it again and the arrow keys do nothing.
-- Mouse wheels with clicks send equal big steps, and touchpads send streams of small ones. Tell them apart.
+- Mouse or touchpad: no browser says which. The size of the steps misleads, because Chrome divides them by the scale of the screen. What holds: a touchpad's `deltaY` and `wheelDeltaY` are equal or three times each other, a mouse's are not (`inward` in `js/feel.js`). Playwright's `mouse.wheel` always counts as a mouse; a real slide comes from the browser's own `Input.synthesizeScrollGesture`.
 - Long lines are fine, but a comment before code on the same line swallows the code.
 - Flying to a launch takes the camera a few seconds. Hold the clock until it is there, or the rocket has gone.
 - A trail drawn in space slides off its launch pad as the Earth turns. For the first hours, carry it round with the ground.

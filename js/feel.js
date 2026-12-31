@@ -9,6 +9,14 @@ export const feel = {
 
 /** Zooming goes in levels: each one halves the distance. A wheel or touchpad moves by so many pixels at once: 400 make a level, but what goes beyond 100 at a time counts only a sixth. Pinching on a touchpad: 100 make a level. The speed of scrolling makes no difference of its own. */
 export const levels = (px, pinch = false) => pinch ? Math.min(px, 100) / 100 : Math.min(px, 100) / 400 + Math.max(0, px - 100) / 2400;
+/** How far a wheel event brings the visitor closer, in pixels; below 0 it takes them away. The wheel of a mouse forwards, or two fingers sliding up a touchpad, both come closer. Computers tell a touchpad's slide as if the page were pushed up with the fingers, which is the other way round than the wheel, so it is turned over here. A pinch on a touchpad arrives as a wheel with Ctrl held down and is right already.
+ *  Nothing says which of the two it is. But browsers count twice, in pixels and in an older way. For a touchpad both agree (Chrome on Windows and Linux) or are three times each other (Mac, Firefox); a mouse goes by clicks of 120 in the older count, which Chrome divides by the scale of the screen. What has begun as a slide stays one until there has been a pause. */
+let pad = false, last = -1e9;
+export const inward = e => {
+  const d = e.deltaY, px = d * [1, 34, 400][e.deltaMode], old = e.wheelDeltaY; if (!d) return 0;
+  const alike = !e.deltaMode && [1, 3].some(k => Math.abs(old + k * d) < 1.5), scale = globalThis.devicePixelRatio ?? 1, click = [old, old * scale].some(v => Math.abs(v) > 60 && Math.abs(v - 120 * Math.round(v / 120)) <= scale);
+  pad = alike && !click || pad && e.timeStamp - last < 250; last = e.timeStamp; return pad && !e.ctrlKey ? px : -px;
+};
 /** The distance shrinks by this factor over so many levels, at the strength that the visitor chose. */
 export const closer = n => 2 ** (-n * feel.zoom);
 /** How fast a zoom eases in, per second: nearly all of it within a fifth of a second. */

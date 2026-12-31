@@ -2,12 +2,13 @@
 
 Everything that has reached the website, the newest first. Put together on 31 December 2026 from the history of this repository, and kept up with every change since. What comes next is in `plan.md`, "What comes next".
 
-**How the numbers work.** The first number changes with a new foundation: 1 is today's engine, 2 will be the new one. The second changes when a feature goes live. The third is for repairs only. All times are UTC.
+**How the numbers work.** The first number changes with a new foundation: 1 is today's engine, 2 will be the new one. The second changes when a feature goes live. The third is for repairs and small changes. All times are UTC.
 
 **How each entry is laid out.** *New* is what a visitor notices at once. *Smaller* is worth knowing. *Put right* are repairs. *Known weak spot* is what is live and not good enough yet, with the step of the plan that deals with it.
 
 | Version | Day | What it brought |
 |---|---|---|
+| 1.14.1 | 31 December 2026 | Two fingers up on a touchpad come closer |
 | 1.14 | 31 December 2026 | A new sky, and Gran Turismo 7's way of fitting light into a screen |
 | 1.13.2 | 30 December | Two repairs found by the new tests |
 | 1.13.1 | 29 December | Repairs to solar storms, Mercury and Io, and every source credited |
@@ -26,6 +27,11 @@ Everything that has reached the website, the newest first. Put together on 31 De
 | 1.1 | 24 December | Comets and asteroids |
 | 1.0 | 24 December | The website goes online |
 | 0.1 to 0.8 | 23 and 24 December | Built in private: worlds, names, weather, controls, swaps, graphics settings, spacecraft, use without internet |
+
+## 1.14.1 · 31 December 2026 · Zooming on a touchpad
+
+**Smaller**
+- Two fingers sliding up a touchpad come closer, sliding down go away. It was the other way round. The timeline follows the same rule. The wheel of a mouse and a pinch stay as they were.
 
 ## 1.14 · 31 December 2026 · A new sky
 

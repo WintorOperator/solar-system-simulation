@@ -25,6 +25,13 @@ export default await test(import.meta.url, {
           await wait(pause);
         }
       };
+      // Two fingers on a touchpad. Playwright's own wheel always counts as a mouse, so these are made by hand, with the two counts that a touchpad sends: alike, or one three times the other
+      const slide = (moves, by, times = 1) => async () => {
+        for (let i = 0; i < moves; i++) {
+          await ev(([x, y, d, k]) => document.querySelector('canvas').dispatchEvent(new WheelEvent('wheel', { deltaY: d, wheelDeltaY: -k * d, clientX: x, clientY: y, bubbles: true, cancelable: true })), [X, Y, by, times]);
+          await wait(16);
+        }
+      };
       await page.mouse.move(X, Y);
       for (const [name, there, act] of [
         ['one wheel click', 1.189, wheel(1, -100, 0)],
@@ -33,8 +40,13 @@ export default await test(import.meta.url, {
         ['twelve fast clicks', 8, wheel(12, -100, 30)],
         ['a jump of 300', 1.26, wheel(1, -300, 0)],
         ['a jump of 600', 1.374, wheel(1, -600, 0)],
-        ['touchpad, 20 moves of 4', 1.149, wheel(20, -4, 16)],
-        ['touchpad, 20 moves of 30', 2.828, wheel(20, -30, 16)],
+        // a touchpad is the other way round than on Google Maps, as the owner wants it: two fingers up come closer. Browsers report that as positive numbers
+        ['touchpad, fingers up, 20 moves of 4', 1.149, slide(20, 4)],
+        ['touchpad, fingers up, 20 moves of 30', 2.828, slide(20, 30)],
+        ['touchpad, fingers down, 20 moves of 4', 0.871, slide(20, -4)],
+        ['touchpad on a Mac or in Firefox, fingers up', 1.149, slide(20, 4, 3)],
+        ['a slide with moves as large as a click in it', 2.054, async () => (await slide(5, 3)(), await slide(4, 100)())],
+        ['a click of the wheel after a slide goes the way of the wheel', 0.863, async () => (await slide(5, 3)(), await wait(600), await wheel(1, 100, 0)())],
         ['a touchpad pinch', 2, async () => (await page.keyboard.down('Control'), await wheel(20, -5, 16)(), await page.keyboard.up('Control'))],
         ['the button +', 2, () => page.click('#closer')],
         ['the key +', 2, async () => (await page.mouse.move(X, Y), await ev(() => document.activeElement?.blur()), await page.keyboard.press('+'))],
@@ -54,7 +66,7 @@ export default await test(import.meta.url, {
           new Promise(done => {
             const list = [];
             const start = performance.now();
-            document.querySelector('canvas').dispatchEvent(new WheelEvent('wheel', { deltaY: -100, clientX: x, clientY: y, bubbles: true, cancelable: true }));
+            document.querySelector('canvas').dispatchEvent(new WheelEvent('wheel', { deltaY: -100, wheelDeltaY: 120, clientX: x, clientY: y, bubbles: true, cancelable: true }));
             const note = () => {
               list.push([performance.now() - start, solar.view.range]);
               if (list.at(-1)[0] > 700) done(list);
