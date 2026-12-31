@@ -12,7 +12,7 @@ For whoever goes on with the work: what is half finished, and the very next step
 
 - **Last finished:** version 1.14.1, the direction of zooming on a touchpad. Before it 1.14, the evening sky, which stays as it is until step 2 of the graphics overhaul replaces it.
 - **Agreed on 31 December:** the order of the graphics overhaul, and a second list for features and quality of life. Both under "What comes next".
-- **Very next step:** step 1a, the test page for the new engine. Ask for the yes to build it first.
+- **Very next step:** the plan in depth for step 1, the new engine, its test page (1a) included. Research and writing only; building waits for a yes to that plan.
 
 While something is being built, this stands here instead: the feature and its branch; what is done; what is still missing; what was tried and did not work; the very next step.
 
@@ -73,11 +73,12 @@ The owner reads the same list as a page with pictures, "Solar System Future Plan
 The owner's rule of 31 December 2026: the simulation does the heavy lifting, references settle the rest, art comes last.
 
 1. **References.** Papers, measured data, photographs and films, from several sources for each effect. They go into `research-notes.md` with their links, before any code. From them comes the measure: what has to come out, in numbers wherever there are numbers.
-2. **The owner's yes** to building this step: what will be built, what it is held against, how long it takes.
-3. **The simulation.** Light, movement and matter from their equations, in real units. Where the right way is too slow, a quick one takes its place and is held against the slow one. A number set by eye is marked as such in the code and here, with the reason.
-4. **Side by side.** Same place, same moment, same brightness, beside each reference, until it matches. The result goes into `tests/` as a check, so that it stays right.
-5. **Art direction, only now,** as a layer of its own that the look Natural leaves out.
-6. **Preview, benchmark, the owner's yes, merge.** Tests on phone and desktop sizes. Then `CHANGELOG.md`, the documents and the owner's two pages in the same commit. A short message says what is done, what is next and when it should be ready.
+2. **A plan in depth, written together with the owner** (31 December 2026). What stands under "The steps" is only an overview. Before a step is built it gets a full plan: what will be seen, which methods and why, its parts and their order, what it is held against, what it may cost in speed and room, what could go wrong, open questions, and how long it takes.
+3. **The owner's yes** to that plan. Nothing is built before it, test pages included.
+4. **The simulation.** Light, movement and matter from their equations, in real units. Where the right way is too slow, a quick one takes its place and is held against the slow one. A number set by eye is marked as such in the code and here, with the reason.
+5. **Side by side.** Same place, same moment, same brightness, beside each reference, until it matches. The result goes into `tests/` as a check, so that it stays right.
+6. **Art direction, only now,** as a layer of its own that the look Natural leaves out.
+7. **Preview, benchmark, the owner's yes, merge.** Tests on phone and desktop sizes. Then `CHANGELOG.md`, the documents and the owner's two pages in the same commit. A short message says what is done, what is next and when it should be ready.
 
 ### List 1: the graphics overhaul
 
