@@ -34,13 +34,13 @@ Needed: Node 22 or newer, curl, and Playwright with its browser (`npm install -g
 | `feel.mjs` | `maps` `tilt` `flights` | The same moves as on Google Maps give the same result (measured there on 28 December 2026); leaning is even from straight down to straight up; flights start and settle softly |
 | `visitor.mjs` | `moves` `dates` `switches` `events` `follow` `spacecraft` `launches` `selecting` `comets` `stations` `fingers` `names` `links` `swaps` `telescope` `sky` `places` | Everything there is to do on the page, one thing after the other |
 | `panels.mjs` | `settings` `buttons` `events` `popups` `fps` `letgo` | Every panel, button and popup is there, fits the screen, and does what it says |
-| `worlds.mjs` | `arrive` `look` `stay` `clouds` | All worlds are whole and lit from the side on six sizes of screen; a swap never moves the camera; clouds only where there are pictures of them |
+| `worlds.mjs` | `arrive` `look` `stay` `clouds` `air` | All worlds are whole and lit from the side on six sizes of screen; a swap never moves the camera; clouds only where there are pictures of them; the sky above the ground is as bright and as colourful as rays of light followed one by one make it |
 | `ground.mjs` | `earth` `moon` `mars` `steady` `roam` | No gap in the ground while zooming, leaning and sweeping (every dot is looked at); sharp ground stays sharp; nothing is drawn with a map that was thrown away |
 | `offline.mjs` | `first` `everything` `update` | One visit is enough to open the page without internet; keeping everything survives a cut; a new version arrives whole |
 | `previews.mjs` | one for the website and one for each preview | Each starts, draws, and names today's sources |
 | `speed.mjs` | `start` `views` `zoom` `drawing` | The work per picture. See below |
 
-`base.mjs` is what they share, `run.mjs` starts them all. `nasa.json` holds NASA's numbers.
+`base.mjs` is what they share, `run.mjs` starts them all. `nasa.json` holds NASA's numbers, `sky.json` the true sky, and `sky.py` is the program that worked it out (Python with numpy, about 80 seconds).
 
 ## Options
 
@@ -50,7 +50,7 @@ They go behind the name: `node tests/hands.mjs drag --size 412x892`. All of them
 |---|---|
 | `--size 412x892` | Size of the window. Below 720 px wide it is a phone with fingers |
 | `--graphics best` | Graphics setting: low, medium, high, best |
-| `--page preview/sky-and-light/` | Tests a preview instead of the website |
+| `--page preview/camera-look/` | Tests a preview instead of the website |
 | `--code main` | Takes the `js` folder from a branch, a commit or a folder instead of today's files |
 | `--against main` | For `speed.mjs`: measures both versions and says which one is slower |
 | `--pictures some/folder` | Keeps pictures of what was tested. Choose a folder outside the project |

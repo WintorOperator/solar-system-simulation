@@ -141,7 +141,7 @@ EV100 = log2(lux / pi / 2.9)          lux and angle change with the true distanc
 
 Turn on "Extend default luminance range in Auto Exposure settings" in the project's rendering settings before the first light is placed. Changing it later breaks every exposure made until then (docs).
 
-**Air** (Sky Atmosphere). Each kind has a scale and a colour in Unreal; the product is what counts. Values per kilometre, *ours*, from `js/air.js`, and the Earth's haze from `preview/sky-and-light/air.js`:
+**Air** (Sky Atmosphere). Each kind has a scale and a colour in Unreal; the product is what counts. Values per kilometre, *ours*, from `js/air.js`, the Earth's haze included:
 
 | | Earth | Mars | Venus, above its clouds | Titan | Pluto |
 |---|---|---|---|---|---|
@@ -165,7 +165,7 @@ Turn on "Extend default luminance range in Auto Exposure settings" in the projec
 
 **Eyes that adapt.** Unreal's own exposure does the quick part (3 to 5 steps in a few seconds). The slow part is ours: move its lower and upper limit over minutes, 12 steps in all, as in `research-notes.md`, chapter 8. In fast time it has to settle at once.
 
-**Tone mapping.** Unreal's own is ACES. A post-process material can stand in its place (blendable location "Replacing the Tonemapper", which Epic calls unfinished). GT7's code is free to use (MIT) and stands ready as a shader in `preview/sky-and-light/shaders.js`.
+**Tone mapping.** Unreal's own is ACES. A post-process material can stand in its place (blendable location "Replacing the Tonemapper", which Epic calls unfinished). GT7's code is free to use (MIT) and stands ready as a shader in `js/shaders.js`.
 
 ## What Unreal does by itself, and where it ends
 
@@ -202,8 +202,8 @@ All of this from the docs of 5.9.
 | Weather, hurricanes | `data/storms`, `clouds`, `maps/` | "Weather on Earth" | `js/weather.js`, `storms.js` | Notes, 5 and 16 |
 | Sun, solar storms, northern lights | `data/spots`, `sunstorms`, `kp` | "The Sun and the northern lights" | `js/sunlife.js`, `aurora.js` | |
 | Maps and heights | `maps/`, `finest/`, `places/`; originals: `build/` | "Maps", "Famous places", "Sharp squares" | `js/worlds.js`, `globe.js`, `land.js` | Notes, 12 |
-| Air, sunsets | | | `js/air.js`; newer: `preview/sky-and-light/` | Notes, 1 to 4 |
-| Tone mapping, exposure | | | `preview/sky-and-light/` | Notes, 6 to 9 |
+| Air, sunsets | | | `js/air.js`, `ground.js`; true values: `tests/sky.json` | Notes, 1 to 4 |
+| Tone mapping, exposure | | | `js/shaders.js` (`GT7`), `render.js` (`grade`) | Notes, 6 to 9 |
 | Black holes | | | `js/hole.js` | Notes, 18 |
 | Materials for spacecraft | | | `js/models.js` | Notes, 10 |
 | Camera and its feel | | | `js/view.js`, `feel.js` | `plan.md`, "The camera" |

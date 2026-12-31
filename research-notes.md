@@ -84,7 +84,7 @@ table of light scattered many times:
 | 5° | 706 km | .516 | .237 | .060 |
 | 0° | 1,132 km | .069 | .0062 | .0000 |
 
-**The five worlds here** (*ours*; `js/air.js`, per kilometre at the ground, red, green, blue). Earth's haze is the measured one of chapter 2, which so far only the preview `sky-and-light` uses; the website still has the paper's:
+**The five worlds here** (*ours*; `js/air.js`, per kilometre at the ground, red, green, blue). Earth's haze is the measured one of chapter 2; before, the website had the paper's:
 
 | | Air ends at | Gas scatters | Haze scatters | Haze swallows | Down to 37% after (gas, haze) | Haze leans forward, g |
 |---|---|---|---|---|---|---|
@@ -126,7 +126,7 @@ An example they fitted to one measurement, all of it water (Sky 126):
 | Middle, three parts | 0.27, 0.71, 1.81 | 0.25, 0.22, 0.20 | 1, 0.74, 1 |
 | Large | 4.0 | 0.55 | 1 |
 
-**Ready to use: a clear day** (*ours*, on the preview `sky-and-light`). Worked out with Mie's equations from the particles Dubovik and others measured at NASA Goddard (2002, optical depth 0.10 at 440 nm), then fitted with three Henyey-Greenstein lobes, for red, green and blue:
+**Ready to use: a clear day** (*ours*, `HAZE` in `js/air.js`). Worked out with Mie's equations from the particles Dubovik and others measured at NASA Goddard (2002, optical depth 0.10 at 440 nm), then fitted with three Henyey-Greenstein lobes, for red, green and blue:
 
 | | Lobe 1, forward | Lobe 2, forward | Lobe 3, back |
 |---|---|---|---|
@@ -135,7 +135,11 @@ An example they fitted to one measurement, all of it water (Sky 126):
 
 It goes with scattering of .03066 .03829 .05356 per km at the ground, swallowing of .0015 .00169 .00201, and 1.5 km of scale height. Straight up that is an optical depth of .048 .060 .083.
 
+**Two more traps:** the light of the Sun's own disc, of stars and on the land has to go through the same haze as the sky, all of it this time (.03216 .03998 .05557 per km, scattered and swallowed). And whoever paints distant land in the colour of the air above it gets a glaring streak below a low Sun: hills shade the air in front of them.
+
 **A trap:** about a third of that light goes on nearly straight ahead (.32 .35 .39). If the method adds up light only along the line of sight, it is lost and twilight comes out too dark. Count it as not scattered at all (the delta-Eddington rule): scattering .02078 .02499 .03252, and shares .1372 .1068 .0735, .8415 .8814 .9211, .0212 .0118 .0053. Those are the values in the table of chapter 1.
+
+**How well it works** (*ours*, 31 December 2026). `tests/sky.py` follows 40,000 rays of light for each of 76 directions through this very air, scattered up to 14 times, with the Sun 22, 8, 2 and 0° high. Hillaire's quick way with the values above is typically 9% off in brightness (worst tenth 25% and more, always near the Sun, always too dark) and 3% in red against green. With one lobe of g = 0.8 and grey haze it was 24 and 16%, and 10° above a low Sun it had only a seventh of the light. The numbers are in `tests/sky.json`.
 
 **Check values** (*ours*): measured haze divided by one lobe with g = 0.8:
 
@@ -301,7 +305,7 @@ otherwise:        y = P * linear + P * k - P * k * exp(linear / k) * exp(-x / (k
 | Out, HDR 1,000 | 0.3 | 2.6 | 6.6 | 16.7 | the same | 200 | 400 | 835 | 1,000 |
 | Out, HDR 4,000 | 0.3 | 2.6 | 6.6 | 16.7 | the same | 200 | 400 | 1,000 | 3,742 |
 
-**In this project** (*ours*): white paper in the Sun is 1. It goes in as 2.9 (290 nits) in the look "Natural", and as 2.3 in the view from the ground. Mars hardly changes; evenings gain most. Kept in `preview/sky-and-light/shaders.js`.
+**In this project** (*ours*): white paper in the Sun is 1. It goes in as 2.9 (290 nits) in the look "Natural", and as 2.3 in the view from the ground. Mars hardly changes; evenings gain most. It stands in `js/shaders.js` (`GT7`).
 
 **Others, for comparison** (Tone 107–120): ACES 1.3 and 2.0 (film, heavy), AgX (Blender, soft and pale), Khronos PBR Neutral (for shops). GT7's makers say only that each has a character of its own (Tone 163).
 

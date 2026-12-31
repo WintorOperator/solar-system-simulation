@@ -2,17 +2,17 @@
 
 This file holds everything needed to build the project again from nothing: what was asked for, what was decided, where every number comes from, how each part works, and what went wrong on the way. It can be given to Claude as it is.
 
-State of the project on 30 December 2026: the solar system, its events, missions, sharp close-ups, the view from the ground, controls that feel like Google Maps and a new camera are finished and live, the page opens without internet, every source is traced and credited, and eleven programs test it all. The website is at https://wintoroperator.github.io/solar-system-simulation/. What comes next is under "What comes next", what the makers of three games taught us under "What other studios taught us", and how to move all this to another engine under "If it is rebuilt in Unreal Engine 5".
+State of the project on 31 December 2026: the solar system, its events, missions, sharp close-ups, the view from the ground, controls that feel like Google Maps and a new camera are finished and live, the page opens without internet, every source is traced and credited, and eleven programs test it all. The website is at https://wintoroperator.github.io/solar-system-simulation/. What comes next is under "What comes next", what the makers of three games taught us under "What other studios taught us", and how to move all this to another engine under "If it is rebuilt in Unreal Engine 5".
 
 ## Right now
 
 For whoever goes on with the work: what is half finished, and the very next step. Kept up to date as `CLAUDE.md` says ("The documents move along").
 
-**As of 30 December 2026: nothing is half finished.**
+**As of 31 December 2026: nothing is half finished.**
 
-- **Being worked on:** nothing. No branch is open for work.
-- **Waiting for the owner's yes:** the new sky (step 1b), finished on branch `sky-and-light` and at `/preview/sky-and-light/`. Which step gets built next is the owner's choice: "What comes next".
-- **Very next step:** ask the owner what to do next. Build nothing before that.
+- **Being worked on:** nothing. The owner goes through "What comes next" step by step, one feature at a time (31 December 2026).
+- **Last finished:** step 1b, the evening sky.
+- **Very next step:** step V, spacecraft with better models and materials. The owner wanted it before the other steps. Ask for the yes to build it first.
 
 While something is being built, this stands here instead: the feature and its branch; what is done; what is still missing; what was tried and did not work; the very next step.
 
@@ -136,7 +136,7 @@ It is for families, curious people and anyone learning about space.
 
 Dates, places, sizes and names are the same on all of them. A slider under Graphics chooses one, and the choice is remembered on that device.
 
-Beside it stands the **look**. Cinematic (the default) develops the picture like film: a longer exposure, deeper shadows, highlights that melt into white, slightly darker corners, and a colour mood for each world. Natural leaves the measured colours alone and only exposes them brighter than before. The worlds, their light and their shadows are the same in both. The view from the ground on Earth has neither: it stays matched to the human eye.
+Beside it stands the **look**. Cinematic (the default) develops the picture like film: a longer exposure, deeper shadows, highlights that melt into white, slightly darker corners, and a colour mood for each world. Natural leaves the measured colours alone and fits their brightness to the screen as Gran Turismo 7 does. The worlds, their light and their shadows are the same in both. The view from the ground on Earth has no look to choose: it stays matched to the human eye, on the same tone mapping.
 
 | Setting | What it draws |
 |---|---|
@@ -225,12 +225,13 @@ Civil clocks follow Earth's uneven spin. The gap (delta T) comes from Stephenson
 - **Globes** are cut into patches. Near the camera a patch splits into four, and fetches finer map tiles. Maps are 2048, 4096, 8192 and 16,384 dots round, and 32,768 in `finest/`, 65,536 for Earth. Tiles are 1024 dots plus a border of 8 copied from the neighbours, saved as WebP, several to a file to keep the number of files low.
 - **Colours** are matched to measured spectra, so that each world has its true average colour and brightness.
 - **Light on the ground:** McEwen's lunar-Lambert law for airless worlds, Minnaert's law for the giant planets, and a rough-mirror model (GGX) for the sea.
-- **Air** follows Hillaire 2020, with three small tables per world (sunlight left at each height, light scattered many times, daylight from the whole sky). Earth, Mars, Venus, Titan and Pluto have it. It gives blue days, orange sunsets and a glowing edge.
+- **Air** follows Hillaire 2020, with three small tables per world (sunlight left at each height, light scattered many times, daylight from the whole sky). Earth, Mars, Venus, Titan and Pluto have it. It gives blue days, orange sunsets and a glowing edge. Earth's haze is that of a clear day as AERONET measured it (`HAZE` in `js/air.js`): it scatters blue more than red, and in three lobes instead of one. A third of what it scatters goes on nearly straight ahead and counts as not scattered. Drawn light on level ground stays at an even 70 to 76% of the measured curve from 10° above the horizon to 4.5° below it; the old haze went from 62 to 75%.
+- **Sunset on clouds** (`onCloud` and `skyShare` in `js/shaders.js`): a low Sun shines past level ground but falls square on the sides of clouds. `SIDES` says how much of a cloud faces a Sun at the horizon (.74, an estimate, tuned against NASA's photo ISS002-E-7377). Thin clouds stand low and redden first, thick ones stand high and keep the light longest. More of the sky's blue light turns gold into apricot. By day nothing changes: 1 of 255 steps on average.
 - **Eclipses and ring shadows** are worked out exactly: for each spot, how much of the Sun's disc is covered.
 - **Raised ground** (High and Best): relief maps say how steep the ground is, and a small measured map (1024 × 512) says how high it is. The graphics chip combines both into heights, once for the world and again, finer, for each patch in view. The same heights decide where sunlight reaches, how much sky each spot sees, and how much light the slopes around it throw back. Shadows have soft edges that match the Sun's real width in that sky.
 - **Clouds close up** (Best): the line of sight is followed down through the cloud, and from each step another towards the Sun. Tops stand as high as their temperature says. This happens in a picture of its own (`js/banks.js`) with half as many dots each way and never more than 900,000, which is then laid over the ground together with the clouds' shadows and the sunbeams between them.
 - **Sharpening at rest** (Best): up to 64 pictures, each shifted by part of a dot, are averaged.
-- **Finishing** (`develop` in `js/shaders.js`, chosen by `grade()` in `js/render.js`): lens glow from six ever smaller copies of the picture, then one of two ways to develop it. Natural: 5% glow, 1.3 times the exposure, a touch more contrast, and highlights rolled off so that colours stay true. Cinematic: 8.5% glow, 1.5 times the exposure, more contrast, and the world's mood from `MOOD` in `js/graphics.js`: what tints its shadows, what tints its light, and how much less light a very bright one needs. Going from one to the other takes about two seconds.
+- **Finishing** (`develop` in `js/shaders.js`, chosen by `grade()` in `js/render.js`): lens glow from six ever smaller copies of the picture, then one of two ways to develop it. Natural: 5% glow, then the tone mapping of Gran Turismo 7 (`GT7` in `js/shaders.js`, MIT licence, checked against the makers' own program to two decimals). 1 in the picture is 290 nits there, and 230 in the view from the ground; an ordinary screen shows up to 250. For HDR screens only `PEAK` has to change. Cinematic: 8.5% glow, 1.5 times the exposure, more contrast, and the world's mood from `MOOD` in `js/graphics.js`: what tints its shadows, what tints its light, and how much less light a very bright one needs. The cool tint of shadows leaves warm light alone, or a sunset turns olive. Going from one to the other takes about two seconds.
 - **Black space.** Beside a sunlit world the Milky Way is drawn at a third of its strength, because no camera would catch it there (`faintly` in `js/stage.js`). Far out it comes back.
 
 ### Sharp Earth, Mars, Moon, Mercury and Venus, fetched while zooming in
@@ -278,9 +279,10 @@ Civil clocks follow Earth's uneven spin. The gap (delta T) comes from Stephenson
 
 - `horizon.js` holds the numbers: where a spot on the ground is, how high and in which direction things stand, when they rise and set, when they can next be seen well, and which city to watch an event from. `ground.js` draws the sky and the land. `view.js` turns the eyes and the telescope.
 - Heights and directions agree with JPL Horizons to within 0.012° for everything above the horizon (checked for the Sun, the Moon and four planets, from four cities on four dates). The air lifts what stands low by up to half a degree (Sæmundsson 1986) and squashes a setting Sun.
-- **Sky:** the whole dome is worked out into a picture of 256 × 128 dots whenever the Sun or the Moon has moved, with the same air as the globe seen from space. Deep twilight comes from measurements, because light that has been scattered many times is missing from the sums. Moonlight lights the sky as well, about 400,000 times weaker than sunlight.
+- **Sky** (checked against rays of light followed one by one, `tests/worlds.mjs air`): the whole dome is worked out into a picture of 256 × 128 dots whenever the Sun or the Moon has moved, with the same air as the globe seen from space. Deep twilight comes from measurements, because light that has been scattered many times is missing from the sums. Moonlight lights the sky as well, about 400,000 times weaker than sunlight.
 - **Eyes:** a moonless night is some ten million times darker than day. The picture opens up as eyes do, but not all the way, so night still looks like night. In the telescope the eye settles on what it looks at: beside a bright Moon the sky turns black. How many stars show follows from the brightness of the sky.
 - **Eclipses:** for each spot in the air it is worked out how much of the Sun the Moon hides there, so the sky darkens towards the shadow and a ring of light stays along the horizon.
+- **Looking towards the Sun** closes the eyes a little: up to 32% less light when it stands 20° high or more, nothing at the horizon (`dazzled` in `js/ground.js`). So the sky beside it keeps its blue.
 - **Land:** two rows of low hills and a plain, made up, the same every time you come back to a place.
 - The first place is the main city of the browser's time zone (`data/zones.json`). Nobody is asked where they are, and nothing is sent. A chosen place is kept on the device only.
 - Things stay where they are above the land while time runs, so they rise and set. The view only follows when what you watch is about to leave the picture. The telescope follows it all the time.
@@ -475,9 +477,10 @@ Each stage ends with a page that works, a test on phone and desktop sizes, a sav
 19. **The new camera.** Done. Whole worlds, larger, with light from the side; a film look beside the natural one; black space; softer flights. The camera turns two to four times more gently between worlds than before.
 20. **The feel of Google Maps.** Done. Zooming, turning, gliding and tilting measured on the real thing, with sliders for their strength; Graphics and Settings in panels of their own; a sign for being offline.
 21. **Tidier panels.** Done, 26 and 27 December 2026. See-through panels, a list of events with a drop-down and dates, sharing in the bar at the bottom, a box for the moons, swaps on the card of facts.
-22. **Sources.** Done, 29 December 2026. Every file traced to its source, each with the sentence that allows its use and a credit, checked by `build/sources.py`. Eight are still open: see the letters under "After the steps, or in between".
+22. **Sources.** Done, 29 December 2026. Every file traced to its source, each with the sentence that allows its use and a credit, checked by `build/sources.py`. Seven are still open: see the letters under "After the steps, or in between".
 23. **Papers for the next project.** Done, 28 to 30 December 2026. `data-guide.md`, `research-notes.md`, `unreal-handover.md`, and the two pages for the owner.
 24. **Tests in the repository.** Done, 30 December 2026. They found two faults, both put right the same day: the December solstice of 1582 was missing (`js/events.js`), and drags over a pole could jerk (`js/view.js`).
+25. **Evening sky and light.** Done, 31 December 2026 (step 1b). Haze as it was measured, a warm band of sunset on clouds seen from space, the tone mapping of Gran Turismo 7 for the look Natural and the view from the ground. Built on 29 December without a clear yes; two days later the owner had it checked and kept. The check compared the sky with one calculated ray by ray (`tests/sky.py`): typically 9% off in brightness and 3% in colour, against 24 and 16% before. It also found three faults, all put right: a streak of glare on the land below a low Sun, old haze on the light of Sun, stars and land, and a sky washed out for whoever looks towards the Sun.
 
 ## What comes next
 
@@ -488,7 +491,7 @@ Times are Claude's own working time, estimated from earlier features. "Today's e
 | Step | What | Needs first | Time | State |
 |---|---|---|---|---|
 | 1 | Camera and look | | | Done, live since 28 December 2026 |
-| 1b | Evening sky, sunset seen from space, GT7's tone mapping | | 2–3 h | Agreed for the plan. Built too early on 29 December 2026, by a misunderstanding: on branch `sky-and-light` and at `/preview/sky-and-light/`, not on the website. The owner on the same day: the preview stays, nothing is merged |
+| 1b | Evening sky, sunset seen from space, GT7's tone mapping | | | Done, live since 31 December 2026 |
 | V | Spacecraft: high-quality models with physically based materials | | 2–3 h for the first six | Agreed for the plan on 29 December 2026, before the other steps. Waits for a yes to building |
 | 2 | Smoother zooming, sharpness that follows the connection | | 1–2 h | Tried on a copy. Agreed as important, for the plan. Waits for a yes to building |
 | C | A new comet | | 1–2 h | Waits for a yes |
@@ -506,16 +509,7 @@ After step 4 comes a plan of its own for flying a ship, landing and walking.
 
 ### Step by step
 
-**1b. Evening sky and tone mapping.** Evenings seen from the ground are too green. The haze follows one simple formula (Henyey–Greenstein, g = 0.8, the same for all colours), which Polyphony tested and rejected. Against haze worked out from particle sizes it is about 3 times too bright 10° from the Sun, and 2 to 5 times too dark in the half of the sky away from it. What worked in the trial, for Earth in `js/air.js`:
-- `haze` (scattering per km at the ground, red, green, blue) `[.03066, .03829, .05356]`, `soak` (absorption) `[.0015, .00169, .00201]`, and a scale height of 1.5 km instead of 1.2.
-- The direction of the scattering is a sum of three Henyey–Greenstein lobes, for red, green and blue: weights `.0930 .0697 .0446`, `.8926 .9226 .9521`, `.0144 .0077 .0032`, with g `.9569 .9624 .9697`, `.5466 .5718 .6154`, `-.6358 -.6933 -.7623`.
-- They come from Mie's equations for the clear-day particles of Dubovik and others 2002 (AERONET, Goddard, optical depth 0.10 at 440 nm). Check them against the original table first. From orbit the picture stays the same.
-- GT7's tone mapping replaces the Natural look; Cinematic stays. The code is public under the MIT licence (`gt7_tone_mapping.cpp`, on the SIGGRAPH 2025 shading course page). For ordinary screens: 1 in our picture = 100 nits × 2.3, paper white 250 nits, alpha .25, mid point .538, linear section .444, toe 1.28, blend .6, fade from .98 to 1.16. Mars hardly changes, evenings gain most.
-- **What the preview ended up with** (`preview/sky-and-light/air.js`): a third of what haze scatters goes on nearly straight ahead and must not count as lost, or twilight is too dark. So `haze` became `[.02078, .02499, .03252]`, the weights `.1372 .1068 .0735`, `.8415 .8814 .9211`, `.0212 .0118 .0053`, and Natural takes 1 as 290 nits, the view from the ground as 230. Why, with values to check: `research-notes.md`, chapters 2 and 7.
-
-**1b, continued: the sunset seen from space.** Noticed by the owner on 28 December 2026: along the line between day and night the Earth has no warm band. It is a fault. NASA's photo ISS002-E-7377 shows clouds glowing apricot and pink there; ours fade from grey to black. The sunlight is right (`sunAt` at 8 km up with the Sun at the horizon: red .27, green .16, blue .03), but clouds are lit like flat sheets: `sunUp` in `js/shaders.js` (and the same term in the far view's cloud line) is .09 there, so blue light from the sky wins. Real clouds have sides that face a low Sun squarely.
-- Tried: `sunUp = max(height, 0.) + .7 * sqrt(1. - height * height) * smoothstep(-.075, -.02, height) * (1. - smoothstep(0., .55, height))`, never less than today. The band appears. Still too yellow and too narrow against the photo: tune colour and width, let it vary with the relief of the clouds, and check that noon and the whole-Earth view stay as they are.
-- The thickness of the air is true to scale. About 50 km of it can be seen, 3 to 4 dots on a full HD screen with the whole Earth in view. Star Citizen's planets are about six times smaller, by players' estimates, so the same air looks thicker there. Taller air could be an option of the Cinematic look, named as artistic. Decided on 29 December 2026: not now, the air stays true to scale ("What other studios taught us" says why).
+**1b. Evening sky and tone mapping.** Done, see stage 25. How it works: "Drawing the worlds". Numbers and check values: `research-notes.md`, chapters 1, 2 and 7. Decided on 29 December 2026: the air stays true to scale, about 50 km of it can be seen, 3 to 4 dots on a full HD screen with the whole Earth in view. Taller air could be an option of the Cinematic look, named as artistic; the owner gets asked if it still looks thin now.
 
 **V. Spacecraft.** The owner's words: "Let's upgrade our existing satellites and rockets with high quality models and PBR materials first and apply this to our fictional upcoming spacecraft." So the way of working has to serve invented ships as well.
 - Today: 30 models built in code (`js/models.js`) serve 40 craft and three stations. A paint is a colour and one number for shine; only foil has crinkles. The other famous satellites are dots. Rockets have no body at all, only a light and a trail.
@@ -562,7 +556,7 @@ They stay until the owner says to take them down. Merged branches may be deleted
 
 | Address | What it shows | Branch | On the website? |
 |---|---|---|---|
-| `/preview/sky-and-light/` | Evening sky, sunset band, GT7's tone mapping (step 1b) | `sky-and-light`, **not merged: keep it** | No. Waits for a yes |
+| `/preview/sky-and-light/` | Evening sky, sunset band, GT7's tone mapping | `sky-and-light`, merged | Since 31 December 2026 |
 | `/preview/pole-jerk/` | No more jerks above the poles | `pole-jerk`, merged | Since 30 December 2026 |
 | `/preview/camera-look/` | The new camera, film look, Google Maps' feel, settings | `camera-look`, merged | Since 28 December 2026 |
 | `/preview/share-and-glass/` | See-through panels, sharing, new list of events | `share-and-glass`, merged | Since 27 December 2026 |
@@ -584,7 +578,7 @@ They stay until the owner says to take them down. Merged branches may be deleted
 
 ### Offers that have not been answered
 
-None of these is a yes: the new sky of step 1b on the website; a copy of Three.js inside the project instead of loading it from jsDelivr; a lower card of facts on phones.
+None of these is a yes: a copy of Three.js inside the project instead of loading it from jsDelivr; a lower card of facts on phones.
 
 ## What other studios taught us
 
@@ -815,7 +809,7 @@ Suggested: the first column, and full sharpness only where people land. A hundre
 
 - **The tests are in `tests/`** since 30 December 2026: eleven programs, put together from about 30 that had been written beside the project. `node tests/run.mjs --quick` takes 2 minutes, everything 20. They bring their own server and browser, always see the sky of the same moment, and ask no other website.
 - **Test the tests.** Seven copies of the page were broken on purpose, and each was caught. An old program had been testing an old copy of the camera for three days without anybody noticing, because it had the path of that copy written into it.
-- **Previews can break by themselves.** Two of them, `family-box` and `smooth-controls`, did not start any more after the new camera was merged on 28 December: they borrowed the real page's newer code, which expected a panel they do not have. Found a day later, by chance. Since then every preview carries its own code, and all of them are opened after a merge.
+- **Previews can break by themselves.** Two of them, `family-box` and `smooth-controls`, did not start any more after the new camera was merged on 28 December: they borrowed the real page's newer code, which expected a panel they do not have. Found a day later, by chance. New previews carry all of their own code since then, and all of them are opened after a merge. Six older ones still borrowed most files; when the new sky was about to go live, the Earth of `camera-look` lost its air in the test. Since 31 December every one of them has its own copy of everything in `js/` except `far-worker.js`.
 - Controls can be tested at full speed without a graphics card: put `solar.picture.draw = () => {}` in the page first. Measure what a hand would feel: does it go on, at an even speed, only the way it is dragged, and does the ground stay under the pointer? Old faults only showed in long drags, at the poles, on worlds with rings and over mountains.
 - Speed without a graphics card: time the processor's work per picture during a zoom, and count how many looks at a map each picture asks of the graphics chip. Times of drawing in software only serve to compare before and after. Paint the ground white and count dots that aren't, to find gaps while moving.
 - Use it as a person would: taps, drags, pinches, wheel, keys, dates, events and links, at 360, 412 and 1280 px wide, on every graphics setting.

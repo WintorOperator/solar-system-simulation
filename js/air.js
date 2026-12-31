@@ -3,10 +3,17 @@ import * as THREE from 'three';
 import { airSunTable, airManyTable, airDayTable } from './shaders.js';
 import { material, pass, bright } from './render.js';
 
+// Where haze sends the light, for red, green and blue: three lobes, first their shares, then how narrow each is (forwards, forwards, back). Worked out with Mie's equations from
+// the sizes of the particles on a clear day, as measured at NASA Goddard (AERONET; Dubovik and others 2002, table 1, optical depth .10 at 440 nm), and fitted to within a few per cent.
+// A third of what haze scatters goes on nearly straight ahead, and light from the next line of sight takes its place. That part counts as not scattered at all (the delta-Eddington rule), or twilight comes out too dark: the haze itself is .03066, .03829, .05356.
+// One lobe for all colours, as games mostly have it, is three times too bright 10 degrees from the Sun and turns evenings green. That measured haze cures it is known from "Realistic Real-time Sky Dome Rendering in Gran Turismo 7" (GDC 2023).
+const HAZE = [[.1372, .1068, .0735], [.8415, .8814, .9211], [.0212, .0118, .0053], [.9569, .9624, .9697], [.5466, .5718, .6154], [-.6358, -.6933, -.7623]];
+const single = g => [[1, 1, 1], [0, 0, 0], [0, 0, 0], [g, g, g], [0, 0, 0], [0, 0, 0]];
+
 const AIRS = {
-  // Earth: layers after Bruneton & Neyret 2008 and Hillaire 2020. Gas and ozone are averaged over what each screen colour
+  // Earth: layers after Bruneton & Neyret 2008 and Hillaire 2020, and the haze of a clear day as it was measured (see HAZE). Gas and ozone are averaged over what each screen colour
   // really covers (sunlight x eye response), which keeps land seen through air from turning purple.
-  earth: { radius: 6371, top: 100, gas: [.0071, .01376, .0331], haze: [.003996, .003996, .003996], soak: [.0044, .0044, .0044], ozone: [.002614, .001672, 0], heights: [8, 1.2, 25, 15], forward: .8, ground: [.1, .1, .12] },
+  earth: { radius: 6371, top: 100, gas: [.0071, .01376, .0331], haze: [.02078, .02499, .03252], soak: [.00150, .00169, .00201], ozone: [.002614, .001672, 0], heights: [8, 1.5, 25, 15], lobes: HAZE, ground: [.1, .1, .12] },
   // Mars: thin carbon dioxide full of rusty dust, on a clear day (optical depth about 0.2, darker in blue)
   mars: { radius: 3389.5, top: 80, gas: [.00002, .00005, .00013], haze: [.0165, .0160, .0133], soak: [.0005, .0011, .0040], ozone: [0, 0, 0], heights: [11, 11, 40, 1], forward: .70, ground: [.24, .14, .07] },
   // Venus: haze above the cloud tops
@@ -24,7 +31,7 @@ export function makeAir(renderer, name, sunSize) {
   const a = AIRS[name], R = a.radius, v = (c, k = R) => ({ value: new THREE.Vector3(...c.map(x => x * k)) });
   const u = {
     airGas: v(a.gas), airHaze: v(a.haze), airSoak: v(a.soak), airOzone: v(a.ozone), airShape: { value: new THREE.Vector4(...a.heights.map(x => x / R)) },
-    airLimit: { value: new THREE.Vector2(a.top / R, a.forward) }, airSunSize: { value: sunSize }, airSun: { value: null }, airMany: { value: null }, airDay: { value: null } };
+    airHigh: { value: a.top / R }, airLobes: { value: (a.lobes ?? single(a.forward)).map(x => new THREE.Vector3(...x)) }, airSunSize: { value: sunSize }, airSun: { value: null }, airMany: { value: null }, airDay: { value: null } };
   const old = renderer.getRenderTarget(), run = (source, w, h, extra = {}) => { const t = bright(w, h), m = material(source, { ...u, ...extra }); pass(renderer, m, t); m.dispose(); return t.texture; };
   u.airSun.value = run(airSunTable, 256, 64);
   u.airMany.value = run(airManyTable, 32, 32, { groundColour: v(a.ground, 1) });

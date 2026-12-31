@@ -621,7 +621,8 @@ uniform mat3 turn; uniform float tall;
 ${PI}${AIR}${HILLS}
 void main() {
   vec3 d = normalize(turn * vec3(vS, -1.)); float al = asin(clamp(d.z, -1., 1.)), az = atan(d.x, d.y), edge; vec2 h = ridges(az, al); edge = max(h.x, h.y);
-  result = vec4(texture(airSun, sunUv(tall, max(d.z, 0.))).rgb * clamp((al - edge) / dot1 + .5, 0., 1.), 1.);
+  vec3 straight = exp(-vec3(.00988, .01330, .02104) * 1.5 / sqrt(d.z * d.z + 1.78e-4) * step(0., d.z));      // the part that haze sends nearly straight on counts as let through in the table, but it is no longer part of the disc
+  result = vec4(texture(airSun, sunUv(tall, max(d.z, 0.))).rgb * straight * clamp((al - edge) / dot1 + .5, 0., 1.), 1.);
 }` };
 export const skyGlow = { vertex: milkyVertex, fragment: `
 in vec2 vS; out vec4 result;
@@ -629,7 +630,9 @@ uniform mat3 turn; uniform sampler2D dome; uniform float dark; uniform vec3 dayl
 ${PI}${DOME}${HILLS}
 void main() {
   vec3 d = normalize(turn * vec3(vS, -1.)); float al = asin(clamp(d.z, -1., 1.)), az = atan(d.x, d.y); vec2 h = ridges(az, al); float near = h.y, sky = clamp((al - max(h.x, h.y)) / dot1 + .5, 0., 1.);
-  vec3 air = textureLod(dome, domeUv(d), 0.).rgb, low = textureLod(dome, domeUv(vec3(d.xy / max(length(d.xy), 1e-4), .012)), 0.).rgb, L = air * sky;
+  vec3 air = textureLod(dome, domeUv(d), 0.).rgb, L = air * sky; vec2 flat1 = d.xy / max(length(d.xy), 1e-4), over = vec2(-flat1.y, flat1.x) * .6;
+  vec3 low = textureLod(dome, domeUv(vec3(flat1, .012)), 0.).rgb, beside = .5 * (textureLod(dome, domeUv(normalize(vec3(flat1 + over, .012))), 0.).rgb + textureLod(dome, domeUv(normalize(vec3(flat1 - over, .012))), 0.).rgb);
+  float glare = dot(low, vec3(.2126, .7152, .0722)) / max(1.5 * dot(beside, vec3(.2126, .7152, .0722)), 1e-9); low /= sqrt(1. + glare * glare);      // hills shade the air in front of them, so the glare round a low Sun ends where the land begins
   if (sky < 1.) {                                  // drawn, not measured: two rows of hills and a plain, paler the farther off they are
     float plain = smoothstep(0., -.16, al), n = al > -1.4 ? rough(vec2(az * 26., al * 90.)) * .5 + rough(vec2(az * 90., al * 330.)) * .5 : .5; vec3 back = vec3(.075, .088, .062) * daylight, front = vec3(.082, .088, .052) * daylight * (.88 + .24 * n * (1. - plain)) * mix(1., .55, plain);
     float isNear = clamp((near - al) / dot1 + .5, 0., 1.); L += mix(mix(back, low, .34), mix(front, low, .07 * (1. - plain)), isNear) * (1. - sky);

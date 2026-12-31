@@ -38,10 +38,12 @@ vec4 place(vec3 local) {
 const AIR = `
 uniform vec3 airGas, airHaze, airSoak, airOzone;   // scattered by gas, by haze; soaked up by haze, by ozone (per radius)
 uniform vec4 airShape;                             // fading heights of gas and haze; middle and half-width of the ozone layer
-uniform vec2 airLimit;                             // top of the air; how strongly haze scatters forwards
+uniform float airHigh;                             // top of the air
+uniform vec3 airLobes[6];                          // where haze sends the light, for each colour: the shares of three lobes, then how narrow they are
 uniform sampler2D airSun, airMany;
 uniform float airSunSize;
 const vec2 SUN_TABLE = vec2(256., 64.), MANY_TABLE = vec2(32.);
+const float SIDES = .74;                           // how much of a cloud faces a Sun at the horizon
 
 void airAt(float h, out vec3 gas, out vec3 haze, out vec3 lost) {
   float m = exp(-h / airShape.y);
@@ -49,20 +51,28 @@ void airAt(float h, out vec3 gas, out vec3 haze, out vec3 lost) {
   lost = gas + haze + airSoak * m + airOzone * max(0., 1. - abs(h - airShape.z) / airShape.w);
 }
 vec2 sunUv(float h, float mu) {
-  float top = airLimit.x, H = sqrt(top * (2. + top)), rho = sqrt(max(0., h * (2. + h))), r = 1. + h;
+  float top = airHigh, H = sqrt(top * (2. + top)), rho = sqrt(max(0., h * (2. + h))), r = 1. + h;
   float d = max(0., -r * mu + sqrt(max(0., (top - h) * (2. + top + h) + r * r * mu * mu)));
   float lo = top - h, hi = rho + H;
   return (vec2((d - lo) / (hi - lo), rho / H) * (SUN_TABLE - 1.) + .5) / SUN_TABLE;
 }
 vec3 sunAt(float h, float mu) {                    // sunlight left after crossing the air down to height h
-  h = clamp(h, 0., airLimit.x);
+  h = clamp(h, 0., airHigh);
   float horizon = -sqrt(h * (2. + h)) / (1. + h);
   return smoothstep(-airSunSize, airSunSize, mu - horizon) * texture(airSun, sunUv(h, max(mu, horizon + 1e-4))).rgb;
 }
-vec3 manyAt(float h, float mu) {
-  return texture(airMany, (vec2(mu * .5 + .5, clamp(h / airLimit.x, 0., 1.)) * (MANY_TABLE - 1.) + .5) / MANY_TABLE).rgb;
+/** Sunlight on the top of a cloud. A low Sun shines past level ground, but falls square on the sides of clouds. So they glow orange and pink while the land below is already dark, and the highest of them longest. much: how thick, and so how high, the cloud is; relief: how its slopes lean. */
+vec3 onCloud(float h, float mu, float much, float relief) {
+  float low = 1. - smoothstep(.04, .42, mu); h *= mix(1., mix(.3, 1.35, much), low);
+  return sunAt(h, mu) * max(max((mu + .10) / 1.10, 0.) * relief, SIDES * low * mix(1., relief, .6));
 }
-float forward(float mu, float g) { float g2 = g * g; return .0795775 * (1. - g2) / pow(max(1e-4, 1. + g2 - 2. * g * mu), 1.5); }
+/** How much a cloud gets of the light of the whole sky: more when the Sun is low, because its sides look into the bright sky along the horizon. That turns the gold of a low Sun into apricot and pink. */
+float skyShare(float mu) { return .8 + .9 * (1. - smoothstep(.04, .42, mu)); }
+vec3 manyAt(float h, float mu) {
+  return texture(airMany, (vec2(mu * .5 + .5, clamp(h / airHigh, 0., 1.)) * (MANY_TABLE - 1.) + .5) / MANY_TABLE).rgb;
+}
+vec3 lobe(float mu, vec3 g) { vec3 g2 = g * g, x = max(1. + g2 - 2. * g * mu, vec3(1e-4)); return (1. - g2) / (x * sqrt(x)); }
+vec3 hazeTo(float mu) { return .0795775 * (airLobes[0] * lobe(mu, airLobes[3]) + airLobes[1] * lobe(mu, airLobes[4]) + airLobes[2] * lobe(mu, airLobes[5])); }
 
 // Light added by the air between distances a and b along a line of sight, and the share of light T that gets through.
 #ifdef BEAMS
@@ -74,7 +84,7 @@ vec3 airAlong(vec3 o, vec3 d, float a, float b, vec3 s, bool ground, int steps, 
 #ifdef BEAMS
   dimmed = vec3(0.);
 #endif
-  float mu = dot(d, s), gasPhase = .0596831 * (1. + mu * mu), hazePhase = forward(mu, airLimit.y), t = a;
+  float mu = dot(d, s), gasPhase = .0596831 * (1. + mu * mu), t = a; vec3 hazePhase = hazeTo(mu);
   for (int i = 1; i <= steps; i++) {
     float x = float(i) / float(steps), k;
     if (ground) k = 1. - (1. - x) * (1. - x);                       // finer steps low down, where the air is thick
@@ -111,7 +121,7 @@ in vec2 vUv; out vec4 result;
 ${PI}${AIR}
 void main() {
   vec2 uv = clamp((vUv * SUN_TABLE - .5) / (SUN_TABLE - 1.), 0., 1.);
-  float top = airLimit.x, H = sqrt(top * (2. + top)), rho = H * uv.y, h = rho * rho / (sqrt(rho * rho + 1.) + 1.), r = 1. + h;
+  float top = airHigh, H = sqrt(top * (2. + top)), rho = H * uv.y, h = rho * rho / (sqrt(rho * rho + 1.) + 1.), r = 1. + h;
   float lo = top - h, d = lo + uv.x * (rho + H - lo), mu = d <= 0. ? 1. : clamp((H * H - rho * rho - d * d) / (2. * r * d), -1., 1.);
   vec3 depth = vec3(0.);
   for (int i = 0; i < 48; i++) {
@@ -128,10 +138,10 @@ uniform vec3 groundColour;
 ${PI}${AIR}
 void main() {
   vec2 uv = clamp((vUv * MANY_TABLE - .5) / (MANY_TABLE - 1.), 0., 1.);
-  float mu = uv.x * 2. - 1., h0 = max(uv.y * airLimit.x, 1e-6); vec3 o = vec3(0., 0., 1. + h0), s = vec3(sqrt(max(0., 1. - mu * mu)), 0., mu), light = vec3(0.), again = vec3(0.);
+  float mu = uv.x * 2. - 1., h0 = max(uv.y * airHigh, 1e-6); vec3 o = vec3(0., 0., 1. + h0), s = vec3(sqrt(max(0., 1. - mu * mu)), 0., mu), light = vec3(0.), again = vec3(0.);
   for (int i = 0; i < 64; i++) {
     float c = 1. - (float(i / 8) + .5) / 4., f = (float(i % 8) + .5) * PI / 4.; vec3 d = vec3(sqrt(1. - c * c) * vec2(cos(f), sin(f)), c);
-    float b = dot(o, d), up = b * b - h0 * (2. + h0), end = -b + sqrt(b * b + (airLimit.x - h0) * (2. + airLimit.x + h0)); bool hit = up > 0. && b < 0.;
+    float b = dot(o, d), up = b * b - h0 * (2. + h0), end = -b + sqrt(b * b + (airHigh - h0) * (2. + airHigh + h0)); bool hit = up > 0. && b < 0.;
     if (hit) end = -b - sqrt(up);
     vec3 T = vec3(1.); float dt = end / 20.;
     for (int j = 0; j < 20; j++) {
@@ -152,7 +162,7 @@ void main() {
   float mu = clamp((vUv.x * 64. - .5) / 63., 0., 1.) * 1.4 - .4; vec3 o = vec3(0., 0., 1.00001), s = vec3(sqrt(max(0., 1. - mu * mu)), 0., mu), E = vec3(0.);
   for (int i = 0; i < 64; i++) {
     float c = sqrt((float(i / 8) + .5) / 8.), f = (float(i % 8) + .5) * PI / 4.; vec3 d = vec3(sqrt(1. - c * c) * vec2(cos(f), sin(f)), c), T;
-    float b = dot(o, d), end = -b + sqrt(b * b + airLimit.x * (2. + airLimit.x)); E += airAlong(o, d, 0., end, s, false, 20, T);
+    float b = dot(o, d), end = -b + sqrt(b * b + airHigh * (2. + airHigh)); E += airAlong(o, d, 0., end, s, false, 20, T);
   }
   result = vec4(E / 64., 1.);
 }` };
@@ -276,7 +286,7 @@ vec3 banks(vec3 n, vec3 v, vec3 s, float nv, float height, vec3 east, vec3 north
     if (height > -.12 && turn++ % 2 == 0) { float soak = 0., far = .35; for (int j = 0; j < 5; j++) {          // the way to the Sun, for every second step
        float L = far * (j == 0 ? 1. : 1.5), u2 = up + L * height + L * L / (2. * km); if (u2 > 13.) break; vec3 w2 = w + sideS * L / km; soak += thickAt(vGeo + vec2(dot(w2, east), dot(w2, north)) * toMap, normalize(n + w2), u2, lod + 1., j < 1) * far * (j == 0 ? 1. : 1.1); far *= 2.1; }
       sunny = .34 * exp(-1.5 * soak) + .46 * exp(-.35 * soak) + .36 * exp(-.08 * soak); } float step1 = 1. - exp(-k * h * km);                           // the last two parts: light that has been passed on from droplet to droplet
-    vec3 glow1 = sunAt(up / km, height) * max((height + .10) / 1.10, 0.) * sunny * rim + sky * (.45 + .45 * min(up / 6., 1.)); sum += T * step1 * glow1 * .92; T *= 1. - step1; t -= h;
+    vec3 glow1 = sunAt(up / km, height) * max((height + .10) / 1.10, SIDES * (1. - smoothstep(.04, .42, height))) * sunny * rim + sky * (.45 + .45 * min(up / 6., 1.)) * skyShare(height) / .8; sum += T * step1 * glow1 * .92; T *= 1. - step1; t -= h;
   }
   hides = 1. - T;
   if (height > .01) { float soak = 0.; for (int j = 0; j < 7; j++) { float u2 = .7 + (H1 * km - .7) * (float(j) + jog) / 7., L = (sqrt(height * height * km * km + 2. * km * u2) - height * km) / km; vec3 w2 = sideS * L; soak += thickAt(vGeo + vec2(dot(w2, east), dot(w2, north)) * toMap, normalize(n + w2), u2, lod + 1., false) * (H1 * km - .7) / 7. / max(height, .08); } dims = 1. - exp(-soak); }
@@ -472,9 +482,9 @@ void main() {
     vec2 toUv = vec2(1. / (max(length(n.xy), .02) * 2. * PI), -1. / PI) / patchSpan;
     vec3 a = v * cloudHeight / max(nv, .12), b = s * cloudHeight / max(height, .10);
     vec2 da = vec2(dot(a, east), dot(a, north)) * toUv, db = vec2(dot(b, east), dot(b, north)) * toUv;
-    float over = 0., beside = 0., relief = 1.;
+    float over = 0., beside = 0., relief = 1., thick = .5;
     if (film < 1.) {                                         // the still map of one typical day
-      cover = smoothstep(.05, .80, texture(clouds, cloudsRect.xy + (vUv + da) * cloudsRect.zw).r);
+      cover = smoothstep(.05, .80, texture(clouds, cloudsRect.xy + (vUv + da) * cloudsRect.zw).r); thick = cover;
 #ifndef PLAIN
       over = smoothstep(.05, .80, texture(clouds, cloudsRect.xy + (vUv + db) * cloudsRect.zw).r);
       beside = smoothstep(.05, .80, texture(clouds, cloudsRect.xy + (vUv + da + db * 1.7) * cloudsRect.zw).r); relief = clamp(1. + (cover - beside) * .55, .55, 1.25);
@@ -489,14 +499,13 @@ void main() {
       vec3 along = s - n * height; float flat1 = length(along), reachOut = mix(.0055, .0012, fine); along *= reachOut / max(flat1, .001); vec2 dc = vec2(dot(along, east), dot(along, north)) * toUv;
       float c0 = cloudAt(vGeo + da * patchSpan, normalize(n + a), gx, gy), c1 = c0, c2 = c0;                    // the cloud in view, how it leans, and the one that shades the ground: by night only the first
       if (height > -.12) { if (c0 > 0.) c1 = cloudAt(vGeo + (da + dc) * patchSpan, normalize(n + a + along), gx, gy); c2 = cloudAt(vGeo + db * patchSpan, normalize(n + b), gx, gy); }
-      cover = mix(cover, veil(c0), film); over = mix(over, veil(c2), film);
+      cover = mix(cover, veil(c0), film); over = mix(over, veil(c2), film); thick = mix(thick, clamp(c0, 0., 1.), film);
       if (fine > 0.) { vec2 g = vGeo + da * patchSpan, e = dc * patchSpan * 5.; c1 -= .8 * (textureLod(weather, g - e * .5, 0.).r - textureLod(weather, g + e * .5, 0.).r); }      // the slopes of whole storms as well as of single puffs
       float face = (c0 - c1) * mix(1.6, .85, fine) * flat1 / max(height, .16);          // cloud tops lean into the Sun or away from it
       relief = mix(relief, clamp(1. + face, .42, 1.40) * (.70 + .30 * smoothstep(.2, 1., c0)), film);
     }
 #endif
-    float sunUp = max((height + .10) / 1.10, 0.);
-    vec3 top = (sunAt(cloudHeight, height) * sunUp * relief + dayAt(height) * .8) * lit;
+    vec3 top = (onCloud(cloudHeight, height, thick, relief) + dayAt(height) * skyShare(height)) * lit;
     cloud = top * mix(.66, .88, cover);
     cover *= cloudsOn; over *= cloudsOn;
     seen *= 1. - .62 * over;
@@ -508,7 +517,7 @@ void main() {
   #endif
   // the air between the eye and the ground
   vec3 d = q - o; float far = length(d), T0; d /= far;
-  float b = dot(o, d), top = airLimit.x; vec3 side = o - d * b; float reachIn = (1. + top) * (1. + top) - dot(side, side);
+  float b = dot(o, d), top = airHigh; vec3 side = o - d * b; float reachIn = (1. + top) * (1. + top) - dot(side, side);
   vec3 T, L = airAlong(o, d, max(0., -b - sqrt(max(0., reachIn))), far, sb, true, STEPS, T);
   L *= mix(.04, 1., lit) * mix(CLEAR, 1., pow(1. - nv, 3.)); T = pow(T, vec3(mix(CLEAR, 1., 1. - nv)));   // haze thinned below us, as in astronauts' photos
   float hide = cover * .97;                                  // cloud tops stand above the thickest air
@@ -534,10 +543,10 @@ void main() {
   float c0 = cloudAt(vGeo + da, normalize(n + a), gx, gy), c1 = c0, c2 = c0; if (height > -.12) { if (c0 > 0.) c1 = cloudAt(vGeo + da + dc, normalize(n + a + along), gx, gy); if (deep < 1.) c2 = cloudAt(vGeo + db, normalize(n + b), gx, gy); }
   if (fine > 0.) { vec2 g = vGeo + da, q = dc * 5.; c1 -= .8 * (textureLod(weather, g - q * .5, 0.).r - textureLod(weather, g + q * .5, 0.).r); }
   float cover = veil(c0), over = veil(c2), relief = clamp(1. + (c0 - c1) * mix(1.6, .85, fine) * flat1 / max(height, .16), .42, 1.40) * (.70 + .30 * smoothstep(.2, 1., c0));
-  vec3 cloud = (sunAt(cloudHeight, height) * max((height + .10) / 1.10, 0.) * relief + dayAt(height) * .8) * lit * mix(.66, .88, cover);
+  vec3 cloud = (onCloud(cloudHeight, height, clamp(c0, 0., 1.), relief) + dayAt(height) * skyShare(height)) * lit * mix(.66, .88, cover);
   float hides, dims; vec3 bank = banks(n, v, s, nv, height, east, north, lod, hides, dims) * lit * mix(1., relief, .75); cloud = mix(cloud * cover, bank, deep) / max(mix(cover, hides, deep), 1e-3); cover = mix(cover, hides, deep) * cloudsOn; over = mix(over, dims, deep) * cloudsOn;
   // the air in front of them, and the sunbeams between them
-  vec3 q = p * toBall; q *= max(1., 1.00001 / length(q)); vec3 w = q - o; float far = length(w); w /= far; float bb = dot(o, w); vec3 side = o - w * bb; float reachIn = (1. + airLimit.x) * (1. + airLimit.x) - dot(side, side);
+  vec3 q = p * toBall; q *= max(1., 1.00001 / length(q)); vec3 w = q - o; float far = length(w); w /= far; float bb = dot(o, w); vec3 side = o - w * bb; float reachIn = (1. + airHigh) * (1. + airHigh) - dot(side, side);
   vec3 T, L = airAlong(o, w, max(0., -bb - sqrt(max(0., reachIn))), far, sb, true, BEAMSTEPS, T); float thin = mix(.04, 1., lit) * mix(CLEAR, 1., pow(1. - nv, 3.)); L *= thin; dimmed *= thin; T = pow(T, vec3(mix(CLEAR, 1., 1. - nv)));
   float hide = cover * .97; vec3 lost = max(1. - T, vec3(1e-4)); cloud = cloud * pow(T, vec3(.42)) + (L - dimmed) * (1. - pow(T, vec3(.45))) / lost;
   result = vec4((.62 * over * L - dimmed) * (1. - hide) + cloud * hide, 1. - (1. - .62 * over) * (1. - hide));
@@ -560,7 +569,7 @@ uniform vec3 eye, sun; uniform float squash, airGlow;
 ${PI}${AIR}
 void main() {
   vec3 toBall = vec3(1., 1., 1. / squash), o = eye * toBall, d = normalize(vP * toBall - o), s = normalize(sun * toBall);
-  float b = dot(o, d), top = 1. + airLimit.x; vec3 side = o - d * b; float c = dot(side, side), out2 = top * top - c, in2 = 1. - c;
+  float b = dot(o, d), top = 1. + airHigh; vec3 side = o - d * b; float c = dot(side, side), out2 = top * top - c, in2 = 1. - c;
   if (out2 <= 0. || (in2 > .006 && b < 0.)) discard;                 // a little below the mean surface is let through: low plains leave the line of sight open there, and elsewhere the ground covers it
   float a = max(0., -b - sqrt(out2)), e = -b + sqrt(out2); if (e <= a) discard;
   vec3 T, L = airAlong(o, d, a, e, s, false, STEPS, T);
@@ -581,8 +590,8 @@ ${PI}${DOME}${AIR}
 ${SHADE.slice(SHADE.indexOf('float covered'), SHADE.indexOf('float sunlight'))}
 void main() {
   float az = (vUv.x) * 2. * PI, k = clamp((vUv.y * 128. - .5) / 127., 0., 1.), al = max(k * k * (90. + DIP) - DIP, 0.) * PI / 180.; vec3 d = vec3(sin(az) * cos(al), cos(az) * cos(al), sin(al)), o = vec3(0., 0., 1. + tall);
-  float b = dot(o, d), top = 1. + airLimit.x, end = -b + sqrt(b * b - dot(o, o) + top * top), mu = dot(d, toSun), mm = dot(d, toMoon);
-  float gasSun = .0596831 * (1. + mu * mu), hazeSun = forward(mu, airLimit.y), gasMoon = .0596831 * (1. + mm * mm), hazeMoon = forward(mm, airLimit.y), t = 0.; vec3 T = vec3(1.), L = vec3(0.);
+  float b = dot(o, d), top = 1. + airHigh, end = -b + sqrt(b * b - dot(o, o) + top * top), mu = dot(d, toSun), mm = dot(d, toMoon);
+  float gasSun = .0596831 * (1. + mu * mu), gasMoon = .0596831 * (1. + mm * mm), t = 0.; vec3 hazeSun = hazeTo(mu), hazeMoon = hazeTo(mm), T = vec3(1.), L = vec3(0.);
   for (int i = 1; i <= 48; i++) {
     float x = float(i) / 48., next = end * x * x, dt = next - t; vec3 p = o + d * (t + .5 * dt); t = next; float r = length(p), h = max(0., r - 1.), up = dot(p, toSun) / r, lit = 1.;
     if (veiled > 0.) { vec3 m = moonAt - p; float far = length(m); lit = 1. - covered(sunSize, moonSize / far, length(m / far - toSun)); }
@@ -612,7 +621,8 @@ uniform mat3 turn; uniform float tall;
 ${PI}${AIR}${HILLS}
 void main() {
   vec3 d = normalize(turn * vec3(vS, -1.)); float al = asin(clamp(d.z, -1., 1.)), az = atan(d.x, d.y), edge; vec2 h = ridges(az, al); edge = max(h.x, h.y);
-  result = vec4(texture(airSun, sunUv(tall, max(d.z, 0.))).rgb * clamp((al - edge) / dot1 + .5, 0., 1.), 1.);
+  vec3 straight = exp(-vec3(.00988, .01330, .02104) * 1.5 / sqrt(d.z * d.z + 1.78e-4) * step(0., d.z));      // the part that haze sends nearly straight on counts as let through in the table, but it is no longer part of the disc
+  result = vec4(texture(airSun, sunUv(tall, max(d.z, 0.))).rgb * straight * clamp((al - edge) / dot1 + .5, 0., 1.), 1.);
 }` };
 export const skyGlow = { vertex: milkyVertex, fragment: `
 in vec2 vS; out vec4 result;
@@ -620,7 +630,9 @@ uniform mat3 turn; uniform sampler2D dome; uniform float dark; uniform vec3 dayl
 ${PI}${DOME}${HILLS}
 void main() {
   vec3 d = normalize(turn * vec3(vS, -1.)); float al = asin(clamp(d.z, -1., 1.)), az = atan(d.x, d.y); vec2 h = ridges(az, al); float near = h.y, sky = clamp((al - max(h.x, h.y)) / dot1 + .5, 0., 1.);
-  vec3 air = textureLod(dome, domeUv(d), 0.).rgb, low = textureLod(dome, domeUv(vec3(d.xy / max(length(d.xy), 1e-4), .012)), 0.).rgb, L = air * sky;
+  vec3 air = textureLod(dome, domeUv(d), 0.).rgb, L = air * sky; vec2 flat1 = d.xy / max(length(d.xy), 1e-4), over = vec2(-flat1.y, flat1.x) * .6;
+  vec3 low = textureLod(dome, domeUv(vec3(flat1, .012)), 0.).rgb, beside = .5 * (textureLod(dome, domeUv(normalize(vec3(flat1 + over, .012))), 0.).rgb + textureLod(dome, domeUv(normalize(vec3(flat1 - over, .012))), 0.).rgb);
+  float glare = dot(low, vec3(.2126, .7152, .0722)) / max(1.5 * dot(beside, vec3(.2126, .7152, .0722)), 1e-9); low /= sqrt(1. + glare * glare);      // hills shade the air in front of them, so the glare round a low Sun ends where the land begins
   if (sky < 1.) {                                  // drawn, not measured: two rows of hills and a plain, paler the farther off they are
     float plain = smoothstep(0., -.16, al), n = al > -1.4 ? rough(vec2(az * 26., al * 90.)) * .5 + rough(vec2(az * 90., al * 330.)) * .5 : .5; vec3 back = vec3(.075, .088, .062) * daylight, front = vec3(.082, .088, .052) * daylight * (.88 + .24 * n * (1. - plain)) * mix(1., .55, plain);
     float isNear = clamp((near - al) / dot1 + .5, 0., 1.); L += mix(mix(back, low, .34), mix(front, low, .07 * (1. - plain)), isNear) * (1. - sky);
@@ -1316,20 +1328,44 @@ void main() {
   vec3 wide = (at(0., 0.) * 4. + (at(-1., 0.) + at(1., 0.) + at(0., -1.) + at(0., 1.)) * 2. + at(-1., -1.) + at(1., -1.) + at(-1., 1.) + at(1., 1.)) / 16.;
   result = vec4(mix(texture(under, min(vUv * underPart.xy, underPart.zw)).rgb, wide, mixIn), 1.);
 }` };
+// The tone mapping of Gran Turismo 7: how light of any brightness fits on a screen while colours stay true. From the makers' talk "Driving Toward Reality" (SIGGRAPH 2025), rewritten for shaders.
+// GT7 Tone Mapping, Copyright (c) 2025 Polyphony Digital Inc., under the MIT licence:
+// Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction,
+// including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished
+// to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS
+// PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+// EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH
+// THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+// 1 in the picture is 100 nits, and white on an ordinary screen (PEAK) is 250. For HDR screens only PEAK changes.
+const GT7 = `
+const float PEAK = 2.5, PEAK_I = 0.602559;          // PEAK_I: the brightness of PEAK as toI() gives it
+const mat3 WIDE = mat3(.627404, .069097, .016391, .329283, .919540, .088013, .043313, .011362, .895595), SCREEN = mat3(1.660491, -.124550, -.018151, -.587641, 1.132900, -.100579, -.072850, -.008349, 1.118730);        // to the wide colours of BT.2020, and back
+vec3 pq(vec3 v) { vec3 y = pow(max(v, 0.) / 100., vec3(.1593017578125)); return pow((.8359375 + 18.8515625 * y) / (1. + 18.6875 * y), vec3(78.84375)); }
+vec3 unpq(vec3 n) { vec3 p = pow(clamp(n, 0., 1.), vec3(1. / 78.84375)), l = max(p - .8359375, 0.) / (18.8515625 - 18.6875 * p); return pow(l, vec3(1. / .1593017578125)) * 100.; }
+vec3 toI(vec3 c) { vec3 q = pq(vec3(dot(c, vec3(1688., 2146., 262.)), dot(c, vec3(683., 2951., 462.)), dot(c, vec3(99., 309., 3688.))) / 4096.); return vec3(.5 * (q.x + q.y), dot(q, vec3(6610., -13613., 7003.)) / 4096., dot(q, vec3(17933., -17390., -543.)) / 4096.); }        // brightness and two colours, as eyes tell them apart (ICtCp)
+float brightOf(vec3 c) { vec2 y = pow(max(vec2(dot(c, vec3(1688., 2146., 262.)), dot(c, vec3(683., 2951., 462.))) / 409600., 0.), vec2(.1593017578125)); y = pow((.8359375 + 18.8515625 * y) / (1. + 18.6875 * y), vec2(78.84375)); return .5 * (y.x + y.y); }        // only the first of the three
+vec3 fromI(vec3 i) { vec3 q = unpq(vec3(i.x + .00860904 * i.y + .11103 * i.z, i.x - .00860904 * i.y - .11103 * i.z, i.x + .560031 * i.y - .320627 * i.z)); return max(vec3(dot(q, vec3(3.43661, -2.50645, .0698454)), dot(q, vec3(-.79133, 1.9836, -.192271)), dot(q, vec3(-.0259499, -.0989137, 1.12486))), 0.); }
+float curve(float x) {                             // a soft toe, a straight middle, a shoulder that never quite reaches the peak
+  const float A = .25, M = .538, L = .444, TOE = 1.28, K = (L - 1.) / (A - 1.);
+  if (x < L * PEAK) { float w = smoothstep(0., M, x); return (1. - w) * M * pow(max(x, 0.) / M, TOE) + w * x; }
+  return PEAK * L + PEAK * K - PEAK * K * exp(L / K) * exp(-x / (K * PEAK));
+}
+vec3 gt7(vec3 c) {                                 // each colour on its own, mixed with one that keeps the hue and only fades to white where it is brighter than the screen
+  if (max(c.r, max(c.g, c.b)) <= 0.) return vec3(0.);
+  c = max(WIDE * c, 0.); vec3 u = toI(c), each = vec3(curve(c.r), curve(c.g), curve(c.b)); float k = 1. - smoothstep(.98, 1.16, u.x / PEAK_I);
+  return clamp(SCREEN * min(mix(each, fromI(vec3(brightOf(each), u.yz * k)), .6), vec3(PEAK)) / PEAK, 0., 1.);
+}
+`;
 export const develop = { vertex: QUAD, fragment: `
 in vec2 vUv; out vec4 result; uniform sampler2D scene, bloom; uniform float exposure, bloomMix, film, gain, stop, seed; uniform vec3 dusk, noon; uniform vec4 part, bloomPart;
-${PI}
+${PI}${GT7}
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 void main() {
   vec3 seen = texture(scene, min(vUv * part.xy, part.zw)).rgb, glow = texture(bloom, min(vUv * bloomPart.xy, bloomPart.zw)).rgb, c = vec3(0.), shot = c;
-  if (film < 1.) {
-    c = max(mix(seen, glow, bloomMix) * exposure * gain, vec3(0.)); float l = lum(c); c *= pow(max(l, 1e-5) / .42, .16);          // a touch more contrast, as pictures on black need
-    float peak = max(c.r, max(c.g, c.b)), start = .72;                            // keep colours true, roll the brightest off gently
-    if (peak > start) { float d = 1. - start, now = 1. - d * d / (peak + d - start); c *= now / peak; c = mix(vec3(now), c, 1. / (.12 * (peak - now) + 1.)); }
-  }
+  if (film < 1.) c = gt7(max(mix(seen, glow, bloomMix) * exposure * gain, vec3(0.)));
   if (film > 0.) {                                                                   // a film camera: a longer exposure, deeper shadows, a mood in shadows and light, and highlights that melt into white
     shot = max(mix(seen, glow, bloomMix * 1.7) * exposure * 1.5 * stop, vec3(0.)); shot *= pow(max(lum(shot), 1e-6) / .30, .28);
-    float l = lum(shot); shot = max(mix(vec3(l), shot, 1.10), vec3(0.)) * mix(dusk, noon, smoothstep(.02, .75, l));
+    float l = lum(shot), warm = smoothstep(.20, .65, (shot.r - shot.b) / max(shot.r, 1e-5)); shot = max(mix(vec3(l), shot, 1.10), vec3(0.)) * mix(mix(dusk, noon, warm), noon, smoothstep(.02, .75, l));          // a cool tint in the shadows, but not over the glow of a sunset
     float peak = max(shot.r, max(shot.g, shot.b)), top = 1. - exp(-peak * 1.32 - peak * peak * .2); shot = mix(shot * top / max(peak, 1e-5), 1. - exp(-shot * 1.32 - shot * shot * .2), .45);
     vec2 q = vUv - .5; shot *= 1. - .26 * smoothstep(.20, .85, dot(q, q) * 1.6);
   }

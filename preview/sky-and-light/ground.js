@@ -19,8 +19,8 @@ const SKY = [[-20, -10], [-18, -8.8], [-16, -7.77], [-14, -7.08], [-12, -6.33], 
 const LATE = [[-20, -10], [-18, -9.4], [-16, -8.4], [-14, -7.8], [-12, -7.32], [-10, -6.76], [-9, -6.5], [-7, -6.5], [-6, -10]];
 // The faintest star that eyes can make out, by the brightness of the sky: powers of ten of candela per square metre, and magnitudes
 const FAINTEST = [[-3.65, 6.7], [-3, 5.9], [-2, 4.5], [-1.2, 3.6], [-.57, 2.9], [.55, 1.1], [1.8, -1.2], [2.6, -2.8], [3.5, -4.4]];
-/** How much sunlight gets through the air from this height (degrees): red, green, blue. */
-const through = high => { const s = Math.sin(Math.max(high, 0) * RAD), X = most => 1 / Math.sqrt(s * s + 1 / (most * most)); return [[.0071, .002614], [.01376, .001672], [.0331, 0]].map(([gas, ozone]) => Math.exp(-(gas * 8 * X(38) + .0084 * 1.2 * X(80) + ozone * 15 * X(11.3)))); };
+/** How much sunlight gets through the air from this height (degrees): red, green, blue. The haze is the one of the sky (HAZE in air.js), all it scatters and soaks up. */
+const through = high => { const s = Math.sin(Math.max(high, 0) * RAD), X = most => 1 / Math.sqrt(s * s + 1 / (most * most)); return [[.0071, .03216, .002614], [.01376, .03998, .001672], [.0331, .05557, 0]].map(([gas, haze, ozone]) => Math.exp(-(gas * 8 * X(38) + haze * 1.5 * X(75) + ozone * 15 * X(11.3)))); };
 
 export class Ground {
   constructor(renderer, scene, lens, shift, add) {
@@ -39,7 +39,7 @@ export class Ground {
     const from = b => [0, 1, 2].map(i => b.at[i] - earth.at[i] - cam.C[i]), way = v => { const l = Math.hypot(...v); return [flat(v).map(x => x / l), l]; }, mv = from(moon), rush = Math.abs(stage.rate) > 100 && !!this.last, now = [...way(from(sun)), ...way(mv)], [s, sd, m, md] = this.last = rush ? this.last : now, sunHigh = Math.asin(clamp(s[2], -1, 1)) / RAD, moonHigh = Math.asin(clamp(m[2], -1, 1)) / RAD;
     const rs = 695700 / sd, rm = Math.min(1, moon.R / md), apart = Math.hypot(s[0] - m[0], s[1] - m[1], s[2] - m[2]), clear = sun.guest || rush ? 1 : 1 - covered(rs, rm, apart), shine = moonHigh > -3 && sunHigh < 2 && moon.type === 'world' ? 10 ** (-.4 * (stage.magnitude(moon, mv, md) + 26.74)) * (moon.light ?? 1) : 0;
     if (!earth.air) earth.air = makeAir(this.renderer, 'earth', rs); if (!this.sums) { this.sums = material(skyDome, { ...earth.air, ...u, airSun: earth.air.airSun, airMany: earth.air.airMany }); u.airSun.value = earth.air.airSun.value; for (const x of [this.veil, this.glow]) Object.assign(x.material.uniforms, { airGas: earth.air.airGas, airHaze: earth.air.airHaze, airSoak: earth.air.airSoak, airOzone: earth.air.airOzone, airShape: earth.air.airShape, airHigh: earth.air.airHigh, airLobes: earth.air.airLobes, airSunSize: earth.air.airSunSize, airSun: earth.air.airSun }); }
-    const light = 10 ** along(SKY, sunHigh) * Math.max(clear, 5e-4) + 10 ** along(SKY, moonHigh) * shine + NIGHT, open = .66 * light ** -.76, scope = cam.sky.scope ?? 0, seen = bodies[cam.sky.target];
+    const light = 10 ** along(SKY, sunHigh) * Math.max(clear, 5e-4) + 10 ** along(SKY, moonHigh) * shine + NIGHT, scope = cam.sky.scope ?? 0, seen = bodies[cam.sky.target], facing = s[0] * -dot(cam.back, east) + s[1] * -dot(cam.back, north) + s[2] * -dot(cam.back, up), dazzled = sun.type === 'star' ? smooth(.55, .98, facing) * smooth(0, 20, sunHigh) * Math.sqrt(clear) : 0, open = .66 * light ** -.76 * (1 - .32 * dazzled);      // eyes that look towards the Sun close a little, so the sky beside it keeps its blue
     // through a telescope the eye settles on what it is looking at: beside a bright Moon the sky turns black
     const gain = seen.type === 'world' && scope ? Math.exp(Math.log(open) * (1 - scope) + Math.log(Math.min(open, stage.exposeFor(seen.name) * (seen.sunFar / AU) ** 2)) * scope) : open;
     const key = [...s, ...m].map(x => x.toFixed(4)).join() + clear.toFixed(5) + shine.toExponential(2) + gain.toPrecision(3); if (key !== this.drawn) {

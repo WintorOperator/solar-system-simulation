@@ -1,5 +1,6 @@
 // Every world on arrival, and what may move the camera: whole and lit from the side on every screen, unmoved by a swap, clouds only where there are pictures of them.
 // All parts:  node tests/worlds.mjs        One of them:  node tests/worlds.mjs arrive        What there is:  node tests/worlds.mjs --list
+import fs from 'node:fs';
 import { test } from './base.mjs';
 
 export default await test(import.meta.url, {
@@ -245,6 +246,81 @@ export default await test(import.meta.url, {
         const now = await ev(() => solar.stage.bodies.earth.uniforms.cloudsOn.value);
         say(name, now >= from && now <= to, `${Math.round(now * 100)}%`);
       }
+    },
+  },
+  air: {
+    what: 'Is the sky above the ground as bright and as colourful as light in that air makes it?',
+    sizes: ['420x300'],
+    how: { page: '#sky-sun-t20260713180000-n3872-w917-z2850-up150', graphics: 'low' },
+    async run({ ev, wait, say }) {
+      const truth = JSON.parse(fs.readFileSync(new URL('./sky.json', import.meta.url))).rows;
+      await wait(2500);
+      const drawn = await ev(
+        async suns => {
+          const g = Object.values(solar.stage).find(v => v?.dome && v.sums);
+          const c = solar.clock;
+          const t0 = c.t;
+          const half = v => (((v >> 10) & 31) === 0 ? (v & 1023) * 2 ** -24 : 2 ** (((v >> 10) & 31) - 15) * (1 + (v & 1023) / 1024));
+          const out = {};
+          c.playing = false;
+          for (const want of suns) {
+            let [a, z] = [-60, 170]; // minutes: the Sun sinks all the while
+            for (let i = 0; i < 11; i++) {
+              const m = (a + z) / 2;
+              c.t = t0 + m / 1440;
+              solar.wake(4);
+              await new Promise(r => setTimeout(r, 170));
+              if (g.now.sunHigh > want) a = m;
+              else z = m;
+            }
+            await new Promise(r => setTimeout(r, 400));
+            const { width: w, height: h, texture } = g.dome;
+            const exact = texture.type === 1015;
+            const buf = exact ? new Float32Array(w * h * 4) : new Uint16Array(w * h * 4);
+            solar.picture.renderer.readRenderTargetPixels(g.dome, 0, 0, w, h, buf);
+            const s = g.uniforms.toSun.value;
+            out[want] = { high: g.now.sunHigh, gain: g.uniforms.gain.value, from: Math.atan2(s.x, s.y), w, h, dots: Array.from(buf, exact ? v => v : half) };
+          }
+          return out;
+        },
+        [...new Set(truth.map(r => r[0]))],
+      );
+      const light = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+      const off = [];
+      const tint = [];
+      for (const [sun, az, al, ...right] of truth) {
+        const { gain, from, w, h, dots } = drawn[sun];
+        const X = ((from + (az * Math.PI) / 180) / (2 * Math.PI)) * w - 0.5;
+        const Y = Math.sqrt((al + 0.6) / 90.6) * (h - 1);
+        const [x, y] = [Math.floor(X), Math.floor(Y)];
+        const dot = (i, j, k) => dots[(j * w + (((i % w) + w) % w)) * 4 + k];
+        const now = [0, 1, 2].map(
+          k =>
+            ((dot(x, y, k) * (x + 1 - X) + dot(x + 1, y, k) * (X - x)) * (y + 1 - Y) + (dot(x, y + 1, k) * (x + 1 - X) + dot(x + 1, y + 1, k) * (X - x)) * (Y - y)) /
+            gain,
+        );
+        off.push(Math.abs(Math.log(light(now) / light(right))));
+        tint.push(Math.abs(Math.log(now[0] / now[1] / (right[0] / right[1]))));
+      }
+      const at = (list, share) => 100 * (Math.exp([...list].sort((a, b) => a - b)[Math.floor(list.length * share)]) - 1);
+      const suns = Object.entries(drawn).every(([want, d]) => Math.abs(d.high - want) < 0.15);
+      say(
+        'the Sun stands where it was asked to',
+        suns,
+        Object.values(drawn)
+          .map(d => `${d.high.toFixed(2)}°`)
+          .join(', '),
+      );
+      say(
+        `brightness in ${truth.length} directions`,
+        at(off, 0.5) < 12 && at(off, 0.9) < 35,
+        `typically ${at(off, 0.5).toFixed(0)}% off, the worst tenth ${at(off, 0.9).toFixed(0)}% and more`,
+      );
+      say(
+        'red against green',
+        at(tint, 0.5) < 6 && at(tint, 0.9) < 12,
+        `typically ${at(tint, 0.5).toFixed(0)}% off, the worst tenth ${at(tint, 0.9).toFixed(0)}% and more`,
+      );
     },
   },
 });
