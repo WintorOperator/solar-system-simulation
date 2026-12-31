@@ -847,7 +847,7 @@ Suggested: the first column, and full sharpness only where people land. A hundre
 - Explanations of GitHub, branches or cloud sessions in technical words don't help, and one word for several things ("project") confuses everybody. What worked: a table that sets the unknown beside something familiar, one example to open, and the exact place to click.
 
 - **An effect set by eye shows.** The band of sunset was laid on clouds only, with a strength tuned against one photo. The owner saw at once that it was missing on land and in the air, looked exaggerated, and felt like an afterthought. Photographs and a satellite's measurements proved them right. Let the simulation produce it, or leave it out.
-- **One reference is not enough.** A satellite straight above the evening line shows hardly any orange. The conclusion "the band is mostly not real" was wrong: the same satellite, looking at a slant two hours later, and astronauts looking towards the Sun, show a strong one. Collect several sources, angles and distances before saying how something looks.
+- **One reference is not enough.** A satellite straight above the evening line shows hardly any orange. The conclusion "the band is mostly not real" was wrong: the same satellite, looking at a slant four hours later, and astronauts looking towards the Sun, show a strong one. Collect several sources, angles and distances before saying how something looks.
 - **Order matters.** Working on the sky before the engine it stands on meant doing it twice. Ask of every step: what does it stand on, and is that finished?
 
 ### Data

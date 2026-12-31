@@ -19,7 +19,7 @@ This file is read at the start of every session, so it holds only what is needed
 | Which file comes from where, what each source allows (also in something that is sold), the wording of the credits | `data-guide.md`: "Which file comes from where" and the three chapters after it |
 | What visitors are told | `README.md`, and About in `index.html` |
 
-The owner reads two pages of their own, private artifacts in Claude. **"Solar System Future Plans"** is the easy version of "What comes next" in `plan.md`; the drafted letters to sources stand there too. **"Solar System Finished Features"** lists everything built so far, with where to find it and since when. When something goes live, it moves from the first page to the second. When to update them: "The documents move along".
+The owner reads two pages of their own, private artifacts in Claude. **"Solar System Future Plans"** is the easy version of "What comes next" in `plan.md`: the graphics overhaul, then features and quality of life, then everything that is not building (tasks, drafted letters, selling, research, Unreal). **"Solar System Finished Features"** tells the same story as `CHANGELOG.md`, version by version, with an index by subject. When something goes live, it moves from the first page to the second. When to update them: "The documents move along".
 
 ## Rules
 
