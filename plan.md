@@ -8,13 +8,43 @@ State of the project on 31 December 2026: the solar system, its events, missions
 
 For whoever goes on with the work: what is half finished, and the very next step. Kept up to date as `CLAUDE.md` says ("The documents move along").
 
-**As of 31 December 2026: nothing is half finished.**
+**As of 31 December 2026: no code is half finished. All development is on hold.**
 
-- **Being worked on:** nothing. The owner goes through "What comes next" step by step, one feature at a time (31 December 2026).
-- **Last finished:** step 1b, the evening sky.
-- **Very next step:** step V, spacecraft with better models and materials. The owner wanted it before the other steps. Ask for the yes to build it first.
+- **Being worked on:** a review of this plan and of the owner's two pages, and a new order of work. See the next chapter, "Open feedback from the owner".
+- **Last finished:** step 1b, the evening sky. The owner has since called it not good enough; it is to be rebuilt on the new engine, not patched now.
+- **Very next step:** the owner's answer to the new order. Until then nothing is built, step V (spacecraft) included, and "What comes next" below shows the old order.
 
 While something is being built, this stands here instead: the feature and its branch; what is done; what is still missing; what was tried and did not work; the very next step.
+
+## Open feedback from the owner, 31 December 2026
+
+Kept in the owner's own words, until every point is dealt with. **Nothing is developed before the plan and the two pages are reviewed and the new order is agreed.**
+
+**A. The sky is "not good enough".** "Why does the sunset band only show on the clouds? Shouldn't it also show on the land and in the air? Also why does it seem exaggerated? It seems as though you are adding this sunset band as an afterthought after I mentioned it was missing."
+
+"I want you to rework or build the entire sky and atmosphere system once we rebuild this with the new engine. The new engine will use simulated mathematics and physics calculations that accurately simulate physics, lighting, scattering and anything relevant so that this 'SIMULATION' is as accurate as possible and the sunrise/sunset band should appear as a result of light and atmosphere being simulated. Once an accurate foundation has been build only then should may we add creative liberty with the art direction."
+
+**B. References, for every feature.** "The simulation should handle most of the heavy lifting in terms of accuracy but if you're trying to replicate something by eye that would be impossible to replicate e.g. too performance heavy then use reference, IMPORTANT USE REFERENCES. Research papers and source imagery of real life photography, videos from a multitude of sources and compare to your results until yours matches, this goes for every feature we add to this project."
+
+**C. The order of work.** "What is with our order of operations? It's illogical. Like why are we editing the sky & atmosphere now instead of implementing a new engine first? Foundations, first then dependencies and then features on top of them. I think the order and content of the Plan & Artifacts is wrong and potentially outdated and constant working on things I never approved and then walking them back is causing a lot of problems with this project."
+
+**D. The order the owner proposes** ("let me know if you agree"; "do some research"):
+
+1. **Camera controls.** Rotation and zoom feel "amazing" and are done. Left: the camera's path from one object to another, which feels "abrupt and jarring and detracts from what should feel like a premium experience".
+2. **New engine** with better graphics, performance, scalability and feature support: HDR displays, HDR tone mapping, eye adaptation. A better graphics menu with a multitude of settings. "A good base to work on" that is futureproof until the move to Unreal Engine. A thorough benchmark mode.
+3. **Lighting.** Global illumination, shadows and reflections, in better quality; look into ray tracing.
+4. **Sky and atmosphere,** rebuilt with proper simulation of light, how it gets through and scatters, "so that it illuminates the surrounding atmosphere, fog, clouds, land etc."
+5. **Volumetric clouds, fog, light shafts** that build on 4.
+6. **Visual effects.** Look hard at all of them and improve them: the poor comet tails, solar flares, black holes (the disc could move), eruptions and so on.
+7. **Surface shaders.** Look hard at the moving ones, such as the Sun's surface and the Earth's water. Beautiful and fast waves, and tsunamis made from them with historical data if possible.
+8. **PBR environments.** Surfaces of planets, moons, comets and asteroids closer to photographs, with high-resolution, physically based materials.
+9. **High-quality spacecraft.** Models and PBR materials from accurate sources and references.
+10. **Buildings.** 3D shapes of major cities, in the game files or streamed.
+11. **City lights.** A high-resolution map of light on the night side of the Earth.
+12. **Better weather and natural events, and live weather.** Better effects and better data, on the Earth and on other worlds where there is data: volumetric clouds, thunderstorms, aurora, hurricanes, rain, wind, snow, eruptions, earthquakes, tsunamis. Historical weather up to December 2026 as the base, then updated from time to time, for example every month. How live and future weather work beside it, without conflict, has to be planned.
+13. **Polish of the panels.** A solid base that could use better looks, more intuitive places and handling.
+
+**E. What the owner asked for before any development:** review `plan.md`, the two pages and these proposals; lay out every major feature, built and planned, in order of time; smaller noteworthy changes too, perhaps in a section of their own; perhaps a changelog with versions, made from the history in Git and kept up from then on; say how the two pages will be restructured, so that they flow logically "in terms of presentation, urgency, importance and chronology".
 
 ## How to use this file
 
