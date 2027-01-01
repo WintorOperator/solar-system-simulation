@@ -50,7 +50,7 @@ Download the files, start a small web server in the folder, for example with `py
 | `docs/DATA-GUIDE.md` | How the data and map files are built inside, for anyone who wants to read them with another program |
 | `docs/RESEARCH-NOTES.md` | What other studios have published about skies, clouds, light, materials and ground: formulas, settings and timings, each with its source |
 | `docs/UNREAL-HANDOVER.md` | The first thing to read if this is ever rebuilt in Unreal Engine |
-| `CLAUDE.md` | Working rules for Claude, which helps to build it |
+| `AGENTS.md` | Working rules for Claude, which helps to build it |
 
 ## Sources and thanks
 

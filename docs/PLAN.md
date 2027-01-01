@@ -6,7 +6,7 @@ State of the project on 31 December 2026: version 1.14.1 is live at https://wint
 
 ## Right now
 
-For whoever goes on with the work: what is half finished, and the very next step. Kept up to date as `CLAUDE.md` says ("The documents move along").
+For whoever goes on with the work: what is half finished, and the very next step. Kept up to date as `AGENTS.md` says ("The documents move along").
 
 **As of 31 December 2026: nothing is half finished.**
 
@@ -22,7 +22,7 @@ While something is being built, this stands here instead: the feature and its br
 2. Say: "Build this project by following docs/PLAN.md. Do one version of CHANGELOG.md at a time, the oldest first. After each one show me a page I can open, and a short list of what is done and what is next, with an estimate of when it will be ready."
 3. Claude needs internet access to the addresses under "Where the data comes from", Python 3, Node, ffmpeg, a browser that can draw WebGL for tests, and about 40 GB of free disk for downloads. The downloads are never saved in the repository.
 
-**To go on with this project** instead of building it anew: start a chat with only this repository chosen. Claude Code then reads `CLAUDE.md` and `.claude/settings.json` by itself; added later, the settings are not read. Whatever a new chat has to know stands in the documents here, because it does not see older chats.
+**To go on with this project** instead of building it anew: start a chat with only this repository chosen. Claude Code then reads `AGENTS.md` and `.claude/settings.json` by itself; added later, the settings are not read. Whatever a new chat has to know stands in the documents here, because it does not see older chats.
 
 If only the page needs changing, skip the downloads. `data/`, `maps/` and `finest/` already hold the finished results, and `build/` holds the scripts that made them. What is inside each file, number by number, is in `docs/DATA-GUIDE.md`.
 
@@ -387,7 +387,7 @@ Plain JavaScript modules, no build step, so the files in the folder are the page
 | `docs/RESEARCH-NOTES.md` | Formulas, settings, sizes and timings from other studios, by subject, with the page of each and with values to check a new version against |
 | `docs/UNREAL-HANDOVER.md` | The first file for a new project in Unreal Engine: decisions, build order with tests, numbers to set, what Unreal does by itself, where everything is |
 | `CHANGELOG.md` | Everything that went live, version by version, the newest first |
-| `CLAUDE.md`, `README.md`, `pictures/` | Rules for working on the project, among them which document is updated when, and the introduction on GitHub with its pictures |
+| `AGENTS.md`, `README.md`, `pictures/` | Rules for working on the project, among them which document is updated when, and the introduction on GitHub with its pictures |
 | `.claude/settings.json` | Tells Claude Code not to put links to chats into commits |
 | `preview/` | Previews of features, each with its own copy of the code: see "Previews that are online" |
 | `build/` | Python and Node scripts that made `data/`, `maps/` and `finest/`. Not needed to run the page |
@@ -658,7 +658,7 @@ Checked against NASA's own software (SPICE) on 24 dates from 1550 to 2650, again
 ## Where it lives, and the limits there
 
 - **Repository:** everything, including `build/` and `finest/`. GitHub allows 100 MB per file, and a GitHub Pages website may be up to 1 GB. The project is about 770 MB. Keep it under 1 GB in total, and save big files only once, when they are final, because every version stays in the history. The repository was set up anew on 30 December 2026 with its whole history and the original dates; commits have had new numbers since then, so numbers noted elsewhere before that day lead nowhere. Address of the website and name of the repository stayed the same.
-- **GitHub Pages** serves a project from a folder below the address, so every path in the page is relative. It is switched on by hand under Settings, Pages: "Deploy from a branch", `main`, `/ (root)`, Save. Every push to `main` then brings the website up to date. New features and major changes are first shown under `/preview/`, as `CLAUDE.md` says. No accounts at other hosts are wanted.
+- **GitHub Pages** serves a project from a folder below the address, so every path in the page is relative. It is switched on by hand under Settings, Pages: "Deploy from a branch", `main`, `/ (root)`, Save. Every push to `main` then brings the website up to date. New features and major changes are first shown under `/preview/`, as `AGENTS.md` says. No accounts at other hosts are wanted.
 
 ## What other studios taught us
 
@@ -801,7 +801,7 @@ Suggested: the first column, and full sharpness only where people land. A hundre
 | Historic weather now, live and forecast weather later | Records can be saved with the page. Live data adds complexity and is to be discussed first |
 | Music by Kevin MacLeod | Free to use with a credit, and it fits |
 | Gargantua keeps its name and its look from the film | The owner's choice, 29 December 2026. What that needs if anything is sold: `docs/DATA-GUIDE.md`, "What each source allows" |
-| Eight rules for sources, and a program that checks them | The owner had the rules written for a later project applied here too (29 December 2026). They stand in `CLAUDE.md`. Reason: about ten sources had been missing, and two lists were in use for five days before their licence was read |
+| Eight rules for sources, and a program that checks them | The owner had the rules written for a later project applied here too (29 December 2026). They stand in `AGENTS.md`. Reason: about ten sources had been missing, and two lists were in use for five days before their licence was read |
 | Only sources that allow commercial use | The owner's wish of 29 December 2026. The dates of the Sun's cycles (SILSO) and the storm index Dst (Kyoto) did not allow it and were replaced that day. The Smithsonian's eruptions stay while permission is asked for |
 | Raised ground and heavy light only on High and Best | Phones stay smooth, and a good computer still gets a stunning picture |
 | The finest maps in their own folder | The page can do without them, so Low never fetches them |
@@ -816,11 +816,11 @@ Suggested: the first column, and full sharpness only where people land. A hundre
 | Two lists: the graphics overhaul in 11 steps, foundations first, and features and quality of life beside it | Asked for on 31 December 2026. The sky had been worked on before the engine it would have to be rebuilt on, and things had been built that nobody had approved |
 | Simulate first, references for every feature, art last | The owner, 31 December 2026. "How every step goes" says how |
 | The sky is rebuilt in step 2 instead of being patched now | The owner's wish. A patch on today's engine would be thrown away with it |
-| Documents in `docs/`, names in capitals | The owner's wish, 31 December 2026, for order. `README.md`, `CLAUDE.md` and `CHANGELOG.md` stay in the main folder, where GitHub, Claude Code and people look for them |
+| Documents in `docs/`, names in capitals | The owner's wish, 31 December 2026, for order. `README.md`, `AGENTS.md` and `CHANGELOG.md` stay in the main folder, where GitHub, Claude Code and people look for them |
 | A changelog with versions | The owner's idea, 31 December 2026. It takes the place of the list of stages that stood here |
 | The owner is the author of every commit, Claude the co-author | The owner's wish, 30 December 2026. The website and `README.md` say "by WintorOperator" too |
 | No links to chats in commits, pull requests or files | The owner's strong rule, 30 December 2026: the repository is public, the chats are not |
-| Documents change in the same commit as the feature or source | Asked for by the owner, 30 December 2026. The list of what to update when is in `CLAUDE.md`, "The documents move along" |
+| Documents change in the same commit as the feature or source | Asked for by the owner, 30 December 2026. The list of what to update when is in `AGENTS.md`, "The documents move along" |
 | A new engine only after a test page on the owner's own computer | It costs the most of all steps, and only their graphics card can say whether it is worth it |
 | Three.js's new engine is recommended over Babylon.js | It keeps the most of what works, and brings bounced light, reflections and HDR. Compared in `docs/RESEARCH-NOTES.md`, chapter 24 |
 
@@ -914,7 +914,7 @@ Suggested: the first column, and full sharpness only where people land. A hundre
 
 ## What needs a yes first
 
-**Approved so far:** `CLAUDE.md`, `README.md`, the public repository and GitHub Pages (24 December 2026). Photos from EOX, heights from Amazon's open data, photos of Mars from Esri, of the Moon and Mercury from NASA, and the radar map of Venus from the US Geological Survey (25 December 2026). The two lists under "What comes next", as a plan only (31 December 2026; they take the place of the order of 28 December). `docs/DATA-GUIDE.md` (29 December 2026). The tests in the repository, the repair above the poles on the website, and the new authors and history of the repository (30 December 2026). What the owner said about sky, ground, spacecraft and streaming on 29 December 2026 was for the plan as well, not a yes to building. On the same day they left the choice of techniques to Claude: which method a step uses need not be asked any more, whether to build it does.
+**Approved so far:** `AGENTS.md`, `README.md`, the public repository and GitHub Pages (24 December 2026). Photos from EOX, heights from Amazon's open data, photos of Mars from Esri, of the Moon and Mercury from NASA, and the radar map of Venus from the US Geological Survey (25 December 2026). The two lists under "What comes next", as a plan only (31 December 2026; they take the place of the order of 28 December). `docs/DATA-GUIDE.md` (29 December 2026). The tests in the repository, the repair above the poles on the website, and the new authors and history of the repository (30 December 2026). What the owner said about sky, ground, spacecraft and streaming on 29 December 2026 was for the plan as well, not a yes to building. On the same day they left the choice of techniques to Claude: which method a step uses need not be asked any more, whether to build it does.
 
 **Still to be asked, each on its own:** building any of the steps, merging a preview, taking a preview down, live weather and other live data, forecasts and future projections, any other outside service or account, materials from outside (such as Poly Haven or ambientCG), and removing anything that can't be brought back.
 
